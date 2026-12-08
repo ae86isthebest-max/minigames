@@ -1,7 +1,7 @@
 // Offline cache for the chess board. Pages are fetched fresh when online (so updates arrive) and fall back
 // to the cached copy when offline; the big engine file is served from the cache first.
-const CACHE = 'chess-v1';
-const FILES = ['./', 'index.html', 'stockfish.asm.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'chess-v2';
+const FILES = ['./', 'index.html', 'openings.js', 'stockfish.asm.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });

@@ -72,7 +72,10 @@ button.btn:focus-visible { outline: 3px solid #2B6CB0; outline-offset: 2px }
 .seg button { font: inherit; font-size: .9rem; padding: 7px 12px; border: 0; background: var(--surface); color: var(--fg); cursor: pointer }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg) }
 select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg) }
-.btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.opening { font-size: .92rem; color: var(--muted); min-height: 1.4em } .opening b { color: var(--fg) }
+.sq.pb { box-shadow: inset 0 0 0 4px #D9822B }
+.legend summary { cursor: pointer; font-weight: 600 } .legend ul { margin: 6px 0; padding-left: 4px; list-style: none; display: grid; gap: 4px } .legend p { margin: 6px 0; font-size: .9rem; color: var(--muted) }
 .btns button.btn { padding: 12px 6px; font-size: 1rem }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px }
 .setup { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
@@ -85,12 +88,14 @@ select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid
 <main class="wrap">
   <header class="head"><h1>離線棋盤</h1><span class="sub" id="engineState">準備緊引擎…</span></header>
   <div class="vstrip" id="vStrip" aria-live="polite"></div>
+  <div class="opening" id="opening">開局：未開始</div>
   <div class="player"><span><b>電腦</b> <span id="topLevel"></span></span><span class="caps" id="topCaps"></span></div>
   <div class="boardframe"><div class="board" id="board" role="grid" aria-label="棋盤"></div></div>
   <div class="player"><span><b>你</b></span><span class="caps" id="botCaps"></span></div>
   <div class="status" id="status">輪到你</div>
   <div class="btns">
-    <button class="btn primary" id="hintBtn" type="button">推薦</button>
+    <button class="btn primary" id="hintBtn" type="button">下一步最好</button>
+    <button class="btn" id="prevBtn" type="button">上一步最好</button>
     <button class="btn" id="undoBtn" type="button">悔棋</button>
     <button class="btn" id="newBtn" type="button">新局</button>
   </div>
@@ -100,8 +105,21 @@ select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid
     <select id="level" aria-label="電腦程度"></select>
   </div>
   <div class="card moves" id="moves"></div>
-  <p class="sub" style="margin:0">引擎：Stockfish（GPL 授權）。棋子圖案：cburnett（CC BY-SA）。</p>
+  <details class="card legend"><summary>評分點樣計？</summary>
+    <p>每步都用 Stockfish 計「你呢步」同「最好嗰步」差幾多隻兵：</p>
+    <ul>
+      <li><span class="badge b-best">最佳</span> 同引擎第一選擇一樣</li>
+      <li><span class="badge b-book">書本</span> 開局庫入面有呢步（有名嘅開局走法），而且蝕唔多過 1.5 隻兵（開局時電腦計數有少少誤差，所以有名嘅開局步會寬鬆啲）</li>
+      <li><span class="badge b-good">好棋</span> 只差 0.6 隻兵以內</li>
+      <li><span class="badge b-inacc">不精確</span> 差 0.6 至 1.5 隻兵</li>
+      <li><span class="badge b-mist">失誤</span> 差 1.5 至 3 隻兵</li>
+      <li><span class="badge b-blun">大錯</span> 差 3 隻兵以上</li>
+    </ul>
+    <p>「最佳」優先過「書本」：書本步如果剛好係引擎首選，會顯示最佳。「局面」係行完之後你領先（＋）或落後（－）幾多隻兵。</p>
+  </details>
+  <p class="sub" style="margin:0">引擎：Stockfish（GPL 授權）。棋子圖案：cburnett（CC BY-SA）。開局名：lichess chess-openings（CC0）。</p>
 </main>
+<script src="openings.js"></script>
 <script>/*
  * Copyright (c) 2020, Jeff Hlywa (jhlywa@gmail.com)
  * All rights reserved.
@@ -1865,27 +1883,18 @@ const LEVELS = [
   { name: "好強（2200+）", skill: 20, ms: 1200 },
 ];
 const LABEL = {
-  book: ["開局套路", "b-book", "", ""], best: ["最佳", "b-best", "i-best", "!"], good: ["好棋", "b-good", "i-good", ""],
+  book: ["書本", "b-book", "", "📖"], best: ["最佳", "b-best", "i-best", "!"], good: ["好棋", "b-good", "i-good", ""],
   inacc: ["不精確", "b-inacc", "i-inacc", "?!"], mist: ["失誤", "b-mist", "i-mist", "?"], blun: ["大錯", "b-blun", "i-blun", "??"],
 };
 const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 // Pieces: cburnett set by Colin M.L. Burnett (CC BY-SA 3.0 / GPL), as used by lichess.
 const PIECE = {"wp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "wb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==", "wn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==", "wr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "wq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=", "wk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==", "bp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "bb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+", "bn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==", "br": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "bq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+", "bk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4="};
 const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-// Normal developing moves: in the first 10 plies these count as opening theory unless they lose more than 1.5 pawns.
-const DEV = new Set(["d4", "e4", "c4", "Nf3", "Bf4", "e3", "c3", "Nbd2", "Bd3", "O-O", "d5", "c6", "Nf6", "e6", "Bf5", "Nbd7", "Bd6", "Be7", "c5", "e5", "Nc6", "g6", "Bg7", "d6", "Nc3", "Be2", "h3", "h6"]);
-const OPENINGS = [
-  ["d4 d5 c4 c6", "斯拉夫防禦"], ["d4 d5 c4 e6", "后翼棄兵拒絕"], ["d4 d5 c4 dxc4", "后翼棄兵接受"], ["d4 d5 c4", "后翼棄兵"],
-  ["d4 Nf6 c4 g6", "王翼印度"], ["d4 d5 Bf4", "倫敦體系"], ["d4 Nf6 Bf4", "倫敦體系"], ["d4 d5 Nf3 Nf6 Bf4", "倫敦體系"], ["d4 Nf6 Nf3 d5 Bf4", "倫敦體系"],
-  ["e4 c6 d4 d5 e5", "卡羅-康 推進變例"], ["e4 c6 d4 d5 exd5", "卡羅-康 兌換變例"], ["e4 c6", "卡羅-康防禦"],
-  ["e4 e5 Nf3 Nc6 Bc4", "意大利開局"], ["e4 e5 Nf3 Nc6 Bb5", "西班牙開局"], ["e4 e5 Nf3 Nc6 d4", "蘇格蘭開局"], ["e4 e5", "開放式開局"],
-  ["e4 c5", "西西里防禦"], ["e4 e6", "法蘭西防禦"], ["e4 d5", "斯堪的納維亞防禦"], ["e4 g6", "現代防禦"], ["e4 d6", "皮爾茨防禦"],
-  ["d4 f5", "荷蘭防禦"], ["d4 Nf6", "印度防禦"], ["d4 d5", "封閉式開局"], ["c4", "英國式開局"], ["Nf3", "列蒂開局"],
-];
 const KEY = "offline-chess-v1";
 let game = new Chess();
 let st = { user: "w", level: 3, records: [] };
-let selected = null, hintSq = [], busy = false;
+let selected = null, hintSq = [], prevSq = [], busy = false, busySince = 0, gen = 0;
+function setBusy(v) { busy = v; if (v) busySince = Date.now(); }
 const review = null, view = () => game;
 const over = () => game.game_over();
 // ---------- engine ----------
@@ -1898,6 +1907,7 @@ function startEngine() {
   worker.onerror = () => { clearTimeout(t); engineFail(); };
   worker.postMessage("uci");
 }
+function restartEngine() { try { if (worker) worker.terminate(); } catch (e) {} worker = null; engineOk = false; anaCache.clear(); $("engineState").textContent = "重新啟動引擎…"; startEngine(); }
 function engineFail() { if (engineOk) return; worker = null; $("engineState").textContent = "用緊簡易對手（引擎載入唔到）"; maybeEngineMove(); }
 // Analysis results are cached per position, so the same position always gets the same verdict and the same suggestion.
 const anaCache = new Map();
@@ -1907,19 +1917,25 @@ function uci(fen, opts) {
   if (isAna && anaCache.has(key)) return anaCache.get(key);
   const job = () => new Promise(res => {
     if (!worker) return res(fallback(fen, opts));
-    let score = 0, mate = null, done = false, pv = [];
+    let score = 0, mate = null, done = false, pv = [], ready = false, finished = false;
+    const finish = r => { if (finished) return; finished = true; clearTimeout(timer); clearTimeout(hard); res(r); };
     const timer = setTimeout(() => { if (!done) { done = true; worker.postMessage("stop"); } }, 15000);
+    // If the engine never answers, play on with the simple fallback and restart the engine.
+    const hard = setTimeout(() => { finish(fallback(fen, opts)); restartEngine(); }, 22000);
     worker.onmessage = e => {
       const l = typeof e.data === "string" ? e.data : "";
+      if (!ready) { // ignore anything left over from an earlier search until the engine says it is ready
+        if (l.startsWith("readyok")) { ready = true; worker.postMessage("setoption name Skill Level value " + opts.skill); worker.postMessage("position fen " + fen); worker.postMessage(opts.depth ? "go depth " + opts.depth : "go movetime " + opts.ms); }
+        return;
+      }
       const m = l.match(/score (cp|mate) (-?\d+)/);
       if (m && !/(upper|lower)bound/.test(l) && / pv /.test(l)) pv = l.split(" pv ")[1].trim().split(/\s+/);
       if (m && !/(upper|lower)bound/.test(l)) { if (m[1] === "cp") { score = +m[2]; mate = null; } else { mate = +m[2]; score = mate > 0 ? 10000 - mate * 10 : -10000 - mate * 10; } }
-      if (l.startsWith("bestmove")) { done = true; clearTimeout(timer); res({ best: l.split(" ")[1], score, mate, pv }); }
+      if (l.startsWith("bestmove")) { done = true; finish({ best: l.split(" ")[1], score, mate, pv }); }
     };
+    worker.postMessage("stop");
     if (isAna) worker.postMessage("ucinewgame"); // fresh hash: same position, same answer
-    worker.postMessage("setoption name Skill Level value " + opts.skill);
-    worker.postMessage("position fen " + fen);
-    worker.postMessage(opts.depth ? "go depth " + opts.depth : "go movetime " + opts.ms);
+    worker.postMessage("isready");
   });
   const p = queue.then(job); queue = p.catch(() => {});
   if (isAna) anaCache.set(key, p);
@@ -1988,10 +2004,39 @@ boardEl.addEventListener("pointerup", e => {
   else { selected = to === d.from ? d.from : null; render(); }
 });
 boardEl.addEventListener("pointercancel", () => { if (drag) { endDrag(); selected = null; render(); } });
-const MKSYM = { best: "★", good: "✓", book: "書", inacc: "?!", mist: "?", blun: "??" };
+const MKSYM = { best: "★", good: "✓", book: "📖", inacc: "?!", mist: "?", blun: "??" };
 function markOf(hist) {
   const n = hist.length; const r = st.records.filter(x => x.ply < n && x.ply >= n - 2 && LABEL[x.label]).pop();
   return r && hist[r.ply] ? { sq: hist[r.ply].to, label: r.label } : null;
+}
+// ---------- opening names ----------
+const ZH = [["London System", "倫敦體系"], ["Jobava London", "約巴瓦倫敦"], ["Colle", "科勒體系"], ["Stonewall", "石牆體系"], ["Torre Attack", "托雷進攻"], ["Trompowsky", "特羅姆波夫斯基"],
+  ["Caro-Kann", "卡羅-康防禦"], ["Semi-Slav", "半斯拉夫防禦"], ["Slav Defense", "斯拉夫防禦"], ["Queen's Gambit Declined", "后翼棄兵拒絕"], ["Queen's Gambit Accepted", "后翼棄兵接受"], ["Queen's Gambit", "后翼棄兵"],
+  ["Sicilian", "西西里防禦"], ["French", "法蘭西防禦"], ["Ruy Lopez", "西班牙開局"], ["Italian", "意大利開局"], ["Scotch", "蘇格蘭開局"], ["Four Knights", "四馬開局"], ["Three Knights", "三馬開局"],
+  ["Petrov", "俄羅斯防禦"], ["Philidor", "菲利多爾防禦"], ["Vienna", "維也納開局"], ["Bishop's Opening", "象開局"], ["King's Gambit", "王翼棄兵"], ["Danish", "丹麥棄兵"], ["Ponziani", "蓬齊亞尼開局"],
+  ["Scandinavian", "斯堪的納維亞防禦"], ["Alekhine", "阿廖欣防禦"], ["Pirc", "皮爾茨防禦"], ["Modern Defense", "現代防禦"], ["Owen", "歐文防禦"], ["Nimzowitsch Defense", "尼姆佐維奇防禦"],
+  ["King's Indian Attack", "王翼印度進攻"], ["King's Indian", "王翼印度防禦"], ["Nimzo-Indian", "尼姆佐-印度防禦"], ["Queen's Indian", "后翼印度防禦"], ["Bogo-Indian", "博哥-印度防禦"], ["Old Indian", "古印度防禦"],
+  ["Neo-Grünfeld", "新格林菲爾德"], ["Grünfeld", "格林菲爾德防禦"], ["Benko", "本科棄兵"], ["Benoni", "別諾尼防禦"], ["Dutch", "荷蘭防禦"], ["Catalan", "卡塔蘭開局"], ["Tarrasch", "塔拉什防禦"],
+  ["Blackmar-Diemer", "布萊克馬-迪默棄兵"], ["Englund", "英格倫棄兵"], ["Richter-Veresov", "里希特-韋列索夫進攻"],
+  ["English", "英國式開局"], ["Réti", "列蒂開局"], ["Zukertort", "祖克托特開局"], ["Bird", "伯德開局"], ["Nimzo-Larsen", "尼姆佐-拉爾森進攻"], ["Polish", "波蘭開局"], ["Grob", "格羅布開局"],
+  ["Hungarian", "匈牙利開局"], ["Van Geet", "范吉特開局"], ["Indian Defense", "印度防禦"], ["Queen's Pawn", "后兵開局"], ["King's Pawn", "王兵開局"], ["Center Game", "中心開局"]];
+const zhName = en => { for (const [k, v] of ZH) if (en.includes(k)) return v; return ""; };
+const posKey = G => G.fen().split(" ").slice(0, 3).join(" ");
+const inECO = G => typeof ECO !== "undefined" && !!ECO[posKey(G)];
+// The latest named position reached in this game, and whether the current position is still in the opening book.
+function openingOf() {
+  if (typeof ECO === "undefined") return null;
+  const h = game.history(), g = new Chess(); let found = null, at = -1;
+  h.forEach((m, i) => { g.move(m); const e = ECO[posKey(g)]; if (e) { found = e; at = i; } });
+  if (!found) return null;
+  const [eco, en] = found.split("|");
+  return { eco, en, zh: zhName(en), inBook: at === h.length - 1 };
+}
+function renderOpening() {
+  const o = openingOf(), el = $("opening");
+  if (!game.history().length) { el.textContent = "開局：未開始"; return; }
+  if (!o) { el.textContent = "開局：其他開局（唔喺開局庫）"; return; }
+  el.innerHTML = `開局：<b>${o.zh ? o.zh + " · " : ""}${o.en}</b>（${o.eco}）${o.inBook ? "" : "　已離開書本"}`;
 }
 function findKing(G, c) { for (const sq in sqEls) { const p = G.get(sq); if (p && p.type === "k" && p.color === c) return sq; } }
 function render() {
@@ -2005,6 +2050,7 @@ function render() {
     el.classList.toggle("last", !!last && (last.from === sq || last.to === sq));
     el.classList.toggle("sel", selected === sq);
     el.classList.toggle("hint", hintSq.includes(sq));
+    el.classList.toggle("pb", prevSq.includes(sq));
     el.classList.toggle("check", checkSq === sq);
     const tgt = legal.find(m => m.to === sq);
     el.classList.toggle("dot", !!tgt && !p); el.classList.toggle("ring", !!tgt && !!p);
@@ -2015,7 +2061,7 @@ function render() {
     if (mark && mark.sq === sq) html += `<span class="mk ${LABEL[mark.label][1]}">${MKSYM[mark.label]}</span>`;
     el.innerHTML = html;
   }
-  renderCaps(); renderMoves(); renderStatus(); renderButtons();
+  renderCaps(); renderMoves(); renderStatus(); renderButtons(); renderOpening();
 }
 function renderCaps() {
   const start = { p: 8, n: 2, b: 2, r: 2, q: 1 }, cnt = { w: {}, b: {} };
@@ -2044,6 +2090,7 @@ function renderStatus() {
 function renderButtons() {
   $("undoBtn").disabled = busy || !game.history().length;
   $("hintBtn").disabled = busy || over() || game.turn() !== st.user;
+  $("prevBtn").disabled = busy || !st.records.length;
 }
 function onSquare(sq) {
   if (busy || over() || game.turn() !== st.user) return;
@@ -2055,10 +2102,11 @@ function onSquare(sq) {
   selected = p && p.color === st.user ? (selected === sq ? null : sq) : null;
   render();
 }
+// Order: engine's first choice > opening-book move (losing at most 1 pawn) > by how much was lost.
 function classify(rec, ply, fb) {
   if (fb) return "good";
   if (rec.best === rec.san) return "best";
-  if (ply < 2 || (ply < 10 && rec.loss <= 90) || (rec.inBook && rec.loss <= 150)) return "book";
+  if (rec.inBook && rec.loss <= 150) return "book";
   if (rec.loss <= 60) return "good";
   if (rec.loss <= 150) return "inacc";
   if (rec.loss <= 300) return "mist";
@@ -2068,49 +2116,67 @@ const pawns = cp => (cp >= 9000 ? "你有將死" : cp <= -9000 ? "對方有將�
 function strip(html) { $("vStrip").innerHTML = html || `<span class="vwait">行一步，呢度即刻話你知好唔好</span>`; }
 function showVerdict(r) {
   const L = LABEL[r.label], loss = Math.max(0, r.loss || 0);
-  strip(`<span class="badge ${L[1]}">${L[0]}</span><span class="vmove">${r.san}</span><span>呢步 <span class="vnum">${loss < 5 ? "±0" : "−" + (loss / 100).toFixed(1)}</span></span><span>局面 <span class="vnum">${pawns(r.evalAfter)}</span></span>` + (loss >= 70 && r.best && r.label !== "best" ? `<span class="vbest">最好係 ${r.best}</span>` : ""));
+  strip(`<span class="badge ${L[1]}">${L[0]}</span><span class="vmove">${r.san}</span><span>呢步 <span class="vnum">${loss < 5 ? "±0" : "−" + (loss / 100).toFixed(1)}</span></span><span>局面 <span class="vnum">${pawns(r.evalAfter)}</span></span>` + (r.best && r.label !== "best" ? `<span class="vbest">引擎首選係 ${r.best}${r.label === "book" ? "，不過你行嘅都係開局書本步" : ""}</span>` : ""));
 }
 async function userMove(mv) {
-  const fenBefore = game.fen(), ply = game.history().length;
+  const fenBefore = game.fen(), ply = game.history().length, g0 = gen;
   const m = game.move(mv); if (!m) return;
-  selected = null; hintSq = []; busy = true; render(); save();
+  selected = null; hintSq = []; prevSq = []; setBusy(true); render(); save();
   strip(`<span class="vmove">${m.san}</span><span class="vwait">評緊分…</span>`);
   const a = await uci(fenBefore, { skill: 20, depth: 11 });
-  const rec = { ply, san: m.san, best: a.best && a.best !== "(none)" ? sanOf(fenBefore, a.best) : null };
+  if (g0 !== gen) return; // a new game or undo happened meanwhile
+  const rec = { ply, san: m.san, best: a.best && a.best !== "(none)" ? sanOf(fenBefore, a.best) : null, bestUci: a.best && a.best !== "(none)" ? a.best : null, bestScore: a.score };
   if (game.game_over()) { rec.label = game.in_checkmate() ? "best" : "good"; rec.loss = 0; rec.evalAfter = game.in_checkmate() ? 10000 : 0; }
   else {
     const b = await uci(game.fen(), { skill: 20, depth: 11 });
+    if (g0 !== gen) return;
     rec.evalAfter = -b.score; rec.loss = rec.best === rec.san ? 0 : Math.max(0, a.score - rec.evalAfter);
-    const hs = game.history().slice(0, ply + 1).join(" "); rec.inBook = DEV.has(m.san) || OPENINGS.some(([k]) => k.split(" ").length > ply && k.split(" ").slice(0, ply + 1).join(" ") === hs);
+    rec.inBook = inECO(game);
     rec.label = classify(rec, ply, a.fallback);
   }
   st.records = st.records.filter(r => r.ply < ply); st.records.push(rec);
   showVerdict(rec);
-  busy = false; save(); render();
+  setBusy(false); save(); render();
   maybeEngineMove();
 }
 async function maybeEngineMove() {
   if (busy || over() || game.turn() === st.user) return;
   if (!engineOk && worker) return;
-  busy = true; render();
+  const g0 = gen, fen = game.fen(); setBusy(true); render();
   const lv = LEVELS[st.level];
-  const r = await uci(game.fen(), lv.depth ? { skill: lv.skill, depth: lv.depth } : { skill: lv.skill, ms: lv.ms });
-  if (r.best && r.best !== "(none)") game.move(uciMove(r.best));
-  busy = false; save(); render();
+  const r = await uci(fen, lv.depth ? { skill: lv.skill, depth: lv.depth } : { skill: lv.skill, ms: lv.ms });
+  if (g0 !== gen || game.fen() !== fen) return; // stale answer for an old position
+  let mv = r.best && r.best !== "(none)" ? game.move(uciMove(r.best)) : null;
+  if (!mv && !game.game_over()) { const f = fallback(game.fen(), { depth: 1 }); if (f.best !== "(none)") game.move(uciMove(f.best)); }
+  setBusy(false); save(); render();
 }
 async function hint() {
   if (busy || over() || game.turn() !== st.user) return;
-  busy = true; render();
+  const g0 = gen; setBusy(true); render();
   const r = await uci(game.fen(), { skill: 20, depth: 11 });
-  busy = false;
-  if (r.best && r.best !== "(none)") { hintSq = [r.best.slice(0, 2), r.best.slice(2, 4)]; strip(`<span class="badge b-book">推薦</span><span class="vmove">${sanOf(game.fen(), r.best)}</span><span class="vwait">（藍框）</span>`); }
+  if (g0 !== gen) return;
+  setBusy(false); prevSq = [];
+  if (r.best && r.best !== "(none)") { hintSq = [r.best.slice(0, 2), r.best.slice(2, 4)]; strip(`<span class="badge b-best">下一步最好</span><span class="vmove">${sanOf(game.fen(), r.best)}</span><span class="vwait">（藍框）</span>`); }
+  render();
+}
+// Show what the best move was for your last move, with orange frames on its from/to squares.
+function prevBest() {
+  if (busy) return;
+  const r = st.records[st.records.length - 1]; if (!r) return;
+  hintSq = [];
+  const L = LABEL[r.label] || LABEL.good;
+  if (!r.best || r.label === "best") { prevSq = []; strip(`<span class="badge b-best">上一步</span><span class="vmove">${r.san}</span><span>已經係最好嗰步 👍</span>`); }
+  else {
+    prevSq = r.bestUci ? [r.bestUci.slice(0, 2), r.bestUci.slice(2, 4)] : [];
+    strip(`<span class="badge b-inacc">上一步最好</span><span class="vmove">${r.best}</span><span class="vwait">（橙框）</span><span class="vbest">你行咗 ${r.san}（<span class="badge ${L[1]}">${L[0]}</span>，蝕 ${(Math.max(0, r.loss || 0) / 100).toFixed(1)} 隻兵）</span>`);
+  }
   render();
 }
 function undo() {
   if (busy || !game.history().length) return;
-  game.undo(); while (game.turn() !== st.user && game.history().length) game.undo();
+  gen++; game.undo(); while (game.turn() !== st.user && game.history().length) game.undo();
   const n = game.history().length; st.records = st.records.filter(r => r.ply < n);
-  selected = null; hintSq = []; strip(); save(); render();
+  selected = null; hintSq = []; prevSq = []; strip(); save(); render();
   maybeEngineMove();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ user: st.user, level: st.level, records: st.records, pgn: game.pgn() })); } catch (e) {} }
@@ -2122,16 +2188,21 @@ function newGame() {
   const unfinished = !over() && game.history().length > 0;
   if (unfinished && !armed) { $("newBtn").textContent = "再撳確認"; $("newBtn").classList.add("warn"); armed = setTimeout(() => { armed = 0; $("newBtn").textContent = "新局"; $("newBtn").classList.remove("warn"); }, 4000); return; }
   if (armed) { clearTimeout(armed); armed = 0; $("newBtn").textContent = "新局"; $("newBtn").classList.remove("warn"); }
-  game = new Chess(); st = { user: pendingColor, level: +$("level").value, records: [] };
-  selected = null; hintSq = []; busy = false; strip(); buildBoard(); save(); render(); maybeEngineMove();
+  gen++; game = new Chess(); st = { user: pendingColor, level: +$("level").value, records: [] };
+  selected = null; hintSq = []; prevSq = []; setBusy(false); strip(); buildBoard(); save(); render(); maybeEngineMove();
 }
 LEVELS.forEach((l, i) => { const o = document.createElement("option"); o.value = i; o.textContent = l.name; $("level").appendChild(o); });
-$("hintBtn").onclick = hint; $("undoBtn").onclick = undo; $("newBtn").onclick = newGame;
+$("hintBtn").onclick = hint; $("prevBtn").onclick = prevBest; $("undoBtn").onclick = undo; $("newBtn").onclick = newGame;
 $("colW").onclick = () => setColor("w"); $("colB").onclick = () => setColor("b");
 load(); $("level").value = st.level; setColor(st.user);
 buildBoard(); strip(); render();
 const lastRec = st.records[st.records.length - 1]; if (lastRec && lastRec.label) showVerdict(lastRec);
 startEngine();
+// Safety net: never leave the game waiting. Unstick a search that hangs, and wake the computer if it is its turn.
+setInterval(() => {
+  if (busy && Date.now() - busySince > 40000) { gen++; setBusy(false); restartEngine(); render(); return; }
+  if (!busy && !over() && game.turn() !== st.user && (engineOk || !worker)) maybeEngineMove();
+}, 3000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
