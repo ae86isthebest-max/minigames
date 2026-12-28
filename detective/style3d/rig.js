@@ -56,7 +56,8 @@ const RIG = (() => {
       this.apply(this.q); }
     set(act){ if (this.act === act) return; this.act = act; this.t = 0; }
     place(x, z, head){ this.x = x; this.z = z; this.path = []; if (head !== undefined) this.head = this.goal = head; this.g.position.set(x, 0, z); if (this.st.flat){ this.flip(0); this.yaw = this.fx * (this.st.face ?? 82); this.flip(0); } else this.g.rotation.y = this.head * D; }
-    flip(dt){ const a = this.goal * D, s = Math.sin(a), z = this.look.size || 1, f = this.st.face ?? 82; if (Math.abs(s) > .25 || !this.fx) this.fx = s >= -.01 ? 1 : -1; this.back = !!this.look.back || Math.cos(a) < -.8 && !this.seatFlat; const y = this.yaw ?? this.fx * f; this.yaw = y + (this.fx * f - y) * Math.min(1, dt * 13); this.s.scale.set(this.yaw >= 0 ? z : -z, z, z); this.s.rotation.set(-(this.st.tilt || 0) * D, this.yaw * D, 0);
+    // 紙片人永遠把正面對著鏡頭（cam＝鏡頭轉了幾度），只分左右；轉身＝翻紙
+    flip(dt){ const cam = this.cam || 0, a = (this.goal - cam) * D, s = Math.sin(a), z = this.look.size || 1, f = this.st.face ?? 82; if (Math.abs(s) > .25 || !this.fx) this.fx = s >= -.01 ? 1 : -1; this.back = !!this.look.back || Math.cos(a) < -.8 && !this.seatFlat; const y = this.yaw ?? this.fx * f; this.yaw = y + (this.fx * f - y) * Math.min(1, dt * 13); this.s.scale.set(this.yaw >= 0 ? z : -z, z, z); this.s.rotation.set(-(this.st.tilt || 0) * D, (this.yaw + cam) * D, 0);
       (this.frontG || []).forEach(g => { g.visible = !this.back; }); (this.backG || []).forEach(g => { g.visible = this.back; }); }
     target(dt){ const st = this.st;
       const both = this.load || this.hold2 ? { iF: 1, iB: 1 } : {};

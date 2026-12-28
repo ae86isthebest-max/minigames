@@ -691,7 +691,7 @@ const PX = (() => {
           let cx = pm>=1 ? tx : q0[0]+(q1[0]-q0[0])*u, cy = pm>=1 ? ty : q0[1]+(q1[1]-q0[1])*u; const dirX = q1[0]-q0[0], dirY = q1[1]-q0[1];
           let pose = single ? raw : raw[Math.min(raw.length-1, Math.floor(p*raw.length))];
           const facing = (moving && Math.abs(dirX) > 0.5 && !(v[3] && /(^|\+)drag|^(lie|fall|prone|stumble)/.test(String(pose)))) ? (dirX<0?-1:1) : v[3] || (tx<fx?-1:tx>fx?1:(prev.facing||1));
-          const o = { x: cx, y: cy, pose, facing, view: "front" };
+          const o = { x: cx, y: cy, pose, facing, view: "front", path: pts, k: pm>=1 ? 1 : pm };   // path、k：整段路線和走了多少（3D 版用）
           const PPo = parsePose(pose);
           if (moving && (arrive || !/^(lie|fall|prone|stumble|sit|kneel)$/.test(PPo.legs)) && L0.kind !== "dog"){
             // 路上：手上有東西就拿著走，動作等走到再做

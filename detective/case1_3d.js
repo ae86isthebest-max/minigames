@@ -9,7 +9,8 @@
   const EP1 = typeof CASES !== "undefined" && CASES.find(c => c.id === "villa");
   if (!EP1 || !EP1.world || !EP1.world._.top || typeof E3 === "undefined") return;
   const TOP = EP1.world._.top, FX = TOP.FX, { sh } = K, V = ART2D.view, D = Math.PI / 180, NIGHT = () => true;
-  const room = (id, build) => E3.room("villa:_:" + id, { build(st, o, R){ const k = new FORM.Kit(st, R, o); return k.done(build(k, R)); } });
+  // 監視器片段（o.clip）裡的房間是當晚的樣子：封鎖線、泥鞋印這些後來才有的東西不要出現，所以另外建一份
+  const room = (id, build) => E3.room("villa:_:" + id, { key: o => o.clip ? "clip" : "", build(st, o, R){ const k = new FORM.Kit(st, R, o); return k.done(build(k, R)); } });
   // 開關、拉窗簾：慢慢變過去，不會一下子跳
   const ease = goal => { let v = null, last = 0; return t => { const g = goal(t); if (v === null) v = g; v += (g - v) * Math.min(1, Math.max(0, t - last) * 8); last = t; return v; }; };
   // 主角站在 (x, y) 附近做某個動作（開冰箱、拉抽屜……）：0～1
@@ -60,7 +61,8 @@
     k.floor({ kind: "paving", c: "#c3b79c", x0: -60, x1: 196, z0: 28, z1: 70, slab: 0 }); k.floor({ kind: "paving", c: "#c3b79c", x0: 148, x1: 188, z0: 0, z1: 28, slab: 0, size: 13 });
     // 左邊的圍牆、門柱（上面有監視器）、鐵門
     k.put("wall", 7, 0, { w: 26, ry: 90, h: 30, c: OUT.base, cap: OUT.trim }).put("wall", 7, 120, { w: 74, ry: 90, h: 30, c: OUT.base, cap: OUT.trim }); [21, 76].forEach(z => k.put("pillar", 8, z, { w: 15, d: 15, h: 37, c: OUT.base, lamp: z > 40, light: { k: .7 } }));
-    k.use("metal"); k.rod([8, 37, 21], [8, 45, 21], .8, "greyD"); k.put("cam", 9, 21, { y: 46, ry: 70, turn: 0 }); k.mark("v_cam", 14, 44, 24); [31, 67].forEach(z => k.put("fence", 24, z, { w: 20, h: 26 }));
+    k.use("metal"); k.rod([8, 37, 21], [8, 45, 21], .8, "greyD"); k.put("cam", 9, 21, { y: 46, ry: 70, turn: 0 }); k.mark("v_cam", 14, 44, 24);
+    const leaf = [31, 67].map(z => k.part(14, 0, z, () => k.at(10, 0, 0, 0, () => FURN.fence(k, { w: 20, h: 26 })))); k.tick((t, o) => leaf.forEach((g, i) => { g.rotation.y = (o.clip ? 1 - (o.gate ?? 1) : 0) * (i ? 87 : -90) * D; }));      // 鐵門平常開著，片段裡會關上
     k.put("mailbox", 37, 17, { c: "red" }).put("lantern", 119, 24, { h: 30 }).put("fountain", 272, 50, { r: 20, sz: .5 });
     [[33, 32], [74, 32], [250, 30], [300, 52]].forEach(([x, w], i) => k.put("flowerbed", x, 90, { w, d: 13, brick: 1, seed: i + 2, f: [["#ff7a98", "#fffaf0", "#ffd24a"], ["#c98af0", "#fffaf0", "#ff7a98"], ["#ffd24a", "#ff9a5a", "#fffaf0"]][i % 3] })); k.put("tree", 328, 26, { h: 58, r: 15, kind: "pine" }).put("bench", 207, 90, { w: 36, back: 1 });
     return { night: NIGHT, nightL: NIGHTL, up: 24, edge: k.d + 30 };
@@ -134,7 +136,7 @@
     k.room({ wall: { c: "#cfe0d2", dado: { h: 24, c: "#f2f5ec", kind: "board", rail: "#7fae92" }, base: "#7fae92", crown: "#ffffff" }, floor: { kind: "quarry", c: "#c8704a", c2: "#b8603c" }, doors: { kitchen: { c: "#8b97a6", kind: "metal" }, garden: { x: 105, w: 28, c: "#6d7c8f", kind: "metal", pane: 0, beyond: "#3a5a8a" } } });
     k.put("keypad", 126.5, 0, { y: 24 }); k.mark("o_lock", 126.5, 30, 2.6); k.put("mat", 105, 8, { c: "#8a6a4a", w: 30, d: 10 }).put("tube", 105, 4, { y: 62, w: 40 });
     // 鞋架：最左邊那雙黑皮鞋底下都是泥
-    k.put("shoerack", 41, 8, { w: 46 }); [["dark", "soil"], ["#8a4a4a", "cream"], ["#f4f0e4", "red"]].forEach(([c, sole], i) => k.put("shoes", 27 + i * 14, 8, { y: 15, c, sole })); k.mark("v_shoes", 28, 18, 11);
+    k.put("shoerack", 41, 8, { w: 46 }); [["dark", k.o.clip ? "cream" : "soil"], ["#8a4a4a", "cream"], ["#f4f0e4", "red"]].forEach(([c, sole], i) => k.put("shoes", 27 + i * 14, 8, { y: 15, c, sole })); k.mark("v_shoes", 28, 18, 11);
     k.put("frame", 41, 0, { y: 36, w: 28, h: 20, draw: ART2D.flowers }).put("coats", 162, 0, { y: 46, w: 46, list: ["#4f7aa8", "#c08a4a", "#454a5e"] }).put("umbrellas", 194, 10);
     // 洗衣機、洗衣籃、拖把
     k.put("washer", 192, 70, { ry: -90 }).put("basket", 164, 86, { w: 20, d: 14 }).put("clothes", 164, 86, { y: 7.4, c: "#5a8ac0", w: 13 }).put("clothes", 167, 85, { y: 9, c: "white", w: 8, ry: 60 }).put("mop", 22, 84).put("cabinet", 190, 40, { ry: -90, w: 26, d: 14, h: 17, c: "#f2f5ec" }).put("carton", 189, 36, { y: 17, w: 10, d: 9, h: 7 }).put("bottle", 190, 46, { y: 17, c: "#4a9ad0", h: 8, r: 2.4 });
@@ -162,8 +164,8 @@
     k.put("bbq", 246, 46, { c: "red" }).put("table", 87, 102, { w: 34, d: 26, round: 1, c: "white" }).put("parasol", 87, 102, { y: 16, closed: 1, h: 36, c: "#3a74b8" }).put("chair", 64, 104, { ry: 80, c: "white", seat: "teal" }).put("chair", 110, 104, { ry: -80, c: "white", seat: "teal" });
     k.put("tree", 372, 20, { h: 74, r: 19 }).put("tree", -22, 60, { h: 70, r: 20 }); [10, 40, 136, 168, 252, 290, 326, 362].forEach((x, i) => k.put("bush", x, 126, { w: 27, d: 11, h: 10, c: i % 2 ? "leaf" : "leaf2" })); k.row("lantern", [18, 232], 16, { h: 28, light: { k: .7 } });
     // 右邊的圍欄、側門，門外泥地上一排往山下走的鞋印
-    [[21, 42], [108, 44]].forEach(([z, w]) => k.put("fence", 399, z, { ry: 90, w, h: 30 })); [43, 86].forEach(z => k.put("pillar", 399, z, { w: 7, d: 7, h: 33, c: OUT.base })); const leaf = k.part(399, 0, 46, () => k.at(0, 0, 18.5, 90, () => FURN.fence(k, { w: 36, h: 28 }))); k.tick(t => { leaf.rotation.y = gate(t) * 82 * D; }); k.mark("v_gate", 398, 20, 64);
-    k.put("prints", 0, 0, { c: "soil-3", pts: [[408, 50, 95], [415, 57, 95], [423, 52, 96], [431, 59, 94], [440, 54, 95], [449, 61, 95]] }); k.mark("o_prints", 412, 1, 53); [[430, 24], [462, 100], [420, 118]].forEach(([x, z], i) => k.put("bush", x, z, { w: 30, d: 14, h: 14, c: "leafD", seed: i }));
+    [[21, 42], [108, 44]].forEach(([z, w]) => k.put("fence", 399, z, { ry: 90, w, h: 30 })); [43, 86].forEach(z => k.put("pillar", 399, z, { w: 7, d: 7, h: 33, c: OUT.base })); const leaf = k.part(399, 0, 46, () => k.at(0, 0, 18.5, 90, () => FURN.fence(k, { w: 36, h: 28 }))); k.tick((t, o) => { leaf.rotation.y = Math.max(gate(t), o.gate || 0) * 82 * D; }); k.mark("v_gate", 398, 20, 64);
+    if (!k.o.clip) k.put("prints", 0, 0, { c: "soil-3", pts: [[408, 50, 95], [415, 57, 95], [423, 52, 96], [431, 59, 94], [440, 54, 95], [449, 61, 95]] }); k.mark("o_prints", 412, 1, 53); [[430, 24], [462, 100], [420, 118]].forEach(([x, z], i) => k.put("bush", x, z, { w: 30, d: 14, h: 14, c: "leafD", seed: i }));
     return { night: NIGHT, nightL: NIGHTL, up: 26, edge: k.d + 30, view: 262 };
   });
 
@@ -172,7 +174,8 @@
   const HOLE = [8, 64, 62, 88];
   room("landing", k => {
     const tape = (k, L, h) => { [[4, h - 8, L / 2 - 1, 14], [4, 14, L / 2 - 1, h - 8]].forEach(([, a, x, b]) => k.put("tape", 0, 0, { a: [-x, a, k.toy ? 2.4 : 1.4], b: [x, b, k.toy ? 2.4 : 1.4] })); };
-    k.room({ wall: { c: "#e9c9a0", pat: "damask", pc: "#f3dcb8", dado: { h: 22, c: "#a8623c" }, base: "#7c452a", crown: "#fff6e2" }, floor: { kind: "plank", c: "#b8763f", holes: [HOLE] }, floorHoles: [HOLE], door: { c: "#a8623c" }, doors: { mroom: { x: 63, w: 28 }, horoom: { x: 153, w: 28 }, study: { c: "#7c452a", leaf: tape } } });
+    k.room({ wall: { c: "#e9c9a0", pat: "damask", pc: "#f3dcb8", dado: { h: 22, c: "#a8623c" }, base: "#7c452a", crown: "#fff6e2" }, floor: { kind: "plank", c: "#b8763f", holes: [HOLE] }, floorHoles: [HOLE], door: { c: "#a8623c" }, doors: { mroom: { x: 63, w: 28 }, horoom: { x: 153, w: 28 }, study: { c: "#7c452a", leaf: k.o.clip ? null : tape } } });
+    k.zone("R", () => k.put("keypad", 52, 0, { y: 25 }));      // 書房門旁邊的密碼鎖
     k.put("rug", 190, 38, { w: 226, d: 28, c: "#a8443e", b: "#f0c874", kind: "border0", fringe: 0 });
     // 樓梯：五級，一路往下
     { const [x0, z0, x1, z1] = HOLE, n = 6, dx = (x1 - x0) / n, m = (z0 + z1) / 2, wc = k.c("#d8b184"); k.use("floorB"); k.box((x0 + x1) / 2, -44, z0 - .7, x1 - x0, 43, 1.4, sh(wc, -.12), { r: .1, seg: 1 }); k.box(x0 - .7, -44, m, 1.4, 43, z1 - z0, sh(wc, -.3), { r: .1, seg: 1 }); k.box((x0 + x1) / 2, -44, z1 + .7, x1 - x0, 42, 1.4, sh(wc, -.4), { r: .1, seg: 1 }); for (let i = 0; i < n; i++){ const x = x1 - dx * (i + .5), y = -4.6 * (i + 1); k.use("wood"); k.box(x, y - 1.6, m, dx + .8, 1.7, z1 - z0, sh(k.c("#c68a52"), -i * .07), { r: .4 }); k.use("plain"); k.box(x + .4, -44, m, dx, 42.4 + y, z1 - z0 - .4, sh(k.c("#f3dcb8"), -.12 - i * .08), { r: .1, seg: 1 }); k.box(x, y, m, dx + .6, .4, 13, sh(k.c("#a8443e"), -i * .07), { r: .1, seg: 1, mat: "rug" }); } }
@@ -262,4 +265,24 @@
     k.put("table", 166, 42, { w: 32, d: 24, round: 1, c: "teal" }).put("chair", 143, 44, { ry: 84, c: "teal", seat: "ivory" }).put("chair", 189, 44, { ry: -84, c: "teal", seat: "ivory" }).put("cup", 164, 42, { y: 17, c: "red" }).put("ashtray", 172, 40, { y: 17 }).put("acOut", 196, 7).put("acOut", 224, 7).put("wallLamp", 84, .4, { y: 38, light: { k: .5, s: 46, a: .26 } });
     return { night: NIGHT, nightL: NIGHTL, edge: k.d - 14, up: 18 };
   });
+
+  /* ================= 監視器片段：每支鏡頭拍哪一間房、站在哪裡（寫法見 style3d/clip3.js） ================= */
+  const beat = q => q.A.beats.indexOf(q.beat), near01 = (d, a, b) => K.clamp((b - d) / (b - a), 0, 1);
+  const CLIPS = {
+    // 大門：車子沿著車道開出去，鐵門再關上
+    vgate: { room: "yard", pts: {}, view: { x: 100, y: 120, w: 226, pitch: 30, up: 18 }, opt: q => ({ gate: K.clamp(1 - (q.sec - ((q.so || {}).openUntil ?? 0)) / .9, 0, 1) }), car: x => ({ x: 170 - (x - 76) * 1.8, z: 49, ry: 180 }) },
+    // 後門：樓梯在左邊那扇門外面。開門、等人出去、鎖門都看得到
+    vback: { room: "backdoor", view: { x: 104, y: 100, w: 196, pitch: 32, up: 18 }, gone: x => x < -4,
+      pts: { "43,22": [-70, 108], "7,70": [-6, 108], "60,84": [58, 104], "96,72": [105, 48], "96,70": [105, 48], "98,76": [103, 82], "116,74": [128, 80], "-12,92": [-24, 108] },
+      door: (to, near, q) => to === "garden" ? [undefined, undefined, undefined, 1, 1, 0, 0][beat(q)] : undefined },
+    // 二樓書房門口：輸入密碼、用鑰匙，門才會開
+    vstudyhall: { room: "landing", view: { x: 262, y: 88, w: 168, pitch: 27, up: 20, yaw: -38 }, gone: x => x > 324, head: (id, p, q) => beat(q) === 1 ? -14 : undefined,      // 拿下口罩那一段面向鏡頭
+      pts: { "-12,92": [92, 112], "97,76": [297, 98], "97,70": [336, 96], "97,72": [336, 96] },
+      door: (to, near, q) => to === "study" ? [0, 0, q.k > .7, 1, undefined, 0, q.k > .6, 1][beat(q)] : undefined },
+    // 後花園：左邊是屋子，右邊是側門
+    vgarden: { room: "garden", view: { x: 304, y: 140, w: 236, pitch: 30, up: 18 }, gone: x => x > 446,
+      pts: { "77,72": [150, 160], "108,96": [276, 166], "112,96": [286, 166], "121,96": [300, 166], "124,96": [304, 166], "165,72": [448, 142] },
+      opt: q => ({ gate: q.at("kevin") ? near01(Math.abs(q.at("kevin")[0] - 400), 24, 52) : 0 }) }
+  };
+  if (typeof CLIP3 !== "undefined") for (const id in CLIPS) CLIP3.stage("villa:" + id, CLIPS[id]);
 })();

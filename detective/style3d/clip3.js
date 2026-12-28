@@ -4,9 +4,12 @@
    - 一個場景在哪一間 3D 房間拍，由每一集的 caseN_3d.js 登記：
        CLIP3.stage("villa:vgate", {
          room:"road",                       哪一間（或者直接給一間只有片段才用的房間：R:{ id3, w, h, wall }）
-         at:(x, y) => [X, Y, 離地],          片段的座標（192×108，腳的位置）→ 房間的舊座標
+         pts:{ "x,y":[X, Y, 離地] },        片段裡每個起點、終點、中途點（192×108，腳的位置）→ 房間的舊座標；兩點之間照新的距離平均走
+         at:(x, y) => [X, Y, 離地],          pts 沒有寫到的點（或者整段都用算的）
+         gone:(X, Y) => true,               走到這裡就看不到了（門外、樓梯上面）
+         door:(to, near, q) => 0～1,         門開多少（不寫＝有人走過去就開）
          view:{ x, y, w, pitch, up, yaw },  鏡頭看哪裡（舊座標）、看多闊；也可以是 (q) => view
-         opt:q => ({…}),                    交給房間的 opt（第幾天、白天晚上）
+         opt:q => ({…}),                    交給房間的 opt（第幾天、白天晚上）；一定會再加上 clip:場景名（房間用它收起當時還沒有的東西）
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
          car:(x, q) => ({ x, z, ry }) })     車在哪裡
      沒有登記的場景照舊畫像素，所以可以一段一段換
@@ -163,11 +166,14 @@ const CLIP3 = (() => {
   const FACE = { cry: "cry", clutch: "shock" };      // 有些姿勢本身就有表情
   /* ---------- 畫一格片段。q = { A, beat, scene, so, st, cars, sec, gap, hud:{ cam, date, clock, rec }, looks, paused } ---------- */
   let lastSec = 0; const cars = new Map();
-  function draw(cv, q){ const def = find(q.scene), R = roomOf(def), dt = K.clamp(q.sec - lastSec, 0, .1); lastSec = q.sec; q.def = def;
-    const list = Object.entries(q.st).map(([id, p]) => { const L = q.looks(id); if (!L) return null; const [x, y, up] = def.at(p.x, p.y, p, q), walk = p.view === "side" || /^walk/.test(String(p.pose)), a = p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
+  // 片段的一點 → 房間的一點：表裡有就照表；沒有就用 def.at；再沒有就找最近的那一點，照樣偏過去
+  function place(def, x, y, p, q){ const t = def.pts || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
+  function along(def, p, q){ const P = (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1; return [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); }
+  function draw(cv, q){ const def = find(q.scene), R = roomOf(def), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}; for (const id in q.st) pos[id] = along(def, q.st[id], q); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
+    const list = Object.entries(q.st).map(([id, p]) => { const L = q.looks(id); if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = p.view === "side" || /^walk/.test(String(p.pose)), a = p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
       const back = L.back || a.back || p.view === "back"; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: FACE[a.arm], hide: !!L.back, face: f, dir: "side", head: walk ? undefined : def.head && def.head(id, p, q) !== undefined ? def.head(id, p, q) : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
     const extra = Object.entries(q.cars || {}).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a"); g.position.set(at.x, at.up || 0, at.z); g.rotation.y = (at.ry || 0) * D; return g; }).filter(Boolean);
-    if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
+    if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
   function carOf(c){ const key = E3.style + c; if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c }); const g = k.done().group; cars.set(key, g); return g; }
 
   /* ---------- 監視器的字、掃描線；快轉、暫停 ---------- */
