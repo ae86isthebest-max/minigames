@@ -109,16 +109,16 @@ const EP10 = {
   ],
   extraPeople: [],
   reasoning: [
-    { q:"馮志遠大概是什麼時候被打死的？", requires:["qn2"], requiresAll:["cctv_front"], options:["21:30 以前","22:01 鐵門拉下來以後、22:10 以前","22:30 以後"], answer:1 },
+    { q:"馮志遠大概是什麼時候被打死的？", requires:["qn2"], requiresAll:["cctv_front"], options:["21:30 以前，店還開著的時候","22:01 鐵門拉下來以後不久","22:30 以後，夜深了"], answer:1, ans:"22:01 鐵門拉下來以後、22:10 以前" },
     { q:"兇手是從哪裡進出的？", requires:["ev_backdoor"], options:["前門","後門","樓上"], answer:1 },
-    { q:"這是搶劫嗎？", requires:["o_cash"], requiresAll:["ev_ledger","ev_scale"], options:["是：店裡的錢被拿走了","不是：桌上四萬多現金沒人動，只少了帳本的一頁和一顆砝碼"], answer:1 },
-    { q:"康文傑能不能自己動手殺馮志遠？", requires:["cctv_rest"], options:["可以：21:12 他離開過廚房","不行：19:00 到 23:05 他一直在廚房，只出來端過一次菜"], answer:1 },
+    { q:"這是搶劫嗎？", requires:["o_cash"], requiresAll:["ev_ledger","ev_scale"], options:["是：店裡的錢和東西都被拿走了","不是：桌上的現金都沒有人動過"], answer:1, ans:"不是：桌上四萬多現金沒人動，只少了帳本的一頁和一顆砝碼" },
+    { q:"康文傑能不能自己動手殺馮志遠？", requires:["cctv_rest"], options:["可以：21:12 他離開過廚房一次","不行：他整晚都在廚房裡"], answer:1, ans:"不行：19:00 到 23:05 他一直在廚房，只出來端過一次菜" },
     { q:"穿米色長外套的女人是誰？", requires:["rec_easy","pn2"], requiresAll:["cctv_front"], options:["林佩君","蘇雅婷","楊小雯","陳秀枝"], answer:1 },
-    { q:"方國良是怎麼死的？", requires:["ev_frame"], options:["喝醉了，自己從四樓的樓梯摔下來","在四樓門口被人抓住撞頭，再被推下樓梯"], answer:1 },
-    { q:"蘇雅婷能不能自己殺方國良？", requires:["cctv_ktv","yx1"], options:["可以","不行：01:28 起她就在 KTV，一直到 04:00"], answer:1 },
+    { q:"方國良是怎麼死的？", requires:["ev_frame"], options:["喝醉了，自己從四樓的樓梯摔下來","在四樓門口，被人推下樓梯"], answer:1, ans:"在四樓門口被人抓住撞頭，再被推下樓梯" },
+    { q:"蘇雅婷能不能自己殺方國良？", requires:["cctv_ktv","yx1"], options:["可以：她那天晚上也在台北","不行：那時候她人在 KTV 裡面"], answer:1, ans:"不行：01:28 起她就在 KTV，一直到 04:00" },
     { q:"01:33 用密碼進方家公寓的男人是誰？", requires:["cctv_store"], options:["康文傑","黃冠廷","潘志剛","馮子翔"], answer:0 },
     { q:"康文傑和蘇雅婷認識嗎？", requires:["cctv_train","cctv_plat"], options:["不認識，只是剛好搭同一班車","認識，而且事先講好了"], answer:1 },
-    { q:"馮志遠帳本被撕掉的那一頁，最後到了哪裡？", requires:["ev_drain"], requiresAll:["ev_ledger"], options:["丟在當舖的後巷","在台北，康文傑的飯店房間裡燒掉了","在馮子翔身上"], answer:1 }
+    { q:"馮志遠帳本被撕掉的那一頁，最後到了哪裡？", requires:["ev_drain"], requiresAll:["ev_ledger"], options:["丟在當舖後巷的垃圾堆裡","在台北的飯店房間裡燒掉了","被馮子翔收起來，藏在自己身上"], answer:1, ans:"在台北，康文傑的飯店房間裡燒掉了" }
   ],
   solution: {
     kind: "swap",

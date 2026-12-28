@@ -1795,8 +1795,10 @@ const kindOf = id => C.kinds.find(k=>k.id===id);
 const whoKind = id => { const k = kindOf(id); return !!k && (id==="murder" || !!k.who); };
 // 有些結論不用選人，可是要回答推理題（例如證明是意外）：kinds 裡寫 reason:true
 const rqKind = id => whoKind(id) || !!(kindOf(id)||{}).reason;
-const whoTitle = id => (kindOf(id)||{}).who || "兇手是誰？（可以複選，甚至全部都選）";
+const whoTitle = id => { const w = (kindOf(id)||{}).who; return typeof w==="string" ? w : w ? "是誰？（可以複選）" : "兇手是誰？（可以複選，甚至全部都選）"; };   // who:true 也可以，用中性的那一句
 const reasonFor = (r, kind) => unlocked(r) && (!r.kinds || r.kinds.includes(kind));
+// 選項只寫短短一句；完整的那一句寫在 ans，破了案（結案的時候、結果頁）才說出來
+const fullAns = q => q.ans || q.options[q.answer];
 
 /* ---------- 推理 ---------- */
 /* ---------- 結案：所有人聚在一起，你說出推理 ---------- */
@@ -1805,13 +1807,13 @@ function courtSteps(){
   const r = S.result, P = r.pick, sol = C.solution, K = C.court || {};
   const everyone = [...C.suspects, ...C.extraPeople];
   const nm = id => (everyone.find(s=>s.id===id)||{}).name.replace(/（.*）/,"");
-  const steps = [];
+  const steps = [], said = (q,i) => r.verdict==="perfect" && P.reasoning[i]===q.answer ? fullAns(q) : q.options[P.reasoning[i]];
   steps.push({ who:"narr", text: (typeof K.open==="function" ? K.open(S.phase) : K.open) || "所有人都被叫到了一起。大家看著你，等你開口。" });
   const kd = C.kinds.find(k=>k.id===P.kind);
   steps.push({ who:"you", text: (K.kindLine && K.kindLine[P.kind]) || `我的結論是——${kd ? kd.label.replace(/^(.{2,4})：/,"$1。") : "……"}` });
-  if (!whoKind(P.kind) && rqKind(P.kind)) C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${q.options[P.reasoning[i]]}。` }); });
+  if (!whoKind(P.kind) && rqKind(P.kind)) C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${said(q,i)}。` }); });
   if (whoKind(P.kind)){
-    C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${q.options[P.reasoning[i]]}。` }); });
+    C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${said(q,i)}。` }); });
     if ((K.murmur||[]).length) steps.push({ who:"narr", text:K.murmur[(S.tries||1) % K.murmur.length] });
     steps.push({ who:"you", text:`${(kd && kd.whoLine) || "這一切的兇手，就是"}——${P.culprits.map(nm).join("、")}！`, focus:P.culprits });
     P.culprits.forEach(id=>{
@@ -1964,7 +1966,7 @@ function vResult(){
   const shown = S.revealed !== false;   // 舊存檔沒有這個欄位，視為已公布
   const answers = !rqKind(r.pick.kind) || !shown ? "" : `<div class="card"><h3>🧩 推理題</h3>${rq.map(([q,i])=>{
     const mine = r.pick.reasoning[i], ok = mine===q.answer;
-    return `<p style="margin:6px 0">${ok?"✅":"❌"} ${esc(q.q)}<br><span class="muted small">答案：${esc(q.options[q.answer])}${ok?"":`（${mine===undefined?"你沒有作答":"你選："+esc(q.options[mine])}）`}</span></p>`;}).join("")}</div>`;
+    return `<p style="margin:6px 0">${ok?"✅":"❌"} ${esc(q.q)}<br><span class="muted small">答案：${esc(fullAns(q))}${ok?"":`（${mine===undefined?"你沒有作答":"你選："+esc(q.options[mine])}）`}</span></p>`;}).join("")}</div>`;
   const dig = canDig();
   const digText = travel() ? (apLeft()||!lastPhase() ? "你還有時間，可以回去繼續調查，" : "調查的時間已經用完，但你可以重新整理筆記，")
     : totalQLeft()+searchLeft()>0 ? `你${multi()?PW.now:""}還有 ${totalQLeft()} 題可問、${searchLeft()} 項可查，可以回去繼續調查，`

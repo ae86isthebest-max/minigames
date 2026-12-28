@@ -101,16 +101,16 @@ const EP6 = {
   extraPeople: [],
   reasoning: [
     { q:"柯建宏是幾點出事的？", requires:["hong1","cctv_helmet"], options:["22:30","22:44","22:47","22:58"], answer:1 },
-    { q:"撞他的是哪一台車？", requires:["lab_match"], options:["莊文福平常開的董事長座車","振東建設那台灰色休旅車 ZD-7","工地的小貨車","一台沒有找到的轎車"], answer:1 },
-    { q:"莊文福說的經過，跟現場對得上嗎？", requires:["doc_zhuang"], requiresAll:["lab_autopsy"], options:["對得上","地點、時間、撞的方向都不對","只有時間差一點","看不出來"], answer:1 },
-    { q:"撞他之前，那台車在哪裡？", requires:["cctv_helmet"], requiresAll:["ev_drypatch"], options:["從後面一路跟著他","熄了燈停在彎道前面的避車彎","從對面車道開過來","從工地開出來"], answer:1 },
-    { q:"那台車撞他的時候，有開大燈嗎？", requires:["hong2","cctv_helmet"], options:["有，開著遠光燈","沒有，一直關著燈，撞完才打開","只開了霧燈","看不出來"], answer:1 },
+    { q:"撞他的是哪一台車？", requires:["lab_match"], options:["莊文福平常開的董事長座車","振東建設那台灰色休旅車 ZD-7","工地裡載材料的小貨車","一台沒有找到的轎車"], answer:1 },
+    { q:"莊文福說的經過，跟現場對得上嗎？", requires:["doc_zhuang"], requiresAll:["lab_autopsy"], options:["對得上，只是他記得不太清楚","地點、時間、撞的方向都不對","只有時間差了一點，其他都對","看不出來"], answer:1 },
+    { q:"撞他之前，那台車在哪裡？", requires:["cctv_helmet"], requiresAll:["ev_drypatch"], options:["從他出門就一路跟在後面","停在彎道前面的避車彎","從對面車道逆向開過來","剛從工地的大門開出來"], answer:1, ans:"熄了燈停在彎道前面的避車彎" },
+    { q:"那台車撞他的時候，有開大燈嗎？", requires:["hong2","cctv_helmet"], options:["有，一路開著遠光燈","沒有，撞到以後才打開","沒有，只開了霧燈","看不出來"], answer:1, ans:"沒有，一直關著燈，撞完才打開" },
     { q:"最後開那台車的人，個子怎麼樣？", requires:["ev_seat"], options:["很矮","跟范凱文差不多","很高","看不出來"], answer:2 },
     { q:"5/13 晚上，是誰從鑰匙櫃拿走那台車的鑰匙？", requires:["h_li_key"], options:["范凱文","莊文福","黎國偉","王國彬"], answer:2 },
     { q:"21:58 傳簡訊約柯建宏出來的那支預付卡，是誰買的？", requires:["h_store","ck4","ev_receipt"], requiresAll:["h_burner"], options:["SUSANTO ADI 本人","范振東","黎國偉","莊文福"], answer:2 },
     { q:"范凱文 5/13 晚上 22:44 在哪裡？", requires:["h_taxi"], options:["開著 ZD-7 在濱海路","在金麗都酒店喝酒","在家睡覺","在公司車庫"], answer:1 },
-    { q:"黎國偉說他 22:04 是去拿小貨車鑰匙、開去工地看抽水機。是真的嗎？", requires:["h_pickup","ev_pump","ev_pickup"], options:["是真的","不是：小貨車整晚沒動，抽水機房也沒有人進去過","小貨車有開，可是沒去工地","看不出來"], answer:1 },
-    { q:"為什麼有人要柯建宏死？", requires:["ev_notebook"], requiresAll:["ev_photos"], options:["他欠了賭債","他有去年工地死人那天沒有安全網的照片，隔天要交給記者","外送的時候跟人起衝突","感情糾紛"], answer:1 }
+    { q:"黎國偉說他 22:04 是去拿小貨車鑰匙、開去工地看抽水機。是真的嗎？", requires:["h_pickup","ev_pump","ev_pickup"], options:["是真的，他去了一趟就回來","不是，小貨車整晚沒動過","不是，他把小貨車開去別的地方","看不出來"], answer:1, ans:"不是：小貨車整晚沒動，抽水機房也沒有人進去過" },
+    { q:"為什麼有人要柯建宏死？", requires:["ev_notebook"], requiresAll:["ev_photos"], options:["他欠了一大筆賭債，還不出來","他要把工地的照片交給記者","他外送的時候跟客人起了衝突","他跟別人的太太有感情糾紛"], answer:1, ans:"他有去年工地死人那天沒有安全網的照片，隔天要交給記者" }
   ],
   solution: {
     kind: "murder",

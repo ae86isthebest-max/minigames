@@ -93,12 +93,12 @@ const EP8 = {
   reasoning: [
     { q:"江承恩大概是幾點遇害的？", requires:["lab_autopsy","qian1"], options:["21:05 剛進房間的時候","21:36 到 21:44 之間","22:30 葛志偉離開以後","23:30 以後"], answer:1 },
     { q:"21:44 擺錘擺動，是從哪裡啟動的？", requires:["h_ctrl"], options:["江承恩在房間裡按了測試鈕","有人在控制室手動啟動","定時自動啟動","機器故障"], answer:1 },
-    { q:"擺錘打得到江承恩頭上的傷口嗎？", requires:["lab_pendulum"], requiresAll:["lab_autopsy"], options:["打得到，他站錯位置","打不到：擺錘是橫著揮，傷口是從上往下打的","打得到，他彎腰的時候"], answer:1 },
+    { q:"擺錘打得到江承恩頭上的傷口嗎？", requires:["lab_pendulum"], requiresAll:["lab_autopsy"], options:["打得到，他剛好站錯位置","打不到，傷口是從上面往下打的","打不到，擺錘那時候根本沒有動"], answer:1, ans:"打不到：擺錘是橫著揮，傷口是從上往下打的" },
     { q:"21:38 到 21:46，控制室裡有人嗎？", requires:["h_hint","yu2","cctv_ctrl"], options:["葛志偉一直都在","沒有人","林語安在","一個大學生在"], answer:1 },
     { q:"兇手是怎麼進出那個鎖著的房間的？", requires:["e_lockin","ev_lever"], options:["刷卡從門口進出","躲在房間裡，等到 23:40 開門的時候溜走","從控制室那條暗道進出","從天花板的通風口"], answer:2 },
-    { q:"江承恩手裡那個測試遙控器，說明了什麼？", requires:["wu3"], options:["他正在用遙控器測擺錘","遙控器沒有電池：是有人事後塞進他手裡，假裝他在測試","他想用遙控器求救"], answer:1 },
-    { q:"兇手為什麼要殺江承恩？", requires:["ev_contract"], requiresAll:["lin5"], options:["為了錢","工作室要被賣掉，「最後一個房間」要被拆，自己會被踢出去","感情糾紛","為了道具倉的那把槍"], answer:1 },
-    { q:"道具倉那把槍，跟江承恩的死有關嗎？", requires:["ev_gun"], requiresAll:["lab_autopsy"], options:["是兇器","有關：兇手用它威脅江承恩","沒有關係：沒開過槍，死者也沒有槍傷"], answer:2 }
+    { q:"江承恩手裡那個測試遙控器，說明了什麼？", requires:["wu3"], options:["他正在用遙控器測試擺錘，才會出事","沒有電池：是有人事後才塞給他的","沒有按到：他來不及關掉擺錘"], answer:1, ans:"遙控器沒有電池：是有人事後塞進他手裡，假裝他在測試" },
+    { q:"兇手為什麼要殺江承恩？", requires:["ev_contract"], requiresAll:["lin5"], options:["為了錢：兩個人分帳分不攏","江承恩要把工作室賣掉","為了感情：兩個人喜歡同一個人","為了搶走道具倉裡的那把槍"], answer:1, ans:"工作室要被賣掉，「最後一個房間」要被拆，自己會被踢出去" },
+    { q:"道具倉那把槍，跟江承恩的死有關嗎？", requires:["ev_gun"], requiresAll:["lab_autopsy"], options:["有關：它就是打死他的兇器","有關：兇手用它威脅江承恩","無關：死者身上沒有槍傷"], answer:2, ans:"沒有關係：沒開過槍，死者也沒有槍傷" }
   ],
   solution: {
     kind: "murder",

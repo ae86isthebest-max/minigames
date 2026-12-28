@@ -99,14 +99,14 @@ const EP11 = {
   ],
   extraPeople: [],
   reasoning: [
-    { q:"搶匪是從哪裡進到店裡的？", requires:["cctv_store"], requiresAll:["ev_backdoor"], options:["前門，鐵捲門還沒拉下來","後門：店員拿垃圾出去的時候，被推了回來","二樓的窗戶","他們早就躲在店裡"], answer:1 },
+    { q:"搶匪是從哪裡進到店裡的？", requires:["cctv_store"], requiresAll:["ev_backdoor"], options:["前門，趁鐵捲門還沒拉下來的時候","後門，趁店員拿垃圾出去的時候","二樓的窗戶，從隔壁的屋頂爬過來","他們白天就進來，一直躲在店裡"], answer:1, ans:"後門：店員拿垃圾出去的時候，被推了回來" },
     { q:"搶匪為什麼知道 21:03 後門會開、保險櫃還開著？", requires:["yong3","jc5"], options:["碰運氣","店裡有人告訴他們","他們在對面盯了好幾個禮拜","垃圾車的時間是公開的"], answer:1 },
     { q:"二樓辦公室那台攝影機的時間，有什麼問題？", requires:["h_bus"], requiresAll:["cctv_office"], options:["沒有問題","慢了 10 分鐘","快了 10 分鐘","整段被剪接過"], answer:2 },
     { q:"21:05 槍響的時候，邱俊傑在哪裡？", requires:["h_bus"], requiresAll:["mei2"], options:["在二樓辦公室躲在桌子底下","在保險櫃室","在後巷口講電話","在醫院"], answer:2 },
-    { q:"報失 30 條金條，搶匪手上只有 22 條。另外 8 條在哪裡？", requires:["h_pawn","o11_pawn"], options:["搶匪藏起來了","掉在後巷","搶案以前就被邱俊傑拿去當舖當掉了","老闆記錯了"], answer:2 },
-    { q:"田小雯 8/21 轉出去的 58,000 元是什麼？", requires:["o11_receipt","h_tuition"], options:["內應的訂金","還債","她夜間部的學費","寄給家人"], answer:2 },
+    { q:"報失 30 條金條，搶匪手上只有 22 條。另外 8 條在哪裡？", requires:["h_pawn","o11_pawn"], options:["搶匪把它們藏在別的地方","逃走的時候掉在後巷裡","搶案以前就被拿去當掉了","老闆記錯了，本來就沒有那麼多"], answer:2, ans:"搶案以前就被邱俊傑拿去當舖當掉了" },
+    { q:"田小雯 8/21 轉出去的 58,000 元是什麼？", requires:["o11_receipt","h_tuition"], options:["內應的訂金","還給朋友的欠款","她夜間部的學費","寄回老家給媽媽的生活費"], answer:2 },
     { q:"開槍打傷阿勇的是誰？", requires:["yong2"], requiresAll:["ja4"], options:["林建成","林建安","邱俊傑","沒有人開槍，是走火"], answer:1 },
-    { q:"搶匪那把槍是哪裡來的？", requires:["lab_ballistic"], options:["玩具槍改的","從阿勇身上搶的","2023 年登記「淹水報廢」的警槍","從國外走私的"], answer:2 }
+    { q:"搶匪那把槍是哪裡來的？", requires:["lab_ballistic"], options:["用玩具槍自己改造出來的","從阿勇的身上搶過來的","登記「報廢」的警槍","從國外走私進來的黑槍"], answer:2, ans:"2023 年登記「淹水報廢」的警槍" }
   ],
   solution: {
     kind: "inside",
