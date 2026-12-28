@@ -466,7 +466,7 @@ const TOPSCENE = (() => {
     const xs = ppl.length ? ppl.map(q => q.x) : [R.w / 2], ys = ppl.length ? ppl.map(q => q.y) : [(R.wall || 0) + 40], x0 = Math.min(...xs), x1 = Math.max(...xs);
     const w = Math.max(150, Math.min(286, x1 - x0 + 104)), cx = R.w <= w ? R.w / 2 : Math.max(w / 2 - 6, Math.min(R.w - w / 2 + 6, (x0 + x1) / 2)), cy = (Math.min(...ys) + Math.max(...ys)) / 2;   // 人少就拍近一點
     const t0 = performance.now(); let last = t0;
-    const list = ppl.map(q => ({ ...q, dir:q.view === "front" ? "down" : q.view === "back" ? "up" : "side" })), view = { x:cx, y:cy + 6, w, pitch:26, up:w * .11 };
+    const list = ppl.map(q => ({ ...q, dir:q.view === "front" ? "down" : q.view === "back" ? "up" : "side" })), view = o.cam3 || { x:cx, y:cy + 6, w, pitch:26, up:w * .11 };      // cam3＝這張圖自己的鏡頭（證物照片對著那件東西）
     const over = (g, W, H, scr) => { const k = W / 288; list.forEach(q => { if (!q.mark) return; const a = scr(q.x, /^sit/.test(q.act || "") ? 47 : 55, q.y - (R.wall || 0)), x = a[0] * W, y = a[1] * H + Math.sin(performance.now() / 250) * 1.5 * k;
       g.beginPath(); g.moveTo(x - 6 * k, y - 6 * k); g.lineTo(x + 6 * k, y - 6 * k); g.lineTo(x, y + 1.5 * k); g.closePath(); g.fillStyle = "#f2c43a"; g.strokeStyle = O; g.lineWidth = 1.6 * k; g.lineJoin = "round"; g.fill(); g.stroke(); }); };
     const loop = () => { if (!cv.isConnected) return; const n = performance.now(); E3.scene({ cv, R, list, view, t:(n - t0) / 1000, dt:Math.min(.1, (n - last) / 1000), o, asp:VW / VH, over }); last = n; requestAnimationFrame(loop); };

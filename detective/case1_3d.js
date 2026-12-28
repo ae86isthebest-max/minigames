@@ -279,22 +279,25 @@
 
   /* ================= 證物近照（寫法見 style3d/close3.js）：紙上的字跟證物說明一樣，不多寫別的 ================= */
   if (typeof CLOSE3 !== "undefined"){
-    const { page, chat, sheet, phone, scale, hand, ring, stamp } = CLOSE3, marker = (k, n, x, z, ry) => k.put("marker", x, z, { n, s: 3.4, ry });
+    const { page, chat, sheet, phone, pen, scale, hand, ring, stamp } = CLOSE3, marker = (k, n, x, z, ry) => k.put("marker", x, z, { n, s: 2.1, ry });
     const NEAR = {
       // 遺書：電腦列印的一行字，下面一片空白
-      ev_note: { top: "wood", w: 78, y: -1, draw(k){ sheet(k, -3, 0, -4, 33, 46, page({ more(g, w, h){ ART2D.T(g, "我好累，對不起美玲。", w * .12, h * .2, w * .072, CLOSE3.INK, { a: "left", b: 500 }); } })); scale(k, 24, 13, -4, 10); marker(k, 3, 26, -12, -10); k.put("pen", -29, 4, { s: 5.4, ry: 74, c: "dark" }); } },
+      ev_note: { top: "wood", w: 78, y: -1, draw(k){ sheet(k, -3, 0, -4, 33, 46, page({ more(g, w, h){ ART2D.T(g, "我好累，對不起美玲。", w * .11, h * .2, w * .077, CLOSE3.INK, { a: "left", b: 700 }); } })); scale(k, 25, 14, -4, 10); marker(k, 3, 26, -11, -10); pen(k, -30, -9, -106, "#33415e"); } },
       // 公司帳目：紅筆圈起來的數字，旁邊手寫四個字
       ev_ledger: { top: "desk", w: 82, y: 0, draw(k){ sheet(k, -4, 0, 3, 36, 47, page({ org: "內部資料", title: "公司帳目核對表", table: { cols: [["日期", 1], ["經手人", 1.2], ["短少金額", 1.7, "r"]], rows: [["08/05", "周曉晴", "820,000"], ["08/23", "周曉晴", "450,000"], ["09/11", "周曉晴", "980,000"], ["10/02", "周曉晴", "750,000"], ["10/18", "周曉晴", "800,000"]] },
           more(g, w, h, y){ ART2D.T(g, "合計短少", w * .4, y + h * .06, w * .058, CLOSE3.INK, { b: 800 }); ART2D.T(g, "3,800,000", w * .72, y + h * .06, w * .07, CLOSE3.INK, { b: 900 }); ring(g, w * .72, y + h * .06, w * .21, h * .038); hand(g, "明天報警", w * .6, y + h * .165, w * .125, { r: -5 }); } }), { under: 2 });
-        k.put("pen", 24, 9, { s: 6, ry: -58, c: "red" }).put("pens", 35, -17, { s: 3.2, c: "teal" }).put("folder", -46, -2, { s: 3.6, ry: 8, tag: 0 }); } },
+        pen(k, 20, 12, 38, "red", { y: .6 }); k.put("pens", 35, -17, { s: 3.2, c: "teal" }).put("folder", -46, -2, { s: 3.6, ry: 8, tag: 0 }); } },
       // 化學品領用紀錄
       ev_lab: { top: "light", w: 84, y: 1, draw(k){ k.at(-1, .2, 0, -3, () => { k.use("plain"); k.box(0, 0, 0, 52, .6, 53, "#e3bf7c", { r: .2, seg: 1 }); k.box(-13, .1, -27.2, 17, .5, 4, "#e3bf7c", { r: .3, seg: 1 }); }); sheet(k, -1, 1, -3, 47, 46, page({ org: "大學實驗室", title: "化學品領用紀錄", table: { rh: 3.6, cols: [["日期", 1], ["領用人", 1.2], ["品名", 1.5], ["數量", 1], ["狀態", 1.2]], rows: [["~", "~", "~", "~", "已歸還"], ["~", "~", "~", "~", "已歸還"], ["11/03", "陳浩", "氰化鉀", "5 克", "未歸還"], ["", "", "", "", ""], ["", "", "", "", ""]], hot: 2 },
           more(g, w, h, y){ stamp(g, w * .8, y + h * .15, w * .105, ["實驗室", "管理章"]); ART2D.T(g, "管理員簽名", w * .09, y + h * .12, w * .04, "#6b7690", { a: "left", b: 600 }); ART2D.R(g, w * .28, y + h * .145, w * .28, .16, "#8a94a8"); } }), { y: .9 });
-        k.put("pen", 36, 6, { s: 6, ry: 70, c: "blue" }); marker(k, 7, -37, -14, 12); } },
+        pen(k, 34, 15, 78, "blue"); marker(k, 7, -35, -13, 12); } },
       // 手機訊息：還原出來的兩則
-      ev_phone: { top: "mat", w: 78, y: -1, pitch: 66, draw(k){ phone(k, 0, 1, -5, chat({ name: "周曉晴", day: "11月9日", msgs: [{ me: 1, t: "22:20", s: "好了。", note: "已還原" }, { t: "22:22", s: ["我先假裝離開，", "十一點後門。"], note: "已還原" }] }), { w: 25 }); scale(k, -27, 9, 85, 10); marker(k, 6, 27, -12, -14); k.use("plain"); k.at(28, .5, 13, 6, () => { k.box(0, 0, 0, 17, .5, 11, "white", { r: .2, seg: 1 }); k.pic(0, .58, 0, 16.4, 10.4, (g, w, h) => { ART2D.R(g, 0, 0, w, h, "#ffffff"); ART2D.R(g, 0, 0, w, h * .3, "#d8483e"); ART2D.T(g, "證　物", w / 2, h * .16, h * .19, "#ffffff", { b: 900 }); ART2D.T(g, "陳浩的手機", w / 2, h * .5, h * .16, CLOSE3.INK); CLOSE3.bar(g, w * .14, h * .74, w * .72); CLOSE3.bar(g, w * .14, h * .87, w * .5); }, { lay: 1, k: 16 }); }); } }
+      ev_phone: { top: "mat", w: 78, y: -1, pitch: 66, draw(k){ phone(k, 0, 1, -5, chat({ name: "周曉晴", day: "11月9日", msgs: [{ me: 1, t: "22:20", s: "好了。", note: "已還原" }, { t: "22:22", s: ["我先假裝離開，", "十一點後門。"], note: "已還原" }] }), { w: 25 }); scale(k, -27, 9, 85, 10); marker(k, 6, 26, -11, -12); k.use("plain"); k.at(28, .5, 13, 6, () => { k.box(0, 0, 0, 17, .5, 11, "white", { r: .2, seg: 1 }); k.pic(0, .58, 0, 16.4, 10.4, (g, w, h) => { ART2D.R(g, 0, 0, w, h, "#ffffff"); ART2D.R(g, 0, 0, w, h * .3, "#d8483e"); ART2D.T(g, "證　物", w / 2, h * .16, h * .19, "#ffffff", { b: 900 }); ART2D.T(g, "陳浩的手機", w / 2, h * .5, h * .16, CLOSE3.INK); CLOSE3.bar(g, w * .14, h * .74, w * .72); CLOSE3.bar(g, w * .14, h * .87, w * .5); }, { lay: 1, k: 16 }); }); } }
     };
-    for (const id in NEAR){ const it = EP1.items && EP1.items.find(i => i.id === id); CLOSE3.add("villa:" + id, NEAR[id]); if (it) it.sceneOpt = { ...(it.sceneOpt || {}), close: "villa:" + id }; }
+    const picOf = (id, o) => { const it = [...EP1.cctv, ...EP1.evidence].find(i => i.id === id); if (it) it.sceneOpt = { ...(it.sceneOpt || {}), ...o }; };
+    for (const id in NEAR){ CLOSE3.add("villa:" + id, NEAR[id]); picOf(id, { close: "villa:" + id }); }
+    // 拍現場的證物：同一間書房，鏡頭各自對著那件東西
+    picOf("ev_glass", { cam3: { x: 187, y: 121, w: 74, pitch: 30, up: 21 } }); picOf("ev_printer", { cam3: { x: 283, y: 94, w: 84, pitch: 26, up: 20 } }); picOf("ev_window", { cam3: { x: 240, y: 84, w: 122, pitch: 14, up: 30 } });
   }
 
   /* ================= 監視器片段：每支鏡頭拍哪一間房、站在哪裡（寫法見 style3d/clip3.js） ================= */
