@@ -18,16 +18,16 @@ const RIG = (() => {
     phone: { t: .7, hand: "phone", ik: { F: "ear" }, k: [{ iF: 1, hz: -5, hy: 6, sB: 8, eB: 30 }, { iF: 1, hz: -5, hy: -8, sB: 34, eB: 58, oB: 10 }, { iF: 1, hz: -3, hy: 0, sB: 20, eB: 40 }] },
     talk: { t: .55, k: [{ sF: 34, eF: 62, oF: 10, hx: -2, hz: 3 }, { sF: 46, eF: 44, oF: 18, hx: 3, hz: -2 }, { sF: 30, eF: 72, sB: 26, eB: 58, oB: 10, hx: 0 }, { sF: 24, eF: 50, sB: 40, eB: 44, oB: 16, hx: 3, hz: 3 }] },
     point: { t: 1, k: [{ sF: 92, eF: 0, hx: 0, tw: 8 }, { sF: 88, eF: 4, tw: 6 }] },
-    wave: { t: .26, k: [{ sF: 168, eF: 14, oF: 14, hz: 4 }, { sF: 168, eF: 14, oF: -14, hz: -3 }] },
+    wave: { t: .26, k: [{ sF: 150, eF: 26, oF: -62, hz: 4 }, { sF: 156, eF: 10, oF: -34, hz: -3 }] },
     cross: { t: 1.4, k: [{ sF: 34, eF: 96, tF: 62, sB: 30, eB: 92, tB: 62, lean: -2 }, { sF: 35, eF: 98, tF: 62, sB: 31, eB: 94, tB: 62, lean: -2, bob: -.2 }] },
     clasp: { t: 1.3, k: [{ sF: 20, eF: 62, tF: 48, sB: 20, eB: 62, tB: 48 }, { sF: 20, eF: 64, tF: 48, sB: 20, eB: 64, tB: 48, bob: -.25, hx: 2 }] },
     sit: { t: 1.4, k: [{ ...SIT, sF: 22, eF: 58, tF: 20, sB: 22, eB: 58, tB: 20 }, { ...SIT, sF: 22, eF: 60, tF: 20, sB: 22, eB: 60, tB: 20, hx: 3, bob: -.15 }] },
     think: { t: 1.2, ik: { F: "chin", B: "elbow" }, k: [{ iF: 1, iB: 1, hx: 5, hz: 4 }, { iF: 1, iB: 1, hx: 1, hz: 7, hy: 8 }] },
-    cheer: { t: .24, k: [{ sF: 150, eF: 20, oF: 24, sB: 150, eB: 20, oB: 24, hop: 0, kF: 24, hF: 14, kB: 24, hB: 10, hx: -8 }, { sF: 168, eF: 6, oF: 18, sB: 168, eB: 6, oB: 18, hop: 3.4, hx: -10 }] }
+    cheer: { t: .24, k: [{ sF: 150, eF: 20, oF: -48, sB: 150, eB: 20, oB: -48, hop: 0, kF: 24, hF: 14, kB: 24, hB: 10, hx: -8 }, { sF: 168, eF: 6, oF: -34, sB: 168, eB: 6, oB: -34, hop: 3.4, hx: -10 }] }
   };
   const ease = k => k * k * (3 - 2 * k);
-  function walk(ph, st){ const s = Math.sin(ph), c = Math.cos(ph), A = st.stride ?? 30, ar = st.swing ?? 30;
-    return { lean: st.walkLean ?? 3, hF: A * s, kF: c > 0 ? 6 : 6 + 46 * -c, hB: -A * s, kB: c < 0 ? 6 : 6 + 46 * c, sF: -ar * s, eF: 18 - 8 * s, sB: ar * s, eB: 18 + 8 * s,
+  function walk(ph, st){ const s = Math.sin(ph), c = Math.cos(ph), A = st.stride ?? 30, ar = st.swing ?? 30, kn = 46 * (st.knee ?? 1);
+    return { lean: st.walkLean ?? 3, hF: A * s, kF: c > 0 ? 6 : 6 + kn * -c, hB: -A * s, kB: c < 0 ? 6 : 6 + kn * c, sF: -ar * s, eF: 18 - 8 * s, sB: ar * s, eB: 18 + 8 * s,
       bob: Math.abs(c) * (st.bounce ?? .7), tw: s * (st.twist ?? 5), ro: c * (st.waddle ?? 0), hy: -s * (st.twist ?? 5) * .7, hx: 1 }; }
 
   class Person {
@@ -37,15 +37,17 @@ const RIG = (() => {
       this.g = G(); this.s = G(); this.g.add(this.s); this.s.scale.setScalar(look.size || 1);
       const add = (n, p, x = 0, y = 0, z = 0) => { const g = j[n] = G(); g.position.set(x, y, z); p.add(g); return g; };
       add("body", this.s); add("hips", j.body); add("torso", j.hips); add("neck", j.torso, 0, d.tH, 0); add("head", j.neck, 0, d.ny, 0); add("eyes", j.head); add("mouthA", j.head); add("mouthB", j.head);
-      [["F", -1], ["B", 1]].forEach(([k, s]) => { const a = add("sh" + k, j.torso, s * d.sx, d.sy, d.sz); a.rotation.order = "ZXY"; add("el" + k, a, 0, -d.ua, 0); add("ha" + k, j["el" + k], 0, -d.fa, 0);
-        add("hp" + k, j.hips, s * d.hx, 0, 0); add("kn" + k, j["hp" + k], 0, -d.th, 0); add("ft" + k, j["kn" + k], 0, -d.sh, 0); add("sk" + k, j.hips); });
+      [["F", -1], ["B", 1]].forEach(([k, s]) => { const a = add("sh" + k, j.torso, s * d.sx, d.sy, d.sz + s * (d.szd || 0)); a.rotation.order = "ZXY"; add("el" + k, a, 0, -d.ua, 0); add("ha" + k, j["el" + k], 0, -d.fa, 0);
+        add("hp" + k, j.hips, s * d.hx, 0, s * (d.hz || 0)); add("kn" + k, j["hp" + k], 0, -d.th, 0); add("ft" + k, j["kn" + k], 0, -d.sh, 0); add("sk" + k, j.hips); });
       this.q = { ...STAND }; this.act = "idle"; this.t = Math.random() * 5; this.ph = 0; this.head = 0; this.goal = 0; this.walking = false; this.blink = 2 + Math.random() * 3; this.path = []; this.x = 0; this.z = 0; this.props = {};
       st.person(this, look); if (this.lids) this.lids.forEach(h => { h.rotation.x = h.userData.open * D; }); if (this.j.mouthB) this.j.mouthB.visible = false;
       this.g.traverse(o => { if (o.isMesh && o.name !== "outline"){ if (o.name !== "glow" && o.name !== "glass" && o.name !== "blob") o.castShadow = true; } });
       if (st.blob !== false){ const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: K.blobTex(), transparent: true, depthWrite: false, opacity: st.blobA ?? .38, color: st.blobC || "#000" })); m.rotation.x = -Math.PI / 2; const w = (d.blob || 17) * (look.size || 1); m.scale.set(w, w * .82, 1); m.position.y = .12; m.renderOrder = 1; this.g.add(m); this.shadow = m; }
       this.apply(this.q); }
     set(act){ if (this.act === act) return; this.act = act; this.t = 0; }
-    place(x, z, head){ this.x = x; this.z = z; this.path = []; if (head !== undefined) this.head = this.goal = head; this.g.position.set(x, 0, z); this.g.rotation.y = this.head * D; }
+    place(x, z, head){ this.x = x; this.z = z; this.path = []; if (head !== undefined) this.head = this.goal = head; this.g.position.set(x, 0, z); if (this.st.flat){ this.flip(0); this.yaw = this.fx * (this.st.face ?? 82); this.flip(0); } else this.g.rotation.y = this.head * D; }
+    flip(dt){ const a = this.goal * D, s = Math.sin(a), z = this.look.size || 1, f = this.st.face ?? 82; if (Math.abs(s) > .25 || !this.fx) this.fx = s >= -.01 ? 1 : -1; this.back = Math.cos(a) < -.8 && !this.seatFlat; const y = this.yaw ?? this.fx * f; this.yaw = y + (this.fx * f - y) * Math.min(1, dt * 13); this.s.scale.set(this.yaw >= 0 ? z : -z, z, z); this.s.rotation.set(-(this.st.tilt || 0) * D, this.yaw * D, 0);
+      (this.frontG || []).forEach(g => { g.visible = !this.back; }); (this.backG || []).forEach(g => { g.visible = this.back; }); }
     target(dt){ const st = this.st;
       if (this.walking){ return { ...STAND, ...walk(this.ph, st), ...(this.look.gait || {}) }; }
       const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.t / A.t, i = Math.floor(u) % n, f = ease(u - Math.floor(u)), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[(i + 1) % n] }, q = {};
@@ -58,23 +60,23 @@ const RIG = (() => {
       let da = ((this.goal - this.head) % 360 + 540) % 360 - 180; this.head += da * Math.min(1, dt * (st.turn ?? 11));
       const q = this.target(dt), r = this.walking ? Math.min(1, dt * 22) : Math.min(1, dt * 11); for (const k in q) this.q[k] += (q[k] - this.q[k]) * r;
       // 逐格感（黏土、紙雕：一秒只動 12 格）
-      this.acc = (this.acc || 0) + dt; if (st.fps && this.acc < 1 / st.fps && !this.force){ this.g.position.set(this.x, 0, this.z); return; } this.acc = 0;
-      this.g.position.set(this.x, 0, this.z); this.g.rotation.y = this.head * D; this.apply(this.q);
+      this.acc = (this.acc || 0) + dt; if (st.fps && this.acc < 1 / st.fps && !this.force){ this.g.position.set(this.x, 0, this.z); if (st.flat) this.flip(dt); return; } this.acc = 0;
+      this.g.position.set(this.x, 0, this.z); if (st.flat) this.flip(dt); else this.g.rotation.y = this.head * D; this.apply(this.q);
       // 眨眼、說話
       this.blink -= dt; if (this.blink < -.12) this.blink = 2.2 + Math.random() * 3.5; const e = this.j.eyes; if (this.lids) this.lids.forEach(h => { const u = h.userData; h.rotation.x = (this.blink < 0 ? u.shut : u.open) * D; }); else if (e) e.scale.y = this.blink < 0 ? .12 : 1;
       const talk = this.act === "talk" || this.act === "phone"; if (this.j.mouthB && this.j.mouthB.children.length){ const op = talk && Math.sin(this.t * 13) > -.1; this.j.mouthB.visible = op; this.j.mouthA.visible = !op; }
       const hand = this.walking ? "" : (ACTS[this.act] || {}).hand || ""; for (const k in this.props) this.props[k].visible = k === hand; }
-    apply(q){ const j = this.j, d = this.d, legs = (h, k) => Math.cos(h * D) * d.th + Math.cos((h - k) * D) * d.sh;
+    apply(q){ if (this.st.flat) q = { ...q, sF: K.lerp(q.sF, -142, K.clamp((q.sF - 95) / 30, 0, 1)), lean: q.lean * .8, hx: q.hx * .7 + q.hz * .8, hz: 0, hy: 0, tw: 0, ro: 0, tF: 0, tB: 0, oF: -this.d.out, oB: -this.d.out }; const j = this.j, d = this.d, legs = (h, k) => Math.cos(h * D) * d.th + Math.cos((h - k) * D) * d.sh;
       const y = q.seat > .02 ? K.lerp(Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an, (this.seatY || 11) / (this.look.size || 1), Math.min(1, q.seat)) : Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an;
       j.body.rotation.x = q.rot * D; j.body.position.y = q.hop; j.hips.position.y = y + q.bob; j.hips.rotation.z = q.ro * D; j.torso.rotation.set(q.lean * D, q.tw * D, 0);
       j.head.rotation.set((q.hx - q.lean * .55 + (this.st.chin ?? 0)) * D, q.hy * D, q.hz * D);
       const IK = (ACTS[this.act] || {}).ik || {};
-      [["F", -1], ["B", 1]].forEach(([k, s]) => { const o = q["o" + k] + d.out; j["sh" + k].rotation.set(-q["s" + k] * D, -s * q["t" + k] * D, s * o * D); j["el" + k].rotation.x = -q["e" + k] * D; const iw = q["i" + k]; if (iw > .01 && (IK[k] || this["ikl" + k])){ this["ikl" + k] = IK[k] || this["ikl" + k]; this.ik(k, s, this["ikl" + k], iw); }
+      [["F", -1], ["B", 1]].forEach(([k, s]) => { const o = q["o" + k] + d.out - K.clamp((q["s" + k] - 90) / 50, 0, 1) * (this.st.raise ?? 0); j["sh" + k].rotation.set(-q["s" + k] * D, -s * q["t" + k] * D, s * o * D); j["el" + k].rotation.x = -q["e" + k] * D; const iw = q["i" + k]; if (iw > .01 && (IK[k] || this["ikl" + k])){ this["ikl" + k] = IK[k] || this["ikl" + k]; this.ik(k, s, this["ikl" + k], iw); }
         const h = q["h" + k], kn = q["k" + k]; j["hp" + k].rotation.x = -h * D; j["kn" + k].rotation.x = kn * D; j["sk" + k].rotation.x = -(h > 40 ? h * .9 : h * .62) * D; j["ft" + k].rotation.x = (h - kn) * D * (h - kn < -20 ? .45 : 1); }); }
     // 兩節手臂伸到指定位置（肩膀座標在上身裡），w＝比重
-    ik(k, s, name, w){ const d = this.d, A = { ear: [-d.sx * .98, d.tH + (d.earY || 5), 1.2], chin: [-1.2, d.tH + (d.chinY || .6), (d.chinZ || 5)], elbow: [-d.sx * .7, d.sy - d.ua * .95, d.sx * .9] }, t = (d.ik && d.ik[name]) || A[name], S = K.V(s * d.sx, d.sy, d.sz), v = K.V(s < 0 ? t[0] : name === "elbow" ? t[0] : -t[0], t[1], t[2]).sub(S);
+    ik(k, s, name, w){ const d = this.d, A = { ear: [-d.sx * .98, d.tH + (d.earY || 5), 1.2], chin: [-1.2, d.tH + (d.chinY || .6), (d.chinZ || 5)], elbow: [-d.sx * .7, d.sy - d.ua * .95, d.sx * .9] }, t = (d.ik && d.ik[name]) || A[name], S = K.V(s * d.sx, d.sy, d.sz + s * (d.szd || 0)), v = K.V(s < 0 ? t[0] : name === "elbow" ? t[0] : -t[0], t[1], t[2]).sub(S);
       const L = Math.min(v.length(), (d.ua + d.fa) * .985), e = Math.acos(K.clamp((L * L - d.ua * d.ua - d.fa * d.fa) / (2 * d.ua * d.fa), -1, 1)); const h = K.V(0, -d.ua - d.fa * Math.cos(e), d.fa * Math.sin(e)).normalize(), el = K.V(0, -1, 0), pl = el.clone().addScaledVector(h, -el.dot(h)).normalize();
-      const aw = v.normalize(), pole = K.V(s * .75, -1, -.15), pw = pole.addScaledVector(aw, -pole.dot(aw)).normalize(); const B = (a, b) => new T.Matrix4().makeBasis(a, b, new T.Vector3().crossVectors(a, b)); const q = new T.Quaternion().setFromRotationMatrix(B(aw, pw).multiply(B(h, pl).invert()));
+      const aw = v.normalize(), po = d.pole || [.75, -1, -.15], pole = K.V(s * po[0], po[1], po[2]), pw = pole.addScaledVector(aw, -pole.dot(aw)).normalize(); const B = (a, b) => new T.Matrix4().makeBasis(a, b, new T.Vector3().crossVectors(a, b)); const q = new T.Quaternion().setFromRotationMatrix(B(aw, pw).multiply(B(h, pl).invert()));
       const j = this.j["sh" + k]; j.quaternion.slerp(q, w); this.j["el" + k].rotation.x = K.lerp(this.j["el" + k].rotation.x, -e, w); }
     // 把一堆形狀掛到關節
     put(joint, f, o){ const S = new K.Soup({ r: this.st.r ?? 1, seg: this.st.seg ?? 3, ...(o || {}) }); f(S); const g = S.build(this.st.mats); this.j[joint].add(g); return g; }

@@ -71,7 +71,7 @@ const K = (() => {
         B.p.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]);
         const nx = nm[0] * a + nm[3] * b + nm[6] * d, ny = nm[1] * a + nm[4] * b + nm[7] * d, nz = nm[2] * a + nm[5] * b + nm[8] * d, l = Math.hypot(nx, ny, nz) || 1; B.n.push(nx / l, ny / l, nz / l);
         if (c1){ if (c2){ const k = o.pow ? Math.pow((y - y0) / (y1 - y0), o.pow) : (y - y0) / (y1 - y0); B.c.push(lerp(c2[0], c1[0], k), lerp(c2[1], c1[1], k), lerp(c2[2], c1[2], k)); } else B.c.push(c1[0], c1[1], c1[2]); }
-        else { const q = C(c(x, y, z)); B.c.push(q[0], q[1], q[2]); }
+        else { const q = C(c(x, y, z, i)); B.c.push(q[0], q[1], q[2]); }
         B.u.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); }
       const I = g.index; const m = I ? I.count : n;
       for (let i = 0; i < m; i += 3){ const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2; if (neg) B.i.push(B.k + a, B.k + d, B.k + b); else B.i.push(B.k + a, B.k + b, B.k + d); }
@@ -109,8 +109,8 @@ const K = (() => {
       for (const [name, B] of Object.entries(this.b)){ if (!B.k) continue; const g = new T.BufferGeometry();
         g.setAttribute("position", new T.Float32BufferAttribute(B.p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(B.n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(B.c, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(B.u, 2)); g.setIndex(B.i);
         const mt = mats[name] || mats.plain, me = new T.Mesh(g, mt); const nos = name === "glow" || name === "glass" || name === "blob" || (mt.userData && mt.userData.noShadow);
-        me.castShadow = !nos && o.cast !== false; me.receiveShadow = !(name === "glow" || name === "blob") && o.recv !== false; me.name = name; if (name === "blob") me.renderOrder = -1; G.add(me);
-        if (mats.outline && !nos && name !== "noline" && !(mt.userData && mt.userData.noLine)){ const ol = new T.Mesh(g, mats.outline); ol.name = "outline"; G.add(ol); } }
+        me.castShadow = !nos && o.cast !== false; me.receiveShadow = !(name === "glow" || name === "blob" || (mt.userData && mt.userData.noRecv)) && o.recv !== false; me.name = name; if (name === "blob") me.renderOrder = -1; G.add(me);
+        if (mats.outline && !nos && name !== "noline" && !(mt.userData && mt.userData.noLine)){ const ol = new T.Mesh(g, mats["outline_" + name] || mats.outline); ol.name = "outline"; G.add(ol); } }
       return G; }
   }
   // 變形以後重算法線：同一個位置的頂點要一齊算，接縫才不會看到
@@ -141,5 +141,15 @@ const K = (() => {
   // 自己畫的貼圖
   function canvasTex(w, h, f, o){ o = o || {}; const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); if (o.color !== false) t.colorSpace = T.SRGBColorSpace; if (o.repeat){ t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...[].concat(o.repeat, o.repeat).slice(0, 2)); } t.anisotropy = 4; if (o.pixel){ t.magFilter = T.NearestFilter; } return t; }
 
-  return { T, D, V, C, clamp, lerp, mix, sh, rng, rbox, sphere, pill, Soup, shape, rrect, circle, ellipse, blobTex, glowTex, canvasTex, smoothNormals, latheGeo };
+  // 布料、皮革、毛氈的細紋：在著色器裡用位置算出來的凹凸（不用貼圖檔；遠看會自動淡掉，不會閃）
+  const NOISE = `float h3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+  const HT = { paper: "(n3(p * 7.) * .5 + n3(vec3(p.x * 2.2, p.y * 9., p.z * 2.2)) * .35)", plaster: "(n3(p * 2.6) * .6 + n3(p * 6.) * .4)", carpet: "(n3(p * 6.) * .6 + n3(p * 13.) * .5)", plank: "(sin((p.z + n3(vec3(p.x * .12, p.y, p.z * .5)) * 3.) * 4.4) * .3 + n3(vec3(p.x * .5, p.y * 5., p.z * 5.)) * .6)", weave: "(sin((p.x + p.z) * 16.) * sin(p.y * 16.) * .5 + n3(p * 4.) * .5)", twill: "(sin((p.x + p.y * 1.2 + p.z) * 19.) * .4 + n3(p * 5.) * .7)", felt: "(n3(p * 5.) * .7 + n3(p * 11.) * .5)", leather: "(n3(p * 4.) * .8)", wood: "(sin((p.y + n3(p * .5) * 1.6) * 5.) * .4 + n3(vec3(p.x * 6., p.y * .8, p.z * 6.)) * .5)" };
+  const bumpy = (m, kind, amt, tint) => { m.userData.bump = kind; m.customProgramCacheKey = () => "bump-" + kind + amt + (tint || 0); m.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP = position;");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;\n" + NOISE + "\nfloat hh(vec3 p){ return " + HT[kind] + "; }")
+        .replace("#include <color_fragment>", "#include <color_fragment>\n{ float k = smoothstep(.55, .12, length(fwidth(vOP))); diffuseColor.rgb *= 1. + (hh(vOP) - .35) * float(" + (tint || .1) + ") * k; }")
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n{ float k = smoothstep(.5, .1, length(fwidth(vOP))) * float(" + amt + "); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * (gl_FrontFacing ? 1. : -1.); vec2 dh = vec2(hh(vOP + dFdx(vOP)) - hh(vOP), hh(vOP + dFdy(vOP)) - hh(vOP)) * k; vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(det) * normal - gr); }"); }; return m; };
+
+  return { bumpy, T, D, V, C, clamp, lerp, mix, sh, rng, rbox, sphere, pill, Soup, shape, rrect, circle, ellipse, blobTex, glowTex, canvasTex, smoothNormals, latheGeo };
 })();
