@@ -151,15 +151,42 @@ const TOPW = (() => {
   function useExit(e){
     const s = cur.s; s.fade = 0.001; s.fadeTo = e;
   }
+  /* 兩個人站在一起的規矩。像素版固定隔 18 格；3D 的頭比較大，要站開一點，拍檔也不要擋住別人和證物、不要站在門口 */
+  const GAP = () => d3() ? 27 : 18;
+  const others = () => cur.hooks.people().filter(here).map(q => E3.placeOf(cur, q));
+  const nearFree = (G, p) => { if (free(G, ...cellOf(G, ...p))) return p; const [i, j] = nearestFree(G, ...cellOf(G, ...p)); return [i * CELL + CELL / 2, j * CELL + CELL / 2]; };
+  // 站在 (x, y) 有多不好（0＝最好）：堵在門口、太靠近畫面下緣、跟 ppl 裡的人在畫面上疊在一起（擋住別人最不好）、擋住證物
+  function badSpot(x, y, ppl){
+    const R = roomOf(cur.s.room), door = (R.exits || []).some(({ r }) => x > r[0] - 8 && x < r[0] + r[2] + 8 && y > r[1] - 8 && y < r[1] + r[3] + (r[1] < (R.wall || 0) + 16 ? 32 : 8));      // 後牆的門：站在前面也會把門擋住
+    return (door ? 2 : 0) + Math.max(0, y - R.h + 18) / 9 + E3.covers(cur, x, y) + ppl.reduce((n, [a, b]) => { const dx = Math.abs(a - x), dy = y - b;
+      return n + (Math.hypot(dx, dy) < 20 ? 3 : 0) + Math.max(0, 1 - dx / 26) * Math.max(0, 1 - Math.abs(dy) / 56) * (dy > 0 ? 3 : 1.5); }, 0);
+  }
+  // list＝[[x, y, 另外扣幾分]]，走得到的裡面挑最好的
+  function bestSpot(list, ppl){ const G = gridOf(cur.s.room); let best = null, low = 1e9; list.forEach(([x, y, k]) => { if (x < 9 || x > G.R.w - 9 || !free(G, ...cellOf(G, x, y))) return; const n = badSpot(x, y, ppl) + (k || 0); if (n < low){ low = n; best = [x, y]; } }); return best; }
+  // 拍檔站在主角旁邊的哪裡（靠房間中間那一邊先）；keep＝他現在的位置，差不多好就不用動
+  function beside(keep){
+    const s = cur.s, k = s.px < roomOf(s.room).w / 2 ? 1 : -1, side = [s.px + 18 * k, s.py + 2]; if (!d3()) return side;
+    const G = gridOf(s.room), from = nearFree(G, [s.px, s.py]), list = keep ? [[...keep, -.3]] : [];
+    for (const r of [27, 36, 46]) for (let a = 0; a < 360; a += 30){ const x = s.px + Math.cos(a * Math.PI / 180) * r * k, y = s.py + Math.sin(a * Math.PI / 180) * r * .8; if (los(G, from, [x, y])) list.push([x, y, (r - 27) / 60]); }
+    return bestSpot(list, [...others(), [s.px, s.py]]) || side;
+  }
+  // 跟誰說話要站哪裡：像素版固定在左右 18 格；3D 旁邊是桌子或牆就換一邊、或者站斜前面
+  function talkAt(p){
+    const s = cur.s; if (!d3()) return [p.x + (s.px < p.x ? -18 : 18), p.y + 1];
+    const [x, y] = E3.placeOf(cur, p), k = s.px < x ? -1 : 1, near = [[27, 1], [29, 8], [27, -7], [25, 13], [36, 3], [18, 25]];
+    return bestSpot([k, -k].flatMap(d => near.map(([a, b], i) => [x + a * d, y + b, (d === k ? 0 : .3) + i * .04])), others()) || [x + k * 18, y + 1];
+  }
   function arriveRoom(e){
     const s = cur.s; s.room = e.to; s.px = e.at[0]; s.py = e.at[1]; s.path = [];
-    const back = [s.px < roomOf(e.to).w / 2 ? 18 : -18, 2];   // 拍檔站在旁邊（靠房間中間那一邊），不會疊在主角身上
-    s.broom = e.to; s.bx = s.px + back[0]; s.by = s.py + back[1]; s.trail = [[s.bx, s.by], [s.px, s.py]];
+    s.broom = e.to; s.rest = null; [s.bx, s.by] = beside(); s.trail = [[s.bx, s.by], [s.px, s.py]];   // 拍檔站在旁邊，不會疊在主角身上
     const R = roomOf(e.to); s.cam = camFor(R, s.px, s.py);
     s.dir = e.kind === "up" ? "up" : e.kind === "down" ? "down" : (s.px < R.w / 2 ? "side" : "side"); s.face = s.px < R.w / 2 ? 1 : -1;
+    if (d3()) sideOn();
     announce();
     nextLeg();
   }
+  // 3D：剛走進來的時候兩個人都側著身，看得到臉
+  function sideOn(){ const s = cur.s; s.dir = s.bdir = "side"; s.face = s.bface = s.px < roomOf(s.room).w / 2 ? 1 : -1; }
   const camFor = (R, x, y) => [Math.max(0, Math.min(Math.max(0, R.w - VW), x - VW / 2)) - (R.w < VW ? (VW - R.w) / 2 : 0),
                                Math.max(0, Math.min(Math.max(0, R.h - VH), y - VH * 0.55)) - (R.h < VH ? (VH - R.h) / 2 : 0)];
   function announce(){ const s = cur.s; if (cur.hooks.areaNow) cur.hooks.areaNow(s.script ? null : s.room, !!s.script);
@@ -183,14 +210,18 @@ const TOPW = (() => {
     const last = s.trail[s.trail.length - 1]; if (!last || Math.hypot(last[0] - s.px, last[1] - s.py) > 3) s.trail.push([s.px, s.py]);
     if (s.trail.length > 200) s.trail.shift();
   }
-  // 拍檔：沿著主角走過的路跟在後面（保持 16 格左右）
+  // 拍檔：沿著主角走過的路跟在後面（保持 GAP 那麼遠）。3D 的時候，主角停下來以後拍檔會在旁邊找個好位置站好，面向主角
   function follow(dt){
-    const s = cur.s; if (s.broom !== s.room) return;
+    const s = cur.s, on3 = d3() && !s.script; if (s.broom !== s.room) return;
     let tgt = null;
-    for (let i = s.trail.length - 1; i >= 0; i--){ const p = s.trail[i]; if (Math.hypot(p[0] - s.px, p[1] - s.py) >= 18){ tgt = p; break; } }
-    if (!tgt){ s.bmove = false; return; }
-    const dx = tgt[0] - s.bx, dy = tgt[1] - s.by, d = Math.hypot(dx, dy);
-    if (d < 2){ s.bmove = false; return; }
+    for (let i = s.trail.length - 1; i >= 0; i--){ const p = s.trail[i]; if (Math.hypot(p[0] - s.px, p[1] - s.py) >= GAP()){ tgt = p; break; } }
+    if (on3){
+      if (s.path.length || s.fade || (s.plan || []).length || s.use && s.use.then) s.rest = null;
+      else if (!s.rest){ const c = tgt || [s.bx, s.by]; s.rest = beside(Math.hypot(c[0] - s.px, c[1] - s.py) < 60 && c); }
+      tgt = s.rest || tgt; }
+    if (!tgt || Math.hypot(tgt[0] - s.bx, tgt[1] - s.by) < 2){ if (s.bmove && s.rest && on3){ s.bdir = "side"; s.bface = s.px > s.bx ? 1 : -1; } s.bmove = false; return; }
+    if (on3){ const G = gridOf(s.room); if (!los(G, nearFree(G, [s.bx, s.by]), tgt)) tgt = findPath(s.room, s.bx, s.by, ...tgt)[0] || tgt; }      // 中間有家具：繞過去
+    const dx = tgt[0] - s.bx, dy = tgt[1] - s.by, d = Math.hypot(dx, dy) || 1;
     const stp = Math.min(d, SPEED * 1.05 * dt); s.bx += dx / d * stp; s.by += dy / d * stp; s.bwalkD += stp; s.bmove = true;
     if (Math.abs(dx) > Math.abs(dy) * 0.8){ s.bdir = "side"; s.bface = dx > 0 ? 1 : -1; } else s.bdir = dy < 0 ? "up" : "down";
   }
@@ -200,7 +231,7 @@ const TOPW = (() => {
   function startStep(){
     const s = cur.s, k = step(); s.sT = 0;
     if (!k){ s.script = null; cur.hooks.scriptDone(true); announce(); cur.hooks.refresh(); return; }
-    if (k.set){ const o = k.set; if (o.room) s.room = o.room; if (o.px !== undefined){ s.px = o.px; s.py = o.py ?? s.py; s.path = []; s.bx = s.px - 14; s.by = s.py + 4; s.broom = s.room; s.trail = []; s.cam = camFor(roomOf(s.room), s.px, s.py); } }
+    if (k.set){ const o = k.set; if (o.room) s.room = o.room; if (o.px !== undefined){ s.px = o.px; s.py = o.py ?? s.py; s.path = []; [s.bx, s.by] = d3() ? beside() : [s.px - 14, s.py + 4]; s.broom = s.room; s.trail = []; s.cam = camFor(roomOf(s.room), s.px, s.py); } }
     if (k.walk){ const [who, x, y] = k.walk; if (who === "you"){ s.plan = []; s.path = findPath(s.room, s.px, s.py, x, y ?? s.py); } else { s.bx = x; if (y !== undefined) s.by = y; } }
     if (!k.say && !k.walk && !k.wait) next();
   }
@@ -261,7 +292,7 @@ const TOPW = (() => {
     if (fresh){ s.lastTap = "spot"; const [tx, ty] = stand(fresh); return goThen(tx, ty, () => useSpot(fresh, () => hooks.onSpot(fresh))); }
     // 2. 人
     const p = at.three ? ppl.find(q => !at.buddy && q.id === at.who) : ppl.filter(q => onBody(q, x, y) || inBox(q.x - 12, q.y - 42, 24, 44)).sort((a, c) => Math.abs(a.y - y) - Math.abs(c.y - y))[0];
-    if (p){ s.lastTap = "person"; const side = s.px < p.x ? -18 : 18; return goThen(p.x + side, p.y + 1, () => { s.dir = "side"; s.face = side < 0 ? 1 : -1; hooks.onPerson(p.id); }); }
+    if (p){ s.lastTap = "person"; const left = s.px < p.x, [tx, ty] = talkAt(p); return goThen(tx, ty, () => { s.dir = "side"; s.face = (d3() ? s.px < E3.placeOf(cur, p)[0] : left) ? 1 : -1; hooks.onPerson(p.id); }); }
     if (buddy && s.broom === s.room && (at.three ? at.buddy : inBox(s.bx - 10, s.by - 40, 20, 42))){ s.lastTap = "buddy"; return hooks.onBuddy ? hooks.onBuddy(buddy.id) : hooks.onPerson(buddy.id); }
     // 3. 出口（門、樓梯）
     const ex = at.spot ? null : (roomOf(s.room).exits || []).find(e => inBox(...big(exitHit(e))));
@@ -402,7 +433,7 @@ const TOPW = (() => {
     if (!E3.draw(cur, list, dt)) return;
     const g = canvas.getContext("2d"), u = Math.max(1, cw / 700); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
     // 頭上的箭頭（還有話可以問的人、拍檔）
-    list.forEach(q => { if (q.kind === "you" || !q.arrow || (q.blink && Math.floor(s.t * 3) % 2)) return; const [ax, ay] = E3.personAt(cur, q.x, q.y, 50 * ((q.L || {}).size || 1)), x = ax * cw, y = ay * ch + Math.sin(s.t * 4) * 2 * u; g.beginPath(); g.moveTo(x - 9 * u, y - 7 * u); g.quadraticCurveTo(x, y - 10 * u, x + 9 * u, y - 7 * u); g.lineTo(x, y + 6 * u); g.closePath(); g.lineJoin = "round"; g.lineWidth = 4 * u; g.strokeStyle = "rgba(30,20,12,.8)"; g.stroke(); g.fillStyle = q.arrow; g.fill(); });
+    list.forEach(q => { if (q.kind === "you" || !q.arrow || (q.blink && Math.floor(s.t * 3) % 2)) return; const [ax, ay] = E3.personAt(cur, q.x, q.y, 50), x = ax * cw, y = ay * ch + Math.sin(s.t * 4) * 2 * u; g.beginPath(); g.moveTo(x - 9 * u, y - 7 * u); g.quadraticCurveTo(x, y - 10 * u, x + 9 * u, y - 7 * u); g.lineTo(x, y + 6 * u); g.closePath(); g.lineJoin = "round"; g.lineWidth = 4 * u; g.strokeStyle = "rgba(30,20,12,.8)"; g.stroke(); g.fillStyle = q.arrow; g.fill(); });
     exitLabels(R, opt);
     // 星星：平時小小的一直亮著，每隔幾秒閃大一下；被人擋住就換到那件東西的另一邊
     const heads = list.map(q => [E3.personAt(cur, q.x, q.y, 44), E3.personAt(cur, q.x, q.y, 0)]), hid = (x, y) => heads.some(([a, c]) => Math.abs(x - c[0]) * cw < (c[1] - a[1]) * ch * .28 && y > a[1] && y < c[1]);
@@ -442,6 +473,7 @@ const TOPW = (() => {
     cur = { canvas, def, lid, hooks };
     const s = cur.s = state(lid, def); s.nearSig = null;
     if (!rooms()[s.room]){ const f = firstRoom(def), R = roomOf(f); s.room = f; s.px = R.w / 2; s.py = R.h - 20; s.broom = f; s.bx = s.px - 14; s.by = s.py; }
+    if (d3() && !s.apart){ s.apart = true; [s.bx, s.by] = beside(); sideOn(); }      // 第一次走進來
     canvas.width = VW; canvas.height = VH; canvas.classList.add("top");
     if (cur.lab0 !== canvas){ canvas.parentNode.querySelectorAll(".wexit").forEach(el => el.remove()); }
     cur.lab = {}; cur.lab0 = canvas;
@@ -529,5 +561,5 @@ const TOPW = (() => {
   return { top:true, carOf, PATROL, mount, state, indoor:() => 1, goTo, standIn, walking:() => !!(cur && (cur.s.path.length || cur.s.fade)),
     levelVis:() => 1, plan, skip:() => cur && cur.s.script && skip(), nearYou:q => !!cur && !cur.s.script && nearYou(cur.s, q), goSpot, spotKey,
     you:() => cur && { x:cur.s.px, y:cur.s.py, room:cur.s.room, use:cur.s.use && cur.s.use.act }, doorAmt:(room, to) => { if (!cur) return 0; const t0 = cur.s.doorT[room + ">" + to]; if (t0 === undefined) return 0; const d = cur.s.t - t0; return d < 0.3 ? d / 0.3 : d < 1.4 ? 1 : Math.max(0, 1 - (d - 1.4) / 0.3); }, endUse:() => cur && endUse(), glintAt:q => { if (!cur) return null; const s = cur.s, bl = [{ x:s.px, y:s.py }, ...cur.hooks.people().filter(here).map(b => ({ x:b.x, y:b.y }))]; if (s.broom === s.room && cur.hooks.buddy && cur.hooks.buddy()) bl.push({ x:s.bx, y:s.by }); return glintAt(q.r, bl); }, VW, VH, GROUND:0, room:() => cur && cur.s.room,
-    reset:lid => { delete st[lid]; }, resetAll:() => { Object.keys(st).forEach(k => delete st[k]); }, _cur:() => cur, _grid:gridOf };
+    reset:lid => { delete st[lid]; }, resetAll:() => { Object.keys(st).forEach(k => delete st[k]); }, _cur:() => cur, _grid:gridOf, _beside:() => cur && beside() };
 })();

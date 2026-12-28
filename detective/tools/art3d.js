@@ -59,8 +59,9 @@ async function open(b, { page = "index.html", clock, w = W, h = H }){
 async function each(jobs, run){
   const left = jobs.map((j, i) => [j, i]), out = [];
   await Promise.all(Array.from({ length: Math.min(+(opt.jobs || 4), jobs.length) }, async () => {
-    const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-    while (left.length){ const [j, i] = left.shift(); try { out[i] = await run(j, b); } catch (e){ out[i] = { bad: 1, lines: ["當掉了：" + e.message.slice(0, 900)] }; } print(j, out[i]); }
+    const start = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }); let b = await start(), n = 0;
+    while (left.length){ const [j, i] = left.shift(); if (n++ && n % 6 === 1){ await b.close(); b = await start(); }      // 每 6 個換一個新的瀏覽器，記憶體才不會越用越多
+      try { out[i] = await run(j, b); } catch (e){ out[i] = { bad: 1, lines: ["當掉了：" + e.message.split("\n")[0].slice(0, 300)] }; } print(j, out[i]); }
     await b.close(); }));
   return out; }
 const title = j => [j.style, j.at || [j.ep, j.loc, j.ph].filter(v => v !== undefined).join(":")].join(" ");
@@ -93,7 +94,10 @@ function helpers(){
   T.rooms = (top, loc, only) => Object.keys(top.rooms).filter(r => (typeof E3 === "undefined" || E3._.reg[T.pre(loc) + r]) && (!only || only.split(",").includes(r)));
   // 每間房間從哪裡進來
   T.arrive = top => { const a = {}; Object.entries(top.rooms).forEach(([from, R]) => (R.exits || []).forEach(e => { (a[e.to] = a[e.to] || []).push([from, ...(e.at || [])]); })); (a[top.start] = a[top.start] || []).push(["一開始", ...top.spawn]); return a; };
-  T.stand = (cur, room, x, y) => Object.assign(cur.s, { room, broom: room, px: x, py: y, bx: x - 16, by: y + 3, path: [], plan: [], after: null, trail: [], script: null, fade: 0, fadeTo: null, lastTap: null });
+  T.stand = (cur, room, x, y) => { const s = Object.assign(cur.s, { room, broom: room, px: x, py: y, bx: x - 16, by: y + 3, path: [], plan: [], after: null, trail: [], rest: null, script: null, fade: 0, fadeTo: null, lastTap: null });
+    if (typeof E3 !== "undefined" && E3.on(cur))[s.bx, s.by] = TOPW._beside(); };      // 3D：拍檔站的位置跟遊戲裡走進來的時候一樣
+  // 離 (x, y) 最近、走得到的地方
+  T.free = (room, x, y) => { const { gw, gh, block } = TOPW._grid(room); let best = [x, y], bd = 1e9; for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (!block[j * gw + i]){ const d = Math.hypot(i * 4 + 2 - x, j * 4 + 2 - y); if (d < bd){ bd = d; best = [i * 4 + 2, j * 4 + 2]; } } return best; };
   // 這一天看得到的東西
   T.today = id => { const it = allItems().find(i => i.id === id) || allDetails().find(d => d.id === id); return !it || (it.phase === undefined || S.phase >= it.phase) && (it.until === undefined || S.phase <= it.until); };
   T.label = (g, s, x, y, c = "#fff") => { g.lineWidth = 3; g.strokeStyle = "#000"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
@@ -152,7 +156,7 @@ async function tap({ style, ep, loc, ph, rooms }, b){
       const look = () => { if (kind === "星"){ const o = spot(); return E3.markAt(cur, o) || E3.spotAt(cur, o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2); } if (kind === "人"){ const o = who(); return E3.personAt(cur, o.x, o.y, 26); } return E3.exitAt(cur, exit(), exit().art || exit().r); };
       let q = look(); if (q[0] < .03 || q[0] > .97 || q[1] < .05 || q[1] > .95){      // 不在畫面裡：先走近一點
         const o = kind === "星" && { ...cur.def.top.spots, ...cur.def.top.details }[id.split("+")[0]], to = o ? [o[4], o[5]] : kind === "人" ? [who().x, who().y + 24] : (() => { const r = exit().r; return [Math.max(30, Math.min(R.w - 30, r[0] + r[2] / 2)), Math.min(R.h - 10, r[1] + r[3] + 20)]; })();
-        T3.stand(cur, room, ...to); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.1); } q = look(); }
+        T3.stand(cur, room, ...T3.free(room, ...to)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.1); } q = look(); }
       const c = cur.canvas.getBoundingClientRect(); return [c.left + q[0] * c.width, c.top + q[1] * c.height]; }, job);
     await p.touchscreen.tap(...at);
     const r = await p.evaluate(() => { const s = TOPW._cur().s, tapped = s.lastTap; T3.spy(TOPW._cur());
@@ -187,6 +191,9 @@ async function see({ style, ep, loc, ph, rooms }, b){
     const p = await open(b, { clock: 1, w, h }), list = await p.evaluate(async ([style, ep, loc, ph, only]) => T3.rooms((await T3.enter(style, ep, loc, ph)).def.top, loc, only), [style, ep, loc, ph, rooms]);
     for (const room of list){
       await p.evaluate(([room, at]) => { const cur = TOPW._cur(); T3.stand(cur, room, ...(at || T3.arrive(cur.def.top)[room][0].slice(1))); for (let i = 0; i < 3; i++){ E3._.W.snap = true; __step(.2); } __step(.04, true); }, [room, opt.at && opt.at.split(",").map(Number)]);
+      if (opt.talk){      // 真的點那個人，走過去、開始說話
+        const at = await p.evaluate(id => { const cur = TOPW._cur(), q = cur.hooks.people().find(k => k.id === id && k.room === cur.s.room); if (!q) return null; const a = E3.personAt(cur, q.x, q.y, 26), c = cur.canvas.getBoundingClientRect(); return [c.left + a[0] * c.width, c.top + a[1] * c.height]; }, opt.talk);
+        if (at){ await p.touchscreen.tap(...at); await p.evaluate(() => { const s = TOPW._cur().s; for (let n = 0; n < 60 && (s.path.length || s.plan.length); n++) __step(.2); __step(1.5); __step(.04, true); }); } }
       const f = path.join(OUT, `see_ep${ep}_${loc}_${ph}_${room}_${style}_${w}x${h}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); lines.push(f); }
     errs.push(...p.errs); await p.close(); }
   return { lines, bad: errs.length > 0, sum: `${lines.length} 張`, errs }; }
