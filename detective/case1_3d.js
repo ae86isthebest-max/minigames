@@ -176,7 +176,7 @@
     k.put("tree", 372, 20, { h: 74, r: 19 }).put("tree", -22, 60, { h: 70, r: 20 }); [10, 40, 136, 168, 252, 290, 326, 362].forEach((x, i) => k.put("bush", x, 126, { w: 27, d: 11, h: 10, c: i % 2 ? "leaf" : "leaf2" })); k.row("lantern", [18, 232], 16, { h: 28, light: { k: .7 } });
     // 右邊的圍欄、側門，門外泥地上一排往山下走的鞋印
     [[21, 42], [108, 44]].forEach(([z, w]) => k.put("fence", 399, z, { ry: 90, w, h: 30 })); [43, 86].forEach(z => k.put("pillar", 399, z, { w: 7, d: 7, h: 33, c: OUT.base })); const leaf = k.part(399, 0, 46, () => k.at(0, 0, 18.5, 90, () => FURN.fence(k, { w: 36, h: 28 }))); k.tick((t, o) => { leaf.rotation.y = Math.max(gate(t), o.gate || 0) * 82 * D; }); k.mark("v_gate", 398, 20, 64);
-    if (!k.o.clip) k.put("prints", 0, 0, { c: "soil-3", pts: [[408, 50, 95], [415, 57, 95], [423, 52, 96], [431, 59, 94], [440, 54, 95], [449, 61, 95]] }); k.mark("o_prints", 412, 1, 53); [[430, 24], [462, 100], [420, 118]].forEach(([x, z], i) => k.put("bush", x, z, { w: 30, d: 14, h: 14, c: "leafD", seed: i }));
+    if (!k.o.clip) k.put("prints", 0, 0, { c: "soil-3", pts: [[408, 50, 95], [415, 57, 95], [423, 52, 96], [431, 59, 94], [440, 54, 95], [449, 61, 95]] }); k.mark("o_prints", 427, 1, 56); [[430, 24], [462, 100], [420, 118]].forEach(([x, z], i) => k.put("bush", x, z, { w: 30, d: 14, h: 14, c: "leafD", seed: i }));
     return { night: NIGHT, nightL: NIGHTL, up: 26, edge: k.d + 30, view: 262 };
   });
 
