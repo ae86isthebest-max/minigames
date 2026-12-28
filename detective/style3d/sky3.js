@@ -1,0 +1,45 @@
+/* =========================================================
+   天色和天氣：每一集第幾天是什麼天氣，遊戲本來就有一張表（worldkit.js 的 WK.skyOf，案件可以用 C.worldSky 換掉）
+   SKY3 把它翻成 3D 用的東西：遠景、窗外的景、燈光、雨
+   - kind：day 晴 · cloudy 陰 · rain 下雨 · dusk 黃昏 · night 晚上 · storm 晚上下大雨
+   - SKY3.far(第幾天, 景)＝室外的大遠景；SKY3.win(第幾天, 景)＝窗外看到什麼
+     景：hills 山 · tea 茶園 · city 市區 · street 對面的房子 · sea 海 · garden 樹；也可以自己寫 (g, w, h, C, kind) => …
+   - SKY3.light(第幾天)＝室外房間要回傳的燈光；k.weather(第幾天)＝下雨（房間外面、院子才用）
+   ========================================================= */
+const SKY3 = (() => {
+  const { mix } = K, T = K.T, D = Math.PI / 180, A = ART2D, { R, O, L, V } = A;
+  const of = ph => typeof WK !== "undefined" ? WK.skyOf(ph || 0) : ["#6fa0d0", "#cfe3ee", "#4f7a4a", "#5f8a5a", 0, 0], rgb = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16));
+  const kind = ph => { const [a, b, , , wet, night] = of(ph); if (night) return wet ? "storm" : "night"; if (wet) return "rain"; const p = rgb(b), q = rgb(a); return p[0] > p[2] + 30 ? "dusk" : q[2] - q[0] > 40 ? "day" : "cloudy"; }, rain = ph => of(ph)[4] || 0;
+  // 天空的三個顏色；同一片山水在不同天色下染成什麼顏色
+  const SKY = { day: ["#4fb4f0", "#a4dcf8", "#e2f5fb"], cloudy: ["#8ba5c0", "#b9cad8", "#e3eaee"], rain: ["#5e7690", "#8ea5b8", "#bccad4"], dusk: ["#4a5fae", "#ea8f8a", "#ffd592"], night: ["#162154", "#2f448f", "#7470bd"], storm: ["#131b42", "#273872", "#4e5c96"] };
+  const TINT = { day: ["#ffffff", 0], cloudy: ["#a3b4c4", .26], rain: ["#73899f", .46], dusk: ["#b8607c", .36], night: ["#22336e", .66], storm: ["#1c2a5c", .72] }, tone = kd => c => mix(c, ...TINT[kd]), dark = kd => kd === "night" || kd === "storm";
+  const LAND = {
+    hills: (g, w, h, C) => { A.hill(g, w, h * .5, h, h * .055, w / 9, 0, C("#a5d3d8")); A.hill(g, w, h * .61, h, h * .06, w / 13, 2, C("#7fc68c")); A.hill(g, w, h * .76, h, h * .04, w / 8, 4, C("#5fae6c")); },
+    // 一層一層的茶園：山坡上一排排圓圓的茶樹
+    tea: (g, w, h, C) => { A.hill(g, w, h * .46, h, h * .06, w / 9, 0, C("#9fcbd6")); A.hill(g, w, h * .56, h, h * .05, w / 12, 2, C("#74bd84")); for (let j = 0; j < 7; j++){ const y = h * (.62 + j * .062), s = h * (.016 + j * .0036); A.hill(g, w, y, h, h * .02, w / 7, j * .8, C(j % 2 ? "#a9794c" : "#b98a58")); for (let x = -s; x < w + s; x += s * 2.1){ const q = y + Math.sin(x / (w / 7) + j * .8) * h * .02; O(g, x, q, s * 1.2, C("#3f8f4f"), s); O(g, x - s * .2, q - s * .34, s * .74, C("#74bd5c"), s * .5); } } },
+    city: (g, w, h, C, kd) => { const n = dark(kd); A.city(g, w, h * .98, h * .5, 21, ["#a9c0d8", "#bccfe2", "#94aecb"].map(C), n ? .3 : 0); A.city(g, w, h, h * .34, 33, ["#e8b98a", "#d8e2ee", "#f0cfa0", "#9fb8d2"].map(C), n ? .55 : .2); },
+    // 對面的房子：幾棟公寓，窗戶有的亮著
+    street: (g, w, h, C, kd) => { const n = dark(kd), q = K.rng(15), u = h / 34; let x = -4 * u; while (x < w){ const bw = (13 + q() * 9) * u, bh = (19 + q() * 9) * u, c = C(["#eac79a", "#cfdbe6", "#e6b3a0", "#bcd6c4", "#f0dfb4"][q() * 5 | 0]); R(g, x, h - bh, bw, bh, c); R(g, x, h - bh, bw, u * 1.1, mix(c, "#2b3040", .3)); for (let b = h - bh + 3 * u; b < h - 3 * u; b += 5.4 * u) for (let a = x + 2 * u; a < x + bw - 3 * u; a += 4.8 * u) R(g, a, b, 3 * u, 3.4 * u, q() < (n ? .5 : .12) ? "#ffdf8f" : C("#7f9bb8")); x += bw + u * .8; } },
+    sea: (g, w, h, C, kd) => { A.hill(g, w, h * .56, h, h * .03, w / 8, 1, C("#8fc4c0")); V(g, 0, h * .6, w, h * .4, [C("#58b7de"), C("#2f8fc4")]); const q = K.rng(9); for (let i = 0; i < 26; i++) R(g, q() * w, h * (.62 + q() * .36), w * (.02 + q() * .04), Math.max(.3, h * .008), dark(kd) ? "rgba(255,226,150,.35)" : "rgba(255,255,255,.5)"); },
+    garden: (g, w, h, C) => { A.hill(g, w, h * .64, h, h * .04, w / 6, 0, C("#93cf98")); [.1, .3, .52, .74, .93].forEach((u, i) => A.tree(g, w * u, h * .94, h * (.075 + (i % 3) * .014), C(i % 2 ? "#4faa5c" : "#3b8f50"), C("#7a5638"))); R(g, 0, h * .92, w, h * .08, C("#6cc06c")); }
+  };
+  function paint(kd, land, big){ return (g, w, h) => { const C = tone(kd), q = K.rng(11), hz = big ? .54 : .7, S = SKY[kd]; V(g, 0, 0, w, h, S.map((c, i) => [i * hz / 2, c]).concat([[1, S[2]]])); const u = big ? 1.7 : h * .026;
+    if (kd === "night"){ A.stars(g, w, h * hz * .9, w * h / (big ? 260 : 38), 7); A.moon(g, w * .8, h * .2, big ? 5 : h * .09); } else if (kd === "day" || kd === "dusk") for (let i = 0, n = big ? w / 60 : 2; i < n; i++) A.cloud(g, w * (big ? q() : .24 + i * .5), h * (.08 + q() * .24), u * (1 + q() * .8), kd === "dusk" ? "#f7bfae" : "#ffffff"); else for (let i = 0, n = big ? w / 34 : 4; i < n; i++) A.cloud(g, w * q(), h * (.04 + q() * .26), u * (1.5 + q()), C(kd === "storm" ? "#8e9ad0" : "#dde6ec"));
+    (typeof land === "function" ? land : LAND[land || "hills"])(g, w, h, C, kd);
+    if (kd === "rain" || kd === "storm"){ const n = w * h / (big ? 60 : kd === "storm" ? 11 : 17), e = big ? 5 : h * .075; for (let i = 0; i < n; i++){ const x = q() * w, y = q() * h; L(g, [[x, y], [x - e * .24, y + e]], "rgba(228,240,255,.5)", big ? .4 : h * .007); } } }; }
+  const far = (ph, land) => paint(kind(ph), land, true), win = (ph, land) => paint(kind(ph), land, false);
+  const NIGHTL = { night: { k: .5, h: .62, key: "#b9c6ff", sky: "#93a6ff", land: "#6f6aa8", env: .4, lamp: 6400 }, storm: { k: .42, h: .58, key: "#aabcf2", sky: "#8799e0", land: "#62659c", env: .36, lamp: 6800 } };
+  const DAYL = { cloudy: { k: .74, h: 1.1, key: "#eef3fa", env: 1 }, rain: { k: .54, h: 1, key: "#d3e0f0", sky: "#c0cfe0", env: .88 }, dusk: { k: .94, h: .92, key: "#ffb989", sky: "#ffd0b4", env: .9 } };
+  const light = ph => { const kd = kind(ph); return dark(kd) ? { night: () => true, nightL: NIGHTL[kd] } : { night: () => false, dayL: DAYL[kd] }; };
+
+  /* ---------- 下雨：一大片雨絲一直往下捲，地上有水花（level 1 小雨、2 大雨） ----------
+     o＝{ x0, x1, z0, z1 下雨的範圍, h 多高, y 地面 } */
+  FORM.Kit.prototype.rain = function (level, o){ const k = this; if (!level) return k; o = o || {}; const { x0 = -70, x1 = k.w + 70, z0 = -30, z1 = k.d + 40, h = 120, y = 0 } = o, R0 = K.rng(17), hard = level > 1, n = Math.round((x1 - x0) * (z1 - z0) / (hard ? 260 : 620)), len = k.v(hard ? 8 : 5, hard ? 9 : 6), tilt = (hard ? 15 : 5) * D, w = k.v(.42, .2, .34) * (k.id === "block" ? 1.7 : k.id === "paper" ? 1.5 : 1);
+    const one = k.id === "toy" ? new T.CapsuleGeometry(w, len * .7, 3, 6) : new T.BoxGeometry(w * 1.3, len, k.id === "paper" ? .1 : w * 1.3); one.rotateZ(-tilt); const p = one.attributes.position, I = one.index, P = [], X = []; for (let i = 0; i < n; i++){ const x = x0 + R0() * (x1 - x0), v = R0() * h, z = z0 + R0() * (z1 - z0); [0, 1].forEach(c => { const b = P.length / 3; for (let j = 0; j < p.count; j++) P.push(p.getX(j) + x + c * h * Math.tan(tilt), p.getY(j) + v + c * h, p.getZ(j) + z); for (let j = 0; j < I.count; j++) X.push(I.getX(j) + b); }); }
+    const G = new T.BufferGeometry(); G.setAttribute("position", new T.Float32BufferAttribute(P, 3)); G.setIndex(X); const m = new T.Mesh(G, new T.MeshBasicMaterial({ color: "#e4f1ff", transparent: true, opacity: k.v(.62, .5, .78), depthWrite: false, toneMapped: false })); m.name = "sheen"; m.frustumCulled = false; k.G.add(m);
+    const c = hard ? 44 : 20, spl = new T.InstancedMesh(new T.RingGeometry(.62, 1, k.id === "block" ? 4 : 18).rotateX(-Math.PI / 2), m.material, c); spl.name = "sheen"; spl.frustumCulled = false; const S = Array.from({ length: c }, () => [0, 0, R0(), .8 + R0() * .7, -1]), M = new T.Matrix4(); k.G.add(spl);
+    k.tick(t => { const u = (t * (hard ? 230 : 150)) % h; m.position.set(-u * Math.tan(tilt), y - u, 0); S.forEach((s, i) => { const q = t * s[3] * 1.5 + s[2], e = Math.floor(q), a = q - e; if (e !== s[4]){ s[4] = e; s[0] = x0 + R0() * (x1 - x0); s[1] = Math.max(0, z0) + R0() * (z1 - Math.max(0, z0)); } const r = a < .55 ? .6 + a * 6 : 0; spl.setMatrixAt(i, M.makeScale(r, 1, r * .8).setPosition(s[0], y + .35, s[1])); }); spl.instanceMatrix.needsUpdate = true; }); return k; };
+  FORM.Kit.prototype.weather = function (ph, o){ return this.rain(rain(ph), o); };
+
+  return { kind, rain, tone, far, win, light, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
+})();
