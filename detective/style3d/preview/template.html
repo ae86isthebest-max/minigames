@@ -38,7 +38,7 @@ h1 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.2; margin: 0; font-weig
 #all footer { margin-top: 18px; color: var(--dim); font-size: 15px; }
 
 /* 走進去 */
-#live { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #fff; }
+#live { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: #fff; }
 .bar { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-left)); background: #fff; }
 #top { padding-top: max(8px, env(safe-area-inset-top)); flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
 #top .l, #top .r { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -57,6 +57,16 @@ h1 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.2; margin: 0; font-weig
 #styles button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--on); border-color: var(--on); }
 @media (min-width: 900px) { #acts, #styles { justify-content: center; } }
 @media (max-width: 620px) { #top h2 { font-size: 18px; } .seg button { padding: 7px 12px; } #top .r { width: 100%; justify-content: space-between; } }
+/* 電話打橫：很矮，動作和畫風排成一行 */
+@media (max-height: 520px) {
+  #top { padding-block: max(4px, env(safe-area-inset-top)) 4px; flex-wrap: nowrap; }
+  #low { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row { padding-block: 4px; justify-content: flex-start !important; }
+  #styles { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .back, .seg button { min-height: 36px; padding-block: 4px; }
+  #acts button, #styles button { min-height: 40px; padding-block: 4px; }
+  #tip { bottom: auto; top: 6px; font-size: 14px; padding: 5px 14px; }
+}
 @media (prefers-reduced-motion: reduce) { #view img, #tip { transition: none; } }
 </style>
 </head>
@@ -75,7 +85,7 @@ h1 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.2; margin: 0; font-weig
     <div class="r"><div class="seg" id="mode" role="group" aria-label="看什麼"><button data-m="room" aria-pressed="true">場景</button><button data-m="cast" aria-pressed="false">人物</button></div><div class="seg" id="dn" role="group" aria-label="光線"><button data-n="0" aria-pressed="true">白天</button><button data-n="1" aria-pressed="false">晚上</button></div></div>
   </div>
   <div id="view"><canvas id="cv"></canvas><img id="still" alt=""><div id="tip"></div></div>
-  <div><div class="row" id="acts" role="group" aria-label="動作"></div><div class="row" id="styles" role="group" aria-label="換畫風"></div></div>
+  <div id="low"><div class="row" id="acts" role="group" aria-label="動作"></div><div class="row" id="styles" role="group" aria-label="換畫風"></div></div>
 </section>
 <script>/*THREE*/</script>
 <script>/*KIT*/</script>

@@ -5,7 +5,7 @@
 const SCENE = (() => {
   const T = K.T, D = Math.PI / 180, { mix, sh } = K;
   // 五個人站的位置：x、z、面向（0＝鏡頭、90＝右）、動作
-  const CASTPOS = { you: [204, 98, 0, "idle"], wu: [252, 100, -30, "idle"], cop: [292, 86, -30, "write"], gran: [75, 60, 82, "sit"], kid: [146, 103, -20, "cheer"] };
+  const CASTPOS = { you: [204, 98, 0, "idle"], wu: [262, 105, -26, "idle"], cop: [298, 90, -30, "write"], gran: [75, 60, 82, "sit"], kid: [137, 104, 12, "cheer"] };
   const LAMPS = [[40, 45, 50, "#ffb35c", 60], [186, 55, 40, "#ffcf8a", 60]];
   const grad = (a, b) => K.canvasTex(4, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, w, h); });
   // 漫畫的放射線背景
@@ -32,12 +32,12 @@ const SCENE = (() => {
     const glow = (L.glow || []).map(([x, y, z, s, c, a]) => { const m = new T.Sprite(new T.SpriteMaterial({ map: K.glowTex(), color: c, opacity: a, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); m.position.set(x, y, z); m.scale.setScalar(s); S.add(m); return [m, s, a]; });
     const ppl = {}, list = CAST.map(l => { const p = new RIG.Person(st, l); p.id = l.id; p.seatY = room.art.seatY || 11.5; S.add(p.g); ppl[l.id] = p; return p; });
     const sc = { id, st, S, key, room, ppl, list, L, stg, mode: "", isNight: false };
-    sc.snap = p => { const q = p.target(0); for (const k in q) p.q[k] = q[k]; p.apply(p.q); const hand = p.walking ? "" : (RIG.ACTS[p.act] || {}).hand; for (const k in p.props) p.props[k].visible = k === hand; };
+    sc.snap = p => { p.tn = p.turn || 0; const q = p.target(0); for (const k in q) p.q[k] = q[k]; p.apply(p.q); const hand = p.walking ? "" : (RIG.ACTS[p.act] || {}).hand; for (const k in p.props) p.props[k].visible = k === hand; };
     // 場景／人物特寫
     sc.setMode = (m, portrait) => { sc.mode = m; const cast = m === "cast"; room.group.visible = !cast; stg.visible = cast; glow.forEach(([g]) => { g.visible = !cast; }); box(...(cast ? [-120, 120, 90, -80] : [-215, 215, 150, -130])); S.background = sc.isNight ? bgNight : cast ? bgCast : bgDay;
-      list.forEach((p, i) => { p.march = false; p.seated = null; if (cast){ const q = portrait ? [[166, 98], [218, 98], [150, 52], [192, 46], [234, 52]][i] : [192 + (i - 2) * 31, 74 + (i % 2 ? -5 : 3)]; p.act = "idle"; p.place(q[0], q[1], st.flat ? 30 : (2 - i) * 4); } else { const q = CASTPOS[p.id]; p.act = q[3]; p.place(q[0], q[1], q[2]); } p.walking = false; sc.snap(p); }); };
+      list.forEach((p, i) => { p.march = false; p.seated = null; if (cast){ const q = portrait ? [[166, 98], [218, 98], [150, 52], [192, 46], [234, 52]][i] : [192 + (i - 2) * 31, 74 + (i % 2 ? -5 : 3)]; p.act = "idle"; p.place(q[0], q[1], st.flat ? 30 : (2 - i) * 4); } else { const q = CASTPOS[p.id]; p.act = q[3]; p.place(q[0], q[1], q[2]); } p.up = cast || st.flat ? 0 : 9; p.turn = !cast && p.id === "gran" ? -34 : 0; p.walking = false; sc.snap(p); }); };
     // 晚上：外面的光收細，靠兩盞燈
-    sc.setNight = on => { sc.isNight = on; const n = L.night || {}; key.color.set(on ? n.key || "#8fa8ff" : L.key[0]); key.intensity = L.key[1] * (on ? n.k ?? .17 : 1); if (hemi){ hemi.intensity = L.hemi[2] * (on ? n.h ?? .24 : 1); hemi.color.set(on ? "#5f78d8" : L.hemi[0]); hemi.groundColor.set(on ? "#5a3f6e" : L.hemi[1]); } S.environmentIntensity = (L.env || 0) * (on ? .22 : 1); extra.forEach(([l, i]) => { l.intensity = i * (on ? .2 : 1); }); lamps.forEach(([p, i], k) => { p.intensity = on ? (n.lamp ?? 5600) * (k ? 1.25 : 1) : i; }); glow.forEach(([g, s, a]) => { g.scale.setScalar(s * (on ? 1.5 : 1)); g.material.opacity = Math.min(1, a * (on ? 1.35 : 1)); }); if (st.night) st.night(on); S.background = on ? bgNight : sc.mode === "cast" ? bgCast : bgDay; };
+    sc.setNight = on => { sc.isNight = on; const n = L.night || {}; key.color.set(on ? n.key || "#c3b8ff" : L.key[0]); key.intensity = L.key[1] * (on ? n.k ?? .21 : 1); if (hemi){ hemi.intensity = L.hemi[2] * (on ? n.h ?? .24 : 1); hemi.color.set(on ? "#8088e0" : L.hemi[0]); hemi.groundColor.set(on ? "#8a5a78" : L.hemi[1]); } S.environmentIntensity = (L.env || 0) * (on ? .22 : 1); extra.forEach(([l, i]) => { l.intensity = i * (on ? .2 : 1); }); lamps.forEach(([p, i], k) => { p.intensity = on ? (n.lamp ?? 5200) * (k ? 1.25 : 1) : i; }); glow.forEach(([g, s, a]) => { g.scale.setScalar(s * (on ? 1.5 : 1)); g.material.opacity = Math.min(1, a * (on ? 1.35 : 1)); }); if (st.night) st.night(on); S.background = on ? bgNight : sc.mode === "cast" ? bgCast : bgDay; };
     sc.dispose = () => { S.traverse(q => { if (q.isMesh) q.geometry.dispose(); }); key.shadow.map && key.shadow.map.dispose(); [bgDay, bgNight, bgCast].forEach(t => t.dispose()); };
     sc.setMode("room"); return sc; }
   function tone(R, L){ R.toneMapping = L.tone === "none" ? T.NoToneMapping : T.NeutralToneMapping; R.toneMappingExposure = L.exp || 1; }
@@ -54,5 +54,5 @@ const SCENE = (() => {
   function route(x0, z0, x1, z1){ const s = cell(x0, z0), e = cell(x1, z1), N = GW * GH, G = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), open = [[0, s[1] * GW + s[0]]], end = e[1] * GW + e[0]; G[open[0][1]] = 0;
     while (open.length){ let k = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[k][0]) k = i; const [, c] = open.splice(k, 1)[0]; if (c === end) break; const ci = c % GW, cj = c / GW | 0; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++){ if (!di && !dj) continue; const a = ci + di, b = cj + dj; if (a < 0 || b < 0 || a >= GW || b >= GH || !free[b * GW + a] || !free[cj * GW + a] || !free[b * GW + ci]) continue; const n = b * GW + a, g = G[c] + Math.hypot(di, dj); if (g < G[n]){ G[n] = g; from[n] = c; open.push([g + Math.hypot(a - e[0], b - e[1]), n]); } } }
     const P = []; let c = end; while (c >= 0 && c !== s[1] * GW + s[0]){ P.unshift([c % GW * U + 2, (c / GW | 0) * U + 2]); c = from[c]; } if (!P.length) return []; if (!hit(x1, z1)) P[P.length - 1] = [x1, z1]; const out = []; let cur = [x0, z0], i = 0; while (i < P.length){ let j = P.length - 1; while (j > i && !clear(cur, P[j])) j--; out.push(P[j]); cur = P[j]; i = j + 1; } return out; }
-  return { make, tone, aim, route, hit, CASTPOS };
+  return { make, tone, aim, route, hit, CASTPOS, lost: () => { envTex = null; } };
 })();

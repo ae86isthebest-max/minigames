@@ -52,7 +52,7 @@ const RIG = (() => {
       if (this.walking){ return { ...STAND, ...walk(this.ph, st), ...(this.look.gait || {}) }; }
       const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.t / A.t, i = Math.floor(u) % n, f = ease(u - Math.floor(u)), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[(i + 1) % n] }, q = {};
       for (const k in STAND) q[k] = a[k] + (b[k] - a[k]) * f; return q; }
-    update(dt){ this.t += dt; const sp = this.speed || 58, st = this.st;
+    update(dt){ this.t += dt; this.tn = (this.tn || 0) + ((this.turn || 0) - (this.tn || 0)) * Math.min(1, dt * 6); const sp = this.speed || 58, st = this.st;
       if (this.path.length){ const [tx, tz] = this.path[0], dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz), s = sp * dt; this.walking = true; this.goal = Math.atan2(dx, dz) / D;
         if (d <= s){ this.x = tx; this.z = tz; this.path.shift(); if (!this.path.length){ this.walking = false; const f = this.then; this.then = null; if (f) f(); } } else { this.x += dx / d * s; this.z += dz / d * s; }
         this.ph += dt * sp / ((this.d.th + this.d.sh) * (look => look || 1)(this.look.size) * (st.step ?? 1.05)) * 1.55; }
@@ -69,7 +69,7 @@ const RIG = (() => {
     apply(q){ if (this.st.flat) q = { ...q, sF: K.lerp(q.sF, -142, K.clamp((q.sF - 95) / 30, 0, 1)), lean: q.lean * .8, hx: q.hx * .7 + q.hz * .8, hz: 0, hy: 0, tw: 0, ro: 0, tF: 0, tB: 0, oF: -this.d.out, oB: -this.d.out }; const j = this.j, d = this.d, legs = (h, k) => Math.cos(h * D) * d.th + Math.cos((h - k) * D) * d.sh;
       const y = q.seat > .02 ? K.lerp(Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an, (this.seatY || 11) / (this.look.size || 1), Math.min(1, q.seat)) : Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an;
       j.body.rotation.x = q.rot * D; j.body.position.y = q.hop; j.hips.position.y = y + q.bob; j.hips.rotation.z = q.ro * D; j.torso.rotation.set(q.lean * D, q.tw * D, 0);
-      j.head.rotation.set((q.hx - q.lean * .55 + (this.st.chin ?? 0)) * D, q.hy * D, q.hz * D);
+      j.head.rotation.set((q.hx - q.lean * .55 + (this.st.chin ?? 0) - (this.up || 0) * (.5 + .5 * Math.cos(this.head * D))) * D, (q.hy + (this.st.flat ? 0 : this.tn || 0)) * D, q.hz * D);
       const IK = (ACTS[this.act] || {}).ik || {};
       [["F", -1], ["B", 1]].forEach(([k, s]) => { const o = q["o" + k] + d.out - K.clamp((q["s" + k] - 90) / 50, 0, 1) * (this.st.raise ?? 0); j["sh" + k].rotation.set(-q["s" + k] * D, -s * q["t" + k] * D, s * o * D); j["el" + k].rotation.x = -q["e" + k] * D; const iw = q["i" + k]; if (iw > .01 && (IK[k] || this["ikl" + k])){ this["ikl" + k] = IK[k] || this["ikl" + k]; this.ik(k, s, this["ikl" + k], iw); }
         const h = q["h" + k], kn = q["k" + k]; j["hp" + k].rotation.x = -h * D; j["kn" + k].rotation.x = kn * D; j["sk" + k].rotation.x = -(h > 40 ? h * .9 : h * .62) * D; j["ft" + k].rotation.x = (h - kn) * D * (h - kn < -20 ? .45 : 1); }); }
@@ -80,6 +80,8 @@ const RIG = (() => {
       const j = this.j["sh" + k]; j.quaternion.slerp(q, w); this.j["el" + k].rotation.x = K.lerp(this.j["el" + k].rotation.x, -e, w); }
     // 把一堆形狀掛到關節
     put(joint, f, o){ const S = new K.Soup({ r: this.st.r ?? 1, seg: this.st.seg ?? 3, ...(o || {}) }); f(S); const g = S.build(this.st.mats); this.j[joint].add(g); return g; }
+    // 手機貼著臉：由耳朵斜向嘴邊，正面看得到機背
+    handset(f, o){ o = o || {}; const d = this.d, e = (d.ik && d.ik.ear) || [-d.sx * .98, d.tH + (d.earY || 5), 1.2]; return this.prop("phone", "head", S => { S.push(e[0] + (o.x || 0), e[1] - d.tH - d.ny + (o.y || 0), e[2] + (o.z || 0), o.ry ?? 38, o.rx ?? -22, o.rz ?? 0); f(S); S.pop(); }); }
     prop(name, joint, f){ const g = this.put(joint, f); g.visible = false; this.props[name] = g; return g; }
   }
 
