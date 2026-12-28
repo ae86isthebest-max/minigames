@@ -4,7 +4,7 @@
    - kind：day 晴 · cloudy 陰 · rain 下雨 · dusk 黃昏 · night 晚上 · storm 晚上下大雨
    - SKY3.far(第幾天, 景)＝室外的大遠景；SKY3.win(第幾天, 景)＝窗外看到什麼
      景：hills 山 · tea 茶園 · city 市區 · street 對面的房子 · sea 海 · garden 樹；也可以自己寫 (g, w, h, C, kind) => …
-   - SKY3.light(第幾天)＝室外房間要回傳的燈光；k.weather(第幾天)＝下雨（房間外面、院子才用）
+   - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；k.weather(第幾天)＝下雨（房間外面、院子才用）
    ========================================================= */
 const SKY3 = (() => {
   const { mix } = K, T = K.T, D = Math.PI / 180, A = ART2D, { R, O, L, V } = A;
@@ -31,6 +31,9 @@ const SKY3 = (() => {
   const NIGHTL = { night: { k: .5, h: .62, key: "#b9c6ff", sky: "#93a6ff", land: "#6f6aa8", env: .4, lamp: 6400 }, storm: { k: .42, h: .58, key: "#aabcf2", sky: "#8799e0", land: "#62659c", env: .36, lamp: 6800 } };
   const DAYL = { cloudy: { k: .74, h: 1.1, key: "#eef3fa", env: 1 }, rain: { k: .54, h: 1, key: "#d3e0f0", sky: "#c0cfe0", env: .88 }, dusk: { k: .94, h: .92, key: "#ffb989", sky: "#ffd0b4", env: .9 } };
   const light = ph => { const kd = kind(ph); return dark(kd) ? { night: () => true, nightL: NIGHTL[kd] } : { night: () => false, dayL: DAYL[kd] }; };
+  // 屋子裡：晚上開燈（照平常的室內夜晚），白天只比晴天暗一點點，下雨也還是亮亮的
+  const DAYIN = { cloudy: { k: .88, h: 1.04, key: "#f6f4f2" }, rain: { k: .74, h: 1.02, key: "#e6ebf2", sky: "#dfe7ef" }, dusk: { k: .98, h: .96, key: "#ffc49a", sky: "#ffe2cc" } };
+  const inside = ph => { const kd = kind(ph); return dark(kd) ? { night: () => true } : { night: () => false, dayL: DAYIN[kd] }; };
 
   /* ---------- 下雨：一大片雨絲一直往下捲，地上有水花（level 1 小雨、2 大雨） ----------
      o＝{ x0, x1, z0, z1 下雨的範圍, h 多高, y 地面 } */
@@ -41,5 +44,5 @@ const SKY3 = (() => {
     k.tick(t => { const u = (t * (hard ? 230 : 150)) % h; m.position.set(-u * Math.tan(tilt), y - u, 0); S.forEach((s, i) => { const q = t * s[3] * 1.5 + s[2], e = Math.floor(q), a = q - e; if (e !== s[4]){ s[4] = e; s[0] = x0 + R0() * (x1 - x0); s[1] = Math.max(0, z0) + R0() * (z1 - Math.max(0, z0)); } const r = a < .55 ? .6 + a * 6 : 0; spl.setMatrixAt(i, M.makeScale(r, 1, r * .8).setPosition(s[0], y + .35, s[1])); }); spl.instanceMatrix.needsUpdate = true; }); return k; };
   FORM.Kit.prototype.weather = function (ph, o){ return this.rain(rain(ph), o); };
 
-  return { kind, rain, tone, far, win, light, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
+  return { kind, rain, tone, far, win, light, inside, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
 })();

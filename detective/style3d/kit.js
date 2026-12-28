@@ -83,7 +83,7 @@ const K = (() => {
 
     /* 家具常用：全部以「底面中央」為準（x, y＝底, z） */
     box(x, y, z, w, h, d, c, o){ o = o || {}; const r = o.r !== undefined ? o.r : Math.min(this.R, w * .28, h * .28, d * .28), s = o.seg ?? (r < .12 ? 1 : this.seg);
-      return this.at(x, y + h / 2, z, cached(`b${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)},${r.toFixed(2)},${s}`, () => rbox(w, h, d, r, s)), c, o); }
+      const g = cached(`b${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)},${r.toFixed(2)},${s}`, () => rbox(w, h, d, r, s)); return o.ry ? this.push(x, y + h / 2, z, o.ry).add(g, c, o).pop() : this.at(x, y + h / 2, z, g, c, o); }
     // 軟墊
     pad(x, y, z, w, h, d, c, o){ o = o || {}; this.push(x, y + h / 2, z, 0, 0, 0, [w / 2, h / 2, d / 2]); this.add(pill(o.e1 ?? .45, o.e2 ?? .35, o.a || 28, o.b || 16), c, o); return this.pop(); }
     ball(x, y, z, rx, ry, rz, c, o){ o = o || {}; ry = ry ?? rx; rz = rz ?? rx; this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0, [rx, ry, rz]); this.add(sphere(o.a || 24, o.b || 16), c, o); return this.pop(); }

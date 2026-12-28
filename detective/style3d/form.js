@@ -28,9 +28,9 @@ const FORM = (() => {
   };
   const tint = (id, c) => fromHsl(...TINT[id](...toHsl(c)));
   // 常用的顏色（自然色；每種畫風自己再調）
-  const PAL = { wood: "#a4683f", wood2: "#8f5434", woodL: "#cf9a62", woodD: "#6e3f28", white: "#fffaf0", cream: "#f4e3c3", ivory: "#f7efdc", grey: "#a3a9b4", greyD: "#6d7482", steel: "#c6ced8", dark: "#2b3040", black: "#20232e", red: "#c8423a", orange: "#e2843a", yellow: "#f0b83f", green: "#4f9a58", mint: "#8fcdb0", teal: "#3f8f94", blue: "#3a74b8", sky: "#7fbfe6", navy: "#31486f", purple: "#7d5a9e", lilac: "#b79ad0", pink: "#e588a4", rose: "#b8433f", brown: "#7c4a2c", tan: "#d8b98a", leaf: "#3f9a55", leaf2: "#6fb050", leafD: "#2f7a4a", soil: "#5a3a26", stone: "#b9b0a2", stoneD: "#8d8578", brick: "#b5573f", terra: "#cf6f48", water: "#58b4e0" };
+  const PAL = { wood: "#a4683f", wood2: "#8f5434", woodL: "#cf9a62", woodD: "#6e3f28", white: "#fffaf0", cream: "#f4e3c3", ivory: "#f7efdc", grey: "#a3a9b4", greyD: "#6d7482", steel: "#c6ced8", dark: "#2b3040", black: "#20232e", red: "#c8423a", orange: "#e2843a", yellow: "#f0b83f", green: "#4f9a58", mint: "#8fcdb0", teal: "#3f8f94", blue: "#3a74b8", sky: "#7fbfe6", navy: "#31486f", purple: "#7d5a9e", lilac: "#b79ad0", pink: "#e588a4", rose: "#b8433f", brown: "#7c4a2c", tan: "#d8b98a", leaf: "#3f9a55", leaf2: "#6fb050", leafD: "#2f7a4a", soil: "#5a3a26", stone: "#b9b0a2", stoneD: "#8d8578", brick: "#b5573f", terra: "#cf6f48", water: "#58b4e0", tea: "#3b8445", teaTip: "#a9d162" };
   // 某種畫風調出來不對的，直接指定（公仔的木頭是焦糖色，泥土要深一點才像泥土）
-  const OWN = { toy: { soil: "#a36f4c", brown: "#a8683f" }, paper: { soil: "#a5785a" } };
+  const OWN = { toy: { soil: "#a36f4c", brown: "#a8683f", tea: "#4aa85c", teaTip: "#b4e06a" }, paper: { soil: "#a5785a", tea: "#5a9f62", teaTip: "#b9dd7c" } };
   // 金屬、紙、玻璃：每種畫風都用一樣的名字，直接指定
   const FIX = { gold: "#ffcf5a", paper: "#fffdf4", glass: "#d5effa", lamp: "#fff0c2", ink: "#2b2430" };
 

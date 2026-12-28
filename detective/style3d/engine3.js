@@ -33,9 +33,9 @@ const E3 = (() => {
     const pts = Array.from({ length: PT }, () => { const p = new T.PointLight("#ffd08a", 0, 190, 2); S.add(p); return p; });
     R.toneMapping = L.tone === "none" ? T.NoToneMapping : T.NeutralToneMapping; R.toneMappingExposure = L.exp || 1;
     W = { S, L, key, hemi, side, pts, day: grad(...L.bg), night: grad(...(L.bgN || ["#1b2148", "#2f2350"])), glow: [], cx: 0 }; return W; }
-  // 白天／晚上
-  function light(b, o){ const L = W.L, n = { ...(L.night || {}), ...(b.nightL || {}) }, night = !!(b.night && b.night(o)); W.S.background = night ? W.night : W.day; W.key.color.set(night ? n.key || "#c3b8ff" : L.key[0]); W.key.intensity = L.key[1] * (night ? n.k ?? .21 : 1); if (L.hemi){ W.hemi.intensity = L.hemi[2] * (night ? n.h ?? .24 : 1); W.hemi.color.set(night ? n.sky || "#8088e0" : L.hemi[0]); W.hemi.groundColor.set(night ? n.land || "#8a5a78" : L.hemi[1]); }
-    W.S.environmentIntensity = (L.env || 0) * (night ? n.env ?? .22 : 1); W.side.forEach(([l, q]) => { l.intensity = q[1] * (night ? .2 : 1); }); if (st.night && W.isNight !== night) st.night(night); W.isNight = night;
+  // 白天／晚上。b.nightL、b.dayL＝這間房間自己的燈光（陰天、黃昏、下雨……，見 sky3.js）
+  function light(b, o){ const L = W.L, night = !!(b.night && b.night(o)), n = night ? { key: "#c3b8ff", k: .21, sky: "#8088e0", land: "#8a5a78", h: .24, env: .22, ...(L.night || {}), ...(b.nightL || {}) } : b.dayL || {}; W.S.background = night ? W.night : W.day; W.key.color.set(n.key || L.key[0]); W.key.intensity = L.key[1] * (n.k ?? 1); if (L.hemi){ W.hemi.intensity = L.hemi[2] * (n.h ?? 1); W.hemi.color.set(n.sky || L.hemi[0]); W.hemi.groundColor.set(n.land || L.hemi[1]); }
+    W.S.environmentIntensity = (L.env || 0) * (n.env ?? 1); W.side.forEach(([l, q]) => { l.intensity = q[1] * (night ? .2 : 1); }); if (st.night && W.isNight !== night) st.night(night); W.isNight = night;
     const lamps = (b.lamps || []); W.pts.forEach((p, i) => { const q = lamps[i]; if (!q || (q.on && !q.on(o))){ p.intensity = 0; return; } p.position.set(q.x, q.y, q.z); p.color.set(q.c || "#ffd08a"); p.intensity = night ? (n.lamp ?? 5200) * (q.k || 1) : (q.day || 0); }); }
 
   /* ---------- 房間：第一次走進去才建，記住最近幾間 ---------- */
