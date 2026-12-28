@@ -2,7 +2,7 @@
    手上拿的東西（五種畫風共用，用到才做）＋ 3D 專用的動作調整
    - 名字跟 sprite2.js 的 hand 一樣：camera box paper phone2 cup cig cigM broom mop tray cloth bottle bottleT tongs slip；另外有 tumbler（威士忌杯）、bucket（冰桶）、
      plush（小企鵝玩偶）、shirt（小孩的衣服）、snap（照片）、news（報紙）、walkie（無線電）、cuffs（手銬）、
-     coat（抱在懷裡的外套）、lotus（紙蓮花）、hardhat（脫下來的安全帽）、dryer（吹風機和小攝影機）、vial（小玻璃瓶）、sticks（夾著麵的筷子）
+     coat（抱在懷裡的外套）、lotus（紙蓮花）、hardhat（脫下來的安全帽）、dryer（吹風機和小攝影機）、pouch（撕開的小包飲料）、sticks（夾著麵的筷子）
    - 雙手拿的（箱子、文件、托盤、相機、手機）掛在上身前面，手用「伸到指定位置」去扶，身材不同也一定扶得到
    ========================================================= */
 const HAND3 = (() => {
@@ -58,8 +58,8 @@ const HAND3 = (() => {
     dryer(P){ const { k, zf, d } = F(P), f = P.st.flat, y = d.sy - 2, c = "#f58ab4"; grip(P, "blow", 3.1 * k, y - 1, zf * .9); P.prop("dryer", "torso", S => { S.push(0, y, zf * (f ? 1.25 : .98), f ? -90 : 0, 0, 0, k); S.cap([-3.1, -2.4, 0], [-2.8, 1.4, 0], .9, .95, sh(c, -.1), { seg: 12 }); S.lathe(-4.8, 2.4, 0, [[0, 0], [1.6, 0], [1.9, .5], [1.95, 2], [1.35, 4.4], [1.5, 4.6], [1.5, 5.2], [0, 5]], c, { rz: -90, seg: 22 }); S.box(3.4, .2, 0, 3, 2.3, 1.7, "#2b3140", { r: .35 }); S.lathe(3.7, 1.4, .8, [[0, 0], [.85, 0], [.85, .6], [0, .6]], "#151922", { rx: 90, seg: 16 }); S.ball(3.7, 1.4, 1.45, .5, .5, .16, "#7fc4e8", { a: 10, b: 6 }); S.pop(); }); },
     // 筷子夾著幾條麵
     sticks(P){ const { k } = F(P); P.prop("sticks", "haF", S => { S.push(0, -1.6, 1, 0, 62, 0, k); [-.34, .34].forEach(x => S.cap([x, 2.2, 0], [x * .6, -7.4, 0], .26, .2, "#b8743a", { seg: 7 })); [-.7, 0, .7].forEach((z, i) => S.cap([0, -6.8, z * .5], [.2, -7.4, 3 + i * .7], .3, .22, "#ffd97a", { seg: 6 })); S.pop(); }); },
-    // 小小的棕色玻璃瓶（解酒液、藥水）
-    vial(P){ const { k } = F(P); P.prop("vial", "haF", S => { S.push(0, -1.8, 1.4, 0, 84, 0, k); S.lathe(0, -2.4, 0, [[0, 0], [1.2, 0], [1.35, .3], [1.35, 3.4], [.75, 4.4], [.75, 5.4], [0, 5.5]], "#8f4d22", { seg: 18 }); S.cyl(0, -1.6, 0, 1.42, 1.42, 2.1, "#ffe27a", { r: .05 }); S.pop(); }); }
+    // 撕開一角的小包（解酒液）
+    pouch(P){ const { k } = F(P), f = P.st.flat; P.prop("pouch", "haF", S => { S.push(0, -1.8, 1.4, 0, 84, 0, k); S.push(0, 0, 0, f ? 90 : 0, 0, 0, 1); S.pad(0, -2.8, 0, 3.7, 5.2, 1.5, "#f0903a", { e1: .6, e2: .5 }); S.box(0, -1.2, 0, 3.4, 1.7, 1.62, "#fff3d8", { r: .5 }); S.box(0, 2.1, 0, 3.3, .7, .5, "#d8742a", { r: .2, seg: 1 }); S.box(.8, 2.7, 0, 1.2, 1.1, .5, "#f0903a", { r: .2, seg: 1 }); S.pop(); S.pop(); }); }
   };
   // 走路的時候也一直捧著的東西 → 兩手扶在哪裡
   const LOAD = { bucket: "pail", box: "crate", tray: "tray" };
@@ -101,7 +101,7 @@ const HAND3 = (() => {
     // 坐著：抱著外套、摺紙蓮花、喝小瓶的、吃麵、寫筆記、兩手放在前面看著自己的手；站著：安全帽拿在手上、用吹風機烘東西、搓手
     sitCoat: both("coat", { t: 1.6, hand: "coat", k: [{ ...SIT, iF: 1, iB: 1, lean: 4, hx: 10 }, { ...SIT, iF: 1, iB: 1, lean: 5, hx: 14, hz: 4, bob: -.2 }] }),
     sitLotus: both("lotus", { t: .8, hand: "lotus", k: [{ ...SIT, iF: 1, iB: 1, lean: 6, hx: 18 }, { ...SIT, iF: 1, iB: .9, lean: 6, hx: 20, tw: 3 }, { ...SIT, iF: .9, iB: 1, lean: 7, hx: 20, tw: -3 }] }),
-    sitSip: { t: .6, hand: "vial", ik: { F: "mouth" }, k: [{ ...SIT, sF: 46, eF: 56, tF: 10, lean: -3, hx: 3 }, { ...SIT, sF: 46, eF: 58, tF: 10, lean: -3, hx: 5 }, { ...SIT, iF: .8, sF: 50, eF: 100, lean: -3 }, { ...SIT, iF: 1, sF: 56, eF: 108, hx: -10, lean: -6 }, { ...SIT, iF: .8, sF: 50, eF: 100, lean: -4 }] },
+    sitSip: { t: .6, hand: "pouch", ik: { F: "mouth" }, k: [{ ...SIT, sF: 46, eF: 56, tF: 10, lean: -3, hx: 3 }, { ...SIT, sF: 46, eF: 58, tF: 10, lean: -3, hx: 5 }, { ...SIT, iF: .8, sF: 50, eF: 100, lean: -3 }, { ...SIT, iF: 1, sF: 56, eF: 108, hx: -10, lean: -6 }, { ...SIT, iF: .8, sF: 50, eF: 100, lean: -4 }] },
     sitEat: { t: .7, hand: "sticks", ik: { F: "mouth" }, k: [{ ...SIT, sF: 58, eF: 34, tF: 14, sB: 40, eB: 44, tB: 14, lean: 7, hx: 17 }, { ...SIT, iF: .8, sF: 58, eF: 60, tF: 10, sB: 40, eB: 44, tB: 14, lean: 7, hx: 10 }, { ...SIT, iF: .94, sF: 58, eF: 70, sB: 40, eB: 44, tB: 14, lean: 6, hx: 5, mo: 1 }, { ...SIT, sF: 58, eF: 40, tF: 14, sB: 40, eB: 44, tB: 14, lean: 5, hx: 3 }] },
     sitNote: { t: .3, hand: "note", k: [{ ...SIT, sF: 34, eF: 80, tF: 34, sB: 30, eB: 80, tB: 30, hx: 19, lean: 6 }, { ...SIT, sF: 36, eF: 84, tF: 26, sB: 30, eB: 80, tB: 30, hx: 19, lean: 6 }, { ...SIT, sF: 33, eF: 86, tF: 38, sB: 30, eB: 80, tB: 30, hx: 17, lean: 6 }] },
     sitHands: both("palms", { t: 1.9, k: [{ ...SIT, iF: 1, iB: 1, lean: 7, hx: 19 }, { ...SIT, iF: 1, iB: 1, lean: 8, hx: 23, bob: -.2 }] }),
