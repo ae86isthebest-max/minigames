@@ -1,0 +1,59 @@
+/* =========================================================
+   人物身上的配件：帽子、口罩、帽兜、墨鏡、鬍子、圍裙、聽診器、項鍊、繃帶、眼淚和汗（遊戲 look 裡的選項）
+   - 圓頭的三種畫風（公仔、動畫、漫畫）共用這一份：畫風給 G（頭多大、頭和身體的表面在哪裡），配件照著貼上去
+   - 積木、紙雕的形狀完全不同，寫在各自的畫風檔
+   G = { R 頭的半徑, HY 頭中心, hs(az, el, lift) 頭的表面, surf(az, y, lift) 上身的表面, sx, sz 上身壓扁多少,
+         skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, k 帽子大小, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
+   ========================================================= */
+const WEAR = (() => {
+  const { mix, sh } = K, D = Math.PI / 180, { patch, sheet, hairCap } = RIG;
+  const ramp = pts => a => { a = Math.abs(a); let i = 1; while (i < pts.length - 1 && a > pts[i][0]) i++; const p = pts[i - 1], q = pts[i], k = K.clamp((a - p[0]) / (q[0] - p[0]), 0, 1), f = k * k * (3 - 2 * k); return p[1] + (q[1] - p[1]) * f; };
+
+  /* ---------- 帽子（先把座標系放在頭中心；k＝頭多大） ---------- */
+  const HAT = {
+    cap(S, c, k){ const d = sh(c, -.18); S.push(0, 2.5 * k, -.5 * k, 0, -8, 0, k); S.lathe(0, 0, 0, [[9.6, -1], [10.05, -.7], [10.2, 1.4], [10, 3.8], [8.9, 6.6], [6.5, 8.9], [3.2, 10.1], [0, 10.4]], c, { seg: 44, sz: .98 });
+      S.lathe(0, -.3, 2.4, [[6.4, -.2], [9.4, 0], [12.6, -1.3], [13.1, -.9], [12.7, -.3], [9.4, 1], [6.4, .9]], d, { seg: 26, a0: -62, a1: 62, sx: .93 }); S.ball(0, 10.4, 0, 1.1, .6, 1.1, d); [-32, 32, 180].forEach(a => S.tube([[0, 10.45], [4.6, 9.75], [7.8, 7.95], [9.75, 4.6], [10.2, 1]].map(([r, y]) => [Math.sin(a * D) * r, y, Math.cos(a * D) * r * .98]), .16, d)); S.pop(); },
+    helmet(S, c, k){ S.push(0, 2.4 * k, -.4 * k, 0, -7, 0, k); S.lathe(0, 0, 0, [[9.8, -1], [11.5, -1.2], [11.9, -.7], [10.8, 0], [10.7, 2.6], [10, 5.4], [8.2, 8], [5, 9.9], [0, 10.5]], c, { seg: 44 }); S.lathe(0, -.6, 1.6, [[8, 0], [12.6, -1], [12.9, -.6], [8, .9]], sh(c, -.08), { seg: 24, a0: -56, a1: 56, sx: .9 });
+      S.tube([[0, 5.8, 9.6], [0, 9.3, 6], [0, 10.7, 0], [0, 9.3, -6], [0, 5.8, -9.6]], .95, sh(c, .14)); S.pop(); },
+    nurse(S, c, k){ S.push(0, 8.4 * k, 1.6 * k, 0, -16, 0, k); S.pad(0, -.6, 0, 9.4, 3.8, 6.6, "#ffffff", { e1: .5, e2: .4 }); S.box(0, .35, 3.1, .95, 2.3, .5, "#ff5a5a", { r: .15 }); S.box(0, 1, 3.1, 2.3, .95, .5, "#ff5a5a", { r: .15 }); S.pop(); },
+    douli(S, c, k){ c = "#e0b464"; S.push(0, 3.2 * k, -.6 * k, 0, -6, 0, k); S.lathe(0, 0, 0, [[14.6, -1.6], [15, -1], [9.4, 3.4], [4.6, 6.6], [1.6, 8.6], [0, 9]], c, { seg: 44 }); [[13, .3], [10, 2.9], [7, 5], [4, 7]].forEach(([r, y]) => S.ring(0, y + .15, 0, r, .3, sh(c, -.2), { rx: 90, a: 40, b: 6 })); [-1, 1].forEach(s => S.tube([[s * 9.4, -.6, 1], [s * 8.4, -6, 2.6], [s * 3, -11, 4.6]], .22, "#8a5a34")); S.pop(); }
+  };
+
+  /* ---------- 頭上的 ---------- */
+  function head(P, L, G){ const hs = G.hs, m = G.m, on = f => P.put("head", S => { S.push(0, G.HY, 0); f(S); S.pop(); });
+    // 口罩：鼻樑高一點、下巴包住，兩邊的帶子掛在耳朵
+    if (L.mask) on(S => { const top = ramp([[0, -7], [11, -10], [26, -17], [64, -15]]), bot = ramp([[0, -66], [30, -62], [64, -36]]), c = L.mask, f = (u, v, h) => { const a = (u * 2 - 1) * 64, t = top(a); return hs(a, t + (bot(a) - t) * v, .35 + .4 * h + (G.nose || 1) * Math.exp(-Math.pow(a / 22, 2)) * Math.sin(Math.PI * Math.min(1, .28 + v * .62))); };
+        S.use(m.cloth); sheet(S, f, c, { nu: 22, nv: 9 }); [.34, .6].forEach(v => S.tube([-46, -23, 0, 23, 46].map(a => { const p = f((a / 64 + 1) / 2, v, 1), n = K.V(...p).normalize(); return [p[0] + n.x * .06, p[1] + n.y * .06, p[2] + n.z * .06]; }), .1, sh(c, -.14), { seg: 5 }));
+        [-1, 1].forEach(s => { S.tube([hs(s * 62, -17, .6), hs(s * 78, -9, .7), hs(s * 91, 3, .8)], .17, sh(c, -.06), { seg: 6 }); S.tube([hs(s * 62, -34, .6), hs(s * 78, -25, .7), hs(s * 92, -14, .9)], .17, sh(c, -.06), { seg: 6 }); }); });
+    // 落腮鬍＋上唇的鬍子
+    if (L.beard) on(S => { const c = L.beardC || mix(L.hair, "#ffffff", .06), top = ramp([[0, -39], [18, -37], [34, -22], [62, -8], [84, 12]]), bot = ramp([[0, -72], [40, -62], [66, -38], [84, -14]]), bump = (a, v) => .16 * Math.sin(a * .55) * Math.sin(v * 9);
+        S.use(m.hair || "plain"); sheet(S, (u, v, h) => { const a = (u * 2 - 1) * 84, t = top(a); return hs(a, t + (bot(a) - t) * v, h ? .45 + .75 * Math.sin(Math.PI * K.clamp(.12 + v * .8, 0, 1)) + bump(a, v) : -.2); }, c, { nu: 44, nv: 9, crease: 70 });
+        [-1, 1].forEach(s => S.tube([hs(s * 2, G.lip + 6.5, .6), hs(s * 9, G.lip + 5, .75), hs(s * 17, G.lip + 1, .55), hs(s * 21, G.lip - 5, .3)], .5 * G.k + .2, c, { seg: 8 })); });
+    if (L.blush) on(S => [-1, 1].forEach(s => { const p = hs(s * 38, -19, .06); S.ball(...p, 1.9 * G.k, 1.2 * G.k, .3, "#ff7d7d", { ry: s * 38, rx: 16, mat: m.blush || "plain" }); }));
+    if (L.bruise) on(S => { const p = hs(40, -8, .05), q = hs(46, -14, .08); S.ball(...p, 2.1 * G.k, 1.7 * G.k, .3, "#9a6ab4", { ry: 40, rx: 8, mat: m.blush || "plain" }); S.ball(...q, 1.2 * G.k, 1 * G.k, .3, "#6f4a94", { ry: 46, rx: 14, mat: m.blush || "plain" }); });
+    if (L.wet) on(S => { S.use(m.wet || "plain"); [[-30, 62], [18, 70], [66, 40], [-78, 34], [140, 44], [-150, 38]].forEach(([a, e]) => { const p = hs(a, e, 1.5 * G.k + .3); S.ball(...p, .55, .75, .5, "#a9e2ff", { a: 10, b: 8 }); }); }); }
+  // 帽兜：包住整頂頭髮，只露出臉
+  function hood(P, L, G){ const c = L.hood, k = G.k, el = ramp([[0, 47], [28, 43], [52, 22], [68, -10], [84, -38], [112, -54], [180, -60]]); P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.cloth); hairCap(S, c, { R: G.R, el, t: (a, q) => (1.9 + .7 * Math.sin(q * Math.PI)) * k + .5, lip: 1.5 * k + .4, na: 84 });
+      const rim = []; for (let a = -84; a <= 84; a += 7) rim.push(G.hs(a, el(a) - 1, 1.7 * k + .4)); S.tube(rim, .75 * k + .12, sh(c, .1), { n: 60 }); S.pop(); });
+    P.put("torso", S => { S.use(G.m.cloth); S.ring(0, P.d.tH - .6, -.5, 3.5 * G.neck, 1.3 * G.neck, sh(c, .06), { rx: 84, sy: .92 }); [-1, 1].forEach(s => S.tube([G.surf(s * 13, P.d.tH * .86, .7), G.surf(s * 14, P.d.tH * .66, .5), G.surf(s * 12, P.d.tH * .52, .5)], .24, "#fff6e4", { seg: 6 })); }); }
+
+  /* ---------- 身上的 ---------- */
+  function body(P, L, G){ const surf = G.surf, m = G.m, Y = v => v * P.d.tH / 10.5, on = f => P.put("torso", f);
+    if (L.apron){ const c = typeof L.apron === "string" ? L.apron : "#f6efe0", d = sh(c, -.16); on(S => { S.use(m.cloth); patch(S, surf, [[Y(8.1), -22, 22], [Y(7.4), -27, 27], [Y(4.6), -36, 36], [Y(1.2), -64, 64]], c, { t: .32, lift: .34, nu: 18 }); patch(S, surf, [[Y(4.4), -17, 17], [Y(2.2), -15, 15]], sh(c, .16), { t: .22, lift: .66, nu: 8 });
+          patch(S, surf, [[Y(1.6), -176, 176], [Y(.3), -176, 176]], d, { t: .3, lift: .5, nu: 44 }); [-1, 1].forEach(s => { S.tube([surf(s * 20, Y(7.8), .55), surf(s * 26, Y(9), .6), surf(s * 44, Y(9.9), .55), surf(s * 100, Y(10.1), .4), surf(s * 150, Y(9.6), .5)], .4, d); const b = surf(180 - s * 16, Y(1.1), 1.1); S.ball(...b, 1.5, .95, .7, d, { rz: s * 18 }); S.cap(surf(180 - s * 5, Y(.8), .9), surf(180 - s * 13, Y(-2.4), 1), .38, .3, d); });
+          if (!G.skirt) patch(S, surf, [[Y(.6), -62, 62], [G.low + .5, -54, 54]], c, { t: .32, lift: .3, nu: 18 }); });
+      if (G.skirt) [["F", -1], ["B", 1]].forEach(([k, s]) => P.put("sk" + k, S => { const q = G.skirt; S.use(m.cloth); S.lathe(0, 0, 0, [[q.r0 + .1, .5], [(q.r0 + q.r1) / 2 + .15, -q.len * .5], [q.r1 + .15, -q.len], [q.r1 + .5, -q.len + .1], [(q.r0 + q.r1) / 2 + .5, -q.len * .5], [q.r0 + .5, .6]], c, { seg: 18, a0: s < 0 ? -58 : -1, a1: s < 0 ? 1 : 58, sx: q.sx, sz: q.sz }); })); }
+    if (L.chain) on(S => { const p = []; for (let a = -78; a <= 78; a += 13) p.push(surf(a, Y(9.5) - Y(2.3) * Math.cos(a * 1.1 * D), G.over)); S.tube(p, .34, "#ffcf4a", { mat: m.metal, n: 40 }); const b = surf(0, Y(6.9), G.over + .15); S.ball(...b, .8, .95, .4, "#ffcf4a", { mat: m.metal }); });
+    if (L.stetho) on(S => { const c = "#4a5a78"; [-1, 1].forEach(s => S.tube([surf(s * 150, Y(10), G.over), surf(s * 80, Y(10.2), G.over), surf(s * 34, Y(8.6), G.over + .1), surf(s * 17, Y(6.4), G.over + .1), surf(s * 5, Y(4.8), G.over)], .36, c)); S.tube([surf(0, Y(4.8), G.over), surf(8, Y(3.4), G.over), surf(18, Y(2.6), G.over)], .38, c); const p = surf(20, Y(2.4), G.over + .1); S.ball(...p, 1.1, 1.1, .5, "#dfe6ee", { ry: 20, mat: m.metal }); });
+    if (L.collar) on(S => S.ring(0, Y(10), 0, 2.9 * G.neck, .7, L.collar, { rx: 84 }));
+    if (L.bandage){ const w = P.d.fa; P.put("elB", S => { S.use(m.cloth); [.32, .5, .68, .86].forEach((q, i) => S.cyl(0, -w * q - .5, 0, G.arm + .3, G.arm + .28, w * .2, i % 2 ? "#f1ece0" : "#ffffff", { r: .15 })); }); P.put("haB", S => S.pad(0, -1.5, 0, 2 * G.arm + .3, 1.7, 2 * G.arm - .1, "#ffffff", { mat: m.cloth, e1: .6, e2: .7 })); }
+    if (L.wet) on(S => { S.use(m.wet || "plain"); [[-50, 8.6], [38, 7.4], [-20, 4.4], [64, 3.4], [160, 7], [-140, 4.6]].forEach(([a, y]) => S.ball(...surf(a, Y(y), .25), .42, .62, .35, "#a9e2ff", { a: 10, b: 8 })); }); }
+
+  /* ---------- 眼淚、汗（跟著心情開關） ---------- */
+  function drop(P, kind){ if (P.st.drop) return P.st.drop(P, kind); const G = P.geo, c = "#8fd8ff", k = G.k; return P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.wet || "glow");
+      if (kind === "tear") [-1, 1].forEach(s => { S.cap(G.hs(s * G.eye, G.lip + 9, .15), G.hs(s * (G.eye + 3), G.lip - 7, .4), .2 * k + .05, .8 * k + .1, c, { seg: 10 }); });
+      else { S.cap(G.hs(56, 44, 1.6 * k), G.hs(60, 30, 2 * k), .14, 1.15 * k, c, { seg: 10 }); S.cap(G.hs(-60, 34, 1.6 * k), G.hs(-63, 24, 1.9 * k), .1, .8 * k, c, { seg: 10 }); } S.pop(); }); }
+
+  const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); head(P, L, G); body(P, L, G); };
+  return { HAT, round, drop, ramp };
+})();

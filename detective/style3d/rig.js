@@ -28,6 +28,13 @@ const RIG = (() => {
   // 遊戲原本的動作表（sprite2.js 的 SP.ACTS，角度一樣）：沒有另外寫過的動作直接拿來用
   const ONCE = /^(openDoor|drawer|switch|pickup|reach|give|knock|point|drinkFall|fall\w*|slump)$/;
   function learn(tbl){ if (typeof HAND3 !== "undefined") for (const n in HAND3.TUNE) if (!ACTS[n]) ACTS[n] = { ...HAND3.TUNE[n], k: HAND3.TUNE[n].k }; for (const n in tbl){ if (ACTS[n]) continue; const fr = tbl[n](4); ACTS[n] = { t: .5, once: ONCE.test(n), hand: (fr.find(q => q.hand) || {}).hand || "", k: fr.map(q => ({ ...STAND, lean: q.lean || 0, hF: q.hF ?? 0, kF: q.kF ?? 2, hB: q.hB ?? 0, kB: q.kB ?? 2, sF: q.sF ?? 6, eF: q.eF ?? 10, sB: q.sB ?? 4, eB: q.eB ?? 10, tF: q.eF > 50 ? 16 : 0, tB: q.eB > 50 ? 16 : 0, seat: q.sitting ? 1 : 0, rot: q.rot || 0, hop: q.air || 0, bob: q.breathe ? -.25 : 0, hx: q.eyes === "shut" ? 8 : 0, es: q.eyes === "shut" ? 1 : 0 })) }; } }
+  /* ---------- 表情（遊戲的 mood）：in／out＝眉頭、眉尾抬高多少（1＝很明顯），m＝嘴的形狀，eye＝眼睛張多大，bag＝黑眼圈 ---------- */
+  const MOOD = {
+    sad: { in: 1, out: -.8, m: "frown", eye: .92 }, cry: { in: 1.1, out: -1, m: "frown", eye: .78, tear: 1 }, worried: { in: .85, out: -.35, m: "wave" }, scared: { in: 1.1, out: .1, m: "wave", eye: 1.1, sweat: 1 }, shock: { in: .95, out: .95, m: "o", eye: 1.15 },
+    tired: { in: .1, out: -.6, m: "flat", eye: .62, bag: 1 }, angry: { in: -1, out: .7, m: "frown", eye: .9 }, smile: { in: .25, out: .1, m: "grin" }, smug: { in: -.4, out: .75, m: "smirk", eye: .8 } };
+  const CALM = { in: 0, out: 0, m: "" };
+  // 嘴的線條（左 → 右）：每種畫風用自己的粗細、顏色畫在臉上；"o" 是張開的嘴
+  const MOUTH = { "": [[-1.15, .34], [-.6, -.18], [0, -.36], [.6, -.18], [1.15, .34]], grin: [[-1.65, .62], [-.9, -.2], [0, -.52], [.9, -.2], [1.65, .62]], frown: [[-1.1, -.46], [-.55, .02], [0, .16], [.55, .02], [1.1, -.46]], flat: [[-.95, 0], [0, .03], [.95, 0]], wave: [[-1.2, -.22], [-.62, .2], [0, -.14], [.62, .2], [1.2, -.18]], smirk: [[-1.05, -.12], [-.2, -.24], [.6, .02], [1.25, .62]] };
   const ease = k => k * k * (3 - 2 * k), ARMS = ["sF", "eF", "oF", "tF", "iF", "sB", "eB", "oB", "tB", "iB", "lean", "hx"];
   function walk(ph, st){ const s = Math.sin(ph), c = Math.cos(ph), A = st.stride ?? 30, ar = st.swing ?? 30, kn = 46 * (st.knee ?? 1);
     return { lean: st.walkLean ?? 3, hF: A * s, kF: c > 0 ? 6 : 6 + kn * -c, hB: -A * s, kB: c < 0 ? 6 : 6 + kn * c, sF: -ar * s, eF: 18 - 8 * s, sB: ar * s, eB: 18 + 8 * s,
@@ -39,11 +46,11 @@ const RIG = (() => {
       this.st = st; this.look = look; const G = () => new T.Group(), j = this.j = {};
       this.g = G(); this.s = G(); this.g.add(this.s); this.s.scale.setScalar(look.size || 1);
       const add = (n, p, x = 0, y = 0, z = 0) => { const g = j[n] = G(); g.position.set(x, y, z); p.add(g); return g; };
-      add("body", this.s); add("hips", j.body); add("torso", j.hips); add("neck", j.torso, 0, d.tH, 0); add("head", j.neck, 0, d.ny, 0); add("eyes", j.head); add("mouthA", j.head); add("mouthB", j.head);
+      add("body", this.s); add("hips", j.body); add("torso", j.hips); add("neck", j.torso, 0, d.tH, 0); add("head", j.neck, 0, d.ny, 0); add("eyes", j.head); add("brow", j.head); add("mouthA", j.head); add("mouthB", j.head);
       [["F", -1], ["B", 1]].forEach(([k, s]) => { const a = add("sh" + k, j.torso, s * d.sx, d.sy, d.sz + s * (d.szd || 0)); a.rotation.order = "ZXY"; add("el" + k, a, 0, -d.ua, 0); add("ha" + k, j["el" + k], 0, -d.fa, 0);
         add("hp" + k, j.hips, s * d.hx, 0, s * (d.hz || 0)); add("kn" + k, j["hp" + k], 0, -d.th, 0); add("ft" + k, j["kn" + k], 0, -d.sh, 0); add("sk" + k, j.hips); });
       this.q = { ...STAND }; this.act = "idle"; this.t = Math.random() * 5; this.ph = 0; this.head = 0; this.goal = 0; this.walking = false; this.blink = 2 + Math.random() * 3; this.path = []; this.x = 0; this.z = 0; this.props = {};
-      if (typeof HAND3 !== "undefined") HAND3.setup(this); st.person(this, look); if (this.lids) this.lids.forEach(h => { h.rotation.x = h.userData.open * D; }); if (this.j.mouthB) this.j.mouthB.visible = false;
+      if (typeof HAND3 !== "undefined") HAND3.setup(this); st.person(this, look); this.mood(look.mood, look.tear, look.sweat); if (this.lids) this.lids.forEach(h => { h.rotation.x = h.userData.open * D; }); if (this.j.mouthB) this.j.mouthB.visible = false;
       this.g.traverse(o => { if (o.isMesh && o.name !== "outline"){ if (o.name !== "glow" && o.name !== "glass" && o.name !== "blob") o.castShadow = true; } });
       if (st.blob !== false){ const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: K.blobTex(), transparent: true, depthWrite: false, opacity: st.blobA ?? .38, color: st.blobC || "#000" })); m.rotation.x = -Math.PI / 2; const w = (d.blob || 17) * (look.size || 1); m.scale.set(w, w * .82, 1); m.position.y = .12; m.renderOrder = 1; this.g.add(m); this.shadow = m; }
       this.apply(this.q); }
@@ -56,8 +63,12 @@ const RIG = (() => {
       if (this.walking){ const A = ACTS[this.act], h = {}; if (A && A.arms) for (const k of ARMS) if (A.k[0][k] !== undefined) h[k] = A.k[0][k]; return { ...STAND, ...walk(this.ph, st), ...(this.look.gait || {}), ...h, ...both }; }
       const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.u !== undefined ? this.u : this.t / A.t, w = Math.floor(u), i = A.once ? Math.min(w, n - 1) : w % n, j = A.once ? Math.min(w + 1, n - 1) : (w + 1) % n, f = ease(u - w), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[j] }, q = {};
       for (const k in STAND) q[k] = a[k] + (b[k] - a[k]) * f; return Object.assign(q, both); }
+    // 換表情：第一次用到才畫，之後只是開關。看不到臉的人（look.back）沒有表情
+    mood(name, tear, sweat){ const st = this.st, m = MOOD[name] ? name : "", M = MOOD[m] || CALM, F = this.faces || (this.faces = {}), dr = this.drops || (this.drops = {}); if (this.look.back || !st.express) return;
+      if (this.md !== m){ if (!F[m]) F[m] = st.express(this, this.look, M); for (const k in F) F[k].forEach(g => { g.visible = k === m; }); this.md = m; this.eyeK = M.eye || 1; }
+      [["tear", tear || M.tear], ["sweat", sweat || M.sweat]].forEach(([k, on]) => { if (on && !dr[k]) dr[k] = WEAR.drop(this, k); if (dr[k]) dr[k].visible = !!on; }); }
     // 遊戲裡用：位置、方向、走了多遠、動作都由外面給（u＝動作做到第幾格，不給就自己計時）
-    drive(o, dt){ if (this.act !== o.act){ this.act = o.act; this.t = 0; } this.u = o.u; this.load = o.load || ""; this.swap = o.swap; if (o.items || this.items) CLIP3.take(this, o.items || {}); this.path.length = 0; this.march = !!o.moving; this.gone = o.dist || 0; this.x = o.x; this.z = o.z; this.goal = o.head; if (o.snap){ this.place(o.x, o.z, o.head); this.tn = this.turn || 0; const q = this.target(0); for (const k in q) this.q[k] = q[k]; this.force = true; } this.update(dt); this.force = false; this.gone = undefined; }
+    drive(o, dt){ if (this.act !== o.act){ this.act = o.act; this.t = 0; } this.u = o.u; if (o.mood !== undefined || o.tear || o.sweat || this.md !== (this.look.mood || "")) this.mood(o.mood || this.look.mood, o.tear || this.look.tear, o.sweat || this.look.sweat); this.load = o.load || ""; this.swap = o.swap; if (o.items || this.items) CLIP3.take(this, o.items || {}); this.path.length = 0; this.march = !!o.moving; this.gone = o.dist || 0; this.x = o.x; this.z = o.z; this.goal = o.head; if (o.snap){ this.place(o.x, o.z, o.head); this.tn = this.turn || 0; const q = this.target(0); for (const k in q) this.q[k] = q[k]; this.force = true; } this.update(dt); this.force = false; this.gone = undefined; }
     // 現在手上拿什麼（沒有做過的先做）。load＝一直捧著的東西；swap＝這間房裡把某樣東西換成另一樣（例如杯子換成威士忌杯）
     hold(){ if (this.load && typeof HAND3 !== "undefined") HAND3.need(this, this.load); const A = ACTS[this.act] || {}; let h = this.walking && !A.arms ? "" : A.hand || ""; if (h && A.hands){ const n = A.hands.length, u = Math.round(this.u !== undefined ? this.u : this.t / A.t); h = A.hands[A.once ? Math.min(n - 1, u) : u % n]; } h = (this.swap && this.swap[h]) || h; if (h && typeof HAND3 !== "undefined") HAND3.need(this, h); return h; }
     update(dt){ this.t += dt; this.tn = (this.tn || 0) + ((this.turn || 0) - (this.tn || 0)) * Math.min(1, dt * 6); const sp = this.speed || 58, st = this.st;
@@ -71,7 +82,7 @@ const RIG = (() => {
       this.acc = (this.acc || 0) + dt; if (st.fps && this.acc < 1 / st.fps && !this.force){ this.g.position.set(this.x, 0, this.z); if (st.flat) this.flip(dt); return; } this.acc = 0;
       this.g.position.set(this.x, 0, this.z); if (st.flat) this.flip(dt); else this.g.rotation.y = this.head * D; this.apply(this.q);
       // 眨眼、說話
-      this.blink -= dt; if (this.blink < -.12) this.blink = 2.2 + Math.random() * 3.5; const e = this.j.eyes; const cl = this.blink < 0 || this.q.es > .5; if (this.lids) this.lids.forEach(h => { const u = h.userData; h.rotation.x = (cl ? u.shut : u.open) * D; }); else if (e) e.scale.y = cl ? .12 : 1;
+      this.blink -= dt; if (this.blink < -.12) this.blink = 2.2 + Math.random() * 3.5; const e = this.j.eyes; const cl = this.blink < 0 || this.q.es > .5 || this.look.blink, ek = this.eyeK || 1; if (this.lids) this.lids.forEach(h => { const u = h.userData; h.rotation.x = (cl ? u.shut : u.open + (u.shut - u.open) * K.clamp((1 - ek) * .9, -.12, 1)) * D; }); else if (e) e.scale.set(ek > 1 ? ek : 1, cl ? .12 : ek, 1);
       const talk = this.act === "talk" || this.act === "phone"; if (this.j.mouthB && this.j.mouthB.children.length){ const op = this.q.mo > .5 || talk && Math.sin(this.t * 13) > -.1; this.j.mouthB.visible = op; this.j.mouthA.visible = !op; }
       const hand = this.hold(); for (const k in this.props) this.props[k].visible = k === hand || k === this.load; if (this.items) CLIP3.level(this); }
     apply(q){ if (this.st.flat) q = { ...q, sF: K.lerp(q.sF, -142, K.clamp((q.sF - 95) / 30, 0, 1)), lean: q.lean * .8, hx: q.hx * .7 + q.hz * .8, hz: 0, hy: 0, tw: 0, ro: 0, tF: 0, tB: 0, oF: -this.d.out, oB: -this.d.out }; const j = this.j, d = this.d, legs = (h, k) => Math.cos(h * D) * d.th + Math.cos((h - k) * D) * d.sh;
@@ -124,6 +135,13 @@ const RIG = (() => {
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setIndex(I); 
     // 硬邊：正面跟側邊各有自己的法線
     const h = g.toNonIndexed(); h.computeVertexNormals(); crease(h, 50); return S.add(h, c, o); }
+  // 頭的表面：(az 左右, el 上下, lift 離表面多高) → 點；shape＝這個畫風對圓球做的變形（下巴收窄……）
+  const headSurf = (R, shape) => (az, el, lift = 0) => { const ce = Math.cos(el * D), v = new T.Vector3(Math.sin(az * D) * ce, Math.sin(el * D), Math.cos(az * D) * ce); if (shape) shape(v); const n = new T.Vector3(v.x / R[0], v.y / R[1], v.z / R[2]).normalize(); return [v.x * R[0] + n.x * lift, v.y * R[1] + n.y * lift, v.z * R[2] + n.z * lift]; };
+  // 一片有厚度的布（口罩、帽兜、鬍子）：f(u, v, h) 給位置，u 左→右、v 上→下（都是 0～1），h 1＝外面那一面、0＝裡面
+  function sheet(S, f, c, o){ o = o || {}; const nu = o.nu || 18, nv = o.nv || 8, W = nu + 1, N = W * (nv + 1), P = [], I = [], quad = (a, b, c, d) => I.push(a, b, c, a, c, d); [1, 0].forEach(h => { for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) P.push(...f(i / nu, j / nv, h)); });
+    const at = (i, j) => j * W + i; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++){ const a = at(i, j), b = at(i + 1, j), d = at(i, j + 1), e = at(i + 1, j + 1); quad(a, d, e, b); quad(N + a, N + b, N + e, N + d); }
+    for (let i = 0; i < nu; i++){ const a = at(i, 0), b = at(i + 1, 0), d = at(i, nv), e = at(i + 1, nv); quad(a, b, N + b, N + a); quad(e, d, N + d, N + e); } for (let j = 0; j < nv; j++){ const a = at(0, j), b = at(0, j + 1), d = at(nu, j), e = at(nu, j + 1); quad(b, a, N + a, N + b); quad(d, e, N + e, N + d); }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setIndex(I); const h = g.toNonIndexed(); h.computeVertexNormals(); crease(h, o.crease || 50); return S.add(h, c, o); }
   // 夾角小過 deg 的面才平滑
   function crease(g, deg){ const P = g.attributes.position, n = P.count, cs = Math.cos(deg * D), fn = [], m = new Map(), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
     for (let i = 0; i < n; i += 3){ a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1); c.fromBufferAttribute(P, i + 2); const v = b.clone().sub(a).cross(c.clone().sub(a)); fn.push(v); }
@@ -131,5 +149,5 @@ const RIG = (() => {
     const N = new Float32Array(n * 3), u = new T.Vector3(), w = new T.Vector3(); for (let i = 0; i < n; i++){ const f = fn[i / 3 | 0]; w.copy(f).normalize(); u.set(0, 0, 0); m.get(key(i)).forEach(q => { const v = fn[q]; if (v.lengthSq() > 1e-12 && v.clone().normalize().dot(w) > cs) u.add(v); }); u.normalize(); N[i * 3] = u.x; N[i * 3 + 1] = u.y; N[i * 3 + 2] = u.z; }
     g.setAttribute("normal", new T.BufferAttribute(N, 3)); return g; }
 
-  return { Person, ACTS, STAND, learn, hairCap, onHead, bodySurf, patch, crease };
+  return { Person, ACTS, STAND, MOOD, MOUTH, learn, hairCap, onHead, headSurf, bodySurf, patch, sheet, crease };
 })();

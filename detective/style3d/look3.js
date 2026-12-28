@@ -29,15 +29,15 @@ const LOOK3 = (() => {
     if (L.kind === "dog") r = { ...L };
     else if (who){ r = { ...LOCK[who] }; KEEP.forEach(k => { if (L[k]) r[k] = L[k]; }); }
     else { const f = woman(L, q), old = L.age === "old", white = L.coat && hsl(L.coat).l > .9 && hsl(L.coat).s < .5; r = { ...L, skin: skin(L.skin || "#e8c09a"), hair: hair(L.hair || "#2a2420"), top: cloth(L.top || "#8a8f98"), coat: L.coat ? cloth(L.coat) : undefined, bottom: cloth(L.bottom || "#3a4050"), tie: L.tie ? cloth(L.tie) : undefined, shoes: L.shoes ? cloth(L.shoes) : f ? "#5a3a40" : "#4a3428", lash: f && !old, old, fem: f, lab: white };
-      if (old && hsl(r.hair).l > .6) r.brow = K.mix(r.hair, "#8a7c90", .4); if (L.hat === "cap") r.hatColor = cloth(L.capColor || "#3a5a8a"); if (L.hat === "police"){ r.uniform = true; r.hatColor = cloth(L.hatColor || L.top); } ["apron", "gloves", "hood", "sleeve", "collar"].forEach(k => { if (typeof L[k] === "string") r[k] = cloth(L[k]); });
+      if (old && hsl(r.hair).l > .6) r.brow = K.mix(r.hair, "#8a7c90", .4); if (L.hat === "cap" || L.hat === "helmet") r.hatColor = cloth(L.capColor || "#3a5a8a"); if (L.hat === "police"){ r.uniform = true; r.hatColor = cloth(L.hatColor || L.top); } ["apron", "gloves", "hood", "sleeve", "collar"].forEach(k => { if (typeof L[k] === "string") r[k] = cloth(L[k]); });
       if (L.skirt) r.legs = f && !old ? "#ffe3d2" : "#e9d8cc"; if (L.tall) r.size = 1.06; }
     r.key = key; memo.set(key, r); return r; }
 
   /* ---------- 這個畫風畫不畫得到？畫不到先換最接近的 ---------- */
-  const HAIRS = { toy: "short bob bun pony twin", film: "short pony bun twin", comic: "short pony bun twin", block: "short pony bun twin", paper: "short pony bun twin" }, HATS = "fedora police";
+  const ALL = "short bob bun pony twin long spiky slick balding bald", HAIRS = { toy: ALL, film: ALL, comic: ALL, block: "short pony bun twin", paper: "short pony bun twin" }, HATS = { toy: "fedora police cap helmet nurse douli", film: "fedora police cap helmet nurse douli", comic: "fedora police cap helmet nurse douli", block: "fedora police", paper: "fedora police" };
   const NEAR = { bob: "pony", long: "pony", spiky: "short", slick: "short", balding: "short", bald: "short" }, NEARHAT = { cap: "police" };
   const fit = new Map();
-  function forStyle(r, id){ if (r.kind === "dog") return null; const k = id + r.key; let o = fit.get(k); if (o) return o; o = { ...r }; delete o.key; const hs = (HAIRS[id] || HAIRS.toy).split(" "); if (!hs.includes(o.hairStyle)) o.hairStyle = NEAR[o.hairStyle] || "short"; if (o.hat && !HATS.includes(o.hat)) o.hat = NEARHAT[o.hat] || null; fit.set(k, o); return o; }
-  function miss(r, id){ const m = []; if (!(HAIRS[id] || "").split(" ").includes(r.hairStyle)) m.push("hair:" + r.hairStyle); if (r.hat && !HATS.includes(r.hat)) m.push("hat:" + r.hat); ["mask", "hood", "apron", "beard", "sunglasses", "chain", "stetho", "cane", "bandage", "bruise", "prop", "blush"].forEach(k => { if (r[k]) m.push(k); }); return m; }
+  function forStyle(r, id){ if (r.kind === "dog") return null; const k = id + r.key; let o = fit.get(k); if (o) return o; o = { ...r }; delete o.key; const hs = (HAIRS[id] || HAIRS.toy).split(" "); if (!hs.includes(o.hairStyle)) o.hairStyle = NEAR[o.hairStyle] || "short"; if (o.hat && !(HATS[id] || HATS.film).split(" ").includes(o.hat)) o.hat = NEARHAT[o.hat] || null; fit.set(k, o); return o; }
+  function miss(r, id){ const m = []; if (!(HAIRS[id] || "").split(" ").includes(r.hairStyle)) m.push("hair:" + r.hairStyle); if (r.hat && !(HATS[id] || "").split(" ").includes(r.hat)) m.push("hat:" + r.hat); ["mask", "hood", "apron", "beard", "sunglasses", "chain", "stetho", "cane", "bandage", "bruise", "prop", "blush"].forEach(k => { if (r[k]) m.push(k); }); return m; }
   return { of, forStyle, miss, cloth, skin, hair, LOCK, WHO };
 })();
