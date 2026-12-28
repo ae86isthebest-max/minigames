@@ -167,7 +167,7 @@ const TOPW = (() => {
   function beside(keep){
     const s = cur.s, k = s.px < roomOf(s.room).w / 2 ? 1 : -1, side = [s.px + 18 * k, s.py + 2]; if (!d3()) return side;
     const G = gridOf(s.room), from = nearFree(G, [s.px, s.py]), list = keep ? [[...keep, -.3]] : [];
-    for (const r of [27, 36, 46]) for (let a = 0; a < 360; a += 30){ const x = s.px + Math.cos(a * Math.PI / 180) * r * k, y = s.py + Math.sin(a * Math.PI / 180) * r * .8; if (los(G, from, [x, y])) list.push([x, y, (r - 27) / 60]); }
+    for (const r of [27, 36, 46]) for (let a = 0; a < 360; a += 30){ const x = s.px + Math.cos(a * Math.PI / 180) * r * k, y = s.py + Math.sin(a * Math.PI / 180) * r * .8; list.push([x, y, (r - 27) / 60 + (los(G, from, [x, y]) ? 0 : .8)]); }
     return bestSpot(list, [...others(), [s.px, s.py]]) || side;
   }
   // 跟誰說話要站哪裡：像素版固定在左右 18 格；3D 旁邊是桌子或牆就換一邊、或者站斜前面

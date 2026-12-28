@@ -142,7 +142,7 @@ async function walk({ style, ep, loc, ph, rooms }, b){
 async function tap({ style, ep, loc, ph, rooms }, b){
   const p = await open(b, { clock: 1 }), lines = []; let ok = 0;
   const jobs = await p.evaluate(async ([style, ep, loc, ph, only, all]) => {
-    const cur = await T3.enter(style, ep, loc, ph, all), top = cur.def.top, jobs = []; window.__got = []; T3.first = Object.fromEntries(Object.entries(T3.arrive(top)).map(([r, a]) => [r, a[a.length - 1].slice(1)]));
+    const cur = await T3.enter(style, ep, loc, ph, all), top = cur.def.top, jobs = []; window.__got = []; T3.odd = []; T3.first = Object.fromEntries(Object.entries(T3.arrive(top)).map(([r, a]) => [r, a[a.length - 1].slice(1)]));
     T3.spy = c => ["onSpot", "onTalk", "onPerson"].forEach(k => { const f = c.hooks[k]; if (!f || f.spy) return; c.hooks[k] = a => { __got.push(a && (a.id || (a.ids || []).join("+")) || a); }; c.hooks[k].spy = 1; });
     T3.rooms(top, loc, only).forEach(room => {
       cur.hooks.spots().filter(q => q.room === room).forEach(q => jobs.push([room, "星", TOPW.spotKey(q)])); cur.hooks.people().filter(q => q.room === room).forEach(q => jobs.push([room, "人", q.id]));
@@ -160,10 +160,12 @@ async function tap({ style, ep, loc, ph, rooms }, b){
       const c = cur.canvas.getBoundingClientRect(); return [c.left + q[0] * c.width, c.top + q[1] * c.height]; }, job);
     await p.touchscreen.tap(...at);
     const r = await p.evaluate(() => { const s = TOPW._cur().s, tapped = s.lastTap; T3.spy(TOPW._cur());
-      for (let n = 0; n < 60 && (s.path.length || s.fade || s.plan.length || !__got.length && (s.use || s.after)); n++){ __step(.25); T3.spy(TOPW._cur()); } __step(.5); return { tapped, got: __got.map(String), room: s.room }; });
+      for (let n = 0; n < 60 && (s.path.length || s.fade || s.plan.length || !__got.length && (s.use || s.after)); n++){ __step(.25); T3.spy(TOPW._cur()); } __step(.5);
+      if (s.broom === s.room){ __step(.5); for (let n = 0; n < 16 && s.bmove; n++) __step(.25); const d = Math.hypot(s.bx - s.px, s.by - s.py); if (d < 20 || d > 64 || s.bmove) T3.odd.push(`${s.room} 拍檔 ${Math.round(s.bx)},${Math.round(s.by)} 主角 ${Math.round(s.px)},${Math.round(s.py)}${s.bmove ? " 停不下來" : ""}`); }      // 停下來以後，拍檔有沒有黏在主角身上、離太遠
+      return { tapped, got: __got.map(String), room: s.room }; });
     const [room, kind, id] = job, same = g => g === id || g.split("+").includes(id) || String(id).split("+").includes(g);
     if (kind === "出口" ? r.room !== room : r.got.some(same) || kind === "人" && r.tapped === "person") ok++; else lines.push(`${room} ${kind} ${id} 點不到，結果是 ${JSON.stringify(r)}`); }
-  await p.close(); return { lines, bad: lines.length > 0 || p.errs.length > 0, sum: `${ok}/${jobs.length} 點對了`, errs: p.errs }; }
+  const odd = await p.evaluate(() => [...new Set(T3.odd)]); odd.slice(0, 6).forEach(o => lines.push(o)); await p.close(); return { lines, bad: lines.length > 0 || p.errs.length > 0, sum: `${ok}/${jobs.length} 點對了`, errs: p.errs }; }
 
 /* ---------- save：什麼都看一次，3D 和像素版的存檔要一模一樣 ---------- */
 async function examine(b, page, { style, ep, loc, ph }){
