@@ -20,7 +20,7 @@
          pose:(id, p, q) => "stand+peek",    換成別的姿勢（不寫＝照片段的；走路的時候只換手上的動作和東西）
          nod:(id, p, q) => 幾度,             頭往下低幾度（帽簷遮住臉）；負的＝抬頭
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
-         car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam }),     車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈
+         car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam, o }),  車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈；o＝F.car 的整套選項（要有自己的名字 o.id）
          cars:q => ({ id:{ x, c } }) })     片段資料裡沒有寫、但是應該停在那裡的車
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
@@ -37,6 +37,7 @@ const CLIP3 = (() => {
   const LEG = {
     stand: {}, back: {}, walk1: {}, walk2: {},
     sit: { hF: 86, kF: 86, hB: 86, kB: 86, seat: 1 },
+    floor: { hF: 84, kF: 8, hB: 80, kB: 4 },      // 坐在地上，腿往前伸
     kneel: { hF: 84, kF: 84, hB: -8, kB: 98, lean: 8 },
     fall: { rot: -48, hF: 40, kF: 40, hB: 14, kB: 30, sF: 70, eF: 20, sB: 60, eB: 26, mo: 1 },
     lie: { rot: -90, hF: 2, kF: 8, hB: -2, kB: 3, sF: 10, sB: 8, es: 1 },
@@ -77,6 +78,9 @@ const CLIP3 = (() => {
     peek: { t: 1.6, back: 1, k: [{ sF: 146, eF: 10, oF: -34, sB: 146, eB: 10, oB: -34, lean: 5, hx: -8 }, { sF: 148, eF: 8, oF: -34, sB: 148, eB: 8, oB: -34, lean: 7, hx: -12, bob: .5 }] },
     clutch: { t: .5, ik2: "chest", k: [{ iF: 1, iB: 1, lean: 10, hx: 6, mo: 1 }, { iF: 1, iB: 1, lean: 16, hx: 14, hz: 5, es: 1, mo: 1 }] },
     clap: { t: .19, k: [{ sF: 44, eF: 72, oF: 8, tF: 6, sB: 44, eB: 72, oB: 8, tB: 6 }, { sF: 46, eF: 70, tF: 34, sB: 46, eB: 70, tB: 34, bob: -.2 }] },
+    // 牽手：大人 lead、小孩 led（:L＝用左手牽）；走路的時候也牽著
+    lead: { t: 1.3, k: [{ sF: 10, eF: 8, oF: 20 }, { sF: 13, eF: 9, oF: 20, bob: -.15 }] },
+    led: { t: 1, k: [{ sF: 16, eF: 14, oF: 58 }, { sF: 24, eF: 12, oF: 56, bob: -.2 }] },
     // 喘氣：一隻手抹額頭的汗，另一隻手撐著推車（"puff&coolcart"）
     puff: { t: .55, dir: 1, k: [{ lean: 9, sF: 122, eF: 104, oF: -6, tF: 26, sB: 66, eB: 14, hx: 6, mo: 1 }, { lean: 13, sF: 118, eF: 108, oF: -6, tF: 38, sB: 64, eB: 18, hx: 10, bob: -.5 }] },
     // 一隻手拿著東西，另一隻手用手電筒照著看
@@ -88,7 +92,7 @@ const CLIP3 = (() => {
     polish: { t: .35, two: 1, k: [{ sF: 40, eF: 60, tF: 16, sB: 44, eB: 60, tB: 20, hx: 12 }, { sF: 40, eF: 60, tF: 16, sB: 50, eB: 50, tB: 8, hx: 12 }] }
   };
   ARM.mop = { ...ARM.broom, hand: "mop" };
-  const LIKE = { smoke: "smoke", phone: "phone", read: "read", cross: "cross", cry: "cry", cam: "photo", type: "type", type2: "type", write: "write", sign: "write", inspect: "look", point: "point", wave: "wave", wave2: "wave" };      // 直接用 3D 人物原本就有的動作
+  const LIKE = { smoke: "smoke", phone: "phone", read: "read", cross: "cross", cry: "cry", cam: "photo", text: "text", type: "type", type2: "type", write: "write", sign: "write", inspect: "look", point: "point", wave: "wave", wave2: "wave" };      // 直接用 3D 人物原本就有的動作
   const SAME = { knock2: "knock", wipe2: "wipe", brush: "wipe", brush2: "wipe", broom2: "broom", climb2: "climb", polish2: "polish" }, SIDE = /^(point|type2?|write|sign)$/;
   const swap = f => { const q = { ...f }; ["s", "e", "o", "t", "i"].forEach(z => { const a = f[z + "F"], b = f[z + "B"]; delete q[z + "F"]; delete q[z + "B"]; if (a !== undefined) q[z + "B"] = a; if (b !== undefined) q[z + "F"] = b; }); return q; };      // 左撇子
   const bare = n => { const m = n + "_"; if (!ARM[m]){ const A = armOf(n); ARM[m] = { ...A, hand: null, hands: null }; } return m; };      // 同一個動作，手上換成另外指定的東西
@@ -202,7 +206,7 @@ const CLIP3 = (() => {
       const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], nod: def.nod && def.nod(id, p, q), turn: def.turn && def.turn(id, p, q), face: f, dir: "side", aim, toward: a.items.G ? 9 : 18, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
     const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.set(0, (at.ry || 0) * D, (at.rz || 0) * D); return g; }).filter(Boolean);
     if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
-  function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren });
+  function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0, at.o ? at.o.id : ""].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren, ...at.o });
     if (at.beam) k.pic(82, .5, 0, 90, 58, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
     const g = k.done().group; cars.set(key, g); return g; }
 

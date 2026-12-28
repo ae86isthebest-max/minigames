@@ -83,7 +83,7 @@
     if (!L.back) face(P, L, skin);      // 看不到臉的人：只有一個影子
     P.put("head", S => { S.push(0, HY, 0); (HAIR[L.hairStyle] || HAIR.short)(S, L.hair, !!hat || !!L.hood); if (hat) hat(S, L.hatColor || "#8a5a34"); S.pop(); });
     P.put("torso", S => {
-      S.lathe(0, 0, 0, prof, main, { seg: 44, sx, sz });
+      S.lathe(0, 0, 0, prof, main, { seg: 44, sx, sz }); if (L.skirt && !long && !L.raincoat && !L.floral && L.bottom && L.bottom !== main) S.lathe(0, 0, 0, [[0, -5.3], [7.5, -5.3], [8.05, -4.7], [7.34, -2], [6.16, 1.1], [5.9, 1.6], [0, 1.6]], L.bottom, { seg: 44, sx, sz });      // 裙子跟上衣不同色
       const dk = mix(main, "#000000", .22);
       if (long){                                                        // 外套：裡面的襯衫、領帶、領子、扣子、腰帶
         patch(S, surf, [[9.7, -30, 30], [8, -21, 21], [5.4, -10, 10], [3.4, -1.5, 1.5]], L.top, { t: .16, lift: .12 });

@@ -19,7 +19,7 @@ const LOOK3 = (() => {
     kui: { skin: "#ffd6b0", hair: "#7a4a30", hairStyle: "bob", lash: true, top: "#f6c21c", bottom: "#4a6fae", shoes: "#ffffff" }
   };
   const WHO = { _you: "you", 沈岳: "you", _wu: "wu", 吳子豪: "wu", 小吳: "wu", 許知夏: "xu", 陳葵: "kui" };
-  const KEEP = ["wet", "bandage", "bruise", "mask", "hood", "gloves", "handMark", "shake", "blink", "prop", "case", "back"];     // 夥伴身上照樣保留的狀態
+  const KEEP = ["wet", "bandage", "bruise", "mask", "hood", "gloves", "handMark", "tattoo", "pack", "shake", "blink", "prop", "case", "back"];     // 夥伴身上照樣保留的狀態
 
   const FEM = /[\u{1F469}\u{1F475}\u{1F467}\u{1F470}\u{1F930}]|♀/u;
   const woman = (L, q) => L.gender === "f" || (L.gender ? false : FEM.test(q.av || "") || /^(bob|pony|bun|long)$/.test(L.hairStyle || "") || !!L.skirt);

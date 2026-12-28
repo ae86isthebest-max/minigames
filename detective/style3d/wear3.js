@@ -50,6 +50,8 @@ const WEAR = (() => {
     if (L.collar) on(S => S.ring(0, Y(10), 0, 2.9 * G.neck, .7, L.collar, { rx: 84 }));
     if (L.bandage){ const w = P.d.fa; P.put("elB", S => { S.use(m.cloth); [.7, .88].forEach((q, i) => S.cyl(0, -w * q - .5, 0, G.arm + .3, G.arm + .28, w * .2, i % 2 ? "#ffffff" : "#f1ece0", { r: .15 })); }); P.put("haB", S => S.pad(0, -1.5, 0, 2 * G.arm + .3, 1.7, 2 * G.arm - .1, "#ffffff", { mat: m.cloth, e1: .6, e2: .7 })); }
     if (L.handMark && !L.gloves) P.put(L.handMark.hand === "left" ? "haB" : "haF", S => S.ball((L.handMark.hand === "left" ? 1 : -1) * G.hand, -1.7, .1, .24, .8, .7, L.handMark.c || "#2a3a5a", { a: 12, b: 10 }));
+    // 手背上的船錨刺青（look.tattoo＝"right"｜"left"）：指尖那一邊是錨的下面
+    if (L.tattoo && !L.gloves){ const s = L.tattoo === "left" ? 1 : -1, x = v => s * (G.hand + .1 - Math.abs(v) * .12), c = "#22355e", p = pts => pts.map(([z, y]) => [x(z), y, z]); P.put(s > 0 ? "haB" : "haF", S => { S.use("plain"); S.tube(p([[0, -.55], [.3, -.3], [0, -.05], [-.3, -.3], [0, -.55]]), .13, c, { seg: 6 }); S.tube(p([[0, -.55], [0, -2.35]]), .17, c, { seg: 6 }); S.tube(p([[-.62, -.95], [.62, -.95]]), .15, c, { seg: 6 }); S.tube(p([[-.98, -1.5], [-.66, -2.12], [0, -2.4], [.66, -2.12], [.98, -1.5]]), .17, c, { seg: 6 }); }); }
     if (L.wet) on(S => { S.use(m.wet || "plain"); [[-50, 8.6], [38, 7.4], [-20, 4.4], [64, 3.4], [160, 7], [-140, 4.6]].forEach(([a, y]) => S.ball(...surf(a, Y(y), .25), .42, .62, .35, "#a9e2ff", { a: 10, b: 8 })); }); }
 
   /* ---------- 眼淚、汗（跟著心情開關） ---------- */
