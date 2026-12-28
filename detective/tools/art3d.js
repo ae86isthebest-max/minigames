@@ -1,0 +1,249 @@
+/* =========================================================
+   3D 卡通畫面（style3d/、caseN_3d.js）的檢查工具，自己開伺服器
+     node tools/art3d.js <做什麼> <哪裡> [選項]
+   哪裡：第幾集[:地點[:第幾天[:房間,房間]]]，幾個地方用空格隔開
+     4                 第 4 集每個地點、每一天
+     4:hotel           這個地點的每一天
+     4:hotel:0:hsuite  只看一間（第幾天從 0 算；第 1 集沒有地點，寫 1:_:0）
+   做什麼：
+     plan   舊的像素房間圖，加上每個證物、出口、人的座標（砌新房間之前看）
+     rooms  3D 房間整間拍一張。--marks 畫出星星和站的位置，--grid 畫出走不到的地方，--nopeople 不畫人，
+            --view=x,y,看多闊,俯角（舊座標），--use=動作,x,y（主角正在做什麼），--ev=證物,證物（已經看過）
+     walk   每間房間：站的位置、出口走不走得到，人有沒有站在家具裡、被東西擋住，星星有沒有被擋住
+     tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
+     save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
+     clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
+     props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
+   共同的選項：--style=toy,film,comic,block,paper（預設 toy；all＝五種），--out=資料夾（預設 /tmp/art3d），
+     --size=1180x820（畫面大小），--width=1500（圖片多闊），--jobs=4（同時開幾個瀏覽器）
+   ========================================================= */
+const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
+const root = path.join(__dirname, ".."), STYLES = ["toy", "film", "comic", "block", "paper"];
+
+// 載入順序；index.html 寫進去以後，這裡就不會再加一次
+const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "engine3", "clip3", "close3"].map(f => `style3d/${f}.js`);
+
+/* ---------- 指令 ---------- */
+const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
+const opt = Object.fromEntries(process.argv.filter(a => a.startsWith("--")).map(a => { const [k, ...v] = a.slice(2).split("="); return [k, v.length ? v.join("=") : true]; }));
+const [W, H] = (opt.size || "1180x820").split("x").map(Number), WIDE = +(opt.width || 1500), OUT = opt.out || "/tmp/art3d";
+const styles = !opt.style ? ["toy"] : opt.style === "all" ? STYLES : opt.style.split(",");
+
+/* ---------- 伺服器：把 3D 的檔案加進頁面（plain＝不加，就是現在的遊戲） ---------- */
+const TYPE = { ".js": "text/javascript", ".html": "text/html; charset=utf-8", ".css": "text/css", ".png": "image/png", ".json": "application/json" };
+const tag = f => `<script src="${f}"></script>`;
+function inject(html){
+  if (html.includes(tag("style3d/engine3.js"))) return html;
+  return html.replace(tag("topdown.js"), FILES.map(tag).join("") + tag("topdown.js"))
+    .replace(/<script src="case(\d+)_top\.js"><\/script>/g, (m, n) => fs.existsSync(path.join(root, `case${n}_3d.js`)) ? m + tag(`case${n}_3d.js`) : m); }
+const server = http.createServer((q, r) => {
+  const [name, query = ""] = q.url.split("?"), u = decodeURIComponent(name);
+  const send = (d, type) => { r.writeHead(200, { "content-type": type }); r.end(d); };
+  if (u === "/props.html") return send(`<!doctype html><body>${["sprite2.js", ...FILES].map(tag).join("")}</body>`, TYPE[".html"]);
+  fs.readFile(path.join(root, u), (e, d) => {
+    if (e){ r.writeHead(404); return r.end(); }
+    send(u === "/index.html" && !/plain/.test(query) ? inject(d.toString()) : d, TYPE[path.extname(u)] || "application/octet-stream"); }); });
+
+/* ---------- 瀏覽器：clock＝時鐘由我們一步一步推（走路很快就走完，也不必每一格都畫） ---------- */
+async function open(b, { page = "index.html", clock, w = W, h = H }){
+  const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true }), errs = p.errs = [];
+  p.on("pageerror", e => { if (!/textContent/.test(e.message)) errs.push(e.message + " " + (e.stack || "").split("\n").slice(1, 4).join(" ")); });
+  p.on("console", m => { if (m.type() === "error" && !/404|ERR_/.test(m.text())) errs.push(m.text().slice(0, 300)); });
+  if (clock) await p.addInitScript(fakeClock);
+  await p.goto(`http://localhost:${server.address().port}/${page}`); await p.waitForTimeout(400);
+  if (page !== "props.html") await p.evaluate(helpers);
+  return p; }
+// 一個工作一頁，同時開幾個瀏覽器
+async function each(jobs, run){
+  const left = jobs.map((j, i) => [j, i]), out = [];
+  await Promise.all(Array.from({ length: Math.min(+(opt.jobs || 4), jobs.length) }, async () => {
+    const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+    while (left.length){ const [j, i] = left.shift(); try { out[i] = await run(j, b); } catch (e){ out[i] = { bad: 1, lines: ["當掉了：" + e.message.slice(0, 900)] }; } print(j, out[i]); }
+    await b.close(); }));
+  return out; }
+const title = j => [j.style, j.at || [j.ep, j.loc, j.ph].filter(v => v !== undefined).join(":")].join(" ");
+function print(j, r){ console.log(`${r.bad ? "✗" : "✓"} ${title(j)}  ${r.sum || ""}`); (r.lines || []).forEach(l => console.log("    " + l)); (r.errs || []).slice(0, 5).forEach(e => console.log("    錯誤：" + e)); }
+const save = (name, url) => { const f = path.join(OUT, name + ".jpg"); fs.writeFileSync(f, Buffer.from(url.split(",")[1], "base64")); return f; };
+
+/* ---------- 頁面裡面用的 ---------- */
+function fakeClock(){
+  let wait = [], n = 0, now = 5000, tick = 0, seed = 7;
+  performance.now = () => now; window.requestAnimationFrame = f => { wait.push(f); return ++n; };
+  Date.now = () => 1.8e12 + ++tick; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;      // 每次跑都一樣，存檔才比得出來
+  window.__fps = 30;
+  window.__step = sec => { for (let i = Math.max(1, Math.round(sec * __fps)); i > 0; i--){
+    now += 1000 / __fps; const list = wait; wait = []; const R = typeof E3 !== "undefined" && E3._.R, draw = R && R.render;
+    if (R) R.render = () => {}; try { list.forEach(f => f(now)); } finally { if (R) R.render = draw; } } }; }
+function helpers(){
+  window.uiConfirm = async () => true; window.toast = () => {};
+  const T = window.T3 = {};
+  // 每一集有哪些地點、哪幾天去得到
+  T.list = async ep => { localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const days = (C.phases || [0]).map((_, i) => i), locs = travel() ? C.locations : [{ id: "_" }];
+    return locs.flatMap(l => days.filter(d => C.world[l.id] && C.world[l.id].top && (l.phase || 0) <= d && (l.until === undefined || l.until >= d)).map(d => [l.id, d])); };
+  // 走進某一個地點（跳過開場的劇情）
+  T.enter = async (style, ep, loc, ph, all) => {
+    localStorage.clear(); if (typeof ARC !== "undefined" && ARC.reload) ARC.reload(); if (style !== "none") E3.use(style);
+    await openCase(ep - 1); S.phase = ph; if (all){ C.suspects.forEach(s => (s.questions || []).forEach(q => { if (!S.asked.includes(q.id)) S.asked.push(q.id); S.qp[q.id] = 0; })); allItems().forEach(it => { if (!S.seen.includes(it.id)) S.seen.push(it.id); S.sp[it.id] = 0; }); (C.events || []).filter(e => (e.phase || 0) <= ph).forEach(e => { S.ev[e.id] = ph; }); }
+    openLoc = loc === "_" ? null : loc; tab = travel() ? "map" : "scene"; render();
+    for (let i = 0; i < 60 && TOPW._cur() && (TOPW._cur().s.script || TOPW._cur().s.fade); i++){ if (TOPW.skip) TOPW.skip(); __step(.3); }
+    __step(.3); return TOPW._cur(); };
+  T.pre = loc => `${C.id}:${loc}:`;
+  T.rooms = (top, loc, only) => Object.keys(top.rooms).filter(r => (typeof E3 === "undefined" || E3._.reg[T.pre(loc) + r]) && (!only || only.split(",").includes(r)));
+  // 每間房間從哪裡進來
+  T.arrive = top => { const a = {}; Object.entries(top.rooms).forEach(([from, R]) => (R.exits || []).forEach(e => { (a[e.to] = a[e.to] || []).push([from, ...(e.at || [])]); })); (a[top.start] = a[top.start] || []).push(["一開始", ...top.spawn]); return a; };
+  T.stand = (cur, room, x, y) => Object.assign(cur.s, { room, broom: room, px: x, py: y, bx: x - 16, by: y + 3, path: [], plan: [], after: null, trail: [], script: null, fade: 0, fadeTo: null, lastTap: null });
+  // 這一天看得到的東西
+  T.today = id => { const it = allItems().find(i => i.id === id) || allDetails().find(d => d.id === id); return !it || (it.phase === undefined || S.phase >= it.phase) && (it.until === undefined || S.phase <= it.until); };
+  T.label = (g, s, x, y, c = "#fff") => { g.lineWidth = 3; g.strokeStyle = "#000"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); };
+  T.dot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }; }
+
+/* ---------- walk：站得到、走得到、看得到 ---------- */
+async function walk({ style, ep, loc, ph, rooms }, b){
+  const p = await open(b, { clock: 1 });
+  const r = await p.evaluate(async ([style, ep, loc, ph, only]) => {
+    const cur = await T3.enter(style, ep, loc, ph), top = cur.def.top, from = T3.arrive(top), all = { ...top.spots, ...top.details }, lines = [], area = {}; let spots = 0, seen = 0;
+    const list = T3.rooms(top, loc, only), say = (...a) => lines.push(a.join(" "));
+    for (const id of list){
+      const R = top.rooms[id], wall = R.wall || 0; T3.stand(cur, id, R.w / 2, R.h - 14); __step(.1); let B = E3._.W.b; if (B.id !== T3.pre(loc) + id){ say(id, "不是 3D"); continue; }
+      // 從第一個入口開始漫開，看走得到哪裡（4 一格）
+      const { gw, gh, block } = TOPW._grid(id), near = (x, y, ok) => { let best = 0, bd = 1e9; for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (ok(j * gw + i)){ const d = Math.hypot(i * 4 + 2 - x, j * 4 + 2 - y); if (d < bd){ bd = d; best = j * gw + i; } } return [best, Math.round(bd)]; };
+      const doors = from[id] || [["中間", R.w / 2, R.h - 10]], got = new Uint8Array(gw * gh), [start] = near(doors[0][1], doors[0][2], k => !block[k]), todo = [start]; got[start] = 1;
+      while (todo.length){ const k = todo.pop(), i = k % gw, j = (k / gw) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const a = i + dx, c = j + dy, q = c * gw + a; if (a >= 0 && c >= 0 && a < gw && c < gh && !block[q] && !got[q]){ got[q] = 1; todo.push(q); } }); }
+      const off = (x, y) => near(x, y, k => got[k])[1]; area[id] = Math.round(100 * got.reduce((a, v) => a + v, 0) / block.reduce((a, v) => a + (v ? 0 : 1), 0));
+      doors.forEach(([f, x, y]) => { if (off(x, y) > 6) say(id, "從", f, "進來的位置被擋住", x, y, "差", off(x, y)); });
+      (R.exits || []).forEach(e => { const d = off(e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2); if (d > 12) say(id, "走不到出口", e.to, "差", d); });
+      (R.use || []).forEach((u, i) => { if (u.when && !u.when({ phase: ph })) return; const walkTo = u.walk !== undefined, d = walkTo ? off(u.walk, u.wy ?? u.r[1] + u.r[3] + 6) : off(u.r[0] + u.r[2] / 2, u.r[1] + u.r[3] + 6); if (d > (walkTo ? 7 : 26)) say(id, "互動", i, (u.say || "").slice(0, 14), "差", d); });
+      for (const s in all){ const q = all[s]; if (q[6] !== id || !T3.today(s)) continue; spots++;
+        if (off(q[4], q[5]) > 10) say(id, s, "站不到", q[4], q[5], "差", off(q[4], q[5])); let m = B.marks[s];
+        if (!m){ const ev = (allItems().find(i => i.id === s) || {}).requires || []; (C.events || []).filter(e => ev.includes(e.id)).forEach(e => { S.ev[e.id] = ph; }); __step(.1); B = E3._.W.b; m = B.marks[s]; }      // 要等某件事發生才出現的東西
+        if (!m){ say(id, s, "沒有 k.mark"); continue; }
+        const far = Math.hypot(m[0] - q[4], m[2] + wall - q[5]); if (far > 78) say(id, s, "星星離站的地方太遠", Math.round(far));
+        // 站過去，看星星在不在畫面裡、前面有沒有東西
+        T3.stand(cur, id, q[4], q[5]); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
+        const [sx, sy] = E3.scr(...m); if (sx < .02 || sx > .98 || sy < .02 || sy > .97) say(id, s, "星星在畫面外", sx.toFixed(2), sy.toFixed(2));
+        const eye = E3._.cam.position.clone(), v = new THREE.Vector3(...m).sub(eye), D = v.length(), hit = new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).find(h => h.object.name !== "pic" || h.distance < D - 12);
+        if (hit) say(id, s, "被擋住：", hit.object.name || hit.object.material.name || "?", hit.point.toArray().map(Math.round), "前面", Math.round(D - hit.distance)); else seen++; } }
+    // 站著的人腳下不能有家具，也不能被前面的東西擋掉大半
+    S.ev = {}; cur.hooks.people().forEach(q => { if (!list.includes(q.room)) return; const R = top.rooms[q.room], low = /^sit|lie|sleep|dead|slump/.test(q.act || ""); T3.stand(cur, q.room, q.x, Math.min(R.h - 8, q.y + 34)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
+      const B = E3._.W.b, eye = E3._.cam.position, wall = R.wall || 0, po = (B.poses || []).find(o => o.at && Math.hypot(o.at[0] - q.x, o.at[1] - q.y) < 4) || {}, x = po.x ?? q.x, z = po.z ?? q.y - wall;      // 房間自己指定的位置（櫃檯後面……）
+      const open = [8, 16, 24, 32, 38].filter(y => { const v = new THREE.Vector3(x, y, z).sub(eye), D = v.length(); return !new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).some(h => h.object.name !== "pic" && h.object.material.name !== "glass"); });
+      if (!low && (open.length < 3 || !open.includes(38))) say(q.room, "人被擋住：", q.id, q.x, q.y, q.act, "只看得到", open); if (low) return;
+      let n = 0; for (let dx = -4; dx <= 4; dx += 2) for (let dy = -3; dy <= 3; dy += 2) if (B.blocked.raw(x + dx, z + wall + dy)) n++; if (n) say(q.room, "人站在家具裡：", q.id, q.x, q.y, q.act); });
+    return { lines, bad: lines.length > 0, sum: `${seen}/${spots} 顆星看得到，走得到 ${JSON.stringify(area)}` }; }, [style, ep, loc, ph, rooms]);
+  r.errs = p.errs; r.bad = r.bad || p.errs.length > 0; await p.close(); return r; }
+
+/* ---------- tap：真的用手指點 ---------- */
+async function tap({ style, ep, loc, ph, rooms }, b){
+  const p = await open(b, { clock: 1 }), lines = []; let ok = 0;
+  const jobs = await p.evaluate(async ([style, ep, loc, ph, only, all]) => {
+    const cur = await T3.enter(style, ep, loc, ph, all), top = cur.def.top, jobs = []; window.__got = []; T3.first = Object.fromEntries(Object.entries(T3.arrive(top)).map(([r, a]) => [r, a[a.length - 1].slice(1)]));
+    T3.spy = c => ["onSpot", "onTalk", "onPerson"].forEach(k => { const f = c.hooks[k]; if (!f || f.spy) return; c.hooks[k] = a => { __got.push(a && (a.id || (a.ids || []).join("+")) || a); }; c.hooks[k].spy = 1; });
+    T3.rooms(top, loc, only).forEach(room => {
+      cur.hooks.spots().filter(q => q.room === room).forEach(q => jobs.push([room, "星", TOPW.spotKey(q)])); cur.hooks.people().filter(q => q.room === room).forEach(q => jobs.push([room, "人", q.id]));
+      (top.rooms[room].exits || []).forEach((e, i) => { if (!e.when || e.when(cur.hooks.opt ? cur.hooks.opt() : {})) jobs.push([room, "出口", i]); }); });
+    return jobs; }, [style, ep, loc, ph, rooms, !!opt.all]);
+  for (const job of jobs){
+    const at = await p.evaluate(([room, kind, id]) => {
+      if (wBuddy || wTalk || wSay || peek){ wBuddy = false; wTalk = wSay = peek = null; render(); }
+      const cur = TOPW._cur(), R = cur.def.top.rooms[room]; __got.length = 0; T3.spy(cur); if (cur.s.use) TOPW.endUse(); T3.stand(cur, room, ...(T3.first[room] || [100, 100])); __step(.2);
+      const spot = () => cur.hooks.spots().find(k => TOPW.spotKey(k) === id), who = () => cur.hooks.people().find(k => k.id === id), exit = () => R.exits[id];
+      const look = () => { if (kind === "星"){ const o = spot(); return E3.markAt(cur, o) || E3.spotAt(cur, o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2); } if (kind === "人"){ const o = who(); return E3.personAt(cur, o.x, o.y, 26); } return E3.exitAt(cur, exit(), exit().art || exit().r); };
+      let q = look(); if (q[0] < .03 || q[0] > .97 || q[1] < .05 || q[1] > .95){      // 不在畫面裡：先走近一點
+        const o = kind === "星" && { ...cur.def.top.spots, ...cur.def.top.details }[id.split("+")[0]], to = o ? [o[4], o[5]] : kind === "人" ? [who().x, who().y + 24] : (() => { const r = exit().r; return [Math.max(30, Math.min(R.w - 30, r[0] + r[2] / 2)), Math.min(R.h - 10, r[1] + r[3] + 20)]; })();
+        T3.stand(cur, room, ...to); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.1); } q = look(); }
+      const c = cur.canvas.getBoundingClientRect(); return [c.left + q[0] * c.width, c.top + q[1] * c.height]; }, job);
+    await p.touchscreen.tap(...at);
+    const r = await p.evaluate(() => { const s = TOPW._cur().s, tapped = s.lastTap; T3.spy(TOPW._cur());
+      for (let n = 0; n < 60 && (s.path.length || s.fade || s.plan.length || !__got.length && (s.use || s.after)); n++){ __step(.25); T3.spy(TOPW._cur()); } __step(.5); return { tapped, got: __got.map(String), room: s.room }; });
+    const [room, kind, id] = job, same = g => g === id || g.split("+").includes(id) || String(id).split("+").includes(g);
+    if (kind === "出口" ? r.room !== room : r.got.some(same) || kind === "人" && r.tapped === "person") ok++; else lines.push(`${room} ${kind} ${id} 點不到，結果是 ${JSON.stringify(r)}`); }
+  await p.close(); return { lines, bad: lines.length > 0 || p.errs.length > 0, sum: `${ok}/${jobs.length} 點對了`, errs: p.errs }; }
+
+/* ---------- save：什麼都看一次，3D 和像素版的存檔要一模一樣 ---------- */
+async function examine(b, page, { style, ep, loc, ph }){
+  const p = await open(b, { clock: 1, page });
+  const r = await p.evaluate(async ([style, ep, loc, ph]) => {
+    ["fillRect", "drawImage", "fill", "stroke", "clearRect", "strokeRect", "fillText", "strokeText", "putImageData"].forEach(n => { CanvasRenderingContext2D.prototype[n] = () => {}; }); __fps = 20;      // 不看畫面，不必畫
+    await T3.enter(style, ep, loc, ph); const wait = () => new Promise(r => setTimeout(r, 0)), done = new Set(), log = [], rooms = Object.keys(TOPW._cur().def.top.rooms);
+    for (let round = 0; round < 2; round++) for (const room of rooms) for (const k of TOPW._cur().hooks.spots().filter(q => (q.room || "") === room).map(q => TOPW.spotKey(q))){
+      if (done.has(k)) continue; done.add(k); if (!TOPW.goSpot(k)){ log.push("走不到 " + k); continue; }
+      for (let n = 0, still = 0; still < 4 && n < 240; n++){ __step(.25); await wait(); still = TOPW.walking() || (TOPW._cur().s.plan || []).length ? 0 : still + 1; } await wait();
+      const go = [...document.querySelectorAll("button,.opt,.row,div")].filter(e => /^🔍 調查/.test((e.textContent || "").trim())).pop(); if (go){ go.click(); await wait(); __step(2.5); await wait(); }
+      log.push(k + " " + TOPW._cur().s.room); if (typeof closeSheet === "function" && !travel()) closeSheet(); await wait();
+      if (wBuddy || wTalk || wSay || peek){ wBuddy = false; wTalk = wSay = peek = null; render(); await wait(); } __step(.1); if (TOPW.skip && TOPW._cur().s.script) TOPW.skip(); }
+    save(); return { log, text: Object.keys(localStorage).sort().map(k => k + "=" + localStorage[k]).join("\n") }; }, [style, ep, loc, ph]);
+  r.errs = p.errs; await p.close(); return r; }
+async function saves(job, b){
+  const a = await examine(b, "index.html", job), o = await examine(b, "index.html?plain", { ...job, style: "none" }), A = a.text.split("\n").concat(a.log), O = o.text.split("\n").concat(o.log), lines = [];
+  for (let i = 0; i < Math.max(A.length, O.length) && lines.length < 6; i++) if (A[i] !== O[i]) lines.push("3D：" + String(A[i]).slice(0, 160), "像素：" + String(O[i]).slice(0, 160));
+  return { lines, bad: lines.length > 0 || a.errs.length > 0, sum: `看了 ${a.log.length} 樣，存檔${lines.length ? "不一樣" : "一模一樣"}`, errs: a.errs }; }
+
+/* ---------- rooms：3D 房間整間拍一張 ---------- */
+async function shoot({ style, ep, loc, ph, rooms }, b){
+  const p = await open(b, { w: WIDE, h: 900 }), o = { marks: !!opt.marks, grid: !!opt.grid, people: !opt.nopeople, view: opt.view && opt.view.split(",").map(Number), use: opt.use && opt.use.split(","), ev: opt.ev ? Object.fromEntries(opt.ev.split(",").map(k => [k, 1])) : null, wide: WIDE };
+  const list = await p.evaluate(async ([style, ep, loc, ph, only, o]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); E3.use(style); S.phase = ph; if (o.ev) S.ev = o.ev; if (o.use) TOPW.you = () => ({ use: o.use[0], x: +o.use[1], y: +o.use[2] });
+    const top = C.world[loc].top, all = { ...top.spots, ...top.details };
+    T3.shoot = room => { const R = top.rooms[room], wall = R.wall || 0, d = R.h - wall, v = o.view, pitch = v && v[3] || 38, wide = v ? v[2] : R.w + 40, tall = d * Math.sin(pitch * Math.PI / 180) + 80 * Math.cos(pitch * Math.PI / 180) + 14;
+      document.body.innerHTML = `<canvas style="width:${o.wide}px;display:block"></canvas>`; const cv = document.querySelector("canvas");
+      const people = !o.people ? [] : C.suspects.filter(s => !isGone(s) && (!travel() || whereOf(s) === loc)).map(s => { const q = (top.placeFor ? top.placeFor(s, ph) : (top.place || {})[s.id]) || {}; return q.room === room && { id: s.id, L: looksFor(s.id), x: q.x, y: q.y, act: q.act || "idle", dir: q.view || "side", face: q.facing || 1 }; }).filter(Boolean);
+      const over = (g, w, h, scr) => { const B = E3._.W.b, at = (x, y, z) => { const a = scr(x, y, z); return [a[0] * w, a[1] * h]; }; g.font = "12px sans-serif";
+        if (o.grid) for (let x = 2; x < R.w; x += 4) for (let y = wall + 2; y < R.h; y += 4) if (B.blocked(x, y)) T3.dot(g, ...at(x, 0, y - wall), 2, "rgba(255,0,60,.6)");
+        if (!o.marks) return; for (const id in all){ const a = all[id]; if (a[6] !== room) continue; const m = B.marks[id], q = m ? at(...m) : at(a[0] + a[2] / 2, 0, a[1] + a[3] / 2 - wall), f = at(a[4], 0, a[5] - wall), c = m ? "#ffe000" : "#ff3030"; g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...f); g.lineTo(...q); g.stroke(); T3.dot(g, ...f, 5, "#00d0ff"); T3.dot(g, ...q, 4, c); T3.label(g, id, q[0] + 7, q[1]); } };
+      for (let i = 0; i < 3; i++) E3.scene({ cv, R, list: people.map(q => ({ ...q })), o: { phase: ph }, t: 2 + i * .4, dt: .4, snap: true, asp: v ? 16 / 10 : wide / tall, view: v ? { x: v[0], y: v[1], w: wide, pitch } : { x: R.w / 2, y: wall + d / 2, w: wide, pitch, up: 34 }, over: i === 2 ? over : null });
+      return cv.toDataURL("image/jpeg", .9); };
+    return T3.rooms(top, loc, only); }, [style, ep, loc, ph, rooms, o]);
+  const lines = []; for (const room of list) lines.push(save(`ep${ep}_${loc}_${ph}_${room}_${style}`, await p.evaluate(r => T3.shoot(r), room)));
+  await p.close(); return { lines, bad: p.errs.length > 0, sum: `${list.length} 間`, errs: p.errs }; }
+
+/* ---------- plan：舊的像素房間 ＋ 座標 ---------- */
+async function plan({ ep, loc, ph, rooms }, b){
+  const p = await open(b, {}), list = await p.evaluate(async ([ep, loc, ph, only]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); S.phase = ph; const top = C.world[loc].top, all = { ...top.spots, ...top.details }, K = 3, name = id => { const it = allItems().find(i => i.id === id) || allDetails().find(d => d.id === id) || {}; return it.title || it.name || ""; };
+    return Object.entries(top.rooms).filter(([id]) => !only || only.split(",").includes(id)).map(([id, R]) => {
+      const c = document.createElement("canvas"), z = document.createElement("canvas"), P = PX.prim, o = { phase: ph }, lines = [`${id}「${R.name || ""}」${R.w}×${R.h} 牆 ${R.wall || 0}`]; c.width = R.w; c.height = R.h; const g = c.getContext("2d"); P.ctx(g);
+      R.floor(P, g, 1, o); (R.props || []).slice().sort((a, b) => a.y - b.y).forEach(q => q.draw(P, g, 1, o)); if (R.front) R.front(P, g, 1, o);
+      z.width = R.w * K; z.height = R.h * K; const q = z.getContext("2d"); q.imageSmoothingEnabled = false; q.drawImage(c, 0, 0, z.width, z.height); q.font = "bold 13px sans-serif";
+      const box = (r, s, col) => { q.strokeStyle = col; q.lineWidth = 1.5; q.strokeRect(...r.slice(0, 4).map(v => v * K)); T3.label(q, s, r[0] * K + 2, r[1] * K + 11, col); };
+      (R.exits || []).forEach(e => { box(e.r, "→" + e.to, "#7df"); lines.push(`出口 ${e.to} [${e.r}] 到 (${e.at || ""}) ${e.kind || ""}${e.when ? " 有條件" : ""} ${e.label || ""}`); });
+      Object.entries(all).filter(([, s]) => s[6] === id).forEach(([i, s], n) => { box(s, String(n + 1), top.spots[i] ? "#ff5" : "#f9f"); T3.dot(q, s[4] * K, s[5] * K, 3, "#f00"); lines.push(`${n + 1}${top.spots[i] ? "*" : ""} ${i} ${name(i)} [${s.slice(0, 4)}] 站 (${s[4]},${s[5]}) ${s[7] && s[7].act || ""}`); });
+      (R.use || []).forEach((u, i) => { box(u.r, "u" + i, "#9f9"); lines.push(`互動 ${i} [${u.r}] ${(u.say || "").slice(0, 26)} ${u.act || ""}`); });
+      const who = Object.entries(top.place || {}).map(([k, v]) => [k, Array.isArray(v) ? v[ph] : v]).filter(([, a]) => a && a.room === id).map(([k, a]) => `${k} (${a.x},${a.y} ${a.act || ""} ${a.view || ""} ${a.facing || ""})`); if (who.length) lines.push("人：" + who.join("、"));
+      return { id, lines, url: z.toDataURL("image/jpeg", .85) }; }); }, [ep, loc, ph, rooms]);
+  await p.close(); return { sum: `${list.length} 間`, errs: p.errs, lines: list.flatMap(r => [...r.lines, save(`plan_ep${ep}_${loc}_${ph}_${r.id}`, r.url)]) }; }
+
+/* ---------- clips：監視器片段、真相重現 ---------- */
+async function clips({ style, ep }, b){
+  const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 4);
+  const r = await p.evaluate(async ([style, ep, only, beats, at, cols, wide]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const old = style === "2d"; if (!old) E3.use(style);
+    const list = [...allItems(), ...tests(), ...(C.court && C.court.replay ? [{ id: "replay", anim: C.court.replay }] : [])].filter(i => i.anim && (!only || only.split(",").includes(i.id))), w = Math.floor(wide / cols), h = Math.round(w * 9 / 16), pics = [], lines = [];
+    for (const it of list){ if (!old && !CLIP3.on(it.anim.scene)){ lines.push(it.id + " 沒有 3D 場景"); continue; }
+      document.body.innerHTML = `<canvas style="width:${w}px;display:block"></canvas>`; const cv = document.querySelector("canvas"), c0 = PX.play(cv, it.anim, looksFor, () => {}, false), times = c0.beatsAt(); c0.stop();
+      const frame = async sec => { const c = PX.play(cv, it.anim, looksFor, () => {}, false); c.seek(sec); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); c.stop(); };
+      for (const [i, [a, z]] of times.entries()) if (!beats || beats.includes(i + 1)) for (const f of at){ for (const d of [-.24, -.16, -.08, 0]) await frame(Math.max(0, a + (z - a) * f + d)); const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, `${it.id} ${i + 1} ${f}`]); } }
+    if (!pics.length) return { lines, n: 0 }; const out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 12px sans-serif";
+    pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
+  }, [style, ep, opt.only, opt.beats && opt.beats.split(",").map(Number), (opt.at || ".35,.9").split(",").map(Number), cols, WIDE]);
+  if (r.url) r.lines.push(save(`clips_ep${ep}_${style}${opt.only ? "_" + opt.only.replace(/,/g, "-") : ""}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 格", errs: p.errs }; }
+
+/* ---------- props：家具近看 ---------- */
+async function props({ style, list }, b){
+  const p = await open(b, { page: "props.html", w: WIDE, h: 800 });
+  const url = await p.evaluate(async ([style, list, scale, cols, wide]) => { E3.use(style); const items = list.map(s => { const i = s.indexOf(":"); return i < 0 ? [s, {}] : [s.slice(0, i), JSON.parse(s.slice(i + 1))]; }), rows = Math.ceil(items.length / cols), w = 150, cw = w / cols;
+    CLOSE3.add("props", { w, pitch: 34, y: 0, top: "light", draw(k){ items.forEach(([n, o], i) => k.put(n, (i % cols + .5) * cw - w / 2, (Math.floor(i / cols) - (rows - 1) / 2) * cw * .92 + cw * .2, { s: scale, ...o })); } });
+    const c = document.createElement("canvas"); c.style.cssText = `width:${wide}px;display:block`; document.body.appendChild(c); CLOSE3.draw(c, "props"); await new Promise(r => setTimeout(r, 700)); return c.toDataURL("image/jpeg", .9); }, [style, list, +(opt.scale || 4), +(opt.cols || 5), WIDE]);
+  await p.close(); return { lines: [save("props_" + style, url)], bad: p.errs.length > 0, errs: p.errs }; }
+
+/* ---------- 開始 ---------- */
+(async () => {
+  const RUN = { walk, tap, save: saves, rooms: shoot, plan, clips, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
+  fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => server.listen(0, r)); const by = f => (what === "plan" ? [""] : what === "clips" && opt["2d"] ? ["2d"] : styles).flatMap(f); let jobs;
+  if (what === "props") jobs = by(style => ({ style, list: words, at: "家具" }));
+  else if (what === "clips") jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));
+  else { const b = await chromium.launch(), p = await open(b, {}), places = [];
+    for (const w of words){ const [ep, loc, ph, rooms] = w.split(":"), days = ph && ph.split(",").map(Number); (await p.evaluate(ep => T3.list(ep), +ep)).forEach(([l, d]) => { if ((!loc || loc === l) && (!days || days.includes(d))) places.push({ ep: +ep, loc: l, ph: d, rooms }); }); }
+    await b.close(); jobs = by(style => places.map(q => ({ style, ...q }))); }
+  const t0 = Date.now(), res = await each(jobs, run), bad = res.filter(r => r.bad).length; server.close();
+  console.log(bad ? `ART3D：${jobs.length} 個有 ${bad} 個要看` : `ART3D ${what.toUpperCase()} PASS（${jobs.length} 個，${Math.round((Date.now() - t0) / 1000)} 秒）`); process.exit(bad ? 1 : 0); })();

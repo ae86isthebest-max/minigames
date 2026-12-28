@@ -105,3 +105,7 @@
   - 還沒搬過來的舊場景：場景裡可以看 `PX.inWorld`，畫在走動畫面的小畫布上時是 `true`（那時候跳過自己的 `fillText`，其他畫面照舊）。
 
 每次更新試玩版之前全部跑一次。
+
+- `art3d.js <做什麼> <第幾集[:地點[:第幾天[:房間]]]>…`：3D 卡通畫面（`style3d/`、`caseN_3d.js`）的檢查，自己開伺服器，同時開四個瀏覽器。用法寫在檔案最上面。最後印 `ART3D … PASS`。
+  砌一間新房間的順序：`plan`（舊房間的圖和座標）→ 寫 `caseN_3d.js` → `rooms --marks --grid`（看站的位置和星星）→ `walk` → `rooms --style=all`（五種畫風用眼睛看，每一天都要）。
+  整集做完：`tap`、`tap --all`、`save`、`clips --style=all`。改到 `style3d/` 裡共用的檔案，前面做好的集也要再跑一次 `walk` 和 `clips`。
