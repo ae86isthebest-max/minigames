@@ -63,6 +63,8 @@ const E3 = (() => {
   const ids = new WeakMap();
   function idOfRoom(R){ if (!R) return ""; if (R.id3) return R.id3; if (!ids.has(R) && typeof C !== "undefined" && C && C.world) for (const [l, w] of Object.entries(C.world)) if (w && w.top && w.top.rooms) for (const [k, q] of Object.entries(w.top.rooms)) if (q && !ids.has(q)) ids.set(q, `${C.id}:${l}:${k}`); return ids.get(R) || ""; }
   const sceneOn = R => !!(st && !bad && R && reg[idOfRoom(R)]);
+  // "hall"（只有一棟房子的集）、"farm/tearoom"（地點/房間）→ 房間物件
+  const roomAt = p => { const W0 = typeof C !== "undefined" && C && C.world, [l, r] = p.split("/"), w = W0 && W0[r ? l : "_"]; return w && w.top ? w.top.rooms[r || l] : null; };
 
   /* ---------- 人：同一個人同一套造型只做一次 ---------- */
   const whoIs = (cur, q) => { if (q.kind === "you") return { id: "_you" }; const s = typeof C !== "undefined" && C && (C.suspects || []).find(o => o.id === q.id); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : "", av: s && s.av }; };
@@ -145,5 +147,5 @@ const E3 = (() => {
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 
-  return { room, use, on, sceneOn, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot } };
+  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot } };
 })();

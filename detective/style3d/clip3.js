@@ -19,7 +19,7 @@ const CLIP3 = (() => {
   const T = THREE, D = Math.PI / 180, { sh } = K, reg = {};
   const stage = (id, def) => { reg[id] = def; };
   const find = sn => (typeof C !== "undefined" && C && reg[C.id + ":" + sn]) || reg[sn];
-  const roomOf = def => def.R || (C.world._ && C.world._.top.rooms[def.room]) || def.room.split("/").reduce((w, k, i) => i ? w && w.top.rooms[k] : C.world[k], null);
+  const roomOf = def => def.R || E3.roomAt(def.room);
   const on = sn => { const d = typeof E3 !== "undefined" && E3.style && find(sn); return !!d && E3.sceneOn(roomOf(d)); };
 
   /* ---------- 腿和手各自的動作，合起來就是一個姿勢 ---------- */

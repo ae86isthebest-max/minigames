@@ -12,7 +12,11 @@ const CLOSE3 = (() => {
   /* ---------- 桌面 ---------- */
   const TOPS = {
     desk: k => { board(k, "#8a4f30", 26); k.use(k.film ? "leather" : "plain"); k.box(0, -.2, 2, 118, .7, 82, "#2f6a58", { r: .5 }); [[0, -37.6, 112, .5], [0, 41.6, 112, .5], [-57.6, 2, .5, 78], [57.6, 2, .5, 78]].forEach(([x, z, w, d]) => k.flat(x, .5, z, w, d, "#e0b85a")); },
-    wood: k => board(k, "#c98a52", 20), light: k => board(k, "#e6b884", 18),
+    wood: k => board(k, "#c98a52", 20), light: k => board(k, "#e6b884", 18), dark: k => board(k, "#8a5e3a", 22), red: k => board(k, "#8f4a36", 24),
+    // 白色的美耐板櫃台
+    white: k => { k.use("plain"); k.box(0, -2, 0, 330, 2, 170, "#dfe8ec", { r: .2, seg: 1 }); [-38, 38].forEach(z => k.flat(0, .04, z, 330, .5, "#a9bcc6")); },
+    // 水泥地
+    stone: k => { const q = K.rng(5), c = k.c("#a9a398"); k.use("rough"); k.box(0, -2, 0, 330, 2, 170, c, { r: .1, seg: 1 }); for (let i = 0; i < 90; i++) k.ball((q() - .5) * 150, 0, (q() - .5) * 96, .3 + q() * .6, .12, .3 + q() * .5, sh(c, (q() - .5) * .36), { a: 7, b: 4 }); k.use("plain"); k.flat(-52, .06, 0, .7, 170, sh(c, -.26)); },
     // 鑑識用的墊子：格線
     mat: k => { board(k, "#c98a52", 20); k.use("plain"); k.box(0, -.2, 0, 122, .7, 84, "#3a7f88", { r: .6 }); for (let x = -54; x <= 54; x += 9) k.flat(x, .5, 0, .24, 78, "#7fc0c6"); for (let z = -36; z <= 36; z += 9) k.flat(0, .5, z, 114, .24, "#7fc0c6"); }
   };
@@ -24,6 +28,13 @@ const CLOSE3 = (() => {
   const hand = (g, s, x, y, size, o) => { o = o || {}; g.save(); g.translate(x, y); g.rotate((o.r ?? -4) * D); T(g, s, 0, 0, size, o.c || RED, { b: 700, f: HAND, a: o.a }); g.restore(); };
   const ring = (g, x, y, a, b, c) => { g.save(); g.strokeStyle = c || RED; g.lineWidth = .5; g.lineCap = "round"; [[0, 0, .2, 6.1], [.5, -.3, 2.6, 7.4]].forEach(([p, q, s, e]) => { g.beginPath(); g.ellipse(x + p, y + q, a, b, -.04, s, e); g.stroke(); }); g.restore(); };
   const stamp = (g, x, y, r, s, o) => { o = o || {}; g.save(); g.translate(x, y); g.rotate((o.r ?? -14) * D); g.globalAlpha = .78; g.strokeStyle = RED; g.lineWidth = r * .1; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); g.lineWidth = r * .04; g.beginPath(); g.arc(0, 0, r * .84, 0, 7); g.stroke(); const n = [].concat(s); n.forEach((q, i) => T(g, q, 0, (i - (n.length - 1) / 2) * r * .52, r * (n.length > 1 ? .44 : .52), RED, { b: 900 })); g.restore(); };
+  // 手寫的幾行字；lh＝行距（字高的幾倍）
+  const write = (g, lines, x, y, size, o) => { o = o || {}; lines.forEach((s, i) => s && T(g, s, x, y + i * size * (o.lh || 1.6), size, o.c || "#2b4383", { a: o.a || "left", b: o.b || 600, f: HAND })); };
+  // 一行一項的表單：[欄名, 內容, 要不要標黃]；rh＝一行多高、lw＝欄名佔多闊
+  const form = (g, x, y, w, rh, lw, rows) => rows.forEach(([a, b, hot], i) => { const t = y + i * rh; if (hot) R(g, x, t, w, rh, "#fff0b8"); R(g, x, t + rh - .1, w, .16, "#c3cad6"); T(g, a, x + .8, t + rh * .54, rh * .42, "#6b7690", { a: "left", b: 700 }); T(g, b, x + lw, t + rh * .54, rh * .5, INK, { a: "left", b: 700 }); });
+  // 用鉛筆輕輕塗過的一片：下面的筆壓會留白浮出來（字另外用紙的顏色寫上去）
+  const rub = (g, x, y, w, h, seed) => { const q = K.rng(seed || 4), n = 14, E = []; for (let i = 0; i <= n; i++) E.push([x + w * i / n, y + q() * 1.6]); for (let i = 1; i <= n; i++) E.push([x + w - q() * 2, y + h * i / n]); for (let i = 1; i <= n; i++) E.push([x + w - w * i / n, y + h - q() * 1.6]); for (let i = 1; i < n; i++) E.push([x + q() * 2, y + h - h * i / n]);
+    g.save(); g.beginPath(); E.forEach(([a, b], i) => g[i ? "lineTo" : "moveTo"](a, b)); g.closePath(); g.clip(); g.globalAlpha = .5; R(g, x, y, w, h, "#a3a8b2"); for (let i = -h; i < w + h; i += .55){ g.globalAlpha = .18 + q() * .3; L(g, [[x + i, y + h], [x + i + h * .62, y]], "#5b606c", .4 + q() * .3); } g.restore(); };
   // 看不清楚的字：一條灰線
   const bar = (g, x, y, w, h, c) => RR(g, x, y - (h || .8) / 2, w, h || .8, .4, c || "#c3cad6");
   /* 一張印出來的紙：{ org 單位, title, no 編號, table:{ cols:[[欄名, 佔多闊, 對齊]…], rows:[[…]…], hot 第幾行有顏色 }, more(g, w, h, y) 其他 }
@@ -40,6 +51,14 @@ const CLOSE3 = (() => {
   /* ---------- 擺在桌上的東西 ---------- */
   // 一張紙：w、d 多大，draw 印了什麼；under＝下面還有幾張
   const sheet = (k, x, z, ry, w, d, draw, o) => { o = o || {}; const lift = o.y || .5, gap = k.v(.3, .3, .9); k.at(x, lift, z, ry, () => { k.use("plain"); for (let i = 0; i < (o.under || 0); i++) k.at(1.2 * (i + 1), i * gap - .1, .6 * i, 3 + i * 4, () => k.box(0, 0, 0, w, .3, d, "#f3ecda", { r: .05, seg: 1 })); const y = (o.under || 0) * gap; k.box(0, y, 0, w - .24, .34, d - .24, o.c || "#fffdf6", { r: .06, seg: 1 }); k.pic(0, y + .42, 0, w, d, draw, { lay: 1, k: o.k || 14 }); }); };
+  // 沖出來的相片：白邊；foot＝下面的白邊多闊
+  const print = (k, x, z, ry, w, d, draw, o) => sheet(k, x, z, ry, w, d, (g, a, b) => { const m = 1.2, e = (o && o.foot) || m; R(g, 0, 0, a, b, "#fffdf6"); g.save(); g.translate(m, m); g.beginPath(); g.rect(0, 0, a - m * 2, b - m - e); g.clip(); draw(g, a - m * 2, b - m - e); g.restore(); }, o);
+  // 便利貼：手寫的幾行字
+  const sticky = (k, x, z, ry, lines, o) => { o = o || {}; const w = o.w || 20, d = o.d || 18; k.at(x, o.y || 1, z, ry, () => { k.use("plain"); k.box(0, 0, 0, w, .22, d, o.c || "#ffe27a", { r: .05, seg: 1 }); k.pic(0, .3, 0, w, d, (g, a, b) => { R(g, 0, 0, a, b, o.c || "#ffe27a"); R(g, 0, 0, a, b * .12, "rgba(160,110,0,.14)"); write(g, lines, a * .07, b * .24, o.size || 1.9, { c: "#3a3f58", lh: 1.62 }); }, { lay: 1, k: 18 }); }); };
+  // 迴紋針；板夾；鉛筆
+  const clip = (k, x, y, z, ry) => k.at(x, y, z, ry, () => { k.use("metal"); k.tube([[-1.3, 0, 3], [-1.3, 0, -3], [0, 0, -4.2], [1.3, 0, -3], [1.3, 0, 3.4], [.2, 0, 4.4], [-.7, 0, 3.4], [-.7, 0, -1.8], [0, 0, -2.6], [.7, 0, -1.8], [.7, 0, 2.4]], .22, "#9aa8b8", { n: 60, seg: 6 }); });
+  const clipboard = (k, x, z, ry, w, d, c) => k.at(x, .2, z, ry, () => { k.use("wood"); k.box(0, 0, 0, w, 1, d, c || "#a8703e", { r: .5 }); k.use("metal"); k.box(0, 1, -d / 2 + 2, w * .42, 1.5, 3.2, "steel", { r: .5 }); k.box(0, 2.2, -d / 2 + .8, w * .2, 1.1, 2.4, "steel", { r: .5 }); });
+  const pencil = (k, x, z, ry, c) => k.at(x, 1.4, z, ry, () => { c = k.c(c || "#f2b632"); k.use("plain"); k.turn(0, 0, 0, [[0, 0], [.2, .5], [.24, .6]], "#3a3f4c", { rz: -90, seg: 10 }); k.turn(0, 0, 0, [[.24, .6], [.95, 3]], "#efd0a0", { rz: -90, seg: 6 }); k.turn(0, 0, 0, [[1, 3], [1, 23]], c, { rz: -90, seg: 6 }); k.turn(0, 0, 0, [[1.06, 22.4], [1.06, 24.4]], "#b8c0ca", { rz: -90, seg: 12, mat: "metal" }); k.turn(0, 0, 0, [[1, 24.4], [1, 26], [0, 26.4]], "#f08a94", { rz: -90, seg: 12 }); });
   // 手機（正面朝上），亮著的螢幕
   const phone = (k, x, z, ry, draw, o) => { o = o || {}; const w = o.w || 24, d = w * 2.02; k.at(x, o.y || .5, z, ry, () => { k.use("plain"); k.box(0, 0, 0, w, 2, d, "#2b2f3e", { r: 1, seg: 3 }); k.box(0, 1.5, 0, w - 1.2, .7, d - 1.2, "#171a24", { r: .3, seg: 1 }); k.pic(0, 2.28, 0, w - 2.2, d - 2.6, draw, { lay: 1, lit: true, k: 18 }); }); };
   // 一枝筆：筆尖在 (x, z)，往 ry 的方向躺著
@@ -53,5 +72,5 @@ const CLOSE3 = (() => {
   // 靜止的圖：畫好一次就停（走動畫面同時在畫的時候要排隊，所以等到真的畫了才算）
   function draw(cv, id){ const { q, R } = list[id]; let done = false; const go = () => { if (done) return; E3.scene({ cv, R, list: [], view: { x: q.x || 0, y: q.y || 0, w: q.w || 84, pitch: q.pitch || 62, fov: 17, up: 0 }, t: 0, dt: 0, o: {}, asp: 16 / 9, snap: true, over(){ done = true; } }); if (!done) requestAnimationFrame(go); }; go(); return true; }
 
-  return { add, on, draw, TOPS, page, chat, sheet, phone, pen, scale, hand, ring, stamp, bar, HAND, RED, INK, list };
+  return { add, on, draw, TOPS, page, chat, sheet, phone, pen, scale, hand, ring, stamp, bar, write, form, rub, print, sticky, clip, clipboard, pencil, HAND, RED, INK, list };
 })();

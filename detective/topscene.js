@@ -476,6 +476,9 @@ const TOPSCENE = (() => {
   /* ---------- 畫 ---------- */
   function draw(cv, name, opt){
     if (opt && opt.close && typeof CLOSE3 !== "undefined" && CLOSE3.on(opt.close)) return CLOSE3.draw(cv, opt.close);      // 證物近照（3D）
+    // 證物的現場照片（3D）：pic3＝{ room 哪一間（"farm/tearoom"）, phase 第幾天, view 鏡頭（舊座標）, who 在場的人 [{ L, x, y, pose, face }] }；沒有開 3D 就不看，照舊畫
+    const p3 = opt && opt.pic3, R3 = p3 && typeof E3 !== "undefined" && E3.roomAt(p3.room);
+    if (R3 && E3.sceneOn(R3)) return draw3(cv, R3, (p3.who || []).map(q => ({ ...q, ...CLIP3.pose(q.pose || "stand", q.L), view:"side" })), { ...opt, ...p3, cam3:p3.view }, {});
     if (!T || typeof SP === "undefined" || !isTop()) return false;
     const st = resolve(name, opt || {}); if (!st) return false;
     const R = st.room, cast = (opt.people || opt.cast || []).map(c => ({ ...c, L:c.L || c.look, talking:c.talking || c.mark }));
