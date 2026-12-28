@@ -19,7 +19,7 @@
     P.j.eyes.position.set(0, HY + R[1] * Math.sin(-5 * D), 0);
     P.put("eyes", S => { S.push(0, -R[1] * Math.sin(-5 * D), 0); [-1, 1].forEach(s => onHead(S, R, s * 21, -5, .02, q => { q.ball(0, 0, 0, 1.28, 1.86, .62, dk, { mat: "eye" }); q.ball(-.42, .72, .5, .46, .52, .26, "#ffffff", { mat: "glow" }); q.ball(.4, -.75, .52, .22, .25, .16, "#ffffff", { mat: "glow" });
         if (L.lash) q.cap([s * .9, 1.35, .2], [s * 1.75, 1.95, 0], .2, .12, dk); })); S.pop(); });
-    if (!L.mask) P.put("mouthB", S => { S.push(0, HY, 0); onHead(S, R, 0, -24.5, -.1, q => { q.ball(0, 0, 0, 1.15, 1.05, .4, "#7a231f"); q.ball(0, -.45, .22, .75, .45, .25, "#ff7d74"); }); S.pop(); });
+    if (!L.mask) P.put("mouthB", S => { S.push(0, HY, L.beard ? 1.3 : 0); onHead(S, R, 0, -24.5, -.1, q => { q.ball(0, 0, 0, 1.15, 1.05, .4, "#7a231f"); q.ball(0, -.45, .22, .75, .45, .25, "#ff7d74"); }); S.pop(); });
     const sun = L.sunglasses; if (L.glasses || sun) P.put("head", S => { S.push(0, HY, 0); const c = L.glassC || (sun ? "#1c1e2a" : "#2a2f3a"); [-1, 1].forEach(s => { onHead(S, R, s * 22, -4, 1.05, q => { q.ring(0, 0, 0, 2.75, .34, c, { a: 28, b: 8 }); q.push(0, 0, 0, 0, 0, 0, [2.6, 2.6, sun ? .3 : .12]); q.add(K.sphere(20, 10), sun ? "#262a3c" : "#dff3ff", { mat: sun ? "eye" : "glass" }); q.pop(); });
           S.tube([[s * 6.1, .2, 7.6], [s * 8.9, .2, 4.4], [s * 9.7, 0, .4]], .3, c); }); S.tube([[-1.1, .1, 9.75], [0, .5, 9.95], [1.1, .1, 9.75]], .3, c); S.pop(); });
   }
@@ -69,7 +69,7 @@
   function express(P, L, M){ const c = L.brow || mix(L.hair, "#000000", .12), out = [], lip = "#8c342c", bang = !L.hat && !L.hood && /bob|twin/.test(L.hairStyle);      // 瀏海蓋到眉毛：眉毛畫在頭髮上面，表情才看得清楚
     out.push(P.put("brow", S => { S.push(0, HY, 0); if (!L.sunglasses || M.m) [-1, 1].forEach(s => onHead(S, HR, s * 22, (bang ? 11 : 13) + (L.glasses || L.sunglasses ? 5 : 0) + (M.in + M.out) * 3.4, bang ? .75 : .05, q => q.tube([[-1.3, -.18, -.1], [0, .28, .05], [1.3, -.18, -.1]], .38, c), s * (M.out - M.in) * 14));
       if (M.bag) [-1, 1].forEach(s => onHead(S, HR, s * 21, -18, .02, q => q.tube([[-1.15, .3, -.05], [0, -.1, .02], [1.15, .3, -.05]], .2, mix(P.look.skin, "#7a4a78", .42)))); S.pop(); }));
-    if (!L.mask) out.push(P.put("mouthA", S => { S.push(0, HY, 0); onHead(S, HR, 0, -24, .08, q => { if (M.m === "o"){ q.ball(0, -.1, -.1, .95, 1.2, .42, "#7a231f"); q.ball(0, -.6, .14, .6, .5, .25, "#ff7d74"); } else q.tube(MOUTH[M.m].map(([x, y]) => [x, y, -Math.abs(x) * .07]), .25, lip); }); S.pop(); }));
+    if (!L.mask) out.push(P.put("mouthA", S => { S.push(0, HY, L.beard ? 1.3 : 0); onHead(S, HR, 0, -24, .08, q => { if (M.m === "o"){ q.ball(0, -.1, -.1, .95, 1.2, .42, "#7a231f"); q.ball(0, -.6, .14, .6, .5, .25, "#ff7d74"); } else q.tube(MOUTH[M.m].map(([x, y]) => [x, y, -Math.abs(x) * .07]), .25, lip); }); S.pop(); }));
     return out; }
 
   // 身體：車床轉出來，前面貼衣領、扣子
@@ -77,7 +77,7 @@
   const SHIRT = [[0, -1.6], [4.7, -1.6], [5.3, -.9], [5.3, 1], [5.2, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   const DRESS = [[0, -5.2], [7.4, -5.2], [7.9, -4.7], [7.2, -2], [6, 1.2], [5.3, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   function person(P, L){
-    const skin = L.back ? "#3a3550" : L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), long = !!L.coat, main = L.coat || L.top, prof = L.skirt ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
+    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), long = !!L.coat, main = L.coat || L.top, prof = L.skirt ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
     P.put("head", S => { headShape(S, skin); });
     P.put("neck", S => S.cyl(0, -1.4, 0, 2.3, 2.3, 3, skin, { mat: "skin" }));
     if (!L.back) face(P, L, skin);      // 看不到臉的人：只有一個影子
@@ -122,7 +122,7 @@
       P.put("hp" + k, S => S.cap([0, 0, 0], [0, -P.d.th, 0], 2.55, 2.3, pant, { mat: pm })); P.put("kn" + k, S => S.cap([0, 0, 0], [0, -P.d.sh + .4, 0], 2.3, 2.2, pant, { mat: pm }));
       P.put("ft" + k, S => { const c = L.shoes || "#5a3524"; if (L.raincoat){ S.cyl(0, -.3, 0, 2.7, 2.75, 3, c, { r: .5 }); } S.pad(0, -1.8, .9, 4.6, 2.9, 6.6, c, { e1: .8, e2: .85 }); S.pad(0, -1.85, .9, 4.9, 1.0, 6.9, mix(c, "#ffffff", .72), { e1: .5, e2: .85 }); });
     });
-    WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, neck: 1, arm: 1.95, over: long ? .95 : .45, lip: -24, eye: 26, nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
+    WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, hand: 1.66, neck: 1, arm: 1.95, over: long ? .95 : .45, lip: -24, eye: 26, nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
     // 道具
     P.prop("lens", "haF", S => { S.push(0, -1.6, .8, 0, 62); S.cap([0, -1.5, 0], [0, 2.8, 0], .58, .5, "#8a4b2c"); S.ring(0, 5.9, 0, 3, .55, "#ffcf5a", { mat: "gold" }); S.push(0, 5.9, 0, 0, 0, 0, [2.8, 2.8, .3]); S.add(K.sphere(24, 10), "#cdeeff", { mat: "glass" }); S.pop(); S.pop(); });
     P.handset(S => { S.box(0, -3.6, 0, 1, 7, 3.2, "#3d4f86", { r: .45 }); S.ball(-.5, 2, .5, .35, .42, .42, "#dfe8ff"); }, { x: -.4, y: -.6, z: 3 });
