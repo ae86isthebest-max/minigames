@@ -7,7 +7,7 @@
 
   /* ---------- 掛在牆上、印在紙上的 ---------- */
   // 獎狀
-  ART2D.cert = o => (g, w, h) => { o = o || {}; R(g, 0, 0, w, h, "#fff8e4"); g.strokeStyle = o.c || "#c8463a"; g.lineWidth = h * .035; g.strokeRect(w * .05, h * .07, w * .9, h * .86); g.lineWidth = h * .012; g.strokeRect(w * .085, h * .12, w * .83, h * .76); T(g, o.title || "獎　狀", w / 2, h * .28, h * .15, o.c || "#c8463a", { b: 900 }); [.44, .54, .64].forEach((y, i) => R(g, w * .2, h * y, w * (.6 - i * .1), h * .026, "#a8a294")); O(g, w * .76, h * .76, h * .09, "#d8483e"); O(g, w * .76, h * .76, h * .06, "#f0b83f"); };
+  ART2D.cert = o => (g, w, h) => { o = o || {}; R(g, 0, 0, w, h, "#fff8e4"); g.strokeStyle = o.c || "#c8463a"; g.lineWidth = h * .035; g.strokeRect(w * .05, h * .07, w * .9, h * .86); g.lineWidth = h * .012; g.strokeRect(w * .085, h * .12, w * .83, h * .76); T(g, o.title || "獎　狀", w / 2, h * .28, h * .15, o.c || "#c8463a", { b: 900 }); if (o.t) T(g, o.t, w / 2, h * .52, Math.min(h * .17, w * .7 / o.t.length), "#3a3440", { b: 800 }); if (o.sub) T(g, o.sub, w * .4, h * .74, h * .1, "#8a8494"); (o.t ? [.65] : [.44, .54, .64]).forEach((y, i) => R(g, w * .2, h * y, w * (.6 - i * .1), h * .026, "#a8a294")); O(g, w * .76, h * .76, h * .09, "#d8483e"); O(g, w * .76, h * .76, h * .06, "#f0b83f"); };
   // 匾額、招牌：底色、字
   ART2D.sign = (t, bg, c, o) => (g, w, h) => { o = o || {}; R(g, 0, 0, w, h, bg || "#a83228"); if (o.edge !== 0){ g.strokeStyle = o.edge || c || "#ffe09a"; g.lineWidth = h * .05; g.strokeRect(h * .09, h * .09, w - h * .18, h - h * .18); } const n = [...t].length; T(g, t, w / 2, h * .54, Math.min(h * (o.s || .62), w * .9 / n), c || "#ffe09a", { b: 900 }); };
   // 神明畫：金色底、雲、神像的樣子

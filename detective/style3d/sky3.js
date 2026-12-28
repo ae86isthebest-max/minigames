@@ -4,7 +4,7 @@
    - kind：day 晴 · cloudy 陰 · rain 下雨 · dusk 黃昏 · night 晚上 · storm 晚上下大雨
    - SKY3.far(第幾天, 景)＝室外的大遠景；SKY3.win(第幾天, 景)＝窗外看到什麼
      景：hills 山 · tea 茶園 · city 市區 · street 對面的房子 · sea 海 · garden 樹；也可以自己寫 (g, w, h, C, kind) => …
-   - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；k.weather(第幾天)＝下雨（房間外面、院子才用）
+   - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；SKY3.lit(第幾天, "warm"|"cool")＝晚上也開著大燈的室內；k.weather(第幾天)＝下雨（房間外面、院子才用）
    - 「第幾天」也可以直接寫 kind 的名字（"night"、"dusk"……）：監視器片段拍的是前一晚，跟哪一天的天氣無關
    ========================================================= */
 const SKY3 = (() => {
@@ -25,7 +25,7 @@ const SKY3 = (() => {
     garden: (g, w, h, C) => { A.hill(g, w, h * .64, h, h * .04, w / 6, 0, C("#93cf98")); [.1, .3, .52, .74, .93].forEach((u, i) => A.tree(g, w * u, h * .94, h * (.075 + (i % 3) * .014), C(i % 2 ? "#4faa5c" : "#3b8f50"), C("#7a5638"))); R(g, 0, h * .92, w, h * .08, C("#6cc06c")); }
   };
   function paint(kd, land, big){ return (g, w, h) => { const C = tone(kd), q = K.rng(11), hz = big ? .54 : .7, S = SKY[kd]; V(g, 0, 0, w, h, S.map((c, i) => [i * hz / 2, c]).concat([[1, S[2]]])); const u = big ? 1.7 : h * .026;
-    if (kd === "night"){ A.stars(g, w, h * hz * .9, w * h / (big ? 260 : 38), 7); A.moon(g, w * .8, h * .2, big ? 5 : h * .09); } else if (kd === "day" || kd === "dusk") for (let i = 0, n = big ? w / 60 : 2; i < n; i++) A.cloud(g, w * (big ? q() : .24 + i * .5), h * (.08 + q() * .24), u * (1 + q() * .8), kd === "dusk" ? "#f7bfae" : "#ffffff"); else for (let i = 0, n = big ? w / 34 : 4; i < n; i++) A.cloud(g, w * q(), h * (.04 + q() * .26), u * (1.5 + q()), C(kd === "storm" ? "#8e9ad0" : "#dde6ec"));
+    if (kd === "night"){ A.stars(g, w, h * hz * .9, big ? w * h / 260 : Math.min(w * h / 38, 30 + w * h / 220), 7); A.moon(g, w * .8, h * .2, big ? 5 : h * .09); } else if (kd === "day" || kd === "dusk") for (let i = 0, n = big ? w / 60 : 2; i < n; i++) A.cloud(g, w * (big ? q() : .24 + i * .5), h * (.08 + q() * .24), u * (1 + q() * .8), kd === "dusk" ? "#f7bfae" : "#ffffff"); else for (let i = 0, n = big ? w / 34 : 4; i < n; i++) A.cloud(g, w * q(), h * (.04 + q() * .26), u * (1.5 + q()), C(kd === "storm" ? "#8e9ad0" : "#dde6ec"));
     (typeof land === "function" ? land : LAND[land || "hills"])(g, w, h, C, kd);
     if (kd === "rain" || kd === "storm"){ const n = w * h / (big ? 60 : kd === "storm" ? 11 : 17), e = big ? 5 : h * .075; for (let i = 0; i < n; i++){ const x = q() * w, y = q() * h; L(g, [[x, y], [x - e * .24, y + e]], "rgba(228,240,255,.5)", big ? .4 : h * .007); } } }; }
   const far = (ph, land) => paint(kind(ph), land, true), win = (ph, land) => paint(kind(ph), land, false);
@@ -35,6 +35,9 @@ const SKY3 = (() => {
   // 屋子裡：晚上開燈（照平常的室內夜晚），白天只比晴天暗一點點，下雨也還是亮亮的
   const DAYIN = { cloudy: { k: .88, h: 1.04, key: "#f6f4f2" }, rain: { k: .74, h: 1.02, key: "#e6ebf2", sky: "#dfe7ef" }, dusk: { k: .98, h: .96, key: "#ffc49a", sky: "#ffe2cc" } };
   const inside = ph => { const kd = kind(ph); return dark(kd) ? { night: () => true } : { night: () => false, dayL: DAYIN[kd] }; };
+  // 晚上也燈火通明的地方（飯店、醫院、辦公室）：外面是黑的，屋裡很亮。tone："warm" 黃光、"cool" 日光燈
+  const LITIN = { warm: { key: "#ffe4c0", k: .62, sky: "#ffeedb", land: "#a27a62", h: .64, env: .55 }, cool: { key: "#eef4ff", k: .6, sky: "#e6f0ff", land: "#7f8498", h: .66, env: .55 } };
+  const lit = (ph, tone) => dark(kind(ph)) ? { night: () => true, nightL: LITIN[tone || "warm"] } : inside(ph);
 
   /* ---------- 下雨：一大片雨絲一直往下捲，地上有水花（level 1 小雨、2 大雨） ----------
      o＝{ x0, x1, z0, z1 下雨的範圍, h 多高, y 地面 } */
@@ -45,5 +48,5 @@ const SKY3 = (() => {
     k.tick(t => { const u = (t * (hard ? 230 : 150)) % h; m.position.set(-u * Math.tan(tilt), y - u, 0); S.forEach((s, i) => { const q = t * s[3] * 1.5 + s[2], e = Math.floor(q), a = q - e; if (e !== s[4]){ s[4] = e; s[0] = x0 + R0() * (x1 - x0); s[1] = Math.max(0, z0) + R0() * (z1 - Math.max(0, z0)); } const r = a < .55 ? .6 + a * 6 : 0; spl.setMatrixAt(i, M.makeScale(r, 1, r * .8).setPosition(s[0], y + .35, s[1])); }); spl.instanceMatrix.needsUpdate = true; }); return k; };
   FORM.Kit.prototype.weather = function (ph, o){ return this.rain(rain(ph), o); };
 
-  return { kind, rain, tone, far, win, light, inside, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
+  return { kind, rain, tone, far, win, light, inside, lit, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
 })();
