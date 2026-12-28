@@ -723,9 +723,13 @@ const PX = (() => {
       if (!alive || !canvas.isConnected){ alive = false; return; }
       const sec = paused ? pauseAt : Math.min(total, (now - t0)/1000);
       const { st, cars, beat, k, gap } = stateAt(sec);
-      setup(canvas, HI);
       // beat.scene／beat.opt：這一段換到別的場景（重播從碼頭切到辦公室之類）。沒寫就是 A.scene／A.opt
       const sn = sceneOf(beat), so = { ...(beat && beat.scene && beat.scene !== A.scene ? {} : (A.opt||{})), ...((beat && beat.opt)||{}), t:sec, p:sec/total };
+      const bt = beat ? tOf(beat) : null, clock = bt && bt.sec !== null ? bt.sec + (beat.speed||1)*k*beat.d : null;
+      // 這個場景有 3D 版（style3d/clip3.js）
+      if (typeof CLIP3 !== "undefined" && CLIP3.on(sn)) CLIP3.draw(canvas, { A, beat, k, scene:sn, so, st, cars, sec, gap, looks, paused:paused && !seeking, hud:{ cam:A.cam || "REC", date:(bt && bt.date) || A.date || "", clock:clock !== null ? fmt(clock) : "" } });
+      else {
+      setup(canvas, HI);
       (SCENES[sn]||SCENES.doc)(so); drawLabels(sn, so);
       Object.values(cars).forEach(c=>OBJ.car(c.x, 80, c.c||"#7a8a6a"));
       // 場景可以有前景（例如櫃台、桌子）：SCENES[x].front(opt) 畫在 y ≤ frontY 的人前面、y 比較大的人後面
@@ -736,11 +740,11 @@ const PX = (() => {
       if (!A.clean){ g.fillStyle = "rgba(30,60,40,.28)"; g.fillRect(0,0,W,H); for (let y=0;y<H;y+=2){ g.fillStyle="rgba(0,0,0,.16)"; g.fillRect(0,y,W,1); }
         seed = Math.floor(sec*10)+3; for (let i=0;i<40;i++) P(rnd()*W, rnd()*H, "#ffffff33"); }
       if (gap){ g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(0,0,W,H); g.fillStyle = "#e9f2e9"; g.font = "bold 10px monospace"; g.fillText("▶▶", 88, 58); }
-      const bt = beat ? tOf(beat) : null, clock = bt && bt.sec !== null ? bt.sec + (beat.speed||1)*k*beat.d : null;
       g.font = "6px monospace"; g.fillStyle = "#000a"; g.fillRect(0,0,W,9);
       g.fillStyle = "#e9f2e9"; g.fillText(`${(A.cam||"").replace(/[^\x20-\x7e]/g,"").trim()||"REC"}  ${(bt && bt.date) || A.date || ""} ${clock !== null ? fmt(clock) : ""}`, 3, 7);
       if (Math.floor(sec*2)%2===0 && !A.clean){ g.fillStyle = "#e04a3a"; g.fillRect(W-22,2,4,4); g.fillStyle = "#e9f2e9"; g.fillText("REC", W-16, 7); }
       if (paused && !seeking){ g.fillStyle = "#000a"; g.fillRect(82,42,28,24); g.fillStyle="#e9f2e9"; for(let i=0;i<15;i++) g.fillRect(92, 47+i, Math.min(i,14-i)+1, 1); }
+      }
       const cap = beat && !gap ? beat.cap : null;
       if (cap !== lastCap){ lastCap = cap; onCap && onCap(cap ? `${bt.label}　${cap}` : "", sec>=total); }
       if (sec >= total && !paused){ done = true; onCap && onCap(lastCap ? `${tOf(beat||A.beats[A.beats.length-1]).label}　${lastCap}` : "", true); return; }
