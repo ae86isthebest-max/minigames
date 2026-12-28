@@ -75,6 +75,8 @@
     if (L.handMark && !L.gloves){ const s = L.handMark.hand === "left" ? 1 : -1; P.put(s > 0 ? "haB" : "haF", S => b(S, s * 1.26, -1.7, .1, .16, 1.3, 1.3, L.handMark.c || "#2a3a5a", .05)); }
     if (L.tattoo && !L.gloves){ const s = L.tattoo === "left" ? 1 : -1; P.put(s > 0 ? "haB" : "haF", S => [[-.15, .46, .5, .5], [-1.95, 1.8, .34, 0], [-.75, .34, 1.2, 0], [-2.1, .36, 1.7, 0], [-1.85, .6, .36, .84], [-1.85, .6, .36, -.84]].forEach(([y, h, d, z], i) => b(S, s * 1.28, y, i ? z : 0, .18, h, d, "#22355e", .04))); }      // 手背上的船錨刺青
     if (L.bandage){ P.put("elB", S => [0, 1].forEach(i => b(S, 0, -P.d.fa + .3 + i * 1.25, 0, aw + .7, 1.15, aw + 1.2, i % 2 ? "#e9e2d2" : "#ffffff", .25))); P.put("haB", S => b(S, 0, -1.5, 0, 2.9, 1.7, 3.2, "#ffffff", .3)); }
+    if (L.band) [["F", -1], ["B", 1]].forEach(([k]) => { P.put("el" + k, S => b(S, 0, -P.d.fa + 1.9, 0, aw + .3, 1.1, aw + .8, WEAR.BAND, .15)); if (L.band === "both") P.put("kn" + k, S => b(S, 0, -P.d.sh + .9, 0, 4.1, 1.2, 4.4, WEAR.BAND, .15)); });      // 反光條
+    if (L.print) WEAR.print(P, L.print, (u, v) => [(.5 - u) * (wd - .5), 7.6 - v * 2.9, -z - .12]);
     if (L.wet) on(S => [[-3, 7.6, 1], [2.6, 5.4, 1], [-1.6, 2.8, 1], [3.4, 1.6, 1], [1.4, 6.4, -1], [-2.6, 3.6, -1]].forEach(([x, y, k]) => b(S, x, y, k * (z + .25), .6, .9, .4, "#8fd8ff", .15, { mat: "flat" }))); }
   const flower = (S, x, y, z, c, ry) => { S.push(x, y, z, ry || 0); [[-.62, 0], [.62, 0], [0, -.62], [0, .62]].forEach(([p, q]) => b(S, p, q - .3, 0, .62, .62, .26, c, .06, { seg: 1 })); b(S, 0, -.3, .03, .62, .62, .3, "#ff9d1f", .06, { seg: 1 }); S.pop(); };
   const FC = ["#ffffff", "#ffe05a", "#ff9ec8"];

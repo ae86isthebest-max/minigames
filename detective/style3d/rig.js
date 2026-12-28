@@ -50,6 +50,7 @@ const RIG = (() => {
       [["F", -1], ["B", 1]].forEach(([k, s]) => { const a = add("sh" + k, j.torso, s * d.sx, d.sy, d.sz + s * (d.szd || 0)); a.rotation.order = "ZXY"; add("el" + k, a, 0, -d.ua, 0); add("ha" + k, j["el" + k], 0, -d.fa, 0);
         add("hp" + k, j.hips, s * d.hx, 0, s * (d.hz || 0)); add("kn" + k, j["hp" + k], 0, -d.th, 0); add("ft" + k, j["kn" + k], 0, -d.sh, 0); add("sk" + k, j.hips); });
       this.q = { ...STAND }; this.act = "idle"; this.t = Math.random() * 5; this.ph = 0; this.head = 0; this.goal = 0; this.walking = false; this.blink = 2 + Math.random() * 3; this.path = []; this.x = 0; this.z = 0; this.props = {};
+      if (look.splay) [["F", -1], ["B", 1]].forEach(([k, s]) => { j["hp" + k].rotation.y = s * look.splay * (st.flat ? .6 : 1) * D; });      // 外八：腳尖往外開幾度
       if (typeof HAND3 !== "undefined") HAND3.setup(this); st.person(this, look); this.mood(look.mood, look.tear, look.sweat); if (this.lids) this.lids.forEach(h => { h.rotation.x = h.userData.open * D; }); if (this.j.mouthB) this.j.mouthB.visible = false;
       this.g.traverse(o => { if (o.isMesh && o.name !== "outline"){ if (o.name !== "glow" && o.name !== "glass" && o.name !== "blob") o.castShadow = true; } });
       if (st.blob !== false){ const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: K.blobTex(), transparent: true, depthWrite: false, opacity: st.blobA ?? .38, color: st.blobC || "#000" })); m.rotation.x = -Math.PI / 2; const w = (d.blob || 17) * (look.size || 1); m.scale.set(w, w * .82, 1); m.position.y = .12; m.renderOrder = 1; this.g.add(m); this.shadow = m; }
@@ -58,6 +59,7 @@ const RIG = (() => {
     place(x, z, head){ this.x = x; this.z = z; this.path = []; if (head !== undefined) this.head = this.goal = head; this.g.position.set(x, 0, z); if (this.st.flat){ this.flip(0); this.yaw = this.fx * (this.st.face ?? 82); this.flip(0); } else this.g.rotation.y = this.head * D; }
     // 紙片人永遠把正面對著鏡頭（cam＝鏡頭轉了幾度），只分左右；轉身＝翻紙
     flip(dt){ const cam = this.cam || 0, a = (this.goal - cam) * D, s = Math.sin(a), z = this.look.size || 1, f = this.st.face ?? 82; if (Math.abs(s) > .25 || !this.fx) this.fx = s >= -.01 ? 1 : -1; this.back = !!this.look.back || Math.cos(a) < -.8 && !this.seatFlat; const y = this.yaw ?? this.fx * f; this.yaw = y + (this.fx * f - y) * Math.min(1, dt * 13); this.s.scale.set(this.yaw >= 0 ? z : -z, z, z); this.s.rotation.set(-(this.st.tilt || 0) * D, (this.yaw + cam) * D, 0);
+      (this.read || []).forEach(g => { g.scale.z = this.yaw >= 0 ? 1 : -1; });      // 翻面以後字不要反過來
       (this.frontG || []).forEach(g => { g.visible = !this.back; }); (this.backG || []).forEach(g => { g.visible = this.back; }); }
     target(dt){ const st = this.st;
       const both = this.load || this.hold2 ? { iF: 1, iB: 1 } : {};

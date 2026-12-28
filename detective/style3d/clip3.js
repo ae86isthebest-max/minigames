@@ -3,12 +3,13 @@
    - 片段本身照用原本的資料：幾點幾分、誰走到哪裡、什麼姿勢、字幕。這裡只換「怎麼畫」
    - 一個場景在哪一間 3D 房間拍，由每一集的 caseN_3d.js 登記：
        CLIP3.stage("villa:vgate", {
-         room:"road",                       哪一間（或者直接給一間只有片段才用的房間：R:{ id3, w, h, wall }）；一段一段拍不同地方就寫 q => "road"（q＝null：隨便回一間）
+         room:"road",                       哪一間（或者直接給一間只有片段才用的房間：R:{ id3, w, h, wall }）；一段一段拍不同地方就寫 q => "road" 或者 q => 那間房間（q＝null：隨便回一間）
          pts:{ "x,y":[X, Y, 離地] },        片段裡每個起點、終點、中途點（192×108，腳的位置）→ 房間的舊座標；兩點之間照新的距離平均走；也可以是 q => ({…})
          at:(x, y) => [X, Y, 離地],          pts 沒有寫到的點（或者整段都用算的）
          gone:(X, Y) => true,               走到這裡就看不到了（門外、樓梯上面）
          door:(to, near, q) => 0～1,         門開多少（不寫＝有人走過去就開）
-         view:{ x, y, w, pitch, up, yaw },  鏡頭看哪裡（舊座標）、看多闊；也可以是 (q) => view
+         view:{ x, y, w, pitch, up, yaw, fov, roll },  鏡頭看哪裡（舊座標）、看多闊；roll＝鏡頭歪幾度；也可以是 (q) => view
+         over:(g, w, h, q, scr) => …,       畫好以後在畫面上再疊東西（閃一下、鏡頭上的水滴）；scr(X, Y, Z)＝房間的一點在畫面哪裡
          opt:q => ({…}),                    交給房間的 opt（第幾天、白天晚上）；一定會再加上 clip:場景名（房間用它收起當時還沒有的東西）
          head:(id, p, q) => 幾度,           這個人面向哪裡（躺著、趴著的人＝頭或腳朝哪裡，見 rig.js 的 rot）；拖東西的人不寫＝倒退著走
          turn:(id, p, q) => 幾度,            只有頭往鏡頭這邊轉幾度（身體不動；側著站、推車的時候看得到臉）
@@ -30,7 +31,7 @@ const CLIP3 = (() => {
   const T = THREE, D = Math.PI / 180, { sh } = K, reg = {};
   const stage = (id, def) => { reg[id] = def; };
   const find = sn => (typeof C !== "undefined" && C && reg[C.id + ":" + sn]) || reg[sn];
-  const roomOf = (def, q) => def.R || E3.roomAt(typeof def.room === "function" ? def.room(q || null) : def.room);
+  const roomOf = (def, q) => { const r = def.R || (typeof def.room === "function" ? def.room(q || null) : def.room); return typeof r === "string" ? E3.roomAt(r) : r; };
   const on = sn => { const d = typeof E3 !== "undefined" && E3.style && find(sn); return !!d && E3.sceneOn(roomOf(d)); };
 
   /* ---------- 腿和手各自的動作，合起來就是一個姿勢 ---------- */
@@ -205,7 +206,7 @@ const CLIP3 = (() => {
     const list = Object.entries(q.st).map(([id, p]) => { const L0 = q.looks(id), L = L0 && def.look ? def.look(id, L0, q) : L0; if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = !p.still && (p.go || p.view === "side" || /^walk/.test(String(p.pose))), own = def.pose && def.pose(id, p, q), a = own ? pose(own, L) : p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
       const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], nod: def.nod && def.nod(id, p, q), turn: def.turn && def.turn(id, p, q), face: f, dir: "side", aim, toward: a.items.G ? 9 : 18, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
     const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.set(0, (at.ry || 0) * D, (at.rz || 0) * D); return g; }).filter(Boolean);
-    if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
+    if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h, scr) => { if (def.over){ g.save(); def.over(g, w, h, q, scr); g.restore(); } hud(g, w, h, q); } }); if (def.set) def.set(null); }
   function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0, at.o ? at.o.id : ""].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren, ...at.o });
     if (at.beam) k.pic(82, .5, 0, 90, 58, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
     const g = k.done().group; cars.set(key, g); return g; }

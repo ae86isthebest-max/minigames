@@ -122,7 +122,7 @@
       P.put("hp" + k, S => S.cap([0, 0, 0], [0, -P.d.th, 0], 2.55, 2.3, pant, { mat: pm })); P.put("kn" + k, S => S.cap([0, 0, 0], [0, -P.d.sh + .4, 0], 2.3, 2.2, pant, { mat: pm }));
       P.put("ft" + k, S => { const c = L.shoes || "#5a3524"; if (L.raincoat){ S.cyl(0, -.3, 0, 2.7, 2.75, 3, c, { r: .5 }); } S.pad(0, -1.8, .9, 4.6, 2.9, 6.6, c, { e1: .8, e2: .85 }); S.pad(0, -1.85, .9, 4.9, 1.0, 6.9, mix(c, "#ffffff", .72), { e1: .5, e2: .85 }); });
     });
-    WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, hand: 1.66, neck: 1, arm: 1.95, over: long ? .95 : .45, lip: -24, eye: 26, brow: [47, 15], nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
+    WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, hand: 1.66, neck: 1, arm: 1.95, leg: [2.25, 0], print: [.8, 4], over: long ? .95 : .45, lip: -24, eye: 26, brow: [47, 15], nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
     // 道具
     P.prop("lens", "haF", S => { S.push(0, -1.6, .8, 0, 62); S.cap([0, -1.5, 0], [0, 2.8, 0], .58, .5, "#8a4b2c"); S.ring(0, 5.9, 0, 3, .55, "#ffcf5a", { mat: "gold" }); S.push(0, 5.9, 0, 0, 0, 0, [2.8, 2.8, .3]); S.add(K.sphere(24, 10), "#cdeeff", { mat: "glass" }); S.pop(); S.pop(); });
     P.handset(S => { S.box(0, -3.6, 0, 1, 7, 3.2, "#3d4f86", { r: .45 }); S.ball(-.5, 2, .5, .35, .42, .42, "#dfe8ff"); }, { x: -.4, y: -.6, z: 3 });

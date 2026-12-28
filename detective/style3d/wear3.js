@@ -3,7 +3,7 @@
    - 圓頭的三種畫風（公仔、動畫、漫畫）共用這一份：畫風給 G（頭多大、頭和身體的表面在哪裡），配件照著貼上去
    - 積木、紙雕的形狀完全不同，寫在各自的畫風檔
    G = { R 頭的半徑, HY 頭中心, hs(az, el, lift) 頭的表面, surf(az, y, lift) 上身的表面, sx, sz 上身壓扁多少,
-         hand 手背離手中心多遠, skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
+         hand 手背離手中心多遠, skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, leg:[褲腳的半徑, 往前多少], print:[背後的字佔背部幾成闊, 多高], k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
    ========================================================= */
 const WEAR = (() => {
   const { mix, sh } = K, D = Math.PI / 180, { patch, sheet, hairCap } = RIG;
@@ -58,7 +58,16 @@ const WEAR = (() => {
     if (L.handMark && !L.gloves) P.put(L.handMark.hand === "left" ? "haB" : "haF", S => S.ball((L.handMark.hand === "left" ? 1 : -1) * G.hand, -1.7, .1, .24, .8, .7, L.handMark.c || "#2a3a5a", { a: 12, b: 10 }));
     // 手背上的船錨刺青（look.tattoo＝"right"｜"left"）：指尖那一邊是錨的下面
     if (L.tattoo && !L.gloves){ const s = L.tattoo === "left" ? 1 : -1, x = v => s * (G.hand + .1 - Math.abs(v) * .12), c = "#22355e", p = pts => pts.map(([z, y]) => [x(z), y, z]); P.put(s > 0 ? "haB" : "haF", S => { S.use("plain"); S.tube(p([[0, -.55], [.3, -.3], [0, -.05], [-.3, -.3], [0, -.55]]), .13, c, { seg: 6 }); S.tube(p([[0, -.55], [0, -2.35]]), .17, c, { seg: 6 }); S.tube(p([[-.62, -.95], [.62, -.95]]), .15, c, { seg: 6 }); S.tube(p([[-.98, -1.5], [-.66, -2.12], [0, -2.4], [.66, -2.12], [.98, -1.5]]), .17, c, { seg: 6 }); }); }
+    // 反光條（look.band＝"arm" 袖口｜"both" 袖口和褲腳）
+    if (L.band) [["F", -1], ["B", 1]].forEach(([k]) => { P.put("el" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.fa + 1.9, 0, G.arm + .24, G.arm + .24, 1.25, BAND, { r: .18 }); }); if (L.band === "both") P.put("kn" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.sh + 1.75, G.leg[1], G.leg[0] + .22, G.leg[0] + .22, 1.35, BAND, { r: .18 }); }); });
+    if (L.print) print(P, L.print, (u, v) => surf(180 + Math.asin((u * 2 - 1) * G.print[0]) * 180 / Math.PI, Y(8) - v * G.print[1], .16));
     if (L.wet) on(S => { S.use(m.wet || "plain"); [[-50, 8.6], [38, 7.4], [-20, 4.4], [64, 3.4], [160, 7], [-140, 4.6]].forEach(([a, y]) => S.ball(...surf(a, Y(y), .25), .42, .62, .35, "#a9e2ff", { a: 10, b: 8 })); }); }
+
+  /* ---------- 背後印的字（look.print）：at(u, v)＝背上的一點，u 從左到右、v 從上到下，0～1 ---------- */
+  const BAND = "#f4f1d4", inks = new Map();
+  function ink(t){ if (inks.has(t)) return inks.get(t); const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 512; cv.height = 150; ART2D.T(g, t, 256, 78, 486 / t.length, "#f4f8fa", { b: 900 }); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; inks.set(t, x); return x; }
+  function print(P, t, at){ const n = 14, m = 3, p = [], uv = [], ix = [], q = new THREE.BufferGeometry(); for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++){ p.push(...at(i / n, j / m)); uv.push(i / n, 1 - j / m); if (i < n && j < m){ const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } }
+    q.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); q.setIndex(ix); const me = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ map: ink(t), transparent: true, depthWrite: false, toneMapped: false })); me.name = "glow"; me.renderOrder = 2; P.j.torso.add(me); return me; }
 
   /* ---------- 眼淚、汗（跟著心情開關） ---------- */
   function drop(P, kind){ if (P.st.drop) return P.st.drop(P, kind); const G = P.geo, c = "#8fd8ff", k = G.k; return P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.wet || "glow");
@@ -70,5 +79,5 @@ const WEAR = (() => {
   function shade(P, G){ const top = ramp(P.look.hood ? [[0, 62], [40, 52], [84, 20]] : [[0, 38], [40, 30], [84, 6]]), bot = ramp([[0, -76], [50, -66], [84, -40]]); P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.shade || G.m.cloth); sheet(S, (u, v, h) => { const a = (u * 2 - 1) * 84, t = top(a); return G.hs(a, t + (bot(a) - t) * v, h ? .3 + .5 * G.k : -.1); }, SHADE, { nu: 34, nv: 14 }); S.pop(); }); }
 
   const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
-  return { HAT, round, drop, ramp, SHADE };
+  return { HAT, round, drop, ramp, print, SHADE, BAND };
 })();
