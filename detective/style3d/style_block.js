@@ -63,6 +63,7 @@
     if (L.mole) on(S => b(S, 5.2, 8.2, F + .06, .75, .75, .35, "#4a2418", .12, { mat: "flat" }));
     if (L.blush) on(S => [-1, 1].forEach(s => b(S, s * 4.4, 1.6, F + .06, 2.7, 1.7, .35, "#ff7d7d", .12, { mat: "flat" })));
     if (L.bruise) on(S => { b(S, 4.5, 1.8, F + .08, 2.6, 2.1, .35, "#9a6ab4", .12, { mat: "flat" }); b(S, 4.8, 2, F + .16, 1.4, 1.2, .35, "#6f4a94", .1, { mat: "flat" }); });
+    if (L.headset) on(S => { const c = L.headset; b(S, 0, HH + 1.2, -.5, HW + 5.2, 1.1, 2, c, .4); [-1, 1].forEach(s => { b(S, s * (side + 2.1), 4.6, -.5, 1.1, HH - 3, 2, c, .35); b(S, s * (side + 1.9), 1.2, -.5, 1.9, 4.8, 4.4, c, .7); b(S, s * (side + 2.9), 2.3, -.5, .5, 2.6, 2.4, sh(c, .3), .2); }); b(S, -side - 1.6, .7, 3.2, .7, .7, 6, c, .25); b(S, 1.6 - side, .5, F + 1.1, 5.6, .7, .7, c, .25); b(S, 4 - side, .3, F + 1.1, 1.8, 1.2, 1.2, "#2a2d38", .4); });
     if (L.wet) on(S => [[-4, 12.4, 2], [3, 12.8, -1], [6.9, 8, 3], [-7, 7, -2], [1.6, 9, F + 1.2]].forEach(([x, y, z]) => b(S, x, y, z, .8, 1, .8, "#8fd8ff", .2, { mat: "flat" })));
     if (L.hood) on(S => { const c = L.hood, l = sh(c, .1); b(S, 0, HH - .2, -.8, HW + 3, 2.6, HD + 1.2, c, .9); b(S, 0, -.8, -F - .5, HW + 3, HH + 2, 2.4, c, .8); [-1, 1].forEach(s => { b(S, s * (side + .85), -.8, -.8, 1.6, HH + 1.8, HD + .8, c, .5); b(S, s * (side + .55), -.6, F + .1, 2, HH + 1, 1.9, l, .5); }); b(S, 0, HH - 1.7, F + .1, HW + 3, 3, 2, l, .6); }); }
   function bodyWear(P, L, G){ const { wd, dp, z, hem, long, aw } = G, on = f => P.put("torso", f), fz = long || L.uniform ? z + .75 : z + .1;

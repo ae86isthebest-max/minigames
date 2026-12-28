@@ -1,7 +1,7 @@
 /* =========================================================
    手上拿的東西（五種畫風共用，用到才做）＋ 3D 專用的動作調整
    - 名字跟 sprite2.js 的 hand 一樣：camera box paper phone2 cup cig cigM broom mop tray cloth bottle bottleT tongs slip；另外有 tumbler（威士忌杯）、bucket（冰桶）、
-     plush（小企鵝玩偶）、shirt（小孩的衣服）、snap（照片）、news（報紙）、walkie（無線電）、cuffs（手銬）、
+     plush（小企鵝玩偶）、pup（抱著的小狗）、shirt（小孩的衣服）、snap（照片）、news（報紙）、walkie（無線電）、cuffs（手銬）、
      coat（抱在懷裡的外套）、lotus（紙蓮花）、hardhat（脫下來的安全帽）、dryer（吹風機和小攝影機）、pouch（撕開的小包飲料）、sticks（夾著麵的筷子）
    - 雙手拿的（箱子、文件、托盤、相機、手機）掛在上身前面，手用「伸到指定位置」去扶，身材不同也一定扶得到
    ========================================================= */
@@ -38,6 +38,9 @@ const HAND3 = (() => {
     slip(P){ const { k } = F(P); P.prop("slip", "haF", S => { S.push(0, -3, .6, 0, 40, 0, k); S.box(0, -4.2, 0, 4, 5.4, .18, "#fffdf4", { r: .06, seg: 1 }); [-1, -2, -3].forEach(y => S.box(0, y, .1, 2.8, .3, .08, "#8d9ab8", { r: .02, seg: 1 })); S.pop(); }); },
     // 小企鵝玩偶：兩手抱在胸口
     plush(P){ const { k, zf, d } = F(P), y = d.sy - 4.2, N = "#2b3d63"; grip(P, "plush", 2.3 * k, y - .6, zf * .92); P.prop("plush", "torso", S => { S.push(0, y, zf * .82, 0, -8, 0, k); S.ball(0, -1.4, 0, 2.6, 3.1, 2.2, N, { a: 18, b: 12 }); S.ball(0, -1.6, .8, 1.95, 2.4, 1.7, "#ffffff", { a: 16, b: 11 }); S.ball(0, 2.3, 0, 2.3, 2.1, 2, N, { a: 18, b: 12 }); [-1, 1].forEach(s => { S.ball(s * .9, 2.3, 1.05, 1, 1.15, 1, "#ffffff", { a: 12, b: 9 }); S.ball(s * .85, 2.5, 2, .32, .42, .2, "#1c2438", { a: 8, b: 6 }); S.ball(s * 1.3, -4.3, 1.3, 1, .6, 1.4, "#f0a030", { a: 10, b: 7 }); }); S.ball(0, 1.7, 2.1, .65, .42, .8, "#f0a030", { a: 10, b: 7 }); S.pop(); }); },
+    // 小狗：抱在懷裡，頭從手臂上面探出來
+    pup(P){ const { k, zf, d } = F(P), y = d.sy - 5.2, c = "#f6e2bc", b = "#b5764a", e = "#2b2430"; grip(P, "pup", 2.7 * k, y - 1.4, zf * 1.02); P.prop("pup", "torso", S => { S.push(P.st.flat ? 0 : .6, y, zf * .9, P.st.flat ? 0 : 12, 0, 0, k * 1.2); S.ball(0, -1.2, 0, 3.1, 3.4, 2.5, c, { a: 20, b: 14 }); S.ball(0, .3, 1.1, 2.1, 2, 1.7, "#fffaf0", { a: 16, b: 11 }); S.ball(2.7, -2.4, -.4, 1.5, 1.9, 1.6, b, { a: 14, b: 10 }); [-1, 1].forEach(s => S.cap([s * 1.5, -.6, 1.9], [s * 1.7, -2.4, 3.1], .85, .95, c, { seg: 10 }));
+      S.push(0, 3.4, .9, 0, -6, 6); S.ring(0, -1.7, 0, 1.9, .42, "#e0483c", { rx: 90, a: 20, b: 7 }); S.ball(0, .4, 0, 2.7, 2.5, 2.4, c, { a: 22, b: 15 }); S.ball(0, -.5, 2.1, 1.35, 1.1, 1.2, "#fffaf0", { a: 14, b: 10 }); S.ball(0, -.05, 3.25, .62, .5, .45, e, { a: 10, b: 8 }); [-1, 1].forEach(s => { S.ball(s * 1.12, .95, 2.05, .4, .5, .3, e, { a: 10, b: 8 }); S.ball(s * 2.5, .2, -.1, .8, 2, 1.25, b, { rz: s * 12, a: 14, b: 10 }); }); S.ball(0, 2.5, .2, 1.4, .7, 1.2, c, { a: 12, b: 8 }); S.pop(); S.pop(); }); },
     // 小孩的衣服：摺到一半，捧在手上
     shirt(P){ const { k, zf, d } = F(P), y = d.sy - 5.6, c = "#ff9ab8"; grip(P, "shirt", 3 * k, y - .4, zf * .9); P.prop("shirt", "torso", S => { S.push(0, y, zf + 1.6 * k, 0, 22, 0, k); S.box(0, -.6, 0, 7, 1.3, 5.6, c, { r: .5 }); S.box(-2.2, .6, .4, 2.4, .8, 4.4, mix(c, "#ffffff", .2), { r: .35 }); S.box(1, .6, -1.9, 2.8, .6, 1, "#ffffff", { r: .25, seg: 1 }); S.box(3.6, -1.6, 1, .8, 2.4, 2.6, mix(c, "#ffffff", .1), { r: .3 }); S.pop(); }); },
     // 照片：兩手拿著看
@@ -94,6 +97,7 @@ const HAND3 = (() => {
     rummage: { t: .4, k: [{ lean: 30, hF: 40, kF: 50, hB: 20, kB: 50, sF: 40, eF: 10, sB: 50, eB: 10, hx: 12 }, { lean: 32, hF: 40, kF: 50, hB: 20, kB: 50, sF: 56, eF: 4, sB: 34, eB: 20, hx: 14, tw: 6 }, { lean: 30, hF: 40, kF: 50, hB: 20, kB: 50, sF: 34, eF: 20, sB: 58, eB: 6, hx: 12, tw: -6 }] },
     // 坐著：抱著玩偶、摺小孩的衣服、看照片、看報紙、上著手銬低著頭
     sitPlush: both("plush", { t: 1.4, hand: "plush", k: [{ ...SIT, iF: 1, iB: 1, lean: 7, hx: 20, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 9, hx: 24, hz: 4, es: 1, bob: -.3 }] }),
+    holdPup: both("pup", { t: 1.6, hand: "pup", k: [{ iF: 1, iB: 1, lean: -2, hx: 5 }, { iF: 1, iB: 1, lean: -1, hx: 9, hz: 5, bob: -.2 }] }),
     sitFold: both("shirt", { t: 1.3, hand: "shirt", k: [{ ...SIT, iF: 1, iB: 1, lean: 8, hx: 18 }, { ...SIT, iF: 1, iB: 1, lean: 10, hx: 21, tw: 4, bob: -.2 }] }),
     sitSnap: both("snap", { t: 1.8, hand: "snap", k: [{ ...SIT, iF: 1, iB: 1, lean: 5, hx: 16 }, { ...SIT, iF: 1, iB: 1, lean: 6, hx: 19, hz: 3 }] }),
     sitNews: both("news", { t: 2.2, hand: "news", k: [{ ...SIT, iF: 1, iB: 1, hx: 8 }, { ...SIT, iF: 1, iB: 1, hx: 10, hz: -3 }] }),
