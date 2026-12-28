@@ -84,7 +84,7 @@ const HAND3 = (() => {
     sitFold: both("shirt", { t: 1.3, hand: "shirt", k: [{ ...SIT, iF: 1, iB: 1, lean: 8, hx: 18 }, { ...SIT, iF: 1, iB: 1, lean: 10, hx: 21, tw: 4, bob: -.2 }] }),
     sitSnap: both("snap", { t: 1.8, hand: "snap", k: [{ ...SIT, iF: 1, iB: 1, lean: 5, hx: 16 }, { ...SIT, iF: 1, iB: 1, lean: 6, hx: 19, hz: 3 }] }),
     sitNews: both("news", { t: 2.2, hand: "news", k: [{ ...SIT, iF: 1, iB: 1, hx: 8 }, { ...SIT, iF: 1, iB: 1, hx: 10, hz: -3 }] }),
-    sitCuff: both("lap", { t: 1.7, hand: "cuffs", k: [{ ...SIT, iF: 1, iB: 1, lean: 12, hx: 22 }, { ...SIT, iF: 1, iB: 1, lean: 13, hx: 26, bob: -.2 }] }),
+    sitCuff: both("lap", { t: 1.7, hand: "cuffs", k: [{ ...SIT, iF: 1, iB: 1, lean: 8, hx: 2 }, { ...SIT, iF: 1, iB: 1, lean: 9, hx: 6, bob: -.2 }] }),
     // 跌坐在地上哭：膝蓋弓起來，手摀著臉
     sitFloor: { t: .5, ik: { F: "face", B: "face" }, k: [{ hF: 138, kF: 118, hB: 130, kB: 112, iF: 1, iB: 1, lean: 12, hx: 14, es: 1 }, { hF: 138, kF: 118, hB: 130, kB: 112, iF: 1, iB: 1, lean: 15, hx: 19, es: 1, bob: -.3 }] },
     // 拿無線電講話；手放在前面的東西上

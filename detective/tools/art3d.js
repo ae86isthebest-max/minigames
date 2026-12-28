@@ -9,6 +9,7 @@
      plan   舊的像素房間圖，加上每個證物、出口、人的座標（砌新房間之前看）
      rooms  3D 房間整間拍一張。--marks 畫出星星和站的位置，--grid 畫出走不到的地方，--nopeople 不畫人，
             --view=x,y,看多闊,俯角（舊座標），--use=動作,x,y（主角正在做什麼），--ev=證物,證物（已經看過）
+     see    真正的遊戲畫面：走進每間房間拍一張（介面、名字、星星都在）。--at=x,y 站在哪裡（舊座標，不寫＝一進門的地方），--size=1366x657,820x1180
      walk   每間房間：站的位置、出口走不走得到，人有沒有站在家具裡、被東西擋住，星星有沒有被擋住
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
@@ -27,7 +28,7 @@ const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "han
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
 const opt = Object.fromEntries(process.argv.filter(a => a.startsWith("--")).map(a => { const [k, ...v] = a.slice(2).split("="); return [k, v.length ? v.join("=") : true]; }));
-const [W, H] = (opt.size || "1180x820").split("x").map(Number), WIDE = +(opt.width || 1500), OUT = opt.out || "/tmp/art3d";
+const SIZES = (opt.size || "1180x820").split(",").map(s => s.split("x").map(Number)), [W, H] = SIZES[0], WIDE = +(opt.width || 1500), OUT = opt.out || "/tmp/art3d";
 const styles = !opt.style ? ["toy"] : opt.style === "all" ? STYLES : opt.style.split(",");
 
 /* ---------- 伺服器：把 3D 的檔案加進頁面（plain＝不加，就是現在的遊戲） ---------- */
@@ -72,9 +73,9 @@ function fakeClock(){
   performance.now = () => now; window.requestAnimationFrame = f => { wait.push(f); return ++n; };
   Date.now = () => 1.8e12 + ++tick; Math.random = () => (seed = seed * 16807 % 2147483647) / 2147483647;      // 每次跑都一樣，存檔才比得出來
   window.__fps = 30;
-  window.__step = sec => { for (let i = Math.max(1, Math.round(sec * __fps)); i > 0; i--){
+  window.__step = (sec, show) => { for (let i = Math.max(1, Math.round(sec * __fps)); i > 0; i--){
     now += 1000 / __fps; const list = wait; wait = []; const R = typeof E3 !== "undefined" && E3._.R, draw = R && R.render;
-    if (R) R.render = () => {}; try { list.forEach(f => f(now)); } finally { if (R) R.render = draw; } } }; }
+    if (R && !show) R.render = () => {}; try { list.forEach(f => f(now)); } finally { if (R) R.render = draw; } } }; }
 function helpers(){
   window.uiConfirm = async () => true; window.toast = () => {};
   const T = window.T3 = {};
@@ -125,8 +126,8 @@ async function walk({ style, ep, loc, ph, rooms }, b){
         const eye = E3._.cam.position.clone(), v = new THREE.Vector3(...m).sub(eye), D = v.length(), hit = new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).find(h => h.object.name !== "pic" || h.distance < D - 12);
         if (hit) say(id, s, "被擋住：", hit.object.name || hit.object.material.name || "?", hit.point.toArray().map(Math.round), "前面", Math.round(D - hit.distance)); else seen++; } }
     // 站著的人腳下不能有家具，也不能被前面的東西擋掉大半
-    S.ev = {}; cur.hooks.people().forEach(q => { if (!list.includes(q.room)) return; const R = top.rooms[q.room], low = /^sit|lie|sleep|dead|slump/.test(q.act || ""); T3.stand(cur, q.room, q.x, Math.min(R.h - 8, q.y + 34)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
-      const B = E3._.W.b, eye = E3._.cam.position, wall = R.wall || 0, po = (B.poses || []).find(o => o.at && Math.hypot(o.at[0] - q.x, o.at[1] - q.y) < 4) || {}, x = po.x ?? q.x, z = po.z ?? q.y - wall;      // 房間自己指定的位置（櫃檯後面……）
+    S.ev = {}; cur.hooks.people().forEach(q => { if (!list.includes(q.room)) return; const R = top.rooms[q.room], pose = () => (E3._.W.b.poses || []).find(o => o.at && Math.hypot(o.at[0] - q.x, o.at[1] - q.y) < 4 && (!o.act || o.act === q.act)) || {}; T3.stand(cur, q.room, q.x, Math.min(R.h - 8, q.y + 34)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
+      const B = E3._.W.b, eye = E3._.cam.position, wall = R.wall || 0, po = pose(), low = /^sit|lie|sleep|dead|slump/.test(po.as || q.act || ""), x = po.x ?? q.x, z = po.z ?? q.y - wall;      // 房間自己指定的位置（櫃檯後面……）和動作
       const open = [8, 16, 24, 32, 38].filter(y => { const v = new THREE.Vector3(x, y, z).sub(eye), D = v.length(); return !new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).some(h => h.object.name !== "pic" && h.object.material.name !== "glass"); });
       if (!low && (open.length < 3 || !open.includes(38))) say(q.room, "人被擋住：", q.id, q.x, q.y, q.act, "只看得到", open); if (low) return;
       let n = 0; for (let dx = -4; dx <= 4; dx += 2) for (let dy = -3; dy <= 3; dy += 2) if (B.blocked.raw(x + dx, z + wall + dy)) n++; if (n) say(q.room, "人站在家具裡：", q.id, q.x, q.y, q.act); });
@@ -178,6 +179,17 @@ async function saves(job, b){
   const a = await examine(b, "index.html", job), o = await examine(b, "index.html?plain", { ...job, style: "none" }), A = a.text.split("\n").concat(a.log), O = o.text.split("\n").concat(o.log), lines = [];
   for (let i = 0; i < Math.max(A.length, O.length) && lines.length < 6; i++) if (A[i] !== O[i]) lines.push("3D：" + String(A[i]).slice(0, 160), "像素：" + String(O[i]).slice(0, 160));
   return { lines, bad: lines.length > 0 || a.errs.length > 0, sum: `看了 ${a.log.length} 樣，存檔${lines.length ? "不一樣" : "一模一樣"}`, errs: a.errs }; }
+
+/* ---------- see：走進真正的遊戲拍一張 ---------- */
+async function see({ style, ep, loc, ph, rooms }, b){
+  const lines = [], errs = [];
+  for (const [w, h] of SIZES){
+    const p = await open(b, { clock: 1, w, h }), list = await p.evaluate(async ([style, ep, loc, ph, only]) => T3.rooms((await T3.enter(style, ep, loc, ph)).def.top, loc, only), [style, ep, loc, ph, rooms]);
+    for (const room of list){
+      await p.evaluate(([room, at]) => { const cur = TOPW._cur(); T3.stand(cur, room, ...(at || T3.arrive(cur.def.top)[room][0].slice(1))); for (let i = 0; i < 3; i++){ E3._.W.snap = true; __step(.2); } __step(.04, true); }, [room, opt.at && opt.at.split(",").map(Number)]);
+      const f = path.join(OUT, `see_ep${ep}_${loc}_${ph}_${room}_${style}_${w}x${h}.jpg`); await p.screenshot({ path: f, type: "jpeg", quality: 88 }); lines.push(f); }
+    errs.push(...p.errs); await p.close(); }
+  return { lines, bad: errs.length > 0, sum: `${lines.length} 張`, errs }; }
 
 /* ---------- rooms：3D 房間整間拍一張 ---------- */
 async function shoot({ style, ep, loc, ph, rooms }, b){
@@ -238,7 +250,7 @@ async function props({ style, list }, b){
 
 /* ---------- 開始 ---------- */
 (async () => {
-  const RUN = { walk, tap, save: saves, rooms: shoot, plan, clips, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
+  const RUN = { see, walk, tap, save: saves, rooms: shoot, plan, clips, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
   fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => server.listen(0, r)); const by = f => (what === "plan" ? [""] : what === "clips" && opt["2d"] ? ["2d"] : styles).flatMap(f); let jobs;
   if (what === "props") jobs = by(style => ({ style, list: words, at: "家具" }));
   else if (what === "clips") jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));

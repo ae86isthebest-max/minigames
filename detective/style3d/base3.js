@@ -29,7 +29,7 @@ const CG3 = (() => {
     // 鐵櫃、茶水角、飲水機
     k.put("filecab", 259.4, 8, { w: 17, d: 14, h: 35, n: 4, c: "#9fb0a6", t: ["112", "113", "114", ""] }).put("filecab", 277, 8, { w: 17, d: 14, h: 35, n: 4, c: "#93a59b", t: ["偵查", "通報", "贓物", ""] }).put("carton", 258, 8, { y: 35, w: 14, d: 10, h: 7, ry: 5 });
     k.put("table", 308, 78, { w: 36, d: 14, h: 16, c: WD, shelf: 1 }).put("thermos", 298, 77, { y: 16, c: "#d8483e", s: .95 }).put("cooler", 328, 52, { ry: -90 }); [[308, 76, 3], [314, 79, 2]].forEach(([x, z, n]) => { k.use("plain"); for (let i = 0; i < n; i++) k.turn(x, 16 + i * 1.1, z, [[0, 0], [1.3, 0], [1.8, 3.6], [1.6, 3.6], [1.1, .4], [0, .4]], "#ffffff", { seg: 16 }); }); k.put("tins", 321, 77, { y: 16, n: 1, h: 6, c: ["#4f8a5a"], t: ["茶葉"] });
-    k.put("plant", 112, 8, { size: .66, kind: "leaf", pot: "#d8c8a8" }); k.near(() => k.put("fan", 18, 92, { c: "#8fc4ae", h: 25, ry: 30 })); if (o.props) o.props(k);
+    k.put("plant", 241, 8, { size: .62, kind: "leaf", pot: "#d8c8a8" }); k.near(() => k.put("fan", 18, 92, { c: "#8fc4ae", h: 25, ry: 30 })); if (o.props) o.props(k);
     ceil(k, 90, 50, .85, "#f6fff2"); ceil(k, 240, 50, .85, "#f6fff2");
     return { ...SKY3.lit(ph, "cool"), view: 252 }; }
 
