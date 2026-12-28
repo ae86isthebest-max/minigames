@@ -461,6 +461,18 @@ const TOPSCENE = (() => {
     return ppl;
   }
 
+  /* ---------- 3D 版（style3d/engine3.js）：這個房間有 3D 版才用，沒有就照舊畫像素 ---------- */
+  function draw3(cv, R, ppl, o, st){
+    const xs = ppl.length ? ppl.map(q => q.x) : [R.w / 2], ys = ppl.length ? ppl.map(q => q.y) : [(R.wall || 0) + 40], x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const w = Math.max(150, Math.min(286, x1 - x0 + 104)), cx = R.w <= w ? R.w / 2 : Math.max(w / 2 - 6, Math.min(R.w - w / 2 + 6, (x0 + x1) / 2)), cy = (Math.min(...ys) + Math.max(...ys)) / 2;   // 人少就拍近一點
+    const t0 = performance.now(); let last = t0;
+    const list = ppl.map(q => ({ ...q, dir:q.view === "front" ? "down" : q.view === "back" ? "up" : "side" })), view = { x:cx, y:cy + 6, w, pitch:26, up:w * .11 };
+    const over = (g, W, H, scr) => { const k = W / 288; list.forEach(q => { if (!q.mark) return; const a = scr(q.x, /^sit/.test(q.act || "") ? 47 : 55, q.y - (R.wall || 0)), x = a[0] * W, y = a[1] * H + Math.sin(performance.now() / 250) * 1.5 * k;
+      g.beginPath(); g.moveTo(x - 6 * k, y - 6 * k); g.lineTo(x + 6 * k, y - 6 * k); g.lineTo(x, y + 1.5 * k); g.closePath(); g.fillStyle = "#f2c43a"; g.strokeStyle = O; g.lineWidth = 1.6 * k; g.lineJoin = "round"; g.fill(); g.stroke(); }); };
+    const loop = () => { if (!cv.isConnected) return; const n = performance.now(); E3.scene({ cv, R, list, view, t:(n - t0) / 1000, dt:Math.min(.1, (n - last) / 1000), o, asp:VW / VH, over }); last = n; requestAnimationFrame(loop); };
+    loop(); return true;
+  }
+
   /* ---------- 畫 ---------- */
   function draw(cv, name, opt){
     if (!T || typeof SP === "undefined" || !isTop()) return false;
@@ -469,6 +481,7 @@ const TOPSCENE = (() => {
     const ppl = st.custom ? cast : layout(st, cast.filter(c => c.L));
     cv.width = VW; cv.height = VH;
     const g = cv.getContext("2d"), p = PX.prim, o = { ...(opt || {}), phase:(opt && opt.phase) || 0 };
+    if (!st.custom && typeof E3 !== "undefined" && E3.sceneOn(R)) return draw3(cv, R, ppl, o, st);
     const xs = ppl.length ? ppl.map(q => q.x || 0) : [R.w / 2], mid = (Math.min(...xs) + Math.max(...xs)) / 2;
     const cx = R.w <= VW ? -(VW - R.w) / 2 : Math.max(0, Math.min(R.w - VW, mid - VW / 2));
     const ys = ppl.length && !st.custom ? ppl.map(q => q.y) : [R.h / 2], my = (Math.min(...ys) + Math.max(...ys)) / 2 - 10;

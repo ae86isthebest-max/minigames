@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#ddd">
+<script src="vendor/three.iife.js"></script><script src="kit.js"></script><script src="rig.js"></script><script src="cast.js"></script><script src="hand3.js"></script><script src="style_toy.js"></script><script src="style_film.js"></script><script src="style_comic.js"></script><script src="style_block.js"></script><script src="style_paper.js"></script>
+<script>const PX = { prim: {} };</script><script src="../sprite2.js"></script>
+<script>
+RIG.learn(SP.ACTS);
+// 一張圖看完一種畫風的全部動作：shoot(畫風, 動作清單, { cols, head, who, u })
+window.shoot = (id, acts, o) => { o = o || {}; const st = STYLES[id], T = THREE, cols = o.cols || 11, rows = Math.ceil(acts.length / cols), cw = o.cw || 150, ch = o.ch || 170, w = cols * cw, h = rows * ch, cv = document.createElement('canvas'); document.body.innerHTML = ''; document.body.appendChild(cv); K.Q.k = .7;
+  const R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setSize(w, h); R.shadowMap.enabled = true; R.toneMapping = id === 'comic' ? T.NoToneMapping : T.NeutralToneMapping; R.toneMappingExposure = 1.05; R.setScissorTest(true);
+  const S = new T.Scene(); S.background = new T.Color('#bfe3f5'); if (id !== 'comic'){ const pm = new T.PMREMGenerator(R); S.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture; S.environmentIntensity = .55; }
+  const fl = new T.Mesh(new T.PlaneGeometry(600, 600), id === 'comic' ? st.toon('#a58fd6') : new T.MeshStandardMaterial({ color: '#ffe2b8', roughness: .9 })); if (id === 'comic'){ fl.material.vertexColors = false; fl.material.color = new T.Color('#ffe2b8'); } fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; S.add(fl);
+  const L = new T.DirectionalLight('#fff3e0', id === 'comic' ? Math.PI : 2.6); L.position.set(-50, 110, 80); L.castShadow = true; L.shadow.mapSize.set(1024, 1024); Object.assign(L.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 400 }); L.shadow.bias = -.0006; L.shadow.normalBias = .25; S.add(L); if (id !== 'comic') S.add(new T.HemisphereLight('#e8f4ff', '#ffd9b0', .9));
+  const cam = new T.PerspectiveCamera(22, cw / ch, 1, 1000), pit = 20 * Math.PI / 180, dist = 172; cam.position.set(0, 20 + Math.sin(pit) * dist, Math.cos(pit) * dist); cam.lookAt(0, 20, 0); const L0 = CAST[o.who || 0], err = [];
+  acts.forEach((a, i) => { const [act, u, hd] = a.split('@'), p = new RIG.Person(st, L0); try { const lie = Math.abs((RIG.ACTS[act] || { k: [{}] }).k.slice(-1)[0].rot || 0) > 40; p.up = st.flat ? 0 : 9; p.drive({ x: lie ? 14 : 0, z: 0, head: hd ? +hd : lie ? 90 : (o.head ?? 40), act, snap: true, moving: act === 'walk', dist: 0, u: u ? +u : undefined }, .001); p.t = .2; for (let k = 0; k < 12; k++) p.drive({ x: lie ? 14 : 0, z: 0, head: hd ? +hd : lie ? 90 : (o.head ?? 40), act, moving: act === 'walk', dist: 0, u: u ? +u : undefined }, .04); } catch (e){ err.push(act + ':' + e.message); }
+    S.add(p.g); const x = (i % cols) * cw, y = h - (Math.floor(i / cols) + 1) * ch; R.setViewport(x, y, cw, ch); R.setScissor(x, y, cw, ch); R.shadowMap.needsUpdate = true; R.render(S, cam); S.remove(p.g); });
+  return { err, n: acts.length }; };
+</script>

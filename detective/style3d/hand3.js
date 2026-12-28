@@ -1,0 +1,53 @@
+/* =========================================================
+   手上拿的東西（五種畫風共用，用到才做）＋ 3D 專用的動作調整
+   - 名字跟 sprite2.js 的 hand 一樣：camera box paper phone2 cup cig cigM broom tray cloth bottle bottleT tongs slip
+   - 雙手拿的（箱子、文件、托盤、相機、手機）掛在上身前面，手用「伸到指定位置」去扶，身材不同也一定扶得到
+   ========================================================= */
+const HAND3 = (() => {
+  const { mix, sh } = K;
+  // 這個身材把東西拿在胸前的位置：zf 離身體多遠、yc 胸口高度、k 大小
+  const F = P => { const d = P.d, L = d.ua + d.fa; return { d, L, k: K.clamp(L / 9, .86, 1.1), zf: L * .86, yc: d.sy - 1.2, x: d.sx }; };
+  // 雙手扶著的左右兩點（IK 用）：在 x＝±w、高 y、前面 z
+  const grip = (P, name, w, y, z) => { P.d.ik = P.d.ik || {}; P.d.ik[name] = [P.st.flat ? 0 : -w, y, z]; };
+  const MK = {
+    camera(P){ const { k, zf, d } = F(P), y = d.sy + 1.4; grip(P, "cam", 2.5 * k, y - .4, zf); P.prop("camera", "torso", S => { S.push(0, y, zf + 1, 0, 12, 0, k); S.box(0, -2, 0, 6.8, 4.4, 2.6, "#39415a", { r: .6 }); S.box(0, 1.9, 0, 2.6, 1.2, 2, "#2b3147", { r: .3 }); S.lathe(0, .2, 1.2, [[1.9, 0], [1.9, 1.5], [1.6, 1.9], [1.2, 1.7], [0, 1.5]], "#565f7c", { rx: 90, seg: 24 }); S.ball(0, .2, 2.6, 1.15, 1.15, .4, "#8fd4ff", { mat: "gloss" }); S.box(2.2, .9, 1.2, 1.2, .8, .4, "#fff3c4", { r: .1, mat: "glow" }); S.ball(-2.4, 2.5, 0, .5, .35, .5, "#ff5a4a"); S.pop(); }); },
+    box(P){ const { k, zf, d } = F(P), y = d.sy - 4.4; grip(P, "crate", 4.3 * k, y + .4, zf + .4); P.prop("box", "torso", S => { S.push(0, y - 2.6 * k, zf + 2.6 * k, 0, 0, 0, k); const c = "#d9a566"; S.box(0, 0, 0, 8.4, 5.6, 6, c, { r: .35 }); S.box(0, 4.4, 0, 8.8, 1.4, 6.4, mix(c, "#ffffff", .14), { r: .3 }); S.box(0, 0, .02, 1.5, 5.75, 6.5, "#f3ddb0", { r: .05, seg: 1 }); S.box(2.4, 1.4, 3.05, 1.8, 1.8, .1, "#ffffff", { r: .05, seg: 1 }); S.pop(); }); },
+    paper(P){ const { k, zf, d } = F(P), y = d.sy - 1.2; grip(P, "sheet", 2.9 * k, y - 1, zf - .4); P.prop("paper", "torso", S => { S.push(0, y + .2, zf + .4, 0, -38, 0, k); S.box(0, -3.6, -.12, 6, 7.4, .16, "#e6d3a0", { r: .06, seg: 1 }); S.box(0, -3.4, .06, 5.6, 7, .14, "#fffdf4", { r: .05, seg: 1 }); [2.4, 1.3, .2, -.9, -2].forEach((q, i) => S.box(i === 4 ? -.8 : 0, q, -.2, i === 4 ? 2.8 : 4.4, .34, .06, "#8d9ab8", { r: .02, seg: 1 })); S.pop(); }); },
+    phone2(P){ const { k, zf, d } = F(P), y = d.sy - 1; grip(P, "cell", 1.5 * k, y - 1.5, zf - .6); P.prop("phone2", "torso", S => { S.push(0, y, zf, 0, -34, 0, k); S.box(0, -2.4, 0, 2.9, 5, .6, "#2e3a63", { r: .3 }); S.box(0, -2.1, -.32, 2.4, 4.3, .12, "#9ad8ff", { r: .1, seg: 1, mat: "glow" }); S.pop(); }); },
+    cup(P){ const { k } = F(P); P.prop("cup", "haF", S => { S.push(0, -1.9, 1.5, 0, 78, 0, k); S.lathe(0, -1.8, 0, [[0, 0], [1.35, 0], [1.6, .4], [1.75, 3.6], [1.5, 3.6], [1.35, .8], [0, .7]], "#ffffff", { seg: 20 }); S.lathe(0, .9, 0, [[1.55, 0], [0, .05]], "#7a4322", { seg: 16 }); S.ring(1.95, .2, 0, 1, .3, "#ffffff", { a: 16 }); S.pop(); }); },
+    cig(P){ const { k } = F(P); P.prop("cig", "haF", S => { S.push(-.3, -2.4, 1, 0, 60, 0, k); S.cap([0, 0, 0], [0, 0, 2.6], .27, .27, "#ffffff", { seg: 8 }); S.cap([0, 0, 0], [0, 0, .8], .29, .29, "#e8a55a", { seg: 8 }); S.ball(0, 0, 2.75, .3, .3, .3, "#ff6a2a", { mat: "glow" }); S.pop(); }); },
+    cigM(P){ const { k } = F(P); P.prop("cigM", "haF", S => { S.push(-.3, -2.2, 1.4, 0, 110, 0, k); S.cap([0, 0, 0], [0, 0, 2.6], .27, .27, "#ffffff", { seg: 8 }); S.ball(0, 0, 2.8, .4, .4, .4, "#ff7a2a", { mat: "glow" }); S.pop(); }); },
+    broom(P){ const { k, d } = F(P), low = (d.sy + d.th + d.sh + d.an - d.ua * .87 - d.fa * .5) * 1.12; P.prop("broom", "haF", S => { S.push(0, -1.5, .4, 0, 27, 0, 1); S.cap([0, 6, 0], [0, -low + 4, 0], .42, .42, "#c98a4a", { seg: 10 }); S.box(0, -low + 2.6, 0, 5.6 * k, 1.6, 1.7, "#ff7a5a", { r: .4 }); S.box(0, -low - .6, 0, 5.8 * k, 3.6, 1.5, "#ffd25a", { r: .3, c2: "#e0a53a" }); S.pop(); }); },
+    tray(P){ const { k, zf, d } = F(P), y = d.sy - 3.6; grip(P, "tray", 4.2 * k, y - .5, zf + .2); P.prop("tray", "torso", S => { S.push(0, y, zf + 2.4 * k, 0, 0, 0, k); S.box(0, -.3, 0, 9.4, .7, 6.4, "#e08a4a", { r: .3 }); [[0, 3, 9.4, .5], [0, -3, 9.4, .5]].forEach(([x, z, w, q]) => S.box(x, 0, z, w, 1, q, "#c26f34", { r: .2 })); [-4.5, 4.5].forEach(x => S.box(x, 0, 0, .5, 1, 6.4, "#c26f34", { r: .2 })); S.lathe(-1.9, .4, -.2, [[0, 0], [1.1, 0], [1.5, 2.3], [1.25, 2.3], [.9, .5], [0, .5]], "#ffffff", { seg: 18 }); S.lathe(1.9, .4, .3, [[0, 0], [1.1, 0], [1.5, 2.3], [1.25, 2.3], [.9, .5], [0, .5]], "#8fd0ff", { seg: 18 }); S.pop(); }); },
+    cloth(P){ const { k } = F(P); P.prop("cloth", "haF", S => { S.push(0, -2.4, .3, 0, 0, 0, k); S.pad(0, -1.1, 0, 5.2, 1.3, 3.4, "#9ad8ff", { e1: .7, e2: .6 }); S.pad(1.2, -1.7, .4, 2.6, 1, 2.6, "#c8ecff", { e1: .7, e2: .6 }); S.pop(); }); },
+    bottle(P){ const { k } = F(P); P.prop("bottle", "haF", S => { S.push(0, -1.8, 1.2, 0, 96, 0, k); S.lathe(0, -3.4, 0, [[0, 0], [1.4, 0], [1.6, .3], [1.6, 4.4], [1.1, 5.6], [.6, 6.4], [.6, 8.2], [.75, 8.3], [.75, 8.9], [0, 9]], "#b0632a", { seg: 20 }); S.cyl(0, -2.4, 0, 1.66, 1.66, 2.6, "#fff3d6", { r: .05 }); S.pop(); }); },
+    bottleT(P){ const { k } = F(P); P.prop("bottleT", "haF", S => { S.push(0, -1.8, 1.2, 0, 196, 0, k); S.lathe(0, -3.4, 0, [[0, 0], [1.4, 0], [1.6, .3], [1.6, 4.4], [1.1, 5.6], [.6, 6.4], [.6, 8.2], [.75, 8.3], [.75, 8.9], [0, 9]], "#b0632a", { seg: 20 }); S.cyl(0, -2.4, 0, 1.66, 1.66, 2.6, "#fff3d6", { r: .05 }); S.cap([0, 5.6, 0], [0, 10, 1.4], .22, .3, "#e8a35a", { seg: 8, mat: "glass" }); S.pop(); }); },
+    tongs(P){ const { k } = F(P); P.prop("tongs", "haF", S => { S.push(0, -1.6, .4, 0, 30, 0, k); [-.5, .5].forEach(x => S.cap([x * .3, 0, 0], [x * 1.5, -5.6, 0], .24, .3, "#dfe6f0", { seg: 8, mat: "gold" })); S.box(0, -7.4, 0, 1.7, 1.7, 1.7, "#dff4ff", { r: .3 }); S.pop(); }); },
+    slip(P){ const { k } = F(P); P.prop("slip", "haF", S => { S.push(0, -3, .6, 0, 40, 0, k); S.box(0, -4.2, 0, 4, 5.4, .18, "#fffdf4", { r: .06, seg: 1 }); [-1, -2, -3].forEach(y => S.box(0, y, .1, 2.8, .3, .08, "#8d9ab8", { r: .02, seg: 1 })); S.pop(); }); }
+  };
+  // 需要的時候才做；畫風自己有做的（放大鏡、電話、筆記本）用畫風自己的
+  function need(P, name){ if (P.props[name] || !MK[name]) return; MK[name](P); P.props[name].traverse(o => { if (o.isMesh && o.name !== "outline" && !/^(glow|glass|blob)$/.test(o.name)) o.castShadow = true; }); }
+
+  /* ---------- 3D 專用的動作調整（角度跟 sprite2 一樣的寫法；iF/iB＝手伸到 ik 指定的位置） ---------- */
+  const SIT = { hF: 86, kF: 86, hB: 86, kB: 86, seat: 1 }, both = (n, more) => ({ ik: { F: n, B: n }, ...more });
+  const TUNE = {
+    photo: both("cam", { t: .9, hand: "camera", k: [{ iF: 1, iB: 1, hx: 10, lean: 2 }, { iF: 1, iB: 1, hx: 12, lean: 4, bob: -.2 }] }),
+    read: both("sheet", { t: 1.6, hand: "paper", k: [{ iF: 1, iB: 1, hx: 15, lean: 3 }, { iF: 1, iB: 1, hx: 18, hz: 3, lean: 3 }] }),
+    text: both("cell", { t: .8, hand: "phone2", k: [{ iF: 1, iB: 1, hx: 16, lean: 3 }, { iF: 1, iB: 1, hx: 17, hz: -3, lean: 3 }] }),
+    sitText: both("cell", { t: .8, hand: "phone2", k: [{ ...SIT, iF: 1, iB: 1, hx: 15, lean: 3 }, { ...SIT, iF: 1, iB: 1, hx: 17, hz: -3, lean: 3 }] }),
+    hold: both("tray", { t: 1.4, hand: "tray", k: [{ iF: 1, iB: 1 }, { iF: 1, iB: 1, bob: -.25, hx: 2 }] }),
+    pickup: both("crate", { t: .3, once: true, hand: "box", k: [{ lean: 34, hF: 50, kF: 70, hB: 30, kB: 70, sF: 30, eF: 10, sB: 30, eB: 10, hx: 10 }, { lean: 30, hF: 50, kF: 70, hB: 30, kB: 70, iF: 1, iB: 1, hx: 10 }, { lean: 10, hF: 20, kF: 30, hB: 10, kB: 30, iF: 1, iB: 1 }, { iF: 1, iB: 1, lean: -3 }] }),
+    drink: { t: .55, hand: "cup", ik: { F: "mouth" }, k: [{ sF: 34, eF: 74, tF: 10 }, { iF: .8, sF: 50, eF: 100, hx: -2 }, { iF: 1, sF: 56, eF: 108, hx: -10, lean: -3 }, { iF: .8, sF: 50, eF: 100, hx: -2 }] },
+    sitDrink: { t: .55, hand: "cup", ik: { F: "mouth" }, k: [{ ...SIT, sF: 46, eF: 56, tF: 10 }, { ...SIT, iF: .8, sF: 50, eF: 100 }, { ...SIT, iF: 1, sF: 56, eF: 108, hx: -9, lean: -3 }, { ...SIT, iF: .8, sF: 50, eF: 100 }] },
+    smoke: { t: .7, hand: "cig", hands: ["cig", "cig", "cigM", "cigM", "cig", "cig"], ik: { F: "mouth" }, k: [{ sF: 26, eF: 78, tF: 10 }, { sF: 26, eF: 80, tF: 10, bob: -.2 }, { iF: 1, sF: 50, eF: 100, hx: 3 }, { iF: 1, sF: 50, eF: 102, hx: 5 }, { sF: 32, eF: 80, tF: 10, hx: -8 }, { sF: 26, eF: 78, tF: 10, hx: -6 }] },
+    cry: { t: .4, ik: { F: "face", B: "face" }, k: [{ iF: 1, iB: 1, lean: 8, hx: 18, es: 1 }, { iF: 1, iB: 1, lean: 11, hx: 22, es: 1, bob: -.4 }] },
+    sitCry: { t: .4, ik: { F: "face", B: "face" }, k: [{ ...SIT, iF: 1, iB: 1, lean: 12, hx: 18, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 15, hx: 22, es: 1, bob: -.3 }] },
+    type: { t: .2, k: [{ ...SIT, lean: 6, sF: 52, eF: 36, tF: 10, sB: 48, eB: 40, tB: 10, hx: 8 }, { ...SIT, lean: 6, sF: 48, eF: 42, tF: 10, sB: 53, eB: 34, tB: 10, hx: 8 }] },
+    give: { t: .35, once: true, hand: "slip", k: [{ sF: 40, eF: 40 }, { sF: 74, eF: 10, lean: 3 }, { sF: 80, eF: 6, lean: 4 }] },
+    rummage: { t: .4, k: [{ lean: 30, hF: 40, kF: 50, hB: 20, kB: 50, sF: 40, eF: 10, sB: 50, eB: 10, hx: 12 }, { lean: 32, hF: 40, kF: 50, hB: 20, kB: 50, sF: 56, eF: 4, sB: 34, eB: 20, hx: 14, tw: 6 }, { lean: 30, hF: 40, kF: 50, hB: 20, kB: 50, sF: 34, eF: 20, sB: 58, eB: 6, hx: 12, tw: -6 }] },
+    lie: { t: 1.6, k: [{ rot: -90, sF: 6, eF: 8, sB: 6, eB: 8, hF: 0, kF: 2, hB: 0, kB: 2, es: 1, hx: 8 }, { rot: -90, sF: 8, eF: 8, sB: 8, eB: 8, hF: 0, kF: 2, hB: 0, kB: 2, es: 1, hx: 8, bob: .25 }] }
+  };
+  // 嘴、眼的位置：照各畫風的下巴位置推
+  function setup(P){ const d = P.d, c = (d.ik && d.ik.chin) || [-1.2, d.tH + (d.chinY || .6), d.chinZ || 5]; d.ik = { ...(d.ik || {}) }; d.ik.mouth = d.ik.mouth || [P.st.flat ? 0 : c[0] * .8 - .4, c[1] + 1.6, c[2] + .8]; d.ik.face = d.ik.face || [P.st.flat ? 0 : c[0] - 1, c[1] + 3.4, c[2] + .4]; }
+  return { MK, need, TUNE, setup };
+})();

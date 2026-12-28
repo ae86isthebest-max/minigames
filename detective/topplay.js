@@ -16,7 +16,7 @@ const TOPPLAY = (() => {
     canvas.width = VW; canvas.height = VH;
     const g = canvas.getContext("2d"), p = PX.prim;
     const total = A.beats.reduce((n, b) => n + GAP + b.d, 0);
-    let paused = !auto, t0 = performance.now(), pauseAt = auto ? 0 : 0.6, lastCap = null;
+    let paused = !auto, t0 = performance.now(), pauseAt = auto ? 0 : 0.6, lastCap = null, last3 = 0;
     const now = () => paused ? pauseAt : (performance.now() - t0) / 1000;
 
     // 某一秒：每個人在哪、做什麼；物件狀態
@@ -63,32 +63,43 @@ const TOPPLAY = (() => {
         p.R(bx - 1, by - 1, 8, 8, "#1a1410"); p.R(bx, by, 6, 6, "#b8c0c8"); p.R(bx, by, 6, 1, "#e9f2f6"); p.R(bx + 1, by + 1, 4, 1, "#e9f2f6"); }
     }
 
-    function render(){
-      if (!canvas.isConnected) return false;
-      const sec = Math.min(now(), total), S = stateAt(sec), t = sec;
+    // 3D 版（style3d/engine3.js）：這個房間有 3D 版才用
+    function draw3(R, S, t){
+      const z = S.beat.zoom, C0 = A.cam || [0, 0], w = z ? VW / (z[2] || 2) * 1.15 : 262, n = performance.now(), dt = Math.min(.1, (n - (last3 || n)) / 1000); last3 = n;
+      const view = z ? { x:z[0], y:z[1] + 8, w, pitch:26, up:14 } : { x:C0[0] + VW / 2, y:C0[1] + VH / 2 + 24, w, pitch:34, up:18 };
+      const list = Object.values(S.who.room).map(q => ({ id:q.id, L:looks(q.id), x:q.x, y:q.y, dir:q.dir, face:q.face, moving:q.moving, walkD:q.walkD, act:q.moving ? "idle" : q.act, u:ONCE.has(q.act) ? q.actT * 4 : undefined, carry:q.carry })).filter(q => q.L);
+      A.apply && A.apply(S.flags, looks); E3.scene({ cv:canvas, R, list, view, t, dt, o:{}, asp:VW / VH }); A.apply && A.apply(null);
+    }
+    // 像素版
+    function draw2(S, t){
+      if (canvas.width !== VW){ canvas.width = VW; canvas.height = VH; canvas.style.imageRendering = ""; }      // 上一段是 3D 的話，換回原本的大小
       g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; p.ctx(g); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, VW, VH);
       if (S.shot === "side"){
         g.save(); g.scale(2, 2); A.side(p, g, t, S.flags);
         Object.values(S.who.side).sort((a, c) => a.y - c.y).forEach(q => drawPerson(q, t, true));
-        g.restore();
-      } else {
-        const R = A.rooms[S.beat.room || A.room], z = S.beat.zoom;
-        let cx = (A.cam || [0, 0])[0], cy = (A.cam || [0, 0])[1], k = 1;
-        if (z){ k = z[2] || 2; cx = z[0] - VW / k / 2; cy = z[1] - VH / k / 2; }
-        g.save(); g.scale(k, k); g.translate(-Math.round(cx), -Math.round(cy));
-        A.apply && A.apply(S.flags, looks);
-        R.floor(p, g, t, {});
-        const list = (R.props || []).map(pr => ({ y:pr.y, prop:pr })).concat(Object.values(S.who.room));
-        list.sort((a, c) => a.y - c.y).forEach(q => q.prop ? q.prop.draw(p, g, t, {}) : drawPerson(q, t));
-        if (R.front) R.front.call(R, p, g, t, {});
-        A.apply && A.apply(null);
-        g.restore();
+        g.restore(); return;
       }
+      const R = A.rooms[S.beat.room || A.room], z = S.beat.zoom;
+      let cx = (A.cam || [0, 0])[0], cy = (A.cam || [0, 0])[1], k = 1;
+      if (z){ k = z[2] || 2; cx = z[0] - VW / k / 2; cy = z[1] - VH / k / 2; }
+      g.save(); g.scale(k, k); g.translate(-Math.round(cx), -Math.round(cy));
+      A.apply && A.apply(S.flags, looks);
+      R.floor(p, g, t, {});
+      const list = (R.props || []).map(pr => ({ y:pr.y, prop:pr })).concat(Object.values(S.who.room));
+      list.sort((a, c) => a.y - c.y).forEach(q => q.prop ? q.prop.draw(p, g, t, {}) : drawPerson(q, t));
+      if (R.front) R.front.call(R, p, g, t, {});
+      A.apply && A.apply(null);
+      g.restore();
+    }
+    function render(){
+      if (!canvas.isConnected) return false;
+      const sec = Math.min(now(), total), S = stateAt(sec), t = sec, R = A.rooms[S.beat.room || A.room];
+      if (S.shot !== "side" && typeof E3 !== "undefined" && E3.sceneOn(R)) draw3(R, S, t); else draw2(S, t);
       // 字幕
       const cap = S.beat ? (fmt(S.beat.t) ? fmt(S.beat.t) + "　" : "") + S.beat.cap : "", end = now() >= total;
       if (cap !== lastCap || end){ lastCap = end ? null : cap; onCap && onCap(cap, end); }
       // 下面一條進度
-      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(0, VH - 2, VW, 2); g.fillStyle = "#e0b64e"; g.fillRect(0, VH - 2, Math.round(VW * sec / total), 2);
+      g.setTransform(canvas.width / VW, 0, 0, canvas.height / VH, 0, 0); g.fillStyle = "rgba(0,0,0,.5)"; g.fillRect(0, VH - 2, VW, 2); g.fillStyle = "#e0b64e"; g.fillRect(0, VH - 2, Math.round(VW * sec / total), 2);
       return true;
     }
     const loop = () => { if (render()) requestAnimationFrame(loop); };

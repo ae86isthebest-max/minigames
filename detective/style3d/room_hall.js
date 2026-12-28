@@ -93,7 +93,13 @@ const HALL = (() => {
   // 會動的東西：鐘擺
   function pendulum(st, A, G){ const S = new K.Soup({ r: .3 }); S.use("gold"); if (A.k === "block"){ S.box(0, -17, 0, .9, 17, .5, "#ffcf33", { r: .1 }); S.box(0, -20, 0, 4, 4, 1, "#ffcf33", { r: .3 }); } else { S.cap([0, 0, 0], [0, -15, 0], .35, .35, "#ffcf5a", { seg: 6 }); S.lathe(0, -17, -.3, [[0, 0], [2.4, 0], [2.8, .4], [2.4, .8], [0, .9]], "#ffcf5a", { rx: 90, seg: 24 }); } const g = S.build(A.mats); g.position.set(108, 35, A.k === "toy" ? 12 : 11.4); G.add(g); return t => { g.rotation.z = Math.sin(t * 2.6) * .13; }; }
   function build(st){ const A = ART[st.id](st), S = new K.Soup({ r: A.r ?? 1, seg: A.seg ?? 2 }), F = A.F || soft, G = new T.Group();
-    F.floor(S, A); F.wall(S, A); F.rug(S, A); F.doors(S, A); F.photo(S, A); F.clock(S, A); F.lamp(S, A); F.sofa(S, A); F.table(S, A); F.arm(S, A, 172, 86, -90); F.arm(S, A, 258, 72, -70); F.tv(S, A); F.plant(S, A, 24, 7, 1, 1); F.plant(S, A, 290, 7, 1, 2); F.plant(S, A, 22, 135, .92, 3); F.plant(S, A, 362, 135, .92, 4); F.stairs(S, A); F.shoe(S, A); F.stand(S, A); F.mat(S, A); F.front(S, A);
-    G.add(S.build(A.mats)); const hang = new K.Soup({ r: A.r, seg: A.seg }); F.chand(hang, A); G.add(hang.build(A.mats, { cast: false })); /* 吊燈不投影：硬影子看起來像多了一盞燈 */ const tick = [pendulum(st, A, G)]; return { group: G, art: A, tick: t => tick.forEach(f => f(t)) }; }
+    F.floor(S, A); F.wall(S, A); F.rug(S, A); F.doors(S, A); F.photo(S, A); F.clock(S, A); F.lamp(S, A); F.sofa(S, A); F.table(S, A); F.arm(S, A, 172, 86, -90); F.arm(S, A, 258, 72, -70); F.tv(S, A); F.plant(S, A, 24, 7, 1, 1); F.plant(S, A, 290, 7, 1, 2); F.plant(S, A, 22, 135, .92, 3); F.plant(S, A, 362, 135, .92, 4); F.stairs(S, A); F.mat(S, A);
+    G.add(S.build(A.mats));
+    // 鏡頭前面的東西分開放：過場時收起來，才不會擋住人
+    const N = new K.Soup({ r: A.r, seg: A.seg }); F.shoe(N, A); F.stand(N, A); F.front(N, A); const near = N.build(A.mats); G.add(near);
+    // 吊燈不投影：硬影子看起來像多了一盞燈
+    const hang = new K.Soup({ r: A.r, seg: A.seg }); F.chand(hang, A); G.add(hang.build(A.mats, { cast: false }));
+    const tick = [pendulum(st, A, G)];
+    return { group: G, art: A, near, tick: t => tick.forEach(f => f(t)) }; }
   return { build, ART, soft, SOLID, HW, RW, RD, blob, at, leaf };
 })();
