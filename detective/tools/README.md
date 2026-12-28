@@ -15,6 +15,8 @@
 - 背景（`EPn.setting = { 地點: "town"｜"city"｜"village"｜"villa"｜"coast" }`）：`coast`＝海邊，遠方只有海平線和低低的岬角，沒有高樓。**場景自己畫了海、看得到海平線的地點都用 `coast`**（不然海平線上會冒出大樓）。海平線的高度和海的顏色會自動跟這個地點的戶外場景對齊（比場景挖掉的天空低、用場景自己的海色，陰天晚上一樣染色）。改完用 `ONLY=coast node tools/scenesheet.js <輸出> <集> <集> days` 每一天都看一次。
 - `backup.js`：自動備份（arc.js 的 BACKUP），用假的 `window.claude` 模擬試玩卡的雲端資料：備份上去、儲存空間不見了自動拿回來、備份比較多時先問、自己刪的不會跑回來、連不上不當機、網站版安靜略過。最後要印出 BACKUP TEST PASS。真的試玩卡要宣告 `capabilities:{ db:{}, user:{} }` 才有備份；有沒有開到，看首頁存檔列是不是寫「☁ 自動備份開著」。
 - `rq.js`：推理題一打開就算一次機會（平常蓋著、離開再蓋起來、第一次全對才有 S）。最後要印出 RQ TEST PASS。
+- `resume.js`：中途關掉遊戲再打開都接得回來：答到一半的推理題（`S.draft`，還是同一次機會；離開之前先問）、每一段案件中途的場面（從頭再播，選過的不會再問、時間不會扣兩次）、
+  看到一半的結案過程和結案後的幕間；還有存不到檔的提示（arc.js 的 `KEEP`，寫存檔一律用 `KEEP.put`）。最後要印出 RESUME TEST PASS。
 - `ep1.js`、`play2.js`：照最佳路線玩第一、二集，要拿到 S。
 - `poses.js <輸出資料夾>`：人物動作總表（poses-front / poses-hands / poses-side.png）。改了 pixel.js 的人物就跑一次，用眼睛看：每個動作左右手、面向左右對不對，放大以後有沒有變形。
 - `animsheet.js`：重播／監視器動畫的逐格總表。`CASE=案件id node tools/animsheet.js <輸出資料夾> [動畫id或場景名|-] [每段幾格=4] [每格寬=288]`，

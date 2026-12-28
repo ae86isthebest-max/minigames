@@ -19,9 +19,9 @@ await fresh();
 out.B = await p.evaluate(async()=>{ await openReasoning(); C.reasoning.forEach((x,i)=>pickReason(i,x.answer)); await submitAccuse(); return [S.result.verdict, S.result.grade, S.tries]; });
 await fresh();   // 舊的測試腳本：不打開、直接填答案提交，也只算一次
 out.C = await p.evaluate(async()=>{ C.reasoning.forEach((x,i)=>pickReason(i,x.answer)); await submitAccuse(); return [S.result.verdict, S.result.grade, S.tries]; });
-await fresh();   // 打開過、重新整理／重進案件：題目蓋回去，機會已經用掉
-out.D = await p.evaluate(async()=>{ await openReasoning(); openCase(0); openSheet('accuse'); pickKind('murder'); return [!!S.rq, S.tries, document.body.innerText.includes("先蓋著")]; });
+await fresh();   // 打開過、關掉遊戲再進案件：題目還開著，還是同一次機會（答到一半的內容見 resume.js）
+out.D = await p.evaluate(async()=>{ await openReasoning(); openCase(0); return [!!S.rq, S.tries, tab==='accuse', document.body.innerText.includes(C.reasoning[0].q), document.body.innerText.includes("先蓋著")]; });
 console.log(JSON.stringify(out));
 const A=out.A, ok = A.covered.join()==="true,true,false,0" && A.blocked.join()==="false,0" && A.open.join()==="true,1,true" && A.left.join()==="false,1" && A.again.join()==="true,false,true" && A.result.join()==="perfect,A,2,false"
-  && out.B.join()==="perfect,S,1" && out.C.join()==="perfect,S,1" && out.D.join()==="false,1,true";
+  && out.B.join()==="perfect,S,1" && out.C.join()==="perfect,S,1" && out.D.join()==="true,1,true,true,false";
 console.log(ok ? "RQ TEST PASS" : "RQ TEST FAIL", errs); await b.close();})();

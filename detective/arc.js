@@ -43,6 +43,33 @@
 
    規則：主線線索只能是加分，任何一集沒有它也要破得了案；下一集一定要用 arcRecap 的 miss 把沒查到的人接回來。
    ========================================================= */
+/* ---------- 存不到檔 ----------
+   裝置空間滿了，或是瀏覽器不讓網頁存東西，setItem 會丟錯。以前是默默略過，玩家以為存好了，其實什麼都沒存到。
+   現在寫存檔一律用 KEEP.put：存不到就馬上講，沒存到的內容先留在記憶體，左下角一直掛著提示；
+   玩家點提示、或是清完空間切回來的時候會自動補存，補到了再講一聲。 */
+const KEEP = (() => {
+  const left = new Map();   // 還沒存到的：鍵 → 內容
+  let told = false;
+  const write = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  function bar(){
+    let b = document.getElementById("saveBad");
+    if (!left.size){ if (b) b.remove(); return; }
+    if (!b){ b = document.createElement("button"); b.id = "saveBad"; b.textContent = "⚠️ 存不到檔（點這裡再存一次）"; b.onclick = () => { if (!retry()) tell(); }; document.body.appendChild(b); }
+  }
+  const tell = () => { if (typeof uiAlert === "function") uiAlert("⚠️ 剛才的進度存不到！\n可能是這台裝置的空間滿了，或是瀏覽器不讓網頁存東西。\n\n先不要關掉遊戲。清出一點空間再回來，遊戲會把進度補存一次；也可以點左下角的「⚠️ 存不到檔」再試。"); };
+  const fixed = () => { told = false; bar(); if (typeof toast === "function") toast("💾 又可以存檔了，剛才的進度已經存好"); };
+  function put(k, v){
+    if (!write(k, v)){ left.set(k, v); bar(); if (!told){ told = true; tell(); } return false; }
+    if (left.delete(k) && !left.size) fixed();
+    return true;
+  }
+  // 把還沒存到的再存一次；全部存到了才回傳 true
+  function retry(){ if (!left.size) return true; for (const [k, v] of [...left]) if (write(k, v)) left.delete(k); if (left.size) return false; fixed(); return true; }
+  const get = k => left.has(k) ? left.get(k) : localStorage.getItem(k);   // 還沒存到的以記憶體裡的為準
+  const drop = gone => { [...left.keys()].filter(gone).forEach(k => left.delete(k)); bar(); };   // 玩家刪掉的存檔：不要再補存
+  try { document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") retry(); }); } catch (e) {}
+  return { put, get, retry, drop, bad:() => left.size };
+})();
 /* ---------- 存檔位：每台裝置 3 個存檔，各自有自己的集數進度和主線紀錄 ----------
    存檔 1 沿用原本的鍵名，所以以前的進度會自動變成存檔 1。 */
 const SLOT = (() => {
@@ -61,10 +88,12 @@ const SLOT = (() => {
     return { solved, open, empty: !solved && !open && !read(seriesKey(n)) };
   }
   function wipe(n){
-    try { const ks = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && (k.startsWith(pre(n) + "save_") || k === seriesKey(n))) ks.push(k); }
+    const own = k => !!k && (k.startsWith(pre(n) + "save_") || k === seriesKey(n));
+    KEEP.drop(own);
+    try { const ks = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (own(k)) ks.push(k); }
       ks.forEach(k => localStorage.removeItem(k)); } catch (e) {}
   }
-  function use(n){ cur = n; try { localStorage.setItem(CUR, String(n)); } catch (e) {} }
+  function use(n){ cur = n; KEEP.put(CUR, String(n)); }
   // 這個存檔位在這台裝置上的所有鍵（每一集的進度＋主線紀錄）
   const keys = n => { const ks = []; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && (k.startsWith(pre(n) + "save_") || k === seriesKey(n))) ks.push(k); } } catch (e) {} return ks; };
   // 整個存檔位打包／還原（存檔碼和自動備份都用這個）。cases 的鍵是案件 id，不含存檔位，所以可以還原到另一個存檔位
@@ -75,7 +104,7 @@ const SLOT = (() => {
     if (!data || data.app !== "detective_tw3" || typeof data.cases !== "object" || !data.cases) return -1;
     wipe(n); let c = 0;
     try { Object.entries(data.cases).forEach(([id, v]) => { if (v && typeof v === "object" && /^[\w.-]+$/.test(id)){ localStorage.setItem(caseKey(id, n), JSON.stringify(v)); c++; } });
-      if (data.series && typeof data.series === "object") localStorage.setItem(seriesKey(n), JSON.stringify(data.series)); } catch (e) { return -1; }
+      if (data.series && typeof data.series === "object") localStorage.setItem(seriesKey(n), JSON.stringify(data.series)); } catch (e) { return -2; }   // -2＝存不下
     return c; }
   // 存檔碼：「DT1.」＋壓縮過的內容（瀏覽器不支援壓縮就用「DT0.」不壓縮）。只有英數和 - _，方便複製貼上
   const b64 = { enc: u8 => { let b = ""; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
@@ -90,7 +119,7 @@ const SLOT = (() => {
     try { const t = String(text || "").replace(/\s+/g, ""), m = /^DT([01])\.([\w-]+)$/.exec(t); if (!m) return { ok:false, why:"這不是存檔碼（要從「DT」開頭、整段貼上）。" };
       let u8 = b64.dec(m[2]); if (m[1] === "1"){ if (typeof DecompressionStream !== "function") return { ok:false, why:"這個瀏覽器讀不了這種存檔碼。" }; u8 = await pipe(u8, new DecompressionStream("deflate-raw")); }
       const c = restore(n || cur, JSON.parse(new TextDecoder().decode(u8)));
-      return c < 0 ? { ok:false, why:"存檔碼的內容不對，可能少貼了一段。" } : { ok:true, cases:c };
+      return c === -2 ? { ok:false, why:"這台裝置的空間不夠，存不下這份進度。清出一點空間再試一次。" } : c < 0 ? { ok:false, why:"存檔碼的內容不對，可能少貼了一段。" } : { ok:true, cases:c };
     } catch (e) { return { ok:false, why:"存檔碼讀不出來，可能少貼了一段。" }; } }
   return { N, cur:() => cur, caseKey, seriesKey, summary, wipe, use, keys, dump, restore, code, load, pre };
 })();
@@ -105,7 +134,7 @@ const BACKUP = (() => {
   const live = () => { try { return !!(window.claude && typeof window.claude.use === "function"); } catch (e) { return false; } };
   let col = null, state = "off", ready = false, pulled = null, applying = false, synced = {}, timer = null, busy = false, again = false, last = 0, retry = 0;
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const put = KEEP.put;
   const tomb = () => { try { return JSON.parse(get(TOMB)) || {}; } catch (e) { return {}; } };
   const setTomb = t => { try { Object.keys(t).length ? localStorage.setItem(TOMB, JSON.stringify(t)) : localStorage.removeItem(TOMB); } catch (e) {} };
   const localKeys = () => { const ks = []; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && mine(k)) ks.push(k); } } catch (e) {} return ks; };
@@ -234,11 +263,11 @@ const ARC = (() => {
   const info = {};
   const load = () => {
     if (D) return D;
-    try { D = JSON.parse(localStorage.getItem(SLOT.seriesKey())) || {}; } catch (e) { D = {}; }
+    try { D = JSON.parse(KEEP.get(SLOT.seriesKey())) || {}; } catch (e) { D = {}; }
     D.flags = D.flags || {}; D.cases = D.cases || {}; D.seen = D.seen || {}; D.picks = D.picks || {};
     return D;
   };
-  const store = () => { try { localStorage.setItem(SLOT.seriesKey(), JSON.stringify(D)); } catch (e) {} BACKUP.touch(); };
+  const store = () => { KEEP.put(SLOT.seriesKey(), JSON.stringify(D)); BACKUP.touch(); };
   const has = f => !!load().flags[f];
   const found = f => has(f) && D.flags[f].how === "found";
   // how："found" 自己查到、"told" 前情提要告知、"auto" 結案紀錄。told 之後自己查到會升級成 found
@@ -341,6 +370,8 @@ const interOpen = l => !!(l && l.choices) && !inter.pend.length && interPickGet(
 const interNextIdx = from => { const ls = inter.L.lines; for (let i = from; i < ls.length; i++) if (interOK(ls[i])) return i; return -1; };
 function interStart(k, L, key, force, back){
   inter = { k, L, key, idx:-1, pend:[], force:!!force, back, used:0 };
+  // 上次播到一半就關掉、現在從頭再播：已經選過的不會再問，當時花掉的時間也照算（場面的 limit）
+  if (!force) L.lines.forEach((l, i) => { const c = l.choices && l.choices[interPickGet(l.id || String(i))]; if (c) inter.used += c.mins || 0; });
   inter.idx = interNextIdx(0);
   if (inter.idx < 0){ inter = null; return false; }
   interArm();
@@ -380,6 +411,7 @@ async function interSkip(){
 function interPlay(def, key, force){
   if (!def || !def.lines) return false;
   if (!force && (S.scenes || {})[key]) return false;
+  if (inter && inter.key === key || interQueue.some(q => q[1] === key)) return false;   // 正在播、或已經在排隊
   if (inter){ interQueue.push([def, key, force]); return true; }
   const back = { tab, openLoc, sheetFrom: typeof sheetFrom !== "undefined" ? sheetFrom : null };
   if (!interStart(null, def, key, force, back)) return false;
@@ -402,6 +434,10 @@ function interRemain(l){
 const interCan = (l, c) => { if (!interTimed(l) || inter.force) return true; const r = interRemain(l); return r === Infinity || (r > 0 && (c.mins || 0) <= r); };
 function interArm(){ /* 不再有現實時間的計時器 */ }
 const interChoices = l => l.choices.map((c, j) => ({ ...c, j })).filter(interOK);
+// 選完之後接著說的話
+const interSay = (l, c) => [].concat((c || {}).say || []).map(x => typeof x === "string" ? { who: l.reply || "narr", text: x } : x);
+// 停在一題已經選過的選擇題（從頭再播、重看）：按下一句的時候，要接著說的話（剛選完的時候已經在說了，是空的）
+const interAgain = () => { const l = interLine(); return !inter.pend.length && l.choices && !interOpen(l) ? interSay(l, l.choices[interPickGet(interPid())]) : []; };
 function interPick(j, timedOut){
   if (!inter) return; const l = interLine(); if (!interOpen(l)) return;
   const c = l.choices[j]; if (!c) return;
@@ -410,7 +446,7 @@ function interPick(j, timedOut){
   interPickSet(interPid(), j);
   [].concat(c.set || []).forEach(f => ARC.set(f, C.id, "found"));
   if (c.mark){ S.picks = S.picks || {}; [].concat(c.mark).forEach(f => { S.picks[f] = 1; }); save(); }
-  const say = [].concat(c.say || []).map(x => typeof x === "string" ? { who: l.reply || "narr", text: x } : x);
+  const say = interSay(l, c);
   if (timedOut) say.unshift({ who:"narr", text: l.late || "時間不夠了，你什麼都來不及做——" });
   inter.pend = say;
   if (say.length){ render(); scrollTo(0, 0); } else interNext(0);
@@ -418,6 +454,8 @@ function interPick(j, timedOut){
 function interNext(end){
   if (!inter) return;
   if (interOpen(interLine())) return;                       // 選擇題不能跳過，一定要選
+  const again = end ? [] : interAgain();
+  if (again.length){ inter.pend = again; render(); scrollTo(0, 0); return; }
   if (inter.pend.length) inter.pend.shift();
   if (!inter.pend.length || end){
     inter.pend = [];
@@ -449,7 +487,7 @@ function vInter(){
   const who = st.who || (st.choices ? "narr" : "narr");
   const speaker = who === "you" ? "你" : who === "narr" ? "" : st.name || ARC.name(who) || (sus(who) || { name:"" }).name.replace(/（.*）/, "");
   const cast = (L.cast || []).map(c => { const me = c.id === who || (c.id === "_you" && who === "you"); return { y:100, facing:1, ...c, pose: me && st.pose ? (/^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose) : c.pose || "stand", mark: me }; });
-  const more = inter.pend.length > 1 || interNextIdx(inter.idx + 1) >= 0;
+  const more = inter.pend.length > 1 || interAgain().length > 0 || interNextIdx(inter.idx + 1) >= 0;
   let btns;
   if (open){
     const cs = interChoices(st), timed = interTimed(st) && !inter.force, r = timed ? interRemain(st) : Infinity;
