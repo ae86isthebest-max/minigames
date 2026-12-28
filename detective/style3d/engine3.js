@@ -66,6 +66,21 @@ const E3 = (() => {
   // "hall"（只有一棟房子的集）、"farm/tearoom"（地點/房間）→ 房間物件
   const roomAt = p => { const W0 = typeof C !== "undefined" && C && C.world, [l, r] = p.split("/"), w = W0 && W0[r ? l : "_"]; return w && w.top ? w.top.rooms[r || l] : null; };
 
+  /* ---------- 表情：造型、劇本沒有指定的人，看他現在的處境 ----------
+     房間裡：剛被質問 → 嚇一跳（遊戲的 moodOf）；沒在說話 → 今天在做什麼（DAILY 的 doing）→ 手上的動作 → 平靜。
+     過場、片段裡只看動作。自己和搭檔在房間裡平常帶一點笑。 */
+  const FEEL = [
+    [/發抖|不敢|縮了一下|縮在.*膝|嚇|抱著自己(?!的)/, "scared"],
+    [/哭|眼淚|眼睛.{0,3}(紅|腫)|擦眼睛|靈堂|紙錢|蓮花|遺物|遺照|(先生|太太|丈夫|爸爸|媽媽|父親|母親|女兒|兒子|佛桌上|結婚).{0,3}照|碗筷/, "sad"],
+    [/沒睡|睡意|酒還沒醒|太陽穴|下面是黑|打瞌睡/, "tired"],
+    [/不耐煩|難看|不高興|叉腰|罵|擋著|擋在/, "angry"],
+    [/臉色.{0,4}(差|白)|抖|咬指甲|搓(?!著手取暖)|走來走去|坐不住|擦汗|皺|聲音壓|壓低聲音|聲音很小|偷偷|偷看|撥了又撥|嘆|看手錶|一直看(手機|著(他|她|自己的手|門口))|盯著手機|一直在震|摳|有話想說|緊緊/, "worried"],
+    [/發呆|低著頭(?=。|，|$)|沒有動(?!手|過)|一動也不動|什麼都沒做|沒有走進去|不想進去|一口.{0,4}沒/, "sad"],
+    [/翹著腳/, "smug"], [/曬太陽|哼著|笑/, "smile"]];
+  const byAct = a => /cry/i.test(a) ? "sad" : /phone/i.test(a) ? "worried" : /drink/i.test(a) ? "tired" : "";
+  function feel(q, live){ if (live && (q.kind === "you" || q.kind === "buddy")) return {}; const act = q.act || "", tear = /cry/i.test(act), s = live && (C.suspects || []).find(o => o.id === q.id); if (!s) return { mood: byAct(act) || "plain", tear };
+    const m = moodOf(s, {}), day = dailyOf(s).doing || "", hit = !m.mood && FEEL.find(([r]) => r.test(day)); return { mood: m.mood || (hit ? hit[1] : byAct(act) || "plain"), sweat: m.sweat, tear: m.tear || tear }; }
+
   /* ---------- 人：同一個人同一套造型只做一次 ---------- */
   const whoIs = (cur, q) => { if (q.kind === "you") return { id: "_you" }; const s = typeof C !== "undefined" && C && (C.suspects || []).find(o => o.id === q.id); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : "", av: s && s.av }; };
   function person(cur, q, tag){ const L3 = LOOK3.of(q.L, whoIs(cur, q)), key = (tag || "") + (q.id || "?") + L3.key; let p = pool.get(key); if (!p){ p = new RIG.Person(st, { id: q.id, ...LOOK3.forStyle(L3, st.id) }); p.fresh = true; pool.set(key, p); if (pool.size > 40){ const k = pool.keys().next().value; if (k !== key){ const o = pool.get(k); W.S.remove(o.g); pool.delete(k); } } } return p; }
@@ -78,8 +93,8 @@ const E3 = (() => {
     list = list.filter(q => !(q.L && q.L.kind === "dog")); list.forEach(q => { const p = q.p3 = person(cur, q, tag); live.add(p); if (!p.g.parent) W.S.add(p.g); const po = poseOf(b, q); let x = q.x, z = q.y - wall, up = q.up !== undefined ? q.up : b.ground ? b.ground(x, z) : 0; if (po){ const near = !p.fresh && p.room === b.id && Math.hypot((po.x ?? x) - p.x, (po.z ?? z) - p.z) < 30, k = near ? Math.min(1, dt * 7) : 1; x = p.x * (1 - k) + (po.x ?? x) * k; z = p.z * (1 - k) + (po.z ?? z) * k; up = (near ? p.g.position.y : 0) * (1 - k) + (po.up ?? up) * k; } else if (q.act === "lie"){ const a = spotIn(b, q.x - (q.face || 1) * 16, q.y - 2); if (a[1] > 3 && a[1] < 26){ up = a[1]; z = a[2]; } }   // 睡在床上：床有多高就多高
       const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = p.fresh || p.room !== b.id || d > 30; let head = po && po.head !== undefined ? po.head : q.head !== undefined && (q.aim || !lies(q.act)) ? q.head : HEAD(q); if (q.aim) ; else if (q.moving && d > .05 && !far) head = Math.atan2(dx, dz) / D; else if (q.moving && !far) head = p.goal; p.up = st.flat ? 0 : 9; p.cam = W.yaw || 0; p.room = b.id;
       // 一直拿著公事包、拐杖的人：站著、走路、說話的時候手上都有
-      const L = q.L || {}, act = q.moving ? "idle" : po && po.as || q.act || "idle", own = !q.items && !q.carry && (p.look.case || p.look.cane) && /^(idle|talk)$/.test(act) ? p.own || (p.own = CLIP3.pose("stand", p.look)) : null, hand = q.items ? { act: q.act, items: q.items } : own || { act };
-      p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: typeof b.swap === "function" ? b.swap(q) : b.swap, mood: q.mood || L.mood, tear: q.tear || L.tear, sweat: q.sweat || L.sweat, say: L.talk || act === "talk", snap: far }, dt); p.g.position.y = up; p.fresh = false; });
+      const L = q.L || {}, F = q.mood || L.mood ? {} : feel(q, cur), act = q.moving ? "idle" : po && po.as || q.act || "idle", own = !q.items && !q.carry && (p.look.case || p.look.cane) && /^(idle|talk)$/.test(act) ? p.own || (p.own = CLIP3.pose("stand", p.look)) : null, hand = q.items ? { act: q.act, items: q.items } : own || { act };
+      p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: typeof b.swap === "function" ? b.swap(q) : b.swap, mood: q.mood || L.mood || F.mood, tear: q.tear || L.tear || F.tear, sweat: q.sweat || L.sweat || F.sweat, say: L.talk || act === "talk", snap: far }, dt); p.g.position.y = up; p.fresh = false; });
     pool.forEach(p => { if (!live.has(p) && p.g.parent) W.S.remove(p.g); }); W.ppl = list.map(q => [q, q.p3]); }
 
   /* ---------- 鏡頭：橫向看到 250 格左右，跟著主角，不會照到房間外面太多 ---------- */
@@ -94,7 +109,7 @@ const E3 = (() => {
     W.cx = W.cx + (x - W.cx) * k; W.cz = (W.cz ?? z) + (z - (W.cz ?? z)) * k; aim(W.cx, W.cz, up, h, asp, PITCH, FOV); sun(W.cx, W.cz, rd); }
 
   /* ---------- 門：走動時照遊戲的開關（TOPW.doorAmt）；過場、重現、片段＝有人走過去或者正在開門就開，走開就慢慢關 ---------- */
-  const swing = (d, a) => { d.amt = a; if (d.slide) d.g.position.x = a * d.slide; else d.g.rotation.y = a * (d.open ?? -95) * D; };
+  const swing = (d, a) => { d.amt = a; if (d.slide) d.g.position.x = a * d.slide; else if (d.roll) d.g.scale.y = 1 - a * d.roll; else d.g.rotation.y = a * (d.open ?? -95) * D; };
   const doorAt = (b, d) => { if (!d.at){ const e = (b.R.exits || []).find(e => e.to === d.to); d.at = e ? [e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2] : [1e9, 0]; } return d.at; };
   function doors(b, q){ const k = q.snap ? 1 : 1 - Math.exp(-q.dt * 7); (b.doors || []).forEach(d => { const [x, y] = doorAt(b, d), near = q.list.some(p => (p.moving || /door/i.test(p.act || "")) && Math.hypot(p.x - x, p.y - y) < 30), set = q.door && q.door(d.to, near), goal = +(set === undefined || set === null ? near : set), a = d.amt || 0; swing(d, a + (goal - a) * k); }); }
 

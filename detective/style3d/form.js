@@ -57,7 +57,8 @@ const FORM = (() => {
     get toy(){ return this.id === "toy"; } get film(){ return this.id === "film"; } get comic(){ return this.id === "comic"; }
 
     /* ---------- 顏色、材質 ---------- */
-    c(c, k){ if (typeof c === "object") c = c[this.id] || c._; const key = c + (k || ""); let v = this.pal[key]; if (v) return v;
+    c(c, k){ if (typeof c === "object") c = c[this.id] || c._; if (c[0] === "=") return k ? sh(c.slice(1), k) : c.slice(1);      // "=#…"：這個顏色不調，照用
+      const key = c + (k || ""); let v = this.pal[key]; if (v) return v;
       if (c[0] === "#") v = tint(this.id, c); else { const m = /^([a-zA-Z]+\d?)([+-]\d+)?$/.exec(c), b = this.pal[m[1]] || FIX[m[1]] || (OWN[this.id] || {})[m[1]] || tint(this.id, PAL[m[1]]); v = m[2] ? sh(b, +m[2] / 10) : b; } return this.pal[key] = k ? sh(v, k) : v; }
     col(c){ return c[0] === "#" ? c : this.c(c); }      // 給形狀用："#…" 不再調，名字去調色盤找
     colors(o){ for (const k in o) this.pal[k] = tint(this.id, typeof o[k] === "object" ? o[k][this.id] || o[k]._ : o[k]); return this; }

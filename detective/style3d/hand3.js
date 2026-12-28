@@ -31,6 +31,8 @@ const HAND3 = (() => {
     tumbler(P){ const { k } = F(P); P.prop("tumbler", "haF", S => { S.push(0, -1.7, 1.7, 0, 78, 0, k); S.lathe(0, -1.7, 0, [[0, 0], [1.7, 0], [1.85, .3], [1.9, 2.2], [0, 2.2]], "#e09a3c", { seg: 20 }); S.lathe(0, .4, 0, [[1.9, 0], [2, 1.7], [1.75, 1.7], [1.7, .1]], "#e6f6ff", { seg: 20, mat: "glass" }); S.ring(0, 2.05, 0, 1.88, .16, "#ffffff", { rx: 90, a: 22 }); S.pop(); }); },
     // 冰桶：兩手扶著兩邊
     bucket(P){ const { k, zf, d } = F(P), y = d.sy - 4.4; grip(P, "pail", 4.1 * k, y + .6, zf + .8); P.prop("bucket", "torso", S => { S.push(0, y - 3.6 * k, zf + 3.2 * k, 0, 0, 0, k); S.lathe(0, 0, 0, [[0, 0], [3.1, 0], [3.4, .4], [4.2, 7], [4.6, 7.1], [4.6, 7.9], [3.9, 7.9], [3.7, 6.2], [0, 6.2]], "#b9c4d2", { seg: 26, mat: "gold" }); [[-1.5, .4, 20], [1.3, 1, -15], [.2, -1.6, 40]].forEach(([x, z, r]) => S.box(x, 5.9, z, 2.3, 2.1, 2.3, "#e4f6ff", { r: .4, ry: r })); S.pop(); }); },
+    // 皮夾：兩手抓在胸口
+    wallet(P){ const { k, d } = F(P); P.prop("wallet", "torso", S => { S.push(0, d.sy - 2.4, (d.ua + d.fa) * .56 + 1.5, 0, -14, 0, k); S.box(0, -1.3, 0, 4.4, 3.2, .8, "#7a4a30", { r: .3 }); S.box(0, 1.5, 0, 4.4, .3, .84, "#5a3420", { r: .1, seg: 1 }); S.box(1.3, -.2, .42, 1.2, 1, .12, "#c9a14e", { r: .1, seg: 1 }); S.pop(); }); },
     slip(P){ const { k } = F(P); P.prop("slip", "haF", S => { S.push(0, -3, .6, 0, 40, 0, k); S.box(0, -4.2, 0, 4, 5.4, .18, "#fffdf4", { r: .06, seg: 1 }); [-1, -2, -3].forEach(y => S.box(0, y, .1, 2.8, .3, .08, "#8d9ab8", { r: .02, seg: 1 })); S.pop(); }); }
   };
   // 走路的時候也一直捧著的東西 → 兩手扶在哪裡
@@ -53,6 +55,8 @@ const HAND3 = (() => {
     sitPour: { t: .6, hand: "bottle", hands: ["bottle", "bottleT", "bottleT", "bottle"], k: [{ ...SIT, sF: 62, eF: 30, tF: 18, sB: 40, eB: 30, hx: 8 }, { ...SIT, sF: 84, eF: 14, tF: 24, sB: 46, eB: 24, hx: 12, lean: 5 }, { ...SIT, sF: 86, eF: 12, tF: 24, sB: 46, eB: 24, hx: 13, lean: 6 }, { ...SIT, sF: 66, eF: 28, tF: 18, sB: 40, eB: 30, hx: 9 }] },
     sitIce: { t: .55, hand: "tongs", k: [{ ...SIT, sF: 72, eF: 24, tF: 14, sB: 40, eB: 30, hx: 10 }, { ...SIT, sF: 84, eF: 8, tF: 24, sB: 44, eB: 26, hx: 13, lean: 6 }, { ...SIT, sF: 76, eF: 22, tF: 20, sB: 40, eB: 30, hx: 11, lean: 3 }] },
     sitClutch: { t: .5, ik: { F: "chest", B: "chest" }, k: [{ ...SIT, iF: 1, sB: 60, eB: 20, lean: 6, hx: 4, mo: 1 }, { ...SIT, iF: 1, iB: .7, lean: 12, hx: 12, es: 1, mo: 1, hz: 5 }, { ...SIT, iF: 1, sB: 66, eB: 14, lean: 9, hx: -4, es: 1, mo: 1, hz: -5 }] },
+    // 坐著，兩手把一樣小東西緊緊抓在胸口
+    sitHug: both("chest", { t: 1.5, hand: "wallet", k: [{ ...SIT, iF: 1, iB: 1, lean: 5, hx: 11 }, { ...SIT, iF: 1, iB: 1, lean: 6, hx: 15, hz: 3, bob: -.2 }] }),
     slump: { t: .25, once: true, k: [{ ...SIT, sF: 40, eF: 40, sB: 36, eB: 40, lean: 6, es: 1 }, { ...SIT, sF: 30, eF: 30, sB: 26, eB: 30, lean: -4, hx: -8, es: 1 }, { ...SIT, sF: 60, eF: 20, sB: 56, eB: 20, lean: 14, hx: 16, es: 1 }, { ...SIT, sF: 100, eF: 10, sB: 96, eB: 14, lean: 32, hx: 40, es: 1 }, { ...SIT, sF: 112, eF: 6, sB: 106, eB: 10, lean: 36, hx: 46, hz: 10, es: 1 }] },
     // 坐著睡著了：頭歪一邊，慢慢點頭
     doze: { t: 2.2, k: [{ ...SIT, sF: 40, eF: 42, sB: 36, eB: 46, lean: -4, hx: 12, hz: 14, es: 1 }, { ...SIT, sF: 40, eF: 42, sB: 36, eB: 46, lean: -2, hx: 20, hz: 17, es: 1, bob: -.3 }] },

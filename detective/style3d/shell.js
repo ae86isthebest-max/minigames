@@ -26,6 +26,8 @@
     tile(k, a, b, y0, y1, c, open, o){ const u = o.pw || 8.6, R = K.rng(9); k.use("tile"); for (let y = y0; y < y1 - .6; y += u) for (let x = a; x < b - .6; x += u){ const q = o.mixc && R() < .18 ? o.mixc : sh(c, (R() - .5) * .05); trim(x, Math.min(b, x + u), y, Math.min(y1, y + u), open).forEach(([l, r, d, t]) => k.box((l + r) / 2, d + .15, .3, r - l - .3, t - d - .3, .9, q, { r: k.v(.7, .3, .1), seg: 1 })); } },
     brick(k, a, b, y0, y1, c, open){ const R = K.rng(6), h = 5.4, u = 12; k.use("rough"); for (let y = y0, j = 0; y < y1 - .6; y += h, j++) for (let x = a - (j % 2) * u / 2; x < b - .4; x += u){ const p = Math.max(a, x), q = Math.min(b, x + u); if (q - p < 1) continue; const v = sh(c, (R() - .5) * .16); trim(p, q, y, Math.min(y1, y + h), open).forEach(([l, r, d, t]) => k.box((l + r) / 2, d + .2, .3, r - l - .5, t - d - .5, 1, v, { r: k.v(.7, .3, .15), seg: 1 })); } },
     siding(k, a, b, y0, y1, c, open){ k.use("wood"); for (let y = y0; y < y1 - 1; y += 7) spans(a, b, y, y + 7, open).forEach(([p, q]) => k.tilt((p + q) / 2, y, .5, 0, -5, 0, () => k.box(0, 0, 0, q - p, 6.8, 1, c, { r: .25, seg: 1 }))); },
+    // 鐵皮浪板：一條一條直的波紋
+    corrugate(k, a, b, y0, y1, c, open, o){ const u = o.pw || k.v(5.6, 4, 5.4); k.use("metal"); for (let x = a + u / 2; x < b - .4; x += u) trim(x - u * .28, x + u * .28, y0, y1, open).forEach(([l, r, d, t]) => k.box((l + r) / 2, d, .3, r - l, t - d, 1.3, c, { r: k.v(.6, .4, .1), seg: 1 })); },
     board(k, a, b, y0, y1, c, open){ const R = K.rng(4), u = k.v(11, 8, 10); k.use("wood"); for (let x = a; x < b - .5; x += u){ const v = sh(c, (R() - .5) * .1); trim(x, Math.min(b, x + u), y0, y1, open).forEach(([l, r, d, t]) => k.box((l + r) / 2, d, .3, r - l - .35, t - d, .9, v, { r: k.v(.8, .25, .1), seg: 1 })); } }
   };
   // 牆的下半截
@@ -66,7 +68,7 @@
 
   /* ---------- 門 ---------- */
   /* 在牆的座標系裡：x0～x1、高 H。o = { c, kind, frame, hinge "l"|"r", beyond 門後面看到的顏色, deep 門後面多深（左右牆淺一點，才不會從牆外面露出來）, sign 牌子 }
-     kind：panel 木門 · flat 平的門 · glass 玻璃門 · metal 鐵門 · slide 拉門（不轉，往旁邊滑） · none 只有門口 */
+     kind：panel 木門 · flat 平的門 · glass 玻璃門 · metal 鐵門 · slide 拉門（不轉，往旁邊滑；別的門要用滑的就加 slide:1） · none 只有門口 */
   P.doorway = function (x0, x1, H, o, to){ const k = this, w = x1 - x0, m = (x0 + x1) / 2, c = k.c(o.c || "wood"), f = k.c(o.frame || "white"), fw = k.v(3.4, 2.6), kind = o.kind || "panel", dark = k.c(o.beyond || "#e8c89a"), dp = o.deep ?? 26;
     // 門後面：一小段地板和一面有光的牆
     k.use("floorB"); k.box(m, -1.6, -5 - dp / 2, w + 4, 1.5, dp - 4, sh(dark, -.35), { r: .1, seg: 1 }); k.box(m, -1, -dp - 1, w + 8, H + 4, 1.4, dark, { r: .1, seg: 1, mat: "upglow", c2: sh(dark, .25) }); if (dp > 8) [x0 - 1, x1 + 1].forEach(x => k.box(x, -1, -4 - dp / 2, 1.4, H + 4, dp - 6, sh(dark, -.22), { r: .1, seg: 1, mat: "floorB" }));
@@ -75,7 +77,7 @@
       k.use(kind === "metal" ? "metal" : "wood"); k.box(X, 0, 0, L, h, 2.2, c, { r: k.v(.9, .3) }); if (kind === "panel") (o.panes || (o.pane ? [[.09, .36]] : [[.09, .33], [.52, .4]])).forEach(([y, e]) => { if (k.toy) k.S.push(X, h * (y + e / 2), 1.2, 0, 0, 0, [L * .33, h * e / 2, .8]).add(K.pill(.28, .22, 20, 10), sh(c, .16)).pop(); else { k.box(X, h * y, 1, L * .68, h * e, .7, sh(c, -.12), { r: .2, seg: 1 }); k.box(X, h * y + 1.2, 1.2, L * .68 - 2.4, h * e - 2.4, .8, sh(c, .1), { r: .3, seg: 1 }); } }); else if (kind === "metal"){ k.box(X, h * .1, .9, L * .74, h * .32, .6, sh(c, .1), { r: .3, seg: 1 }); k.box(X, h * .52, .9, L * .74, h * .36, .6, sh(c, .1), { r: .3, seg: 1 }); }
       if (o.pane){ k.use("plain"); k.box(X, h * .56, .9, L * .5, h * .3, .9, sh(c, -.2), { r: .3, seg: 1 }); k.box(X, h * .56 + 1, 1.3, L * .5 - 2, h * .3 - 2, .6, o.lit || "#cfe6f2", { r: .1, seg: 1, mat: o.lit ? "upglow" : "screen" }); } const kx = X + s * (L / 2 - 3.2); if (kind === "slide") k.box(kx, h * .42, .9, 1.8, 9, .7, sh(c, -.35), { r: .3, seg: 1 }); else { k.use("gold"); k.ball(kx, h * .46, 2.4, 1.5, 1.5, 1.5, "gold", { a: 14, b: 10, mat: "gold" }); k.turn(kx, h * .46, 1, [[1.4, 0], [1.3, .4], [0, .5]], "gold", { rx: 90, seg: 14, mat: "gold" }); } if (o.leaf) k.at(X, 0, 1.2, 0, () => o.leaf(k, L, h)); });
     if (o.sign) k.pic(m, H + fw + 1.4, .4, o.signW || 26, 7, (g, a, b) => { ART2D.RR(g, 0, 0, a, b, 1.4, o.signC || "#3f6fb4"); ART2D.T(g, o.sign, a / 2, b * .54, b * .6, "#ffffff"); });
-    if (to) k.doors.push(kind === "slide" ? { to, g: leaf, slide: s * (L - 3) } : { to, g: leaf, open: s * 100 }); return k; };
+    if (to) k.doors.push(kind === "slide" || o.slide ? { to, g: leaf, slide: s * (L - 3) } : { to, g: leaf, open: s * 100 }); return k; };
 
   /* ---------- 窗：在牆的座標系裡，x＝中央、y＝窗台高 ---------- */
   P.window3 = function (o){ const k = this, { x, y = 30, w = 44, h = 34 } = o, f = k.c(o.frame || "white"), fw = k.v(2.6, 2); const v = o.view || "night"; k.pic(x, y - 6, o.deep ? -14 : -7.4, w + (o.deep ? 14 : 5), h + 12, typeof v === "function" ? v : ART2D.view[v], { lit: true, k: 7 });
