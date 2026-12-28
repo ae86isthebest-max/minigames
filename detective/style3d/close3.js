@@ -34,7 +34,7 @@ const CLOSE3 = (() => {
   const form = (g, x, y, w, rh, lw, rows) => rows.forEach(([a, b, hot], i) => { const t = y + i * rh; if (hot) R(g, x, t, w, rh, "#fff0b8"); R(g, x, t + rh - .1, w, .16, "#c3cad6"); T(g, a, x + .8, t + rh * .54, rh * .42, "#6b7690", { a: "left", b: 700 }); T(g, b, x + lw, t + rh * .54, rh * .5, INK, { a: "left", b: 700 }); });
   // 用鉛筆輕輕塗過的一片：下面的筆壓會留白浮出來（字另外用紙的顏色寫上去）
   const rub = (g, x, y, w, h, seed) => { const q = K.rng(seed || 4), n = 14, E = []; for (let i = 0; i <= n; i++) E.push([x + w * i / n, y + q() * 1.6]); for (let i = 1; i <= n; i++) E.push([x + w - q() * 2, y + h * i / n]); for (let i = 1; i <= n; i++) E.push([x + w - w * i / n, y + h - q() * 1.6]); for (let i = 1; i < n; i++) E.push([x + q() * 2, y + h - h * i / n]);
-    g.save(); g.beginPath(); E.forEach(([a, b], i) => g[i ? "lineTo" : "moveTo"](a, b)); g.closePath(); g.clip(); g.globalAlpha = .5; R(g, x, y, w, h, "#a3a8b2"); for (let i = -h; i < w + h; i += .55){ g.globalAlpha = .18 + q() * .3; L(g, [[x + i, y + h], [x + i + h * .62, y]], "#5b606c", .4 + q() * .3); } g.restore(); };
+    g.save(); g.beginPath(); E.forEach(([a, b], i) => g[i ? "lineTo" : "moveTo"](a, b)); g.closePath(); g.clip(); g.globalAlpha = .78; R(g, x, y, w, h, "#878d99"); for (let i = -h; i < w + h; i += .55){ g.globalAlpha = .16 + q() * .28; L(g, [[x + i, y + h], [x + i + h * .62, y]], "#4a4f5b", .4 + q() * .3); } g.restore(); };
   // 看不清楚的字：一條灰線
   const bar = (g, x, y, w, h, c) => RR(g, x, y - (h || .8) / 2, w, h || .8, .4, c || "#c3cad6");
   /* 一張印出來的紙：{ org 單位, title, no 編號, table:{ cols:[[欄名, 佔多闊, 對齊]…], rows:[[…]…], hot 第幾行有顏色 }, more(g, w, h, y) 其他 }

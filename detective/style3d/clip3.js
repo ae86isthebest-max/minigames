@@ -10,8 +10,12 @@
          door:(to, near, q) => 0～1,         門開多少（不寫＝有人走過去就開）
          view:{ x, y, w, pitch, up, yaw },  鏡頭看哪裡（舊座標）、看多闊；也可以是 (q) => view
          opt:q => ({…}),                    交給房間的 opt（第幾天、白天晚上）；一定會再加上 clip:場景名（房間用它收起當時還沒有的東西）
+         head:(id, p, q) => 幾度,           這個人面向哪裡（躺著、趴著的人＝頭或腳朝哪裡，見 rig.js 的 rot）；拖東西的人不寫＝倒退著走
+         mood:(id, p, q) => "angry",         這個人的表情（名字見 rig.js 的 MOOD；不寫＝照動作）
+         path:(id, q) => [[X, Y, 離地]…],    這一段這個人要繞過傢俬走（不寫＝照片段的路線）
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
-         car:(x, q) => ({ x, z, ry }) })     車在哪裡
+         car:(x, q, id) => ({ x, z, ry, kind, W, beam }),     車在哪裡、哪一種車；beam＝開著大燈
+         cars:q => ({ id:{ x, c } }) })     片段資料裡沒有寫、但是應該停在那裡的車
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
    ========================================================= */
@@ -41,7 +45,7 @@ const CLIP3 = (() => {
     cup: { t: 1.2, item: "cup", k: [{ sF: 36, eF: 74, tF: 8 }, { sF: 37, eF: 76, tF: 8, bob: -.2 }] },
     drink: { t: .55, item: "cup", ik: "mouth", tip: -48, k: [{ sF: 36, eF: 74, tF: 8 }, { sF: 50, eF: 100, iF: .8 }, { sF: 56, eF: 108, iF: 1, hx: -9, lean: -3 }, { sF: 50, eF: 100, iF: .8 }] },
     eat: { t: .4, ik: "mouth", k: [{ sF: 34, eF: 70, tF: 10 }, { sF: 50, eF: 104, iF: 1, hx: 4 }, { sF: 50, eF: 104, iF: 1, hx: 9 }] },
-    raise: { t: .9, k: [{ sF: 160, eF: 8 }, { sF: 164, eF: 4, bob: -.2 }] },
+    raise: { t: .9, k: [{ sF: 150, eF: 16, oF: -30 }, { sF: 154, eF: 12, oF: -30, bob: -.2 }] },
     cane: { t: 1.2, k: [{ sF: 20, eF: 40, oF: 5 }, { sF: 21, eF: 41, oF: 5, bob: -.2 }] },
     pocket: { t: 1.2, k: [{ sF: 2, eF: 52, tF: 34, hx: 8 }, { sF: 4, eF: 56, tF: 38, hx: 10 }] },
     cig: { t: 1.1, hand: "cig", k: [{ sF: 12, eF: 24, oF: 6 }] },
@@ -168,13 +172,15 @@ const CLIP3 = (() => {
   let lastSec = 0; const cars = new Map();
   // 片段的一點 → 房間的一點：表裡有就照表；沒有就用 def.at；再沒有就找最近的那一點，照樣偏過去
   function place(def, x, y, p, q){ const t = def.pts || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
-  function along(def, p, q){ const P = (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1; return [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); }
-  function draw(cv, q){ const def = find(q.scene), R = roomOf(def), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}; for (const id in q.st) pos[id] = along(def, q.st[id], q); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
+  function along(def, p, q, id){ const P = (p.path && def.path && def.path(id, q)) || (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1, r = [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); r.dir = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / D; return r; }
+  function draw(cv, q){ const def = find(q.scene), R = roomOf(def), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}; for (const id in q.st) pos[id] = along(def, q.st[id], q, id); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
     const list = Object.entries(q.st).map(([id, p]) => { const L = q.looks(id); if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = p.view === "side" || /^walk/.test(String(p.pose)), a = p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
-      const back = L.back || a.back || p.view === "back"; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: FACE[a.arm], hide: !!L.back, face: f, dir: "side", head: walk ? undefined : def.head && def.head(id, p, q) !== undefined ? def.head(id, p, q) : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
-    const extra = Object.entries(q.cars || {}).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a"); g.position.set(at.x, at.up || 0, at.z); g.rotation.y = (at.ry || 0) * D; return g; }).filter(Boolean);
+      const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], hide: !!L.back, face: f, dir: "side", aim, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
+    const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.y = (at.ry || 0) * D; return g; }).filter(Boolean);
     if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
-  function carOf(c){ const key = E3.style + c; if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c }); const g = k.done().group; cars.set(key, g); return g; }
+  function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren });
+    if (at.beam) k.pic(82, .5, 0, 90, 58, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
+    const g = k.done().group; cars.set(key, g); return g; }
 
   /* ---------- 監視器的字、掃描線；快轉、暫停 ---------- */
   let lines = null; const scan = (g, u) => { if (!lines || lines.u !== u){ const c = document.createElement("canvas"); c.width = 4; c.height = u * 3; const q = c.getContext("2d"); q.fillStyle = "rgba(0,0,0,.13)"; q.fillRect(0, 0, 4, u); lines = { u, p: g.createPattern(c, "repeat") }; } return lines.p; };

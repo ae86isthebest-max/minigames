@@ -76,7 +76,7 @@ const E3 = (() => {
   const HEAD = q => lies(q.act) ? (q.face || 1) * 90 : q.dir === "up" ? 180 : q.dir === "down" ? 0 : (q.face || 1) > 0 ? 62 : -62;      // 側面：轉 62 度就好，看得到臉
   function sync(cur, list, dt, b, tag){ const wall = b.R.wall || 0, live = new Set();
     list = list.filter(q => !(q.L && q.L.kind === "dog")); list.forEach(q => { const p = q.p3 = person(cur, q, tag); live.add(p); if (!p.g.parent) W.S.add(p.g); const po = poseOf(b, q); let x = q.x, z = q.y - wall, up = q.up !== undefined ? q.up : b.ground ? b.ground(x, z) : 0; if (po){ const near = !p.fresh && p.room === b.id && Math.hypot((po.x ?? x) - p.x, (po.z ?? z) - p.z) < 30, k = near ? Math.min(1, dt * 7) : 1; x = p.x * (1 - k) + (po.x ?? x) * k; z = p.z * (1 - k) + (po.z ?? z) * k; up = (near ? p.g.position.y : 0) * (1 - k) + (po.up ?? up) * k; } else if (q.act === "lie"){ const a = spotIn(b, q.x - (q.face || 1) * 16, q.y - 2); if (a[1] > 3 && a[1] < 26){ up = a[1]; z = a[2]; } }   // 睡在床上：床有多高就多高
-      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = p.fresh || p.room !== b.id || d > 30; let head = po && po.head !== undefined ? po.head : q.head !== undefined && !lies(q.act) ? q.head : HEAD(q); if (q.moving && d > .05 && !far) head = Math.atan2(dx, dz) / D; else if (q.moving && !far) head = p.goal; p.up = st.flat ? 0 : 9; p.cam = W.yaw || 0; p.room = b.id;
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = p.fresh || p.room !== b.id || d > 30; let head = po && po.head !== undefined ? po.head : q.head !== undefined && (q.aim || !lies(q.act)) ? q.head : HEAD(q); if (q.aim) ; else if (q.moving && d > .05 && !far) head = Math.atan2(dx, dz) / D; else if (q.moving && !far) head = p.goal; p.up = st.flat ? 0 : 9; p.cam = W.yaw || 0; p.room = b.id;
       // 一直拿著公事包、拐杖的人：站著、走路、說話的時候手上都有
       const L = q.L || {}, act = q.moving ? "idle" : po && po.as || q.act || "idle", own = !q.items && !q.carry && (p.look.case || p.look.cane) && /^(idle|talk)$/.test(act) ? p.own || (p.own = CLIP3.pose("stand", p.look)) : null, hand = q.items ? { act: q.act, items: q.items } : own || { act };
       p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: typeof b.swap === "function" ? b.swap(q) : b.swap, mood: q.mood || L.mood, tear: q.tear || L.tear, sweat: q.sweat || L.sweat, say: L.talk || act === "talk", snap: far }, dt); p.g.position.y = up; p.fresh = false; });
@@ -106,7 +106,7 @@ const E3 = (() => {
   const hide = () => { if (cv && cv.parentNode) cv.remove(); walkAt = -1e9; };
 
   /* ---------- 過場、真相重現、人物大頭：同一個房間、同一班人，畫到任何一張 2D 畫布 ----------
-     q = { cv 2D 畫布, R 房間物件, list 人 [{ id, L, x, y, up 離地, act, dir, face, head 面向幾度, u, moving, items 手上的東西 }], extra 另外加進來的東西（車）, door (去哪裡, 有人在旁邊) => 開多少（不寫＝自動）, snap 時間跳了（門直接到位）, view { x, y 看哪裡（舊座標）, w 看多闊, pitch }, asp 長寬比, t, dt, o, over(g, w, h) 畫完再疊上去的字和箭頭 }
+     q = { cv 2D 畫布, R 房間物件, list 人 [{ id, L, x, y, up 離地, act, dir, face, head 面向幾度（aim＝走路、躺著的時候也照這個方向）, u, moving, items 手上的東西 }], extra 另外加進來的東西（車）, door (去哪裡, 有人在旁邊) => 開多少（不寫＝自動）, snap 時間跳了（門直接到位）, view { x, y 看哪裡（舊座標）, w 看多闊, pitch }, asp 長寬比, t, dt, o, over(g, w, h) 畫完再疊上去的字和箭頭 }
      走動畫面同時在畫的話先排隊，等它畫之前才一齊畫（兩邊共用同一個 3D 畫布，才不會互相蓋掉） */
   const queue = new Map(); let walkAt = -1e9, uid = 0;
   function scene(q){ if (!boot()) return false; q.tag = q.cv.dataset.e3 || (q.cv.dataset.e3 = "s" + ++uid + ":"); if (performance.now() - walkAt < 250) queue.set(q.cv, q); else paint(q); return true; }
