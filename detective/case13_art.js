@@ -266,7 +266,7 @@ EP13.art = true;
     huanghome: [ { id:"hliving", name:"黃家客廳", scene:"h_living", details:[
       { id:"d13_shoes", name:"玄關的鞋", hot:[2,62,14,10], text:"玄關只有三雙鞋：一雙女用平底鞋、一雙兒童運動鞋、一雙磨破的皮鞋。" },
       { id:"d13_photo", name:"全家福", hot:[18,22,20,16], text:"一張全家福：三個人站在一塊招牌下面笑。相框的玻璃擦得很乾淨，只有這一樣。" },
-      { id:"d13_clock", name:"時鐘", hot:[51,15,12,12], text:"牆上的時鐘慢了十分鐘。淑貞說：「一直想調，一直沒空。」" },
+      { id:"d13_clock", name:"時鐘", hot:[51,15,12,12], text:"牆上的時鐘慢了十分鐘。思穎說：「一直想調，一直沒空。」" },
       { id:"d13_bag", name:"書包", hot:[101,59,12,13], text:"藍色的小書包，拉鍊上掛著一個小兔子吊飾。聯絡簿攤在旁邊，家長簽名那一欄是空的。" } ] } ]
   };
   const PS = [["k_808",{ body:true, tv:true }],["police",{}],["k_hall",{ red:false, cart:false }]];

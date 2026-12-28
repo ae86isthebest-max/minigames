@@ -241,14 +241,14 @@ EP18.art = true;
   };
   const ANIM = {
     cctv18_desk: { scene:"c18_lobby", opt:{ box:true, standX:122 }, cam:"金樽 大廳 CAM2", date:"2026-11-21", beats:[
-      { t:"17:30:00", d:4, cap:"17:30，林國明和王淑芬開始收禮。", st:{ box:true, stand:false }, m:{ gmC:[66,94,"stand",1], sfC:[80,94,"write",1] } },
+      { t:"17:30:00", d:4, cap:"17:30，林國明和王秋月開始收禮。", st:{ box:true, stand:false }, m:{ gmC:[66,94,"stand",1], sfC:[80,94,"write",1] } },
       { t:"18:00:00", d:4, cap:"18:00，兩人點完第一輪，用紅色的「囍」字封條貼住投入口。", st:{ box:true, stand:false }, m:{ gmC:[84,94,"reach",1,66,94], sfC:[70,94,"stand",1,80,94] } },
       { t:"18:20:00", d:4, cap:"18:20，新郎和伴郎在大門口招呼客人。", st:{ box:true, stand:false }, m:{ gmC:[66,94,"stand",1,84,94], sfC:[80,94,"stand",1,70,94], groomC:[24,98,"wave",1], zwC:[38,98,"stand",1] } },
       { t:"18:21:00", d:4, join:true, cap:"18:21，新郎一個人往宴會廳走，沒有停下來，也沒有靠近禮金箱。", st:{ box:true, stand:false }, m:{ groomC:[148,100,"stand",1,24,98] }, out:["groomC"] },
       { t:"18:30:00", d:4, cap:"18:30，兩人點第二輪，再貼一次封條。", st:{ box:true, stand:false }, m:{ gmC:[84,94,"reach",1,66,94], sfC:[70,94,"stand",1,80,94], zwC:[38,98,"phone",1] } },
-      { t:"18:38:00", d:5, cap:"18:38，送花的人推進一個大花架。王淑芬在外送單上簽名，順手把一包紅包塞進禮金箱。", st:{ box:true, standX:[4,46] }, m:{ ceC:[34,94,"push",1,-8,94], sfC:[78,94,"sign",1,70,94], gmC:[62,94,"stand",1,84,94] } },
+      { t:"18:38:00", d:5, cap:"18:38，送花的人推進一個大花架。王秋月在外送單上簽名，順手把一包紅包塞進禮金箱。", st:{ box:true, standX:[4,46] }, m:{ ceC:[34,94,"push",1,-8,94], sfC:[78,94,"sign",1,70,94], gmC:[62,94,"stand",1,84,94] } },
       { t:"18:40:00", d:5, cap:"18:40，經理叫服務生把花架推到收禮台的右邊。林國明跟伴郎說了幾句話，指了指桌子。", st:{ box:true, standX:[46,122] }, m:{ staffC:[110,94,"push",1,34,94], ceC:[24,94,"stand",-1,34,94], gmC:[60,94,"point",1,62,94], zwC:[76,94,"stand",-1,38,98], mgrC:[178,94,"point",-1] } },
-      { t:"18:40:30", d:4, join:true, cap:"林國明和王淑芬一起往宴會廳走。", st:{ box:true, standX:122 }, m:{ gmC:[148,100,"stand",1,60,94], sfC:[148,98,"stand",1,78,94], staffC:[148,96,"stand",1,110,94] }, out:["gmC","sfC","staffC"] },
+      { t:"18:40:30", d:4, join:true, cap:"林國明和王秋月一起往宴會廳走。", st:{ box:true, standX:122 }, m:{ gmC:[148,100,"stand",1,60,94], sfC:[148,98,"stand",1,78,94], staffC:[148,96,"stand",1,110,94] }, out:["gmC","sfC","staffC"] },
       { t:"18:41:00", d:4.5, cap:"18:41，送花的人從大門出去，兩手空空。同一時間，伴郎走到花架後面。", st:{ box:true, standX:122 }, m:{ ceC:[-20,94,"stand",-1,24,94], zwC:[112,92,"stand",1,76,94] }, out:["ceC","zwC"] },
       { t:"18:43:00", d:4, cap:"18:41 到 18:45，花架擋住了鏡頭，看不到收禮台和禮金箱。", st:{ box:true, standX:122, block:true } },
       { t:"18:45:00", d:5, cap:"18:45，伴郎從花架後面走出來，兩手抱著一件摺起來的西裝外套，從樓梯走下 B1。", st:{ box:false, standX:122, block:true }, m:{ zwNo:[182,94,"hold@coat/#2a2a30",1,112,94] }, out:["zwNo"] },
