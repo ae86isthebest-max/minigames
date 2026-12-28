@@ -417,6 +417,8 @@ const TOPW = (() => {
     const wrap = cur.canvas.parentNode, cw = cur.canvas.clientWidth, ch = cur.canvas.clientHeight;
     cur.lab = cur.lab || {};
     const want = new Set();
+    // 3D 房間：還沒看過的星星剛好在門上的時候，字往上（或往下）讓開，不然會點到門
+    const stars = d3() ? cur.hooks.spots().filter(q => q.fresh && here(q)).map(q => E3.markAt(cur, q)).filter(Boolean).map(([x, y]) => [x * cw, y * ch]) : [];
     (R.exits || []).forEach((e, i) => { if (e.when && !e.when(opt)) return; const key = cur.s.room + ":" + i; want.add(key);
       let el = cur.lab[key];
       if (!el){ el = cur.lab[key] = document.createElement("button"); el.className = "wnav go wexit";
@@ -427,7 +429,9 @@ const TOPW = (() => {
       // 字一律留在畫布裡面（出口在房間邊上時，字不要被切掉一半）
       const ew = el.offsetWidth || 0, eh = el.offsetHeight || 0, cl = (v, lo, hi) => hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
       const [fx, fy] = d3() ? E3.exitAt(cur, e, hr) : [(lx - cx) / VW, (ly - cy) / VH];
-      el.style.left = cl(fx * cw, ew / 2 + 2, cw - ew / 2 - 2) + "px"; el.style.top = cl(fy * ch, eh / 2 + 2, ch - eh / 2 - 2) + "px"; el.hidden = !!cur.s.script;
+      const X = cl(fx * cw, ew / 2 + 2, cw - ew / 2 - 2), gap = eh / 2 + 22; let Y = cl(fy * ch, eh / 2 + 2, ch - eh / 2 - 2);
+      stars.forEach(([x, y]) => { if (Math.abs(x - X) < ew / 2 + 14 && Math.abs(y - Y) < gap) Y = (y >= Y && y - gap > eh / 2 + 2) || y + gap > ch - eh / 2 - 2 ? y - gap : y + gap; });
+      el.style.left = X + "px"; el.style.top = Y + "px"; el.hidden = !!cur.s.script;
     });
     Object.keys(cur.lab).forEach(k => { if (!want.has(k)){ cur.lab[k].remove(); delete cur.lab[k]; } });
   }
