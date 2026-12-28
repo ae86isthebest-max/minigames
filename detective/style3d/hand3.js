@@ -54,6 +54,8 @@ const HAND3 = (() => {
     sitIce: { t: .55, hand: "tongs", k: [{ ...SIT, sF: 72, eF: 24, tF: 14, sB: 40, eB: 30, hx: 10 }, { ...SIT, sF: 84, eF: 8, tF: 24, sB: 44, eB: 26, hx: 13, lean: 6 }, { ...SIT, sF: 76, eF: 22, tF: 20, sB: 40, eB: 30, hx: 11, lean: 3 }] },
     sitClutch: { t: .5, ik: { F: "chest", B: "chest" }, k: [{ ...SIT, iF: 1, sB: 60, eB: 20, lean: 6, hx: 4, mo: 1 }, { ...SIT, iF: 1, iB: .7, lean: 12, hx: 12, es: 1, mo: 1, hz: 5 }, { ...SIT, iF: 1, sB: 66, eB: 14, lean: 9, hx: -4, es: 1, mo: 1, hz: -5 }] },
     slump: { t: .25, once: true, k: [{ ...SIT, sF: 40, eF: 40, sB: 36, eB: 40, lean: 6, es: 1 }, { ...SIT, sF: 30, eF: 30, sB: 26, eB: 30, lean: -4, hx: -8, es: 1 }, { ...SIT, sF: 60, eF: 20, sB: 56, eB: 20, lean: 14, hx: 16, es: 1 }, { ...SIT, sF: 100, eF: 10, sB: 96, eB: 14, lean: 32, hx: 40, es: 1 }, { ...SIT, sF: 112, eF: 6, sB: 106, eB: 10, lean: 36, hx: 46, hz: 10, es: 1 }] },
+    // 坐著睡著了：頭歪一邊，慢慢點頭
+    doze: { t: 2.2, k: [{ ...SIT, sF: 40, eF: 42, sB: 36, eB: 46, lean: -4, hx: 12, hz: 14, es: 1 }, { ...SIT, sF: 40, eF: 42, sB: 36, eB: 46, lean: -2, hx: 20, hz: 17, es: 1, bob: -.3 }] },
     smoke: { t: .7, hand: "cig", hands: ["cig", "cig", "cigM", "cigM", "cig", "cig"], ik: { F: "mouth" }, k: [{ sF: 26, eF: 78, tF: 10 }, { sF: 26, eF: 80, tF: 10, bob: -.2 }, { iF: 1, sF: 50, eF: 100, hx: 3 }, { iF: 1, sF: 50, eF: 102, hx: 5 }, { sF: 32, eF: 80, tF: 10, hx: -8 }, { sF: 26, eF: 78, tF: 10, hx: -6 }] },
     cry: { t: .4, ik: { F: "face", B: "face" }, k: [{ iF: 1, iB: 1, lean: 8, hx: 18, es: 1 }, { iF: 1, iB: 1, lean: 11, hx: 22, es: 1, bob: -.4 }] },
     sitCry: { t: .4, ik: { F: "face", B: "face" }, k: [{ ...SIT, iF: 1, iB: 1, lean: 12, hx: 18, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 15, hx: 22, es: 1, bob: -.3 }] },

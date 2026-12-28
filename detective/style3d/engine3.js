@@ -128,8 +128,8 @@ const E3 = (() => {
     a = h ? [h.point.x, Math.max(0, h.point.y), h.point.z] : y < wall ? [x, wall - y, 1] : [x, 0, y - wall]; b.anchor.set(key, a); return a; }
   const spotAt = (cur, x, y) => scr(...spot(cur, x, y)), markAt = (cur, q) => { const m = markOf(cur, q); return m && scr(...m); };
   const personAt = (cur, x, y, up) => scr(x, up || 0, y - (roomDef(cur).wall || 0));
-  // 出口的牌子放哪裡：後牆的門、樓梯＝那件東西中間；左右牆的門＝門的半高；下面的出口＝地上
-  function exitAt(cur, e, r){ const RR = roomDef(cur), wall = RR.wall || 0, mx = r[0] + r[2] / 2, my = r[1] + r[3] / 2; if (r[0] <= 8 && r[3] > r[2]) return scr(3, 26, my - wall); if (r[0] + r[2] >= RR.w - 8 && r[3] > r[2]) return scr(RR.w - 3, 26, my - wall); if (r[1] + r[3] >= RR.h - 8) return scr(mx, 4, RR.h - wall - 4); return spotAt(cur, mx, my); }
+  // 出口的牌子放哪裡：後牆的門、樓梯＝那件東西中間；左右牆的門＝門的半高；下面的出口＝地上；房間可以自己指定（b.tags = { 去哪裡: [x, y, z] }），免得蓋住證物
+  function exitAt(cur, e, r){ const RR = roomDef(cur), wall = RR.wall || 0, mx = r[0] + r[2] / 2, my = r[1] + r[3] / 2, tag = (get(cur).tags || {})[e.to]; if (tag) return scr(...tag); if (r[0] <= 8 && r[3] > r[2]) return scr(3, 26, my - wall); if (r[0] + r[2] >= RR.w - 8 && r[3] > r[2]) return scr(RR.w - 3, 26, my - wall); if (r[1] + r[3] >= RR.h - 8) return scr(mx, 4, RR.h - wall - 4); return spotAt(cur, mx, my); }
 
   /* ---------- 點畫面：回傳舊座標 [x, y]，再加上 three:true 和點到了什麼（spot 證物／小細節、who 人、buddy 拍檔）；
      都沒有點到＝點到家具或地面，照原本的規則用 [x, y] 判斷 ---------- */
