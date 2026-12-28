@@ -63,7 +63,9 @@ async function each(jobs, run){
   await Promise.all(Array.from({ length: Math.min(+(opt.jobs || 4), jobs.length) }, async () => {
     const start = () => chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }); let b = await start(), n = 0;
     while (left.length){ const [j, i] = left.shift(); if (n++ && n % 6 === 1){ await b.close(); b = await start(); }      // 每 6 個換一個新的瀏覽器，記憶體才不會越用越多
-      try { out[i] = await run(j, b); } catch (e){ out[i] = { bad: 1, lines: ["當掉了：" + e.message.split("\n").slice(0, 4).join(" ").replace(/\s+/g, " ").slice(0, 420)] }; } print(j, out[i]); }
+      try { out[i] = await run(j, b); } catch (e){
+        if (!j.again && /has been closed|Failed to create browser|crashed/.test(e.message)){ left.push([{ ...j, again: 1 }, i]); await b.close().catch(() => {}); b = await start(); n = 0; continue; }      // 瀏覽器自己當掉：換一個新的，這一個再跑一次
+        out[i] = { bad: 1, lines: ["當掉了：" + e.message.split("\n").slice(0, 4).join(" ").replace(/\s+/g, " ").slice(0, 420)] }; } print(j, out[i]); }
     await b.close(); }));
   return out; }
 const title = j => [j.style, j.at || [j.ep, j.loc, j.ph].filter(v => v !== undefined).join(":")].join(" ");

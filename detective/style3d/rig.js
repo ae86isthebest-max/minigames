@@ -43,6 +43,7 @@ const RIG = (() => {
   class Person {
     // st：畫風；look：造型（跟遊戲的 look 一樣）；build(P, look)：畫風自己把形狀掛到關節上
     constructor(st, look){ const d = this.d = { th: 7, sh: 7, an: 2, hx: 2.4, tH: 11, sy: 9.6, sx: 5, sz: 0, ua: 5.4, fa: 5, ny: 0, out: 6, ...st.dims, ...(look.dims || {}) };
+      if (look.hood && d.hood) d.ik = { ...d.ik, ear: d.ik.ear.map((v, i) => v + d.hood[i]) };      // 戴著帽兜講電話：手機往前移到臉頰，不然會藏在帽兜裡
       this.st = st; this.look = look; const G = () => new T.Group(), j = this.j = {};
       this.g = G(); this.s = G(); this.g.add(this.s); this.s.scale.setScalar(look.size || 1);
       const add = (n, p, x = 0, y = 0, z = 0) => { const g = j[n] = G(); g.position.set(x, y, z); p.add(g); return g; };
@@ -88,7 +89,7 @@ const RIG = (() => {
       // 眨眼、說話
       this.blink -= dt; if (this.blink < -.12) this.blink = 2.2 + Math.random() * 3.5; const e = this.j.eyes; const cl = this.blink < 0 || this.q.es > .5 || this.look.blink, ek = this.eyeK || 1; if (this.lids) this.lids.forEach(h => { const u = h.userData; h.rotation.x = (cl ? u.shut : u.open + (u.shut - u.open) * K.clamp((1 - ek) * .9, -.12, 1)) * D; }); else if (e) e.scale.set(ek > 1 ? ek : 1, cl ? .12 : ek, 1);
       const talk = this.say || this.act === "talk" || this.act === "phone"; if (this.j.mouthB && this.j.mouthB.children.length){ const op = this.q.mo > .5 || talk && Math.sin(this.t * 13) > -.1; this.j.mouthB.visible = op; this.j.mouthA.visible = !op; }
-      const hand = this.hold(); for (const k in this.props) this.props[k].visible = k === hand || k === this.load; if (this.items) CLIP3.level(this); }
+      const hand = this.hold(); for (const k in this.props) this.props[k].visible = k === hand || k === this.load; if (this.items) CLIP3.level(this); const lit = hand && this.props[hand] && this.props[hand].tip; if (lit || this.wisps) HAND3.wisp(this, lit ? { g: this.props[hand], at: lit } : null); }
     apply(q){ if (this.st.flat) q = { ...q, sF: K.lerp(q.sF, -142, K.clamp((q.sF - 95) / 30, 0, 1)), lean: q.lean * .8, hx: q.hx * .7 + q.hz * .8, hz: 0, hy: 0, tw: 0, ro: 0, roll: 0, tF: 0, tB: 0, oF: -this.d.out, oB: -this.d.out }; const j = this.j, d = this.d, legs = (h, k) => Math.cos(h * D) * d.th + Math.cos((h - k) * D) * d.sh;
       const y = q.seat > .02 ? K.lerp(Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an, (this.seatY || 11) / (this.look.size || 1), Math.min(1, q.seat)) : Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an;
       j.body.rotation.x = q.rot * D; j.body.rotation.y = q.roll * D; j.body.position.y = q.hop + (q.rot ? Math.abs(Math.sin(q.rot * D)) * (d.lie || 5.4) : 0); j.hips.position.y = y + q.bob; j.hips.rotation.z = q.ro * D; j.torso.rotation.set(q.lean * D, q.tw * D, 0);

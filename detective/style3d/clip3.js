@@ -21,7 +21,7 @@
          pose:(id, p, q) => "stand+peek",    換成別的姿勢（不寫＝照片段的；走路的時候只換手上的動作和東西）
          nod:(id, p, q) => 幾度,             頭往下低幾度（帽簷遮住臉）；負的＝抬頭
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
-         car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam, o }),  車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈；o＝F.car 的整套選項（要有自己的名字 o.id）
+         car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam, o }),  車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈（或者 [離車子中心多遠, 多長, 多寬]）；o＝F.car 的整套選項（要有自己的名字 o.id）；make:k => …＝不是汽車，自己畫（機車；一樣要有 o.id）
          cars:q => ({ id:{ x, c } }) })     片段資料裡沒有寫、但是應該停在那裡的車
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
@@ -89,6 +89,7 @@ const CLIP3 = (() => {
     // 一隻手拿著東西，另一隻手拿放大鏡看
     lens: { t: 1.4, dir: 1, front: 1, hand: "lens", k: [{ sF: 60, eF: 42, tF: 24, sB: 42, eB: 72, tB: 26, lean: 6, hx: 12 }, { sF: 62, eF: 40, tF: 27, sB: 42, eB: 72, tB: 26, lean: 7, hx: 14 }] },
     // 雙手往前伸，把東西放進前面的箱子裡
+    ride: { t: .5, dir: 1, k: [{ sF: 60, eF: 18, sB: 60, eB: 18, lean: 7, hx: 2 }, { sF: 60, eF: 18, sB: 60, eB: 18, lean: 7, hx: 2, bob: .2 }] },      // 騎機車："sit+ride"
     put: { t: 1, dir: 1, front: 1, k: [{ sF: 82, eF: 16, tF: 8, sB: 74, eB: 22, tB: 8, lean: 10, hx: 16 }, { sF: 78, eF: 14, tF: 8, sB: 70, eB: 20, tB: 8, lean: 14, hx: 18 }] },
     polish: { t: .35, two: 1, k: [{ sF: 40, eF: 60, tF: 16, sB: 44, eB: 60, tB: 20, hx: 12 }, { sF: 40, eF: 60, tF: 16, sB: 50, eB: 50, tB: 8, hx: 12 }] }
   };
@@ -195,7 +196,7 @@ const CLIP3 = (() => {
 
   const FACE = { cry: "cry", clutch: "shock" };      // 有些姿勢本身就有表情
   /* ---------- 畫一格片段。q = { A, beat, scene, so, st, cars, sec, gap, hud:{ cam, date, clock, rec }, looks, paused } ---------- */
-  let lastSec = 0; const cars = new Map();
+  let lastSec = 0; const cars = new Map(), minutes = s => { const m = /(\d+):(\d+)/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : undefined; };
   // 片段的一點 → 房間的一點：表裡有就照表；沒有就用 def.at；再沒有就找最近的那一點，照樣偏過去
   function place(def, x, y, p, q){ const t = (typeof def.pts === "function" ? def.pts(q) : def.pts) || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
   function along(def, p, q, id){ const P = p.line || (p.path && def.path && def.path(id, q)) || (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1, r = [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); r.dir = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / D; return r; }
@@ -206,9 +207,9 @@ const CLIP3 = (() => {
     const list = Object.entries(q.st).map(([id, p]) => { const L0 = q.looks(id), L = L0 && def.look ? def.look(id, L0, q) : L0; if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = !p.still && (p.go || p.view === "side" || /^walk/.test(String(p.pose))), own = def.pose && def.pose(id, p, q), a = own ? pose(own, L) : p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
       const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], nod: def.nod && def.nod(id, p, q), turn: def.turn && def.turn(id, p, q), face: f, dir: "side", aim, toward: a.items.G ? 9 : 18, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
     const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.set(0, (at.ry || 0) * D, (at.rz || 0) * D); return g; }).filter(Boolean);
-    if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h, scr) => { if (def.over){ g.save(); def.over(g, w, h, q, scr); g.restore(); } hud(g, w, h, q); } }); if (def.set) def.set(null); }
-  function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0, at.o ? at.o.id : ""].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren, ...at.o });
-    if (at.beam) k.pic(82, .5, 0, 90, 58, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
+    if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { now: minutes(q.hud.clock), ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h, scr) => { if (def.over){ g.save(); def.over(g, w, h, q, scr); g.restore(); } hud(g, w, h, q); } }); if (def.set) def.set(null); }
+  function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0, at.o ? at.o.id : ""].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}), [bx, bw, bd] = Array.isArray(at.beam) ? at.beam : [82, 90, 58]; if (at.make) at.make(k); else FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren, ...at.o });
+    if (at.beam) k.pic(bx, .5, 0, bw, bd, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
     const g = k.done().group; cars.set(key, g); return g; }
 
   /* ---------- 監視器的字、掃描線；快轉、暫停 ---------- */
