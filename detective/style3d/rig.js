@@ -7,7 +7,7 @@
    ========================================================= */
 const RIG = (() => {
   const T = THREE, D = Math.PI / 180;
-  const STAND = { lean: 0, hF: 3, kF: 2, hB: -3, kB: 2, sF: 4, eF: 12, sB: 2, eB: 12, oF: 0, oB: 0, tF: 0, tB: 0, hx: 0, hy: 0, hz: 0, rot: 0, seat: 0, bob: 0, tw: 0, ro: 0, hop: 0, iF: 0, iB: 0, es: 0 };   // iF/iB：手去到指定位置（耳邊、下巴……）的比重，身材不同也一定拿得到
+  const STAND = { lean: 0, hF: 3, kF: 2, hB: -3, kB: 2, sF: 4, eF: 12, sB: 2, eB: 12, oF: 0, oB: 0, tF: 0, tB: 0, hx: 0, hy: 0, hz: 0, rot: 0, seat: 0, bob: 0, tw: 0, ro: 0, hop: 0, iF: 0, iB: 0, es: 0, mo: 0 };   // iF/iB：手去到指定位置（耳邊、下巴……）的比重，身材不同也一定拿得到；es 閉眼、mo 張嘴
   // [每格秒數, 格…]；hand＝拿什麼
   const SIT = { hF: 86, kF: 86, hB: 86, kB: 86, seat: 1 };
   const ACTS = {
@@ -52,13 +52,14 @@ const RIG = (() => {
     flip(dt){ const a = this.goal * D, s = Math.sin(a), z = this.look.size || 1, f = this.st.face ?? 82; if (Math.abs(s) > .25 || !this.fx) this.fx = s >= -.01 ? 1 : -1; this.back = Math.cos(a) < -.8 && !this.seatFlat; const y = this.yaw ?? this.fx * f; this.yaw = y + (this.fx * f - y) * Math.min(1, dt * 13); this.s.scale.set(this.yaw >= 0 ? z : -z, z, z); this.s.rotation.set(-(this.st.tilt || 0) * D, this.yaw * D, 0);
       (this.frontG || []).forEach(g => { g.visible = !this.back; }); (this.backG || []).forEach(g => { g.visible = this.back; }); }
     target(dt){ const st = this.st;
-      if (this.walking){ return { ...STAND, ...walk(this.ph, st), ...(this.look.gait || {}) }; }
+      const both = this.load ? { iF: 1, iB: 1 } : {};
+      if (this.walking){ return { ...STAND, ...walk(this.ph, st), ...(this.look.gait || {}), ...both }; }
       const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.u !== undefined ? this.u : this.t / A.t, w = Math.floor(u), i = A.once ? Math.min(w, n - 1) : w % n, j = A.once ? Math.min(w + 1, n - 1) : (w + 1) % n, f = ease(u - w), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[j] }, q = {};
-      for (const k in STAND) q[k] = a[k] + (b[k] - a[k]) * f; return q; }
+      for (const k in STAND) q[k] = a[k] + (b[k] - a[k]) * f; return Object.assign(q, both); }
     // 遊戲裡用：位置、方向、走了多遠、動作都由外面給（u＝動作做到第幾格，不給就自己計時）
-    drive(o, dt){ if (this.act !== o.act){ this.act = o.act; this.t = 0; } this.u = o.u; this.path.length = 0; this.march = !!o.moving; this.gone = o.dist || 0; this.x = o.x; this.z = o.z; this.goal = o.head; if (o.snap){ this.place(o.x, o.z, o.head); this.tn = this.turn || 0; const q = this.target(0); for (const k in q) this.q[k] = q[k]; this.force = true; } this.update(dt); this.force = false; this.gone = undefined; }
-    // 現在手上拿什麼（沒有做過的先做）
-    hold(){ const A = ACTS[this.act] || {}; let h = this.walking ? "" : A.hand || ""; if (h && A.hands){ const n = A.hands.length, u = Math.round(this.u !== undefined ? this.u : this.t / A.t); h = A.hands[A.once ? Math.min(n - 1, u) : u % n]; } if (h && typeof HAND3 !== "undefined") HAND3.need(this, h); return h; }
+    drive(o, dt){ if (this.act !== o.act){ this.act = o.act; this.t = 0; } this.u = o.u; this.load = o.load || ""; this.swap = o.swap; this.path.length = 0; this.march = !!o.moving; this.gone = o.dist || 0; this.x = o.x; this.z = o.z; this.goal = o.head; if (o.snap){ this.place(o.x, o.z, o.head); this.tn = this.turn || 0; const q = this.target(0); for (const k in q) this.q[k] = q[k]; this.force = true; } this.update(dt); this.force = false; this.gone = undefined; }
+    // 現在手上拿什麼（沒有做過的先做）。load＝一直捧著的東西；swap＝這間房裡把某樣東西換成另一樣（例如杯子換成威士忌杯）
+    hold(){ if (this.load && typeof HAND3 !== "undefined") HAND3.need(this, this.load); const A = ACTS[this.act] || {}; let h = this.walking ? "" : A.hand || ""; if (h && A.hands){ const n = A.hands.length, u = Math.round(this.u !== undefined ? this.u : this.t / A.t); h = A.hands[A.once ? Math.min(n - 1, u) : u % n]; } h = (this.swap && this.swap[h]) || h; if (h && typeof HAND3 !== "undefined") HAND3.need(this, h); return h; }
     update(dt){ this.t += dt; this.tn = (this.tn || 0) + ((this.turn || 0) - (this.tn || 0)) * Math.min(1, dt * 6); const sp = this.speed || 58, st = this.st;
       if (this.path.length){ const [tx, tz] = this.path[0], dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz), s = sp * dt; this.walking = true; this.goal = Math.atan2(dx, dz) / D;
         if (d <= s){ this.x = tx; this.z = tz; this.path.shift(); if (!this.path.length){ this.walking = false; const f = this.then; this.then = null; if (f) f(); } } else { this.x += dx / d * s; this.z += dz / d * s; }
@@ -71,13 +72,13 @@ const RIG = (() => {
       this.g.position.set(this.x, 0, this.z); if (st.flat) this.flip(dt); else this.g.rotation.y = this.head * D; this.apply(this.q);
       // 眨眼、說話
       this.blink -= dt; if (this.blink < -.12) this.blink = 2.2 + Math.random() * 3.5; const e = this.j.eyes; const cl = this.blink < 0 || this.q.es > .5; if (this.lids) this.lids.forEach(h => { const u = h.userData; h.rotation.x = (cl ? u.shut : u.open) * D; }); else if (e) e.scale.y = cl ? .12 : 1;
-      const talk = this.act === "talk" || this.act === "phone"; if (this.j.mouthB && this.j.mouthB.children.length){ const op = talk && Math.sin(this.t * 13) > -.1; this.j.mouthB.visible = op; this.j.mouthA.visible = !op; }
-      const hand = this.hold(); for (const k in this.props) this.props[k].visible = k === hand; }
+      const talk = this.act === "talk" || this.act === "phone"; if (this.j.mouthB && this.j.mouthB.children.length){ const op = this.q.mo > .5 || talk && Math.sin(this.t * 13) > -.1; this.j.mouthB.visible = op; this.j.mouthA.visible = !op; }
+      const hand = this.hold(); for (const k in this.props) this.props[k].visible = k === hand || k === this.load; }
     apply(q){ if (this.st.flat) q = { ...q, sF: K.lerp(q.sF, -142, K.clamp((q.sF - 95) / 30, 0, 1)), lean: q.lean * .8, hx: q.hx * .7 + q.hz * .8, hz: 0, hy: 0, tw: 0, ro: 0, tF: 0, tB: 0, oF: -this.d.out, oB: -this.d.out }; const j = this.j, d = this.d, legs = (h, k) => Math.cos(h * D) * d.th + Math.cos((h - k) * D) * d.sh;
       const y = q.seat > .02 ? K.lerp(Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an, (this.seatY || 11) / (this.look.size || 1), Math.min(1, q.seat)) : Math.max(legs(q.hF, q.kF), legs(q.hB, q.kB)) + d.an;
       j.body.rotation.x = q.rot * D; j.body.position.y = q.hop + (q.rot ? Math.abs(Math.sin(q.rot * D)) * (d.lie || 5.4) : 0); j.hips.position.y = y + q.bob; j.hips.rotation.z = q.ro * D; j.torso.rotation.set(q.lean * D, q.tw * D, 0);
       j.head.rotation.set((q.hx - q.lean * .55 + (this.st.chin ?? 0) - (this.up || 0) * (.5 + .5 * Math.cos(this.head * D))) * D, (q.hy + (this.st.flat ? 0 : this.tn || 0)) * D, q.hz * D);
-      const IK = (ACTS[this.act] || {}).ik || {};
+      const lo = this.load && typeof HAND3 !== "undefined" && HAND3.LOAD[this.load], IK = lo ? { F: lo, B: lo } : (ACTS[this.act] || {}).ik || {};
       [["F", -1], ["B", 1]].forEach(([k, s]) => { const o = q["o" + k] + d.out - K.clamp((q["s" + k] - 90) / 50, 0, 1) * (this.st.raise ?? 0); j["sh" + k].rotation.set(-q["s" + k] * D, -s * q["t" + k] * D, s * o * D); j["el" + k].rotation.x = -q["e" + k] * D; const iw = q["i" + k]; if (iw > .01 && (IK[k] || this["ikl" + k])){ this["ikl" + k] = IK[k] || this["ikl" + k]; this.ik(k, s, this["ikl" + k], iw); }
         const h = q["h" + k], kn = q["k" + k]; j["hp" + k].rotation.x = -h * D; j["kn" + k].rotation.x = kn * D; j["sk" + k].rotation.x = -(h > 40 ? h * .9 : h * .62) * D; j["ft" + k].rotation.x = (h - kn) * D * (h - kn < -20 ? .45 : 1); }); }
     // 兩節手臂伸到指定位置（肩膀座標在上身裡），w＝比重

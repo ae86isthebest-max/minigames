@@ -728,14 +728,14 @@
     const CH = [168, 86], DOOR = [16, 118];
     return { room:"study", cam:[16, 7], side:sideDesk, flags:{ glass:"empty" },
       beats:[
-        { t:"21:57:00", d:3, cap:"陳浩搶著把冰桶送進書房，", m:{ chen:[...CH, "idle", 1, "front"], ho_b:[108, 100, null, 1, null, "bucket"] }, set:{}, init:{ ho_b:DOOR } },
-        { t:"21:57:20", d:1.5, cap:"放在書桌上。", m:{ ho_b:[108, 100, "reach", 1] }, set:{ bucket:1 }, setF:.5 },
-        { t:"21:58:00", d:2, cap:"陳浩很快就離開了。", m:{ ho_b:[...DOOR, null, -1] }, out:["ho_b", "chen"] },
+        { t:"21:57:00", d:4, cap:"陳浩搶著把冰桶送進書房，", m:{ chen:[...CH, "idle", 1, "front"], ho_b:[224, 108, null, -1, null, "bucket", [[150, 118]]] }, set:{}, init:{ ho_b:DOOR } },
+        { t:"21:57:20", d:1.5, cap:"放在書桌上。", m:{ ho_b:[224, 108, "reach", -1] }, set:{ bucket:1 }, setF:.5 },
+        { t:"21:58:00", d:3, cap:"陳浩很快就離開了。", m:{ ho_b:[...DOOR, null, -1, null, null, [[150, 118]]] }, out:["ho_b", "chen"] },
         { t:"22:00:00", d:3.5, cap:"十點，陳先生照常拿起酒瓶，倒了一杯威士忌，", shot:"side", m:{ chen:[58, 76, "sitPour", 1] }, set:{ bottleHand:1, bucket:1 } },
         { t:"22:00:20", d:3, cap:"從冰桶夾了幾塊冰塊放進杯子裡，", shot:"side", m:{ chen:[58, 76, "sitIce", 1] }, set:{ bottleHand:0, glass:"full", ice:1 } },
         { t:"22:00:40", d:4, cap:"拿起杯子，喝了下去。", shot:"side", m:{ chen:[58, 76, "sitDrink", 1] }, set:{ glassHand:1 } },
         { t:"22:15:00", d:3, cap:"冰塊慢慢融化，毒發了。", shot:"side", m:{ chen:[58, 76, "sitClutch", 1] }, set:{ glassHand:0, glass:"empty", ice:0 } },
-        { t:"22:16:00", d:2.5, cap:"他趴倒在書桌上，再也沒有起來。", shot:"side", m:{ chen:[58, 76, "slump", 1] } },
+        { t:"22:16:00", d:2.5, cap:"他趴倒在書桌上，再也沒有起來。", shot:"side", m:{ chen:[58, 76, "slump", 1] }, set:{ pushed:1 }, setF:.3 },
         { t:"23:02:00", d:3, cap:"周曉晴從後門回來，輸入密碼，走進書房。", m:{ chowb:[138, 72, null, 1, "front", null, [[100, 118], [100, 70]]] }, set:{ slumpChen:1 }, init:{ chowb:DOOR } },
         { t:"23:05:00", d:2.5, cap:"她用書桌上的電腦印出一張「遺書」，", m:{ chowb:[138, 72, "idle", 1, "front"] } },
         { t:"23:06:00", d:2, cap:"走到印表機前，", m:{ chowb:[282, 102, null, 1, "back", null, [[100, 70], [100, 116], [250, 116]]] } },

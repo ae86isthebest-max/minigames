@@ -121,13 +121,13 @@
     k.put("cabinet", 267, 7.5, { w: 31, d: 14, h: 50, c: "#9a5636", rows: [[1, 1, "g"]], fill: (k, w, h) => { for (let r = 0; r < 5; r++){ k.use("wood"); k.box(0, r * (h / 5) - .4, .2, w, .8, 2.4, "#7c452a", { r: .1, seg: 1 }); for (let c = 0; c < 4; c++) if (!(r === 2 && c === 1)) k.put("bottle", (c - 1.5) * 6.2, .4, { y: r * (h / 5) + .5, h: h / 5 - 1.6, r: 1.6, c: ["#7a1f3a", "#3f7a4a", "#7a1f3a", "#c08a2a"][(r * 3 + c) % 4], label: "cream" }); } } }); k.mark("v_wine", 264, 26, 16);
     // 中島、吧椅、早餐桌、垃圾桶
     k.put("counter", 140, 49, { w: 82, d: 25, h: 21, cab: "#6fb7a8", c: "ivory", faces: 4 }).put("bowl", 140, 49, { y: 21, fruit: 1, r: 5.4 }).put("cutboard", 164, 48, { y: 21, ry: 14, s: .8, food: [["#d8883e", -2], ["#e8c04a", 2]] }); k.row("stool", [112, 140, 168], 69, { h: 14.6, c: "#e8574a", wood: 0 });
-    k.put("table", 250, 71, { w: 36, d: 24, c: "#f0d9a8" }).put("chair", 226, 72, { ry: 90, c: "#f0d9a8", seat: "teal" }).put("chair", 275, 72, { ry: -90, c: "#f0d9a8", seat: "teal" }).put("cup", 243, 70, { y: 17, c: "blue" }).put("basket", 256, 70, { y: 17, w: 10, d: 7, h: 4 }).put("sphere3", 256, 70, { y: 20 });
+    k.put("table", 250, 71, { w: 36, d: 24, c: "#f0d9a8" }).put("chair", 226, 72, { ry: 90, c: "#f0d9a8", seat: "teal" }).put("chair", 275, 72, { ry: -90, c: "#f0d9a8", seat: "teal" }).put("cup", 243, 70, { y: 17, c: "blue" }).put("basket", 256, 70, { y: 17, w: 10, d: 7, h: 4 }).put("bread", 256, 70, { y: 20 });
     k.put("bin", 20, 86, { h: 16, r: 5.4, c: "steel", lid: 1 }).put("bin", 34, 87, { h: 14, r: 4.8, c: "green", m: "plain" }).put("mat", 48, 27, { c: "teal", w: 34, d: 8 });
     ceil(k, 90, 46); ceil(k, 200, 46);
     return {};
   });
   // 籃子裡的麵包
-  FURN.sphere3 = k => { k.use("plain"); [[-2, 0], [2, .6], [0, -1.6]].forEach(([x, z]) => k.ball(x, 0, z, 2.1, 1.4, 1.5, k.c("#e0a052"), { a: 14, b: 8 })); };
+  FURN.bread = k => { k.use("plain"); [[-2, 0], [2, .6], [0, -1.6]].forEach(([x, z]) => k.ball(x, 0, z, 2.1, 1.4, 1.5, k.c("#e0a052"), { a: 14, b: 8 })); };
 
   /* ================= 後門走廊 ================= */
   room("backdoor", k => {
@@ -195,8 +195,7 @@
     k.put("wardrobe", 198, 9.4, { w: 42, d: 17, h: 54, c: "#a8623c", open: ward });
     k.put("mirror", 247, 0, { y: 26, w: 27, h: 34, oval: 1 }); k.use("wood"); const c = k.c("#f6ecf2"); k.at(247, 0, 9, 0, () => { k.blob(0, 0, 62, 28); k.use("wood"); k.top(18.6, 52, 17, c); k.legs(48, 14, 16, sh(c, -.12)); k.box(0, 9.6, -.4, 50, 6.6, 15.4, sh(c, -.08), { r: .4 }); [-17, 17].forEach(x => k.face(x, 10.2, 7.2, 15, 5.4, c, "c")); const g = k.part(0, 10.2, 7.2, () => { k.face(0, 0, 0, 17, 5.4, c, "c"); k.use("plain"); k.box(0, .3, -6.4, 15.6, 3, 12, sh(c, -.2), { r: .3, seg: 1 }); k.at(0, 3.4, -4, 70, () => FURN.mobile(k, { c: "pink", on: 0 })); }); k.tick(t => { g.position.z = dr(t) * 9; }); });
     k.mark("o_phone2", 247, 14, 17); k.put("perfume", 229, 9, { y: 18.6, c: "pink" }).put("perfume", 234.4, 7, { y: 18.6, c: "yellow", round: 1 }).put("perfume", 239, 10, { y: 18.6, c: "sky", s: .9 }).put("cuff", 260, 12, { y: 18.6 }).put("books", 266, 6, { y: 18.6, s: .7 }); k.mark("o_cuff", 260, 20, 12).mark("v_mroom", 235, 24, 10); k.put("stool", 229, 26, { c: "pink", wood: 1, h: 10.4 });
-    k.put("plant", 270, 90, { size: 1.1 }).put("arm", 28, 58, { ry: 70, c: "#e8a0b8" }).put("table", 25, 84, { w: 18, d: 18, h: 13, round: 1, c: "#f6ecf2" }).put("vase", 25, 84, { y: 13, h: 6, c: "#c98af0", s: .9 }); k.put("frame", 101, 0, { y: 44, w: 0 || 26, h: 20, draw: ART2D.flowers });
-    return { near: k.N };
+    k.put("plant", 270, 90, { size: 1.1 }).put("arm", 28, 58, { ry: 70, c: "#e8a0b8" }).put("table", 25, 84, { w: 18, d: 18, h: 13, round: 1, c: "#f6ecf2" }).put("vase", 25, 84, { y: 13, h: 6, c: "#c98af0", s: .9 }); k.put("frame", 101, 0, { y: 44, w: 26, h: 20, draw: ART2D.flowers });
   });
   // 一顆袖扣
   FURN.cuff = k => { k.use("metal"); k.turn(0, 0, 0, [[1.3, 0], [1.4, .4], [1, .9], [0, .9]], "steel+3", { seg: 16 }); k.box(0, .9, 0, 1.1, .3, 1.1, "greyD", { r: .1, seg: 1 }); };
@@ -233,20 +232,20 @@
     k.put("monitor", 134, 30, { y: Y, w: 25, h: 15, ry: 192, back: 1 }).put("keyboard", 135, 40, { y: Y, c: "ivory", ry: 180 }); k.mark("v_keys", 135, 19, 41); k.put("deskLamp", 207, 28, { y: Y, c: "#3f9a6a", ry: 200, k: .9 }); k.mark("v_lamp2", 206, 28, 29); k.put("pens", 211, 38, { y: Y, s: .85, c: "dark" });
     const show = (x, z, f, on) => { const g = k.part(x, Y, z, f); k.tick(() => { g.visible = on(RS()); }); return g; };
     show(196, 41, () => k.at(0, 0, 0, -8, () => FURN.paper(k, { w: 11, d: 8, n: 3, draw: ART2D.doc({ bar: "#c8423a", n: 5 }) })), r => !k.using("read", 194, 110, 26)); k.mark("ev_ledger", 196, 19, 42);
-    show(176, 41, () => FURN.glass(k, { fill: "#d8923a", lv: .5 }), r => !r || !r.glassHand && r.glass === "full"); show(176, 41, () => FURN.glass(k, {}), r => !!r && !r.glassHand && r.glass !== "full"); show(185, 39, () => FURN.bottle(k, { c: "#a8581e", label: "cream", h: 12 }), r => !r || !r.bottleHand); show(198, 31, () => { FURN.bucket(k, { y: 1, c: "steel", r: 4.4, h: 8, ice: 1, m: "metal" }); }, r => !!r && !!r.bucket); k.mark("ev_glass", 181, 23, 42);
+    show(176, 41, () => FURN.glass(k, { fill: "#d8923a", lv: .5 }), r => !r); const cup = [show(166, 31, () => FURN.glass(k, { fill: "#d8923a", lv: .5 }), r => !!r && !r.glassHand && r.glass === "full"), show(166, 31, () => FURN.glass(k, {}), r => !!r && !r.glassHand && r.glass !== "full")]; let slid = 0, was = 0; k.tick(t => { const r = RS(), dt = Math.min(.1, Math.max(0, t - was)); was = t; slid = !r || !r.pushed ? 0 : t < 1 || r.slumpChen ? 1 : Math.min(1, slid + dt * 3); cup.forEach(g => g.position.set(10 * slid, 0, 10 * slid)); }); show(185, 39, () => FURN.bottle(k, { c: "#a8581e", label: "cream", h: 12 }), r => !r || !r.bottleHand); show(198, 31, () => { FURN.bucket(k, { y: 1, c: "steel", r: 4.4, h: 8, ice: 1, m: "metal" }); }, r => !!r && !!r.bucket); k.mark("ev_glass", 181, 23, 42);
     // 白布蓋著的人（伏在桌上）；真相動畫裡換成真的人
     const hr = { toy: 9.4, paper: 9, film: 6.4, comic: 7, block: 8.4 }[k.id], cloth = k.part(168, 0, 17, () => FURN.drape(k, { w: 46, d: 40, base: (x, z) => z > 4.5 ? Y : Math.max(3, Y - (4.5 - z) * 2.4), up: [[0, Y + hr * 1.5, 9, hr, hr * .95], [0, 25.6, 0, 14, 7], [0, 24, -8, 11, 9], [-13, 21.4, 9, 4.4, 7], [13, 21.4, 9, 4.4, 7]] })); k.tick(() => { cloth.visible = !RS(); });
     // 號碼牌、地毯上的水漬
     const marks = [[164, Y, 43, 1], [176, 1, 79, 2], [303, 0, 32, 3]].map(([x, y, z, n]) => k.part(x, y, z, () => FURN.marker(k, { n }))); k.tick(() => marks.forEach(g => { g.visible = !RS(); })); const stain = k.part(160, 1.1, 73, () => FURN.puddle(k, { w: 23, d: 9, c: "#7a2430", mat: "plain" }), { cast: false }); k.tick(() => { stain.visible = !RS() || !!RS().stain; }); k.mark("v_rug", 160, 1.4, 73);
     // 印表機，旁邊那張紙
     k.put("cabinet", 283, 12, { w: 38, d: 22, h: 17, c: "#9a5636", rows: [[1, 2, "d"]] }).put("printer", 279, 10, { y: 17, paper: 0 }); k.mark("ev_printer", 279, 28, 14); const note = k.part(293, 17, 19, () => k.at(0, 0, 0, -12, () => FURN.paper(k, { w: 7.4, d: 9, draw: (g, w, h) => { ART2D.R(g, 0, 0, w, h, "#fffdf4"); ART2D.R(g, w * .12, h * .2, w * .7, .5, "#4a5068"); ART2D.R(g, w * .12, h * .32, w * .5, .5, "#4a5068"); } }))); k.tick(() => { note.visible = !k.using("read", 282, 104, 24) && (!RS() || !!RS().note); }); k.mark("ev_note", 293, 18, 20);
-    k.put("arm", 40, 88, { ry: 60, c: "#a8443e" }).put("plant", 24, 104, { size: 1 }).put("plant", 300, 100, { size: 1.05, kind: "palm" }); ceil(k, 110, 60); ceil(k, 220, 60);
+    k.put("arm", 40, 88, { ry: 60, c: "#a8443e" }).put("plant", 24, 104, { size: 1 }); ceil(k, 110, 60); ceil(k, 220, 60);
     // 真相動畫：坐在書桌後面的人、伏在桌上的那個人
-    return { poses: [{ at: [168, 86], x: 168, z: 12, head: 0, as: "sit" }], people: () => { const s = RS() && RS().slump; return s ? [{ id: "chen", L: s, x: 168, y: k.wall + 12, act: "slump", dir: "down", still: 1 }] : []; } };
+    return { poses: [{ at: [168, 86], x: 168, z: 13, up: 3, head: 0, as: "sit" }, { at: [168, 76], x: 168, z: 15, up: k.film || k.comic ? 2 : 5, head: 0 }, { at: [138, 72], x: 151, z: 8, head: -50 }], swap: { cup: "tumbler" }, people: () => { const s = RS() && RS().slump; return s ? [{ id: "chen", L: s, x: 168, y: k.wall + 12, act: "slump", u: 99, dir: "down" }] : []; } };
   });
 
   // 真相動畫的近鏡：鏡頭靠近書桌，他坐在桌子後面
-  if (TOP.replay) TOP.replay.side3 = { view: { x: 174, y: 98, w: 112, pitch: 24, up: 24 }, seat: () => ({ x: 168, y: 76, dir: "down" }) };
+  if (TOP.replay) TOP.replay.side3 = { view: { x: 173, y: 92, w: 92, pitch: 22, up: 24 }, seat: () => ({ x: 168, y: 76, dir: "down" }) };
 
   /* ================= 二樓露台 ================= */
   room("terrace", k => {

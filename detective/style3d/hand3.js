@@ -1,6 +1,6 @@
 /* =========================================================
    手上拿的東西（五種畫風共用，用到才做）＋ 3D 專用的動作調整
-   - 名字跟 sprite2.js 的 hand 一樣：camera box paper phone2 cup cig cigM broom tray cloth bottle bottleT tongs slip
+   - 名字跟 sprite2.js 的 hand 一樣：camera box paper phone2 cup cig cigM broom tray cloth bottle bottleT tongs slip；另外有 tumbler（威士忌杯）、bucket（冰桶）
    - 雙手拿的（箱子、文件、托盤、相機、手機）掛在上身前面，手用「伸到指定位置」去扶，身材不同也一定扶得到
    ========================================================= */
 const HAND3 = (() => {
@@ -23,8 +23,14 @@ const HAND3 = (() => {
     bottle(P){ const { k } = F(P); P.prop("bottle", "haF", S => { S.push(0, -1.8, 1.2, 0, 96, 0, k); S.lathe(0, -3.4, 0, [[0, 0], [1.4, 0], [1.6, .3], [1.6, 4.4], [1.1, 5.6], [.6, 6.4], [.6, 8.2], [.75, 8.3], [.75, 8.9], [0, 9]], "#b0632a", { seg: 20 }); S.cyl(0, -2.4, 0, 1.66, 1.66, 2.6, "#fff3d6", { r: .05 }); S.pop(); }); },
     bottleT(P){ const { k } = F(P); P.prop("bottleT", "haF", S => { S.push(0, -1.8, 1.2, 0, 196, 0, k); S.lathe(0, -3.4, 0, [[0, 0], [1.4, 0], [1.6, .3], [1.6, 4.4], [1.1, 5.6], [.6, 6.4], [.6, 8.2], [.75, 8.3], [.75, 8.9], [0, 9]], "#b0632a", { seg: 20 }); S.cyl(0, -2.4, 0, 1.66, 1.66, 2.6, "#fff3d6", { r: .05 }); S.cap([0, 5.6, 0], [0, 10, 1.4], .22, .3, "#e8a35a", { seg: 8, mat: "glass" }); S.pop(); }); },
     tongs(P){ const { k } = F(P); P.prop("tongs", "haF", S => { S.push(0, -1.6, .4, 0, 30, 0, k); [-.5, .5].forEach(x => S.cap([x * .3, 0, 0], [x * 1.5, -5.6, 0], .24, .3, "#dfe6f0", { seg: 8, mat: "gold" })); S.box(0, -7.4, 0, 1.7, 1.7, 1.7, "#dff4ff", { r: .3 }); S.pop(); }); },
+    // 威士忌杯：矮矮的玻璃杯，裡面一點酒
+    tumbler(P){ const { k } = F(P); P.prop("tumbler", "haF", S => { S.push(0, -1.7, 1.7, 0, 78, 0, k); S.lathe(0, -1.7, 0, [[0, 0], [1.7, 0], [1.85, .3], [1.9, 2.2], [0, 2.2]], "#e09a3c", { seg: 20 }); S.lathe(0, .4, 0, [[1.9, 0], [2, 1.7], [1.75, 1.7], [1.7, .1]], "#e6f6ff", { seg: 20, mat: "glass" }); S.ring(0, 2.05, 0, 1.88, .16, "#ffffff", { rx: 90, a: 22 }); S.pop(); }); },
+    // 冰桶：兩手扶著兩邊
+    bucket(P){ const { k, zf, d } = F(P), y = d.sy - 4.4; grip(P, "pail", 4.1 * k, y + .6, zf + .8); P.prop("bucket", "torso", S => { S.push(0, y - 3.6 * k, zf + 3.2 * k, 0, 0, 0, k); S.lathe(0, 0, 0, [[0, 0], [3.1, 0], [3.4, .4], [4.2, 7], [4.6, 7.1], [4.6, 7.9], [3.9, 7.9], [3.7, 6.2], [0, 6.2]], "#b9c4d2", { seg: 26, mat: "gold" }); [[-1.5, .4, 20], [1.3, 1, -15], [.2, -1.6, 40]].forEach(([x, z, r]) => S.box(x, 5.9, z, 2.3, 2.1, 2.3, "#e4f6ff", { r: .4, ry: r })); S.pop(); }); },
     slip(P){ const { k } = F(P); P.prop("slip", "haF", S => { S.push(0, -3, .6, 0, 40, 0, k); S.box(0, -4.2, 0, 4, 5.4, .18, "#fffdf4", { r: .06, seg: 1 }); [-1, -2, -3].forEach(y => S.box(0, y, .1, 2.8, .3, .08, "#8d9ab8", { r: .02, seg: 1 })); S.pop(); }); }
   };
+  // 走路的時候也一直捧著的東西 → 兩手扶在哪裡
+  const LOAD = { bucket: "pail", box: "crate", tray: "tray" };
   // 需要的時候才做；畫風自己有做的（放大鏡、電話、筆記本）用畫風自己的
   function need(P, name){ if (P.props[name] || !MK[name]) return; MK[name](P); P.props[name].traverse(o => { if (o.isMesh && o.name !== "outline" && !/^(glow|glass|blob)$/.test(o.name)) o.castShadow = true; }); }
 
@@ -39,6 +45,11 @@ const HAND3 = (() => {
     pickup: both("crate", { t: .3, once: true, hand: "box", k: [{ lean: 34, hF: 50, kF: 70, hB: 30, kB: 70, sF: 30, eF: 10, sB: 30, eB: 10, hx: 10 }, { lean: 30, hF: 50, kF: 70, hB: 30, kB: 70, iF: 1, iB: 1, hx: 10 }, { lean: 10, hF: 20, kF: 30, hB: 10, kB: 30, iF: 1, iB: 1 }, { iF: 1, iB: 1, lean: -3 }] }),
     drink: { t: .55, hand: "cup", ik: { F: "mouth" }, k: [{ sF: 34, eF: 74, tF: 10 }, { iF: .8, sF: 50, eF: 100, hx: -2 }, { iF: 1, sF: 56, eF: 108, hx: -10, lean: -3 }, { iF: .8, sF: 50, eF: 100, hx: -2 }] },
     sitDrink: { t: .55, hand: "cup", ik: { F: "mouth" }, k: [{ ...SIT, sF: 46, eF: 56, tF: 10 }, { ...SIT, iF: .8, sF: 50, eF: 100 }, { ...SIT, iF: 1, sF: 56, eF: 108, hx: -9, lean: -3 }, { ...SIT, iF: .8, sF: 50, eF: 100 }] },
+    // 坐在桌子後面、面向鏡頭：倒酒、夾冰塊、抓著胸口、伏到桌上
+    sitPour: { t: .6, hand: "bottle", hands: ["bottle", "bottleT", "bottleT", "bottle"], k: [{ ...SIT, sF: 62, eF: 30, tF: 18, sB: 40, eB: 30, hx: 8 }, { ...SIT, sF: 84, eF: 14, tF: 24, sB: 46, eB: 24, hx: 12, lean: 5 }, { ...SIT, sF: 86, eF: 12, tF: 24, sB: 46, eB: 24, hx: 13, lean: 6 }, { ...SIT, sF: 66, eF: 28, tF: 18, sB: 40, eB: 30, hx: 9 }] },
+    sitIce: { t: .55, hand: "tongs", k: [{ ...SIT, sF: 72, eF: 24, tF: 14, sB: 40, eB: 30, hx: 10 }, { ...SIT, sF: 84, eF: 8, tF: 24, sB: 44, eB: 26, hx: 13, lean: 6 }, { ...SIT, sF: 76, eF: 22, tF: 20, sB: 40, eB: 30, hx: 11, lean: 3 }] },
+    sitClutch: { t: .5, ik: { F: "chest", B: "chest" }, k: [{ ...SIT, iF: 1, sB: 60, eB: 20, lean: 6, hx: 4, mo: 1 }, { ...SIT, iF: 1, iB: .7, lean: 12, hx: 12, es: 1, mo: 1, hz: 5 }, { ...SIT, iF: 1, sB: 66, eB: 14, lean: 9, hx: -4, es: 1, mo: 1, hz: -5 }] },
+    slump: { t: .25, once: true, k: [{ ...SIT, sF: 40, eF: 40, sB: 36, eB: 40, lean: 6, es: 1 }, { ...SIT, sF: 30, eF: 30, sB: 26, eB: 30, lean: -4, hx: -8, es: 1 }, { ...SIT, sF: 60, eF: 20, sB: 56, eB: 20, lean: 14, hx: 16, es: 1 }, { ...SIT, sF: 100, eF: 10, sB: 96, eB: 14, lean: 32, hx: 40, es: 1 }, { ...SIT, sF: 112, eF: 6, sB: 106, eB: 10, lean: 36, hx: 46, hz: 10, es: 1 }] },
     smoke: { t: .7, hand: "cig", hands: ["cig", "cig", "cigM", "cigM", "cig", "cig"], ik: { F: "mouth" }, k: [{ sF: 26, eF: 78, tF: 10 }, { sF: 26, eF: 80, tF: 10, bob: -.2 }, { iF: 1, sF: 50, eF: 100, hx: 3 }, { iF: 1, sF: 50, eF: 102, hx: 5 }, { sF: 32, eF: 80, tF: 10, hx: -8 }, { sF: 26, eF: 78, tF: 10, hx: -6 }] },
     cry: { t: .4, ik: { F: "face", B: "face" }, k: [{ iF: 1, iB: 1, lean: 8, hx: 18, es: 1 }, { iF: 1, iB: 1, lean: 11, hx: 22, es: 1, bob: -.4 }] },
     sitCry: { t: .4, ik: { F: "face", B: "face" }, k: [{ ...SIT, iF: 1, iB: 1, lean: 12, hx: 18, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 15, hx: 22, es: 1, bob: -.3 }] },
@@ -48,6 +59,6 @@ const HAND3 = (() => {
     lie: { t: 1.6, k: [{ rot: -90, sF: 6, eF: 8, sB: 6, eB: 8, hF: 0, kF: 2, hB: 0, kB: 2, es: 1, hx: 8 }, { rot: -90, sF: 8, eF: 8, sB: 8, eB: 8, hF: 0, kF: 2, hB: 0, kB: 2, es: 1, hx: 8, bob: .25 }] }
   };
   // 嘴、眼的位置：照各畫風的下巴位置推
-  function setup(P){ const d = P.d, c = (d.ik && d.ik.chin) || [-1.2, d.tH + (d.chinY || .6), d.chinZ || 5]; d.ik = { ...(d.ik || {}) }; d.ik.mouth = d.ik.mouth || [P.st.flat ? 0 : c[0] * .8 - .4, c[1] + 1.6, c[2] + .8]; d.ik.face = d.ik.face || [P.st.flat ? 0 : c[0] - 1, c[1] + 3.4, c[2] + .4]; }
-  return { MK, need, TUNE, setup };
+  function setup(P){ const d = P.d, c = (d.ik && d.ik.chin) || [-1.2, d.tH + (d.chinY || .6), d.chinZ || 5]; d.ik = { ...(d.ik || {}) }; d.ik.mouth = d.ik.mouth || [P.st.flat ? 0 : c[0] * .8 - .4, c[1] + 1.6, c[2] + .8]; d.ik.chest = d.ik.chest || [P.st.flat ? 0 : -.6, d.sy - 1.6, (d.ua + d.fa) * .56]; d.ik.face = d.ik.face || [P.st.flat ? 0 : c[0] - 1, c[1] + 3.4, c[2] + .4]; }
+  return { MK, need, TUNE, LOAD, setup };
 })();
