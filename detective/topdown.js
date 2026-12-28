@@ -41,19 +41,28 @@ const TOPW = (() => {
   /* ---------- 走得到哪裡：格子地圖（4 格一格） ---------- */
   const gridCache = new Map();
   function gridOf(rid){
-    const R = roomOf(rid), key = cur.lid + ":" + rid;
-    let G = gridCache.get(key); if (G && G.R === R) return G;
+    const R = roomOf(rid), key = cur.lid + ":" + rid, solid3 = typeof E3 !== "undefined" ? E3.solid(cur, rid) : null;      // 3D 房間：照 3D 家具真正的位置
+    let G = gridCache.get(key); if (G && G.R === R && G.solid3 === solid3) return G;
     const gw = Math.ceil(R.w / CELL), gh = Math.ceil(R.h / CELL), block = new Uint8Array(gw * gh);
     const wall = R.wall || 0;
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++){
       const x = i * CELL + CELL / 2, y = j * CELL + CELL / 2;
       let b = y < wall + 2 || x < 4 || x > R.w - 4 || y > R.h - 2;
-      if (!b) for (const s of (R.solid || [])) if (x > s[0] - FOOT_W && x < s[0] + s[2] + FOOT_W && y > s[1] - FOOT_H && y < s[1] + s[3] + FOOT_H){ b = true; break; }
+      if (!b && solid3) b = solid3(x, y);
+      else if (!b) for (const s of (R.solid || [])) if (x > s[0] - FOOT_W && x < s[0] + s[2] + FOOT_W && y > s[1] - FOOT_H && y < s[1] + s[3] + FOOT_H){ b = true; break; }
       block[j * gw + i] = b ? 1 : 0;
     }
     // 出口那一塊一定走得到（門口、樓梯口常常貼著牆）
     (R.exits || []).forEach(e => { for (let j = Math.floor(e.r[1] / CELL); j <= Math.floor((e.r[1] + e.r[3]) / CELL); j++) for (let i = Math.floor(e.r[0] / CELL); i <= Math.floor((e.r[0] + e.r[2]) / CELL); i++) if (i >= 0 && j >= 0 && i < gw && j < gh) block[j * gw + i] = 0; });
-    G = { R, gw, gh, block }; gridCache.set(key, G); return G;
+    G = { R, gw, gh, block, solid3 }; if (solid3) sealOff(G); gridCache.set(key, G); return G;
+  }
+  // 跟出口連不起來的空地（欄杆外面、櫃子後面）不算走得到，才不會穿過家具走過去
+  function sealOff(G){
+    const { R, gw, gh, block } = G, seen = new Uint8Array(gw * gh), q = [], add = (i, j) => { const k = j * gw + i; if (free(G, i, j) && !seen[k]){ seen[k] = 1; q.push([i, j]); } };
+    (R.exits || []).forEach(e => add(...cellOf(G, e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2)));
+    if (!q.length) add(...nearestFree(G, ...cellOf(G, cur.s.px, cur.s.py)));
+    while (q.length){ const [i, j] = q.pop(); add(i + 1, j); add(i - 1, j); add(i, j + 1); add(i, j - 1); }
+    for (let k = 0; k < block.length; k++) if (!seen[k]) block[k] = 1;
   }
   const cellOf = (G, x, y) => [Math.max(0, Math.min(G.gw - 1, Math.floor(x / CELL))), Math.max(0, Math.min(G.gh - 1, Math.floor(y / CELL)))];
   const free = (G, i, j) => i >= 0 && j >= 0 && i < G.gw && j < G.gh && !G.block[j * G.gw + i];
@@ -232,7 +241,7 @@ const TOPW = (() => {
   const here = q => !q.room || q.room === cur.s.room;
   const onBody = (b, x, y) => Math.abs(x - b.x) <= 9 && y >= b.y - 40 && y <= b.y + 2;
   function tap(e){
-    const { s, hooks } = cur, [x, y] = toWorld(e.clientX, e.clientY);
+    const { s, hooks } = cur, at = toWorld(e.clientX, e.clientY), [x, y] = at;      // 3D 房間：at 還會說點到了哪個人（who、buddy）、哪一件東西（spot）
     if (s.use && s.use.then) return;
     if (s.use && !s.script) endUse();
     s.flavor = null;
@@ -243,22 +252,22 @@ const TOPW = (() => {
     const big = q => { const mx = Math.max(4, (FING - q[2]) / 2), my = Math.max(4, (FING - q[3]) / 2); return [q[0] - mx, q[1] - my, q[2] + mx * 2, q[3] + my * 2]; };
     const dist = q => Math.hypot(Math.max(q[0] - x, 0, x - q[0] - q[2]), Math.max(q[1] - y, 0, y - q[1] - q[3]));
     const ppl = hooks.people().filter(here), buddy = hooks.buddy && hooks.buddy(), spots = hooks.spots().filter(here);
-    const bodies = ppl.map(q => ({ x:q.x, y:q.y })); if (buddy && s.broom === s.room) bodies.push({ x:s.bx, y:s.by });
+    const bodies = at.three ? [] : ppl.map(q => ({ x:q.x, y:q.y })); if (!at.three && buddy && s.broom === s.room) bodies.push({ x:s.bx, y:s.by });
     const onSomeone = bodies.some(b => onBody(b, x, y));
     const stand = q => standFor(q);
     // 1. 還沒看過的東西（被人擋住時：點在人身上＝找人）
-    const fresh = spots.filter(q => q.fresh && (onSomeone ? inBox(...q.r) && !glintAt(q.r, [...bodies, { x:s.px, y:s.py }]).free : q.k === "item" ? inBox(q.r[0] - 5, q.r[1] - 5, q.r[2] + 10, q.r[3] + 10) : inBox(...q.r)))
+    const fresh = at.spot || at.who ? at.spot && at.spot.fresh && at.spot : spots.filter(q => q.fresh && (onSomeone ? inBox(...q.r) && !glintAt(q.r, [...bodies, { x:s.px, y:s.py }]).free : q.k === "item" ? inBox(q.r[0] - 5, q.r[1] - 5, q.r[2] + 10, q.r[3] + 10) : inBox(...q.r)))
       .sort((a, c) => dist(a.r) - dist(c.r) || a.r[2] * a.r[3] - c.r[2] * c.r[3])[0];
     if (fresh){ s.lastTap = "spot"; const [tx, ty] = stand(fresh); return goThen(tx, ty, () => useSpot(fresh, () => hooks.onSpot(fresh))); }
     // 2. 人
-    const p = ppl.filter(q => onBody(q, x, y) || inBox(q.x - 12, q.y - 42, 24, 44)).sort((a, c) => Math.abs(a.y - y) - Math.abs(c.y - y))[0];
+    const p = at.three ? ppl.find(q => !at.buddy && q.id === at.who) : ppl.filter(q => onBody(q, x, y) || inBox(q.x - 12, q.y - 42, 24, 44)).sort((a, c) => Math.abs(a.y - y) - Math.abs(c.y - y))[0];
     if (p){ s.lastTap = "person"; const side = s.px < p.x ? -18 : 18; return goThen(p.x + side, p.y + 1, () => { s.dir = "side"; s.face = side < 0 ? 1 : -1; hooks.onPerson(p.id); }); }
-    if (buddy && s.broom === s.room && inBox(s.bx - 10, s.by - 40, 20, 42)){ s.lastTap = "buddy"; return hooks.onBuddy ? hooks.onBuddy(buddy.id) : hooks.onPerson(buddy.id); }
+    if (buddy && s.broom === s.room && (at.three ? at.buddy : inBox(s.bx - 10, s.by - 40, 20, 42))){ s.lastTap = "buddy"; return hooks.onBuddy ? hooks.onBuddy(buddy.id) : hooks.onPerson(buddy.id); }
     // 3. 出口（門、樓梯）
-    const ex = (roomOf(s.room).exits || []).find(e => inBox(...big(exitHit(e))));
+    const ex = at.spot ? null : (roomOf(s.room).exits || []).find(e => inBox(...big(exitHit(e))));
     if (ex && !(ex.when && !ex.when(hooks.opt()))){ s.lastTap = "exit"; s.plan = [{ exit:ex }]; s.after = null; nextLeg(); hooks.onGround && hooks.onGround(); return; }
     // 4. 其他東西（看過的、小細節）
-    const h = spots.filter(q => inBox(...q.r)).sort((a, b) => a.r[2] * a.r[3] - b.r[2] * b.r[3])[0] || spots.filter(q => inBox(...big(q.r))).sort((a, c) => dist(a.r) - dist(c.r))[0];
+    const h = at.spot || spots.filter(q => inBox(...q.r)).sort((a, b) => a.r[2] * a.r[3] - b.r[2] * b.r[3])[0] || spots.filter(q => inBox(...big(q.r))).sort((a, c) => dist(a.r) - dist(c.r))[0];
     if (h){ s.lastTap = "spot"; const [tx, ty] = stand(h); return goThen(tx, ty, () => useSpot(h, () => hooks.onSpot(h))); }
     // 4b. 房間裡純粹好玩的東西（坐低、開燈、拉窗簾……）：R.use = [{ r, walk, wy, act, face, actT, hold, useAt, say, on }]，不花時間、不記錄
     const fl = (roomOf(s.room).use || []).filter(u => !(u.when && !u.when(hooks.opt()))).find(u => inBox(...u.r));
@@ -516,5 +525,5 @@ const TOPW = (() => {
   return { top:true, carOf, PATROL, mount, state, indoor:() => 1, goTo, standIn, walking:() => !!(cur && (cur.s.path.length || cur.s.fade)),
     levelVis:() => 1, plan, skip:() => cur && cur.s.script && skip(), nearYou:q => !!cur && !cur.s.script && nearYou(cur.s, q), goSpot, spotKey,
     you:() => cur && { x:cur.s.px, y:cur.s.py, room:cur.s.room, use:cur.s.use && cur.s.use.act }, doorAmt:(room, to) => { if (!cur) return 0; const t0 = cur.s.doorT[room + ">" + to]; if (t0 === undefined) return 0; const d = cur.s.t - t0; return d < 0.3 ? d / 0.3 : d < 1.4 ? 1 : Math.max(0, 1 - (d - 1.4) / 0.3); }, endUse:() => cur && endUse(), glintAt:q => { if (!cur) return null; const s = cur.s, bl = [{ x:s.px, y:s.py }, ...cur.hooks.people().filter(here).map(b => ({ x:b.x, y:b.y }))]; if (s.broom === s.room && cur.hooks.buddy && cur.hooks.buddy()) bl.push({ x:s.bx, y:s.by }); return glintAt(q.r, bl); }, VW, VH, GROUND:0, room:() => cur && cur.s.room,
-    reset:lid => { delete st[lid]; }, resetAll:() => { Object.keys(st).forEach(k => delete st[k]); }, _cur:() => cur };
+    reset:lid => { delete st[lid]; }, resetAll:() => { Object.keys(st).forEach(k => delete st[k]); }, _cur:() => cur, _grid:gridOf };
 })();

@@ -6,6 +6,7 @@
                    m:{ id:[x, y, 動作, 面向, 正面/背面, 拿著什麼, 經過的點[[x,y]…]] }, out:[id…], set:{…}, setF:0～1 } ] }
    - 位置跟上一段不同就先走過去（走路 8 格），到了才做動作；動作 null＝站著。
    - 近鏡（shot:"side"）：畫面放大兩倍，背景用 A.side 畫，人一律側面。
+     3D 房間：A.side3 = { view:{ x, y, w, pitch, up }, seat(q) → 這個人在房間裡的 { x, y, dir } }，鏡頭直接靠近同一間房
    ========================================================= */
 const TOPPLAY = (() => {
   const VW = 288, VH = 162, GAP = 0.5;
@@ -65,9 +66,9 @@ const TOPPLAY = (() => {
 
     // 3D 版（style3d/engine3.js）：這個房間有 3D 版才用
     function draw3(R, S, t){
-      const z = S.beat.zoom, C0 = A.cam || [0, 0], w = z ? VW / (z[2] || 2) * 1.15 : 262, n = performance.now(), dt = Math.min(.1, (n - (last3 || n)) / 1000); last3 = n;
-      const view = z ? { x:z[0], y:z[1] + 8, w, pitch:26, up:14 } : { x:C0[0] + VW / 2, y:C0[1] + VH / 2 + 24, w, pitch:34, up:18 };
-      const list = Object.values(S.who.room).map(q => ({ id:q.id, L:looks(q.id), x:q.x, y:q.y, dir:q.dir, face:q.face, moving:q.moving, walkD:q.walkD, act:q.moving ? "idle" : q.act, u:ONCE.has(q.act) ? q.actT * 4 : undefined, carry:q.carry })).filter(q => q.L);
+      const near = S.shot === "side" && A.side3, z = S.beat.zoom, C0 = A.cam || [0, 0], w = z ? VW / (z[2] || 2) * 1.15 : 262, n = performance.now(), dt = Math.min(.1, (n - (last3 || n)) / 1000); last3 = n;
+      const view = near ? near.view : z ? { x:z[0], y:z[1] + 8, w, pitch:26, up:14 } : { x:C0[0] + VW / 2, y:C0[1] + VH / 2 + 24, w, pitch:34, up:18 };
+      const list = Object.values(S.who[near ? "side" : "room"]).map(q => near ? { ...q, ...near.seat(q) } : q).map(q => ({ id:q.id, L:looks(q.id), x:q.x, y:q.y, dir:q.dir, face:q.face, moving:q.moving, walkD:q.walkD, act:q.moving ? "idle" : q.act, u:ONCE.has(q.act) ? q.actT * 4 : undefined, carry:q.carry })).filter(q => q.L);
       A.apply && A.apply(S.flags, looks); E3.scene({ cv:canvas, R, list, view, t, dt, o:{}, asp:VW / VH }); A.apply && A.apply(null);
     }
     // 像素版
@@ -94,7 +95,7 @@ const TOPPLAY = (() => {
     function render(){
       if (!canvas.isConnected) return false;
       const sec = Math.min(now(), total), S = stateAt(sec), t = sec, R = A.rooms[S.beat.room || A.room];
-      if (S.shot !== "side" && typeof E3 !== "undefined" && E3.sceneOn(R)) draw3(R, S, t); else draw2(S, t);
+      if ((S.shot !== "side" || A.side3) && typeof E3 !== "undefined" && E3.sceneOn(R)) draw3(R, S, t); else draw2(S, t);
       // 字幕
       const cap = S.beat ? (fmt(S.beat.t) ? fmt(S.beat.t) + "　" : "") + S.beat.cap : "", end = now() >= total;
       if (cap !== lastCap || end){ lastCap = end ? null : cap; onCap && onCap(cap, end); }

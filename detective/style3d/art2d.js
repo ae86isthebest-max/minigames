@@ -37,6 +37,17 @@ const ART2D = (() => {
     dark: (g, w, h) => { V(g, 0, 0, w, h, ["#26356e", "#3a4c8c"]); P(g, [[w * .16, 0], [w * .4, 0], [w * .16, h], [0, h], [0, h * .6]], "rgba(190,215,255,.14)"); }
   };
 
+  /* ---------- 室外的遠景：一大張立在房間後面，寬 500 左右、高 110；地平線大約在一半 ----------
+     o＝{ t:"night"｜"day"｜"dusk"｜"rain", moon:[幾成闊, 幾成高], hills:[[地平線幾成高, 起伏, 波長, 顏色]…], sea 海面幾成高, town 山下的燈有多少, blocks 一排樓, trees 近處一排樹 } */
+  const SKY = { night: ["#162154", "#2f448f", "#7470bd"], day: ["#4fb4f0", "#a4dcf8", "#e2f5fb"], dusk: ["#4a5fae", "#ea8f8a", "#ffd592"], rain: ["#5e7690", "#8ea5b8", "#bccad4"] };
+  A.far = o => (g, w, h) => { o = o || {}; const t = o.t || "night", dark = t === "night", q = K.rng(o.seed || 11), hz = o.hz ?? .56; V(g, 0, 0, w, h, SKY[t].map((c, i) => [i * hz / 2, c]).concat([[1, SKY[t][2]]]));
+    if (dark){ stars(g, w, h * hz * .9, w * h / 260, 7); const m = o.moon === undefined ? [.8, .2] : o.moon; if (m) moon(g, w * m[0], h * m[1], 5); } else if (t !== "rain") for (let i = 0; i < w / 60; i++) cloud(g, w * q(), h * (.08 + q() * .3), 1.6 + q() * 1.6, t === "dusk" ? "#f7bfae" : "#ffffff");
+    if (o.sea){ V(g, 0, h * o.sea, w, h, dark ? ["#3d5aa6", "#22366f"] : ["#58b7de", "#2f8fc4"]); for (let i = 0; i < w / 7; i++) R(g, q() * w, h * (o.sea + q() * .16), 5 + q() * 9, .5, dark ? "rgba(255,226,150,.4)" : "rgba(255,255,255,.55)"); }
+    (o.hills || (dark ? [[.5, 5, 46, "#3a4a94"], [.6, 6, 31, "#28386f"]] : [[.5, 5, 46, "#9ccfd0"], [.6, 6, 31, "#7cc487"]])).forEach(([y, a, f, c], i) => hill(g, w, h * y, h, a, f, i * 1.7 + (o.seed || 0), c));
+    if (o.town) for (let i = 0; i < w * o.town; i++){ const u = q(), y = h * (.62 + u * u * .36), r = .5 + u * .7; O(g, q() * w, y, r, ["#ffd98a", "#ffc05e", "#fff2c8", "#ff9f6a", "#a9d8ff"][q() * 5 | 0], r * .8); }
+    if (o.blocks) city(g, w, h * (o.blocks.y || 1), h * (o.blocks.h || .5), o.seed || 13, o.blocks.c || (dark ? ["#24336c", "#2f427c", "#1e2b5c"] : ["#e8b98a", "#d8e2ee", "#f0cfa0", "#9fb8d2"]), dark ? .5 : .2);
+    if (o.trees) for (let x = -6; x < w + 6; x += 13 + q() * 8) tree(g, x, h * (o.trees.y || 1), 2.6 + q() * 1.4, dark ? ["#24584e", "#1e4a48", "#2d6656"][q() * 3 | 0] : ["#4faa5c", "#3b8f50", "#6cc06c"][q() * 3 | 0], dark ? "#2c2a45" : "#7a5638"); };
+
   /* ---------- 掛畫 ---------- */
   A.land = (g, w, h) => { V(g, 0, 0, w, h, ["#8fd0ef", "#d8f0f4"]); O(g, w * .74, h * .26, h * .1, "#fff0b0"); P(g, [[0, h * .7], [w * .26, h * .26], [w * .5, h * .66], [w * .66, h * .4], [w, h * .74], [w, h], [0, h]], "#7a9cc4"); P(g, [[w * .19, h * .38], [w * .26, h * .26], [w * .33, h * .38], [w * .28, h * .42], [w * .24, h * .38]], "#f6fbff"); hill(g, w, h * .74, h, h * .05, w / 6, 1, "#7cc07a"); hill(g, w, h * .88, h, h * .03, w / 4, 3, "#4f9f62"); [.16, .84, .7].forEach((u, i) => tree(g, w * u, h * .94, h * .035, i ? "#3b8a50" : "#2f7a4a")); };
   A.lake = (g, w, h) => { V(g, 0, 0, w, h * .6, ["#f7c98a", "#fbe6b8"]); P(g, [[0, h * .56], [w * .2, h * .22], [w * .44, h * .56], [w * .62, h * .3], [w * .86, h * .56], [w, h * .44], [w, h * .6], [0, h * .6]], "#7f86b8"); V(g, 0, h * .56, w, h * .44, ["#8fc4d8", "#4f8fb0"]); O(g, w * .74, h * .2, h * .08, "#fff4d0"); for (let i = 0; i < 5; i++) R(g, w * (.1 + i * .17), h * (.68 + (i % 2) * .12), w * .12, h * .016, "#d8f0f4"); P(g, [[w * .28, h * .78], [w * .5, h * .78], [w * .46, h * .86], [w * .32, h * .86]], "#a0563a"); P(g, [[w * .4, h * .44], [w * .4, h * .75], [w * .52, h * .75]], "#fffaf0"); hill(g, w, h * .96, h, h * .02, w / 5, 2, "#4f9f62"); };

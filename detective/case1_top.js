@@ -704,7 +704,7 @@
       yard:[18,46,30,14,"out"], road:[0,62,100,14,"out"] } },
     { name:"二樓", w:100, h:44, rooms:{ mroom:[18,0,20,18], horoom:[38,0,20,18], landing:[18,18,44,14], study:[62,10,24,32], terrace:[64,0,20,10,"out"] } }
   ];
-  W.top = { start:"road", spawn:[56,118], plan, rooms:{ road, yard, hall, security, dining, kitchen, backdoor, garden, landing, mroom, horoom, study, terrace },
+  W.top = { start:"road", spawn:[56,118], FX, plan, rooms:{ road, yard, hall, security, dining, kitchen, backdoor, garden, landing, mroom, horoom, study, terrace },
     spots, details, place, extras, intro };
   /* ---------- 真相動畫（俯視版；破案後才播，字幕跟原本一樣） ---------- */
   // 近鏡：書桌側面（畫面放大兩倍，座標 144×81）
