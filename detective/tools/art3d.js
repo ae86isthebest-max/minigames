@@ -209,7 +209,7 @@ async function plan({ ep, loc, ph, rooms }, b){
       (R.exits || []).forEach(e => { box(e.r, "→" + e.to, "#7df"); lines.push(`出口 ${e.to} [${e.r}] 到 (${e.at || ""}) ${e.kind || ""}${e.when ? " 有條件" : ""} ${e.label || ""}`); });
       Object.entries(all).filter(([, s]) => s[6] === id).forEach(([i, s], n) => { box(s, String(n + 1), top.spots[i] ? "#ff5" : "#f9f"); T3.dot(q, s[4] * K, s[5] * K, 3, "#f00"); lines.push(`${n + 1}${top.spots[i] ? "*" : ""} ${i} ${name(i)} [${s.slice(0, 4)}] 站 (${s[4]},${s[5]}) ${s[7] && s[7].act || ""}`); });
       (R.use || []).forEach((u, i) => { box(u.r, "u" + i, "#9f9"); lines.push(`互動 ${i} [${u.r}] ${(u.say || "").slice(0, 26)} ${u.act || ""}`); });
-      const who = Object.entries(top.place || {}).map(([k, v]) => [k, Array.isArray(v) ? v[ph] : v]).filter(([, a]) => a && a.room === id).map(([k, a]) => `${k} (${a.x},${a.y} ${a.act || ""} ${a.view || ""} ${a.facing || ""})`); if (who.length) lines.push("人：" + who.join("、"));
+      const who = C.suspects.filter(q => !isGone(q) && (!travel() || whereOf(q) === loc)).map(q => [q.id, (top.placeFor ? top.placeFor(q, ph) : (top.place || {})[q.id]) || {}]).filter(([, a]) => a.room === id).map(([k, a]) => `${k} (${a.x},${a.y} ${a.act || ""} ${a.view || ""} ${a.facing || ""})`); if (who.length) lines.push("人：" + who.join("、"));
       return { id, lines, url: z.toDataURL("image/jpeg", .85) }; }); }, [ep, loc, ph, rooms]);
   await p.close(); return { sum: `${list.length} 間`, errs: p.errs, lines: list.flatMap(r => [...r.lines, save(`plan_ep${ep}_${loc}_${ph}_${r.id}`, r.url)]) }; }
 
