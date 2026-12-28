@@ -5,11 +5,12 @@
    - SKY3.far(第幾天, 景)＝室外的大遠景；SKY3.win(第幾天, 景)＝窗外看到什麼
      景：hills 山 · tea 茶園 · city 市區 · street 對面的房子 · sea 海 · garden 樹；也可以自己寫 (g, w, h, C, kind) => …
    - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；k.weather(第幾天)＝下雨（房間外面、院子才用）
+   - 「第幾天」也可以直接寫 kind 的名字（"night"、"dusk"……）：監視器片段拍的是前一晚，跟哪一天的天氣無關
    ========================================================= */
 const SKY3 = (() => {
   const { mix } = K, T = K.T, D = Math.PI / 180, A = ART2D, { R, O, L, V } = A;
   const of = ph => typeof WK !== "undefined" ? WK.skyOf(ph || 0) : ["#6fa0d0", "#cfe3ee", "#4f7a4a", "#5f8a5a", 0, 0], rgb = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16));
-  const kind = ph => { const [a, b, , , wet, night] = of(ph); if (night) return wet ? "storm" : "night"; if (wet) return "rain"; const p = rgb(b), q = rgb(a); return p[0] > p[2] + 30 ? "dusk" : q[2] - q[0] > 40 ? "day" : "cloudy"; }, rain = ph => of(ph)[4] || 0;
+  const kind = ph => { if (typeof ph === "string") return ph; const [a, b, , , wet, night] = of(ph); if (night) return wet ? "storm" : "night"; if (wet) return "rain"; const p = rgb(b), q = rgb(a); return p[0] > p[2] + 30 ? "dusk" : q[2] - q[0] > 40 ? "day" : "cloudy"; }, rain = ph => typeof ph === "string" ? { rain: 1, storm: 2 }[ph] || 0 : of(ph)[4] || 0;
   // 天空的三個顏色；同一片山水在不同天色下染成什麼顏色
   const SKY = { day: ["#4fb4f0", "#a4dcf8", "#e2f5fb"], cloudy: ["#8ba5c0", "#b9cad8", "#e3eaee"], rain: ["#5e7690", "#8ea5b8", "#bccad4"], dusk: ["#4a5fae", "#ea8f8a", "#ffd592"], night: ["#162154", "#2f448f", "#7470bd"], storm: ["#131b42", "#273872", "#4e5c96"] };
   const TINT = { day: ["#ffffff", 0], cloudy: ["#a3b4c4", .26], rain: ["#73899f", .46], dusk: ["#b8607c", .36], night: ["#22336e", .66], storm: ["#1c2a5c", .72] }, tone = kd => c => mix(c, ...TINT[kd]), dark = kd => kd === "night" || kd === "storm";

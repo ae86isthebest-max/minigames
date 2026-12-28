@@ -3,7 +3,7 @@
    - 圓頭的三種畫風（公仔、動畫、漫畫）共用這一份：畫風給 G（頭多大、頭和身體的表面在哪裡），配件照著貼上去
    - 積木、紙雕的形狀完全不同，寫在各自的畫風檔
    G = { R 頭的半徑, HY 頭中心, hs(az, el, lift) 頭的表面, surf(az, y, lift) 上身的表面, sx, sz 上身壓扁多少,
-         hand 手背離手中心多遠, skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, k 帽子大小, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
+         hand 手背離手中心多遠, skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
    ========================================================= */
 const WEAR = (() => {
   const { mix, sh } = K, D = Math.PI / 180, { patch, sheet, hairCap } = RIG;
@@ -32,6 +32,7 @@ const WEAR = (() => {
     if (L.beard) on(S => { const p = hs(0, G.lip - 1, .95); S.ball(p[0], p[1], p[2] - .1, 1.7 * G.k + .35, 1 * G.k + .15, .4, mix(L.skin, "#e0714f", .22), { rx: -G.lip * .8, mat: m.blush || "plain" }); });      // 嘴巴附近沒有鬍子，才看得到表情
     if (L.blush) on(S => [-1, 1].forEach(s => { const p = hs(s * 38, -19, .06); S.ball(...p, 1.9 * G.k, 1.2 * G.k, .3, "#ff7d7d", { ry: s * 38, rx: 16, mat: m.blush || "plain" }); }));
     if (L.bruise) on(S => { const p = hs(40, -8, .05), q = hs(46, -14, .08); S.ball(...p, 2.1 * G.k, 1.7 * G.k, .3, "#9a6ab4", { ry: 40, rx: 8, mat: m.blush || "plain" }); S.ball(...q, 1.2 * G.k, 1 * G.k, .3, "#6f4a94", { ry: 46, rx: 14, mat: m.blush || "plain" }); });
+    if (L.mole) on(S => { const p = hs(G.brow[0], G.brow[1], .02); S.ball(...p, .36 + .14 * G.k, .36 + .14 * G.k, .22, "#4a2418", { ry: G.brow[0], rx: -G.brow[1], a: 12, b: 10 }); });      // 左邊眉尾的痣
     if (L.wet) on(S => { S.use(m.wet || "plain"); [[-30, 62], [18, 70], [66, 40], [-78, 34], [140, 44], [-150, 38]].forEach(([a, e]) => { const p = hs(a, e, 1.5 * G.k + .3); S.ball(...p, .55, .75, .5, "#a9e2ff", { a: 10, b: 8 }); }); }); }
   // 帽兜：包住整頂頭髮，只露出臉
   function hood(P, L, G){ const c = L.hood, k = G.k, el = ramp([[0, 47], [28, 43], [52, 22], [68, -10], [84, -38], [112, -54], [180, -60]]); P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.cloth); hairCap(S, c, { R: G.R, el, t: (a, q) => (1.9 + .7 * Math.sin(q * Math.PI)) * k + .5, lip: 1.5 * k + .4, na: 84 });

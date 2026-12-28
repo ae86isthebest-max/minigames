@@ -3,8 +3,8 @@
    - 片段本身照用原本的資料：幾點幾分、誰走到哪裡、什麼姿勢、字幕。這裡只換「怎麼畫」
    - 一個場景在哪一間 3D 房間拍，由每一集的 caseN_3d.js 登記：
        CLIP3.stage("villa:vgate", {
-         room:"road",                       哪一間（或者直接給一間只有片段才用的房間：R:{ id3, w, h, wall }）
-         pts:{ "x,y":[X, Y, 離地] },        片段裡每個起點、終點、中途點（192×108，腳的位置）→ 房間的舊座標；兩點之間照新的距離平均走
+         room:"road",                       哪一間（或者直接給一間只有片段才用的房間：R:{ id3, w, h, wall }）；一段一段拍不同地方就寫 q => "road"（q＝null：隨便回一間）
+         pts:{ "x,y":[X, Y, 離地] },        片段裡每個起點、終點、中途點（192×108，腳的位置）→ 房間的舊座標；兩點之間照新的距離平均走；也可以是 q => ({…})
          at:(x, y) => [X, Y, 離地],          pts 沒有寫到的點（或者整段都用算的）
          gone:(X, Y) => true,               走到這裡就看不到了（門外、樓梯上面）
          door:(to, near, q) => 0～1,         門開多少（不寫＝有人走過去就開）
@@ -13,8 +13,12 @@
          head:(id, p, q) => 幾度,           這個人面向哪裡（躺著、趴著的人＝頭或腳朝哪裡，見 rig.js 的 rot）；拖東西的人不寫＝倒退著走
          mood:(id, p, q) => "angry",         這個人的表情（名字見 rig.js 的 MOOD；不寫＝照動作）
          path:(id, q) => [[X, Y, 離地]…],    這一段這個人要繞過傢俬走（不寫＝照片段的路線）
+         pace:(id, q) => 0～1,               這一刻走完路線的幾成（不寫＝平均走）；先停一下再走、快跑出去都用這個
+         look:(id, look, q) => look,         這段片段裡換個樣子（包了紗布、帽子壓低看不到臉……）；不寫＝照遊戲的造型
+         pose:(id, p, q) => "stand+peek",    換成別的姿勢（不寫＝照片段的；走路的時候只換手上的動作和東西）
+         nod:(id, p, q) => 幾度,             頭往下低幾度（帽簷遮住臉）；負的＝抬頭
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
-         car:(x, q, id) => ({ x, z, ry, kind, W, beam }),     車在哪裡、哪一種車；beam＝開著大燈
+         car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam }),     車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈
          cars:q => ({ id:{ x, c } }) })     片段資料裡沒有寫、但是應該停在那裡的車
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
@@ -23,7 +27,7 @@ const CLIP3 = (() => {
   const T = THREE, D = Math.PI / 180, { sh } = K, reg = {};
   const stage = (id, def) => { reg[id] = def; };
   const find = sn => (typeof C !== "undefined" && C && reg[C.id + ":" + sn]) || reg[sn];
-  const roomOf = def => def.R || E3.roomAt(def.room);
+  const roomOf = (def, q) => def.R || E3.roomAt(typeof def.room === "function" ? def.room(q || null) : def.room);
   const on = sn => { const d = typeof E3 !== "undefined" && E3.style && find(sn); return !!d && E3.sceneOn(roomOf(d)); };
 
   /* ---------- 腿和手各自的動作，合起來就是一個姿勢 ---------- */
@@ -65,6 +69,9 @@ const CLIP3 = (() => {
     handsup: { t: .8, k: [{ sF: 150, eF: 34, oF: -34, sB: 150, eB: 34, oB: -34 }, { sF: 152, eF: 30, oF: -34, sB: 152, eB: 30, oB: -34, bob: -.3 }] },
     lift: { t: 1, over: 1, k: [{ sF: 170, eF: 6, sB: 170, eB: 6, lean: -4 }] },
     climb: { t: .26, back: 1, k: [{ sF: 156, eF: 26, sB: 108, eB: 50, hF: 58, kF: 70, hB: 4, kB: 8 }, { sF: 108, eF: 50, sB: 156, eB: 26, hF: 4, kF: 8, hB: 58, kB: 70 }] },
+    tied: { t: .9, k: [{ sF: 20, eF: 68, oF: 12, sB: 20, eB: 68, oB: 12, lean: 4, hx: 4 }, { sF: 20, eF: 68, oF: 12, sB: 20, eB: 68, oB: 12, lean: 8, hx: 12 }] },
+    limp: { t: 3, k: [{ sF: 20, eF: 64, oF: 12, sB: 20, eB: 64, oB: 12, lean: 15, hx: 30, es: 1 }] },
+    peek: { t: 1.6, back: 1, k: [{ sF: 146, eF: 10, oF: -34, sB: 146, eB: 10, oB: -34, lean: 5, hx: -8 }, { sF: 148, eF: 8, oF: -34, sB: 148, eB: 8, oB: -34, lean: 7, hx: -12, bob: .5 }] },
     clutch: { t: .5, ik2: "chest", k: [{ iF: 1, iB: 1, lean: 10, hx: 6, mo: 1 }, { iF: 1, iB: 1, lean: 16, hx: 14, hz: 5, es: 1, mo: 1 }] },
     polish: { t: .35, two: 1, k: [{ sF: 40, eF: 60, tF: 16, sB: 44, eB: 60, tB: 20, hx: 12 }, { sF: 40, eF: 60, tF: 16, sB: 50, eB: 50, tB: 8, hx: 12 }] }
   };
@@ -98,11 +105,13 @@ const CLIP3 = (() => {
     pot: { way: "up", c: "red", two: [5.4, 3.4, 5], f(k, c){ k.at(0, -3.4, 0, 0, () => F().pot(k, { c, r: 5 })); } },
     tray: { way: "up", c: "#c08a56", two: [5, .8, 3.6], f(k, c){ k.use("wood"); k.box(0, -.8, 0, 11, .9, 7.4, c, { r: .3 }); k.at(-2.6, .1, .4, 30, () => F().cup(k, {})); k.at(2.6, .1, -.4, -20, () => F().cup(k, { c: "sky" })); } },
     box: { way: "up", c: "#c99a62", two: [5.2, 4.2, 4.6], f(k, c){ k.at(0, -4.2, 0, 0, () => F().carton(k, { y: 1, w: 10.4, h: 7.6, d: 8.4, c })); } },
+    fries: { way: "up", c: "#d8302a", f(k, c){ k.use("plain"); k.box(0, -2, 0, 5, 4, 3, c, { r: .4 }); for (let i = 0; i < 7; i++) k.tilt((i - 3) * .7, .4, (i % 2) * .9 - .4, 0, i * 4 - 10, i * 5 - 15, () => k.box(0, 0, 0, .6, 4.4, .6, "#ffd45e", { r: .1, seg: 1 })); } },
     ice: { way: "up", c: "", f(k){ k.box(0, -1, 0, 2.4, 2.2, 2.4, "#dff4fc", { r: .4 }); } },
     pill: { way: "up", c: "white", f(k, c){ k.ball(0, -.4, .6, .8, .5, .8, c, { a: 10, b: 8 }); } },
     umbrella: { way: "rod", c: "#2f4a8a", f(k, c){ k.use("wood"); k.tube([[0, 1.6, -2.4], [0, 0, -3], [0, 0, 0], [0, 0, 4]], .55, "wood"); k.use("fabric"); k.turn(0, 0, 3.4, [[0, 0], [1.7, .8], [1.4, 8], [.5, 14], [0, 14.4]], c, { rx: 90, seg: 12 }); k.rod([0, 0, 17], [0, 0, 19.4], .3, "steel"); } },
     umbrellaUp: { way: "up", c: "#2f4a8a", f(k, c){ k.use("wood"); k.rod([0, -3, 0], [0, 28, 0], .5, "wood"); k.use("fabric"); k.turn(0, 23, 0, [[18, 0], [16, 3.4], [11, 6.4], [5, 8.2], [0, 8.8], [0, 8], [5, 7.4], [10.6, 5.6], [15.4, 2.6], [17.6, 0]], c, { seg: 8 }); k.rod([0, 31.6, 0], [0, 34, 0], .4, "steel"); } },
     knife: { way: "rod", c: "steel", f(k, c){ k.use("plain"); k.rod([0, 0, -1.6], [0, 0, 2], .62, "dark"); k.box(0, -.8, 4.8, .34, 1.6, 5.6, c, { r: .1, seg: 1, mat: "metal" }); } },
+    cleaver: { way: "rod", c: "steel", f(k, c){ k.use("plain"); k.rod([0, 0, -1.8], [0, 0, 2], .7, "#5a3a26"); k.box(0, -2.7, 5.4, .4, 4, 6.8, c, { r: .15, seg: 1, mat: "metal" }); } },
     scissors: { way: "rod", c: "red", f(k, c){ k.use("plain"); [-1, 1].forEach(s => { k.ring(s * .9, 0, .2, .8, .26, c, { rx: 90, a: 14, b: 6 }); k.rod([s * .5, 0, 1], [s * -.35, 0, 5.4], .26, "steel", { mat: "metal" }); }); } },
     wrench: { way: "rod", c: "steel", f(k, c){ k.use("metal"); k.box(0, -.4, 2.6, 1, .8, 7.4, c, { r: .3 }); k.ring(0, 0, 7.2, 1.2, .5, c, { rx: 90, a: 14, b: 6, arc: 270, rz: 45 }); } },
     weight: { way: "rod", c: "#d9a83a", two: [2.2, 1.6, 1.8], f(k, c){ k.use("gold"); k.turn(0, 0, -.6, [[0, 0], [.9, .2], [.9, 1.2], [.6, 1.8], [2.4, 2.4], [2.6, 3], [2.6, 7], [2.3, 7.4], [0, 7.4]], c, { rx: 90, seg: 22 }); } },
@@ -162,7 +171,7 @@ const CLIP3 = (() => {
     if (!item && A.item) item = A.item === "cloth" && /^brush/.test(arm) ? "brush" : A.item; if (item === "cup" && !col && L && L.cupColor) col = L.cupColor;
     if (item === "umbrella" && /^(raise|cup|hold|phone)$/.test(arm)) item = "umbrellaUp"; if (arm === "phone" && item === "phone") item = null; if (arm === "read" && item === "paper") item = null; if (arm === "inspect" && item === "magnifier") item = null; if (/^broom/.test(arm) && item !== "mop") item = null;
     if (item === "mop" && /^broom/.test(arm)){ item = null; arm = "mop"; act = actOf(legs, arm, left); }
-    if (item && /^(read|broom2?)$/.test(arm)){ arm = bare(arm); act = actOf(legs, arm, left); }
+    if (item && /^(read|broom2?|inspect)$/.test(arm)){ arm = bare(arm); act = actOf(legs, arm, left); }
     if (item){ const it = { name: item, col }; if (A.ground) list.G = it; else if (A.over) list.O = it; else if (A.two || arm === "read_" && ITEM[item] && ITEM[item].two) list.T = it; else { if (A.way) it.way = A.way; if (A.tip){ it.tip = A.tip; if (A.ik) it.by = main; } list[main] = it; } }
     if (item2) list[other] = { name: item2, col: col2 };
     return { act, arm, items: list, side: !!A.dir, back: legs === "back" || !!A.back }; }
@@ -171,12 +180,12 @@ const CLIP3 = (() => {
   /* ---------- 畫一格片段。q = { A, beat, scene, so, st, cars, sec, gap, hud:{ cam, date, clock, rec }, looks, paused } ---------- */
   let lastSec = 0; const cars = new Map();
   // 片段的一點 → 房間的一點：表裡有就照表；沒有就用 def.at；再沒有就找最近的那一點，照樣偏過去
-  function place(def, x, y, p, q){ const t = def.pts || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
+  function place(def, x, y, p, q){ const t = (typeof def.pts === "function" ? def.pts(q) : def.pts) || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
   function along(def, p, q, id){ const P = (p.path && def.path && def.path(id, q)) || (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1, r = [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); r.dir = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / D; return r; }
-  function draw(cv, q){ const def = find(q.scene), R = roomOf(def), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}; for (const id in q.st) pos[id] = along(def, q.st[id], q, id); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
-    const list = Object.entries(q.st).map(([id, p]) => { const L = q.looks(id); if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = p.view === "side" || /^walk/.test(String(p.pose)), a = p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
-      const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], hide: !!L.back, face: f, dir: "side", aim, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
-    const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.y = (at.ry || 0) * D; return g; }).filter(Boolean);
+  function draw(cv, q){ const def = find(q.scene), R = roomOf(def, q), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}; if (def.pace) for (const id in q.st){ const u = def.pace(id, q); if (u !== undefined && u !== null) q.st[id] = { ...q.st[id], k: K.clamp(u, 0, 1), still: u <= 0 || u >= 1 }; } for (const id in q.st) pos[id] = along(def, q.st[id], q, id); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
+    const list = Object.entries(q.st).map(([id, p]) => { const L0 = q.looks(id), L = L0 && def.look ? def.look(id, L0, q) : L0; if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = !p.still && (p.view === "side" || /^walk/.test(String(p.pose))), own = def.pose && def.pose(id, p, q), a = own ? pose(own, L) : p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
+      const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], nod: def.nod && def.nod(id, p, q), face: f, dir: "side", aim, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
+    const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.set(0, (at.ry || 0) * D, (at.rz || 0) * D); return g; }).filter(Boolean);
     if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
   function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren });
     if (at.beam) k.pic(82, .5, 0, 90, 58, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });

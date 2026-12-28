@@ -57,6 +57,7 @@
   function headWear(P, L){ const on = f => P.put("head", f), side = HW / 2;
     if (L.mask) on(S => { const c = L.mask, d = sh(c, -.12); b(S, 0, -.25, F + .1, 9.4, 3.9, .9, c, .3); b(S, 0, 2.3, F + .45, 3, 1.9, 1, c, .3); [1, 2.1].forEach(y => b(S, 0, y, F + .5, 7.6, .3, .2, d, .05, { seg: 1 })); [-1, 1].forEach(s => { b(S, s * (side - .4), .1, F - .1, 1.6, 3.2, .9, c, .25); [.6, 2.7].forEach(y => b(S, s * (side + .12), y, 2.6, .4, .45, 6, d, .1, { seg: 1 })); }); });
     if (L.beard) on(S => { const c = L.beardC || mix(L.hair, "#ffffff", .06), c2 = sh(c, .08); b(S, 0, -1.3, F, 9, 2.3, 1.6, c, .4); [-1, 1].forEach(s => { b(S, s * 4.7, -.7, F - .1, 3.3, 3.6, 1.3, c2, .35); b(S, s * (side + .1), -.9, 1.6, 1.1, 5.2, 7, c, .35); b(S, s * 1.4, 2.35, F + .1, 2.6, .85, .8, c2, .2); b(S, s * 2.8, 1.5, F + .08, .9, 1.2, .7, c2, .2); }); });
+    if (L.mole) on(S => b(S, 5.2, 8.2, F + .06, .75, .75, .35, "#4a2418", .12, { mat: "flat" }));
     if (L.blush) on(S => [-1, 1].forEach(s => b(S, s * 4.4, 1.6, F + .06, 2.7, 1.7, .35, "#ff7d7d", .12, { mat: "flat" })));
     if (L.bruise) on(S => { b(S, 4.5, 1.8, F + .08, 2.6, 2.1, .35, "#9a6ab4", .12, { mat: "flat" }); b(S, 4.8, 2, F + .16, 1.4, 1.2, .35, "#6f4a94", .1, { mat: "flat" }); });
     if (L.wet) on(S => [[-4, 12.4, 2], [3, 12.8, -1], [6.9, 8, 3], [-7, 7, -2], [1.6, 9, F + 1.2]].forEach(([x, y, z]) => b(S, x, y, z, .8, 1, .8, "#8fd8ff", .2, { mat: "flat" })));
