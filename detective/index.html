@@ -217,6 +217,40 @@ body:has(.inter-scene) .toast, body:has(.wskip:not([hidden])) .toast, body.toast
 .wusay .who{flex:none;font-size:26px;line-height:1}
 .wusay .t{background:#fffdf7;color:#1b1512;border:2px solid #1b1512;box-shadow:3px 3px 0 #1b1512;padding:6px 10px;font-size:14px;line-height:1.55}
 .wusay .t b{display:block;font-size:11px;color:#8a5a1a}
+/* 對話框蓋在出口的綠牌子上面，字才不會被遮住（對話框不吃點擊，牌子照樣點得到）；「跳過」還是在最上面 */
+.wbubble{z-index:3}
+.wskip{z-index:4}
+/* 上面那一列：放不下的時候先縮地名、再縮時間，按鈕永遠整個看得到 */
+.fs-hud{position:relative;z-index:5}
+.fs-hud .hn{flex-shrink:1000}
+.fs-hud > span:not(.sp){min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 用手指按的畫面：按鈕加大，按得到的範圍至少 44 點高（::after 往外伸，看不到但按得到） */
+@media (pointer:coarse){
+  .fs-hud{overflow:visible;min-height:44px}
+  .hb{position:relative;min-height:36px;padding:0 12px;font-size:13px}
+  .hb::after{content:"";position:absolute;inset:-6px -3px}
+  .wskip{padding:9px 16px}
+}
+/* 手機打橫：高度很寶貴，那一列不加高，範圍往下伸到畫面上 */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+  .fs-hud{min-height:36px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}
+  .hb{min-height:30px;padding:0 10px}
+  .hb::after{inset:-4px -3px -14px}
+}
+/* 手機打直：一列放不下，排成兩列。第一列全是按鈕（選單掣在最右邊），第二列是地名、時間、小細節 */
+@media (orientation:portrait) and (max-width:700px){
+  .fs-hud.two{flex-wrap:wrap;row-gap:4px;padding-bottom:6px}
+  .fs-hud.two .hb{order:1;padding:0 8px}
+  .fs-hud.two .sp{order:2}
+  .fs-hud.two .buddy{order:3}
+  .fs-hud.two::after{content:"";order:4;flex:0 0 100%;height:0}
+  .fs-hud.two .hn{order:5;flex:1 1 0}
+  .fs-hud.two > span:not(.sp){order:6;flex:none}
+  .fs-hud.two .full{order:7;min-height:24px}
+  .fs-hud.two .full::after{inset:-2px -3px -22px}
+}
+/* 存不到檔的提示：一直掛著，存到了才收起來（arc.js 的 KEEP） */
+#saveBad{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));z-index:45;min-height:44px;background:#8e1f17;color:#fff;border:2px solid #ffb4a8;border-radius:12px;padding:6px 14px;font:700 13.5px/1.3 inherit;font-family:inherit;box-shadow:0 3px 14px rgba(0,0,0,.6);cursor:pointer}
 </style>
 </head>
 <body>
@@ -513,18 +547,19 @@ const timeTag = () => CLK() ? `現在 ${nowStr()}，${C.clockEnd || "時間到"}
 function fresh(){ return { asked:[], seen:[], qp:{}, sp:{}, phase:0, visits:{}, labq:{}, ev:{}, used:{}, done:false, result:null }; }
 function freshPick(){ return { kind:null, culprits:[], evidence:[], reasoning:{} }; }
 function loadFor(c){
-  try{ const s = JSON.parse(localStorage.getItem(saveKey(c)));
+  try{ const s = JSON.parse(KEEP.get(saveKey(c)));
     if (s && s.asked){ s.qp=s.qp||{}; s.sp=s.sp||{}; s.phase=s.phase||0; s.visits=s.visits||{}; s.labq=s.labq||{}; s.ev=s.ev||{}; return s; } }catch(e){}
   return null;
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} ARC.sync(); }
+function save(){ KEEP.put(KEY, JSON.stringify(S)); ARC.sync(); }   // 存不到的時候 KEEP 會馬上講（arc.js）
 
 async function openCase(i){
   if (CASES[i].warn && !(loadFor(CASES[i]) || {}).warned && !await uiConfirm("⚠️ " + CASES[i].warn + "\n\n確定要開始嗎？")) return;
   C = CASES[i]; KEY = saveKey(C); S = loadFor(C) || fresh(); if (C.warn){ S.warned = 1; save(); }
   (C.cctv||[]).forEach(c=>{ c.cctv = true; });   // 監視器畫面：顯示成 REC 畫面、選單用 📹
-  if (S.rq){ S.rq = false; save(); }   // 重新進來：推理題是蓋著的
-  ARC.open(); accusePick = freshPick(); openSuspect = null; openLoc = null; screen = "case"; tab = "brief"; checkEvents();
+  // 上次播到一半就關掉遊戲的場面：這一次要從頭再播（要在 checkEvents 之前看，剛發生的由它自己播）
+  const cut = S.done ? [] : (C.events||[]).filter(e=>e.scene && S.ev[e.id]!==undefined && !(S.scenes||{})["ev:"+e.id]);
+  ARC.open(); accusePick = draftPick(); openSuspect = null; openLoc = null; screen = "case"; tab = "brief"; checkEvents();
   wTalk = null; wSay = null; peek = null; mapFrom = null; wRoom = null; wGo = false; talkFrom = null;
   // 有畫面的案件：一揀完就直接進現場（第一晚的開場動畫會自動播）
   wBuddy = false; sheetFrom = null;
@@ -533,8 +568,14 @@ async function openCase(i){
   if (typeof WORLD !== "undefined" && WORLD.resetAll) WORLD.resetAll();
   if (typeof TOPW !== "undefined") TOPW.resetAll();
   if (art()){ if (travel()){ tab = "map"; openLoc = PH().startAt || null; } else tab = "scene"; }
-  inter = null; if (interMaybe("before")){ sheetFrom = openLoc; tab = "accuse"; }   // 開場前的幕間（arc.js）
+  // 直接打開結案那一頁：答到一半的推理題（同一次機會，接著答）、看到一半的結案過程、結案之後還沒看完的幕間；不然就是開場前的幕間（arc.js）
+  inter = null; interQueue = [];
+  const court = S.done && S.court !== undefined && !S.courtEnd && art();
+  if (S.rq || court || interMaybe("before") || interMaybe("after")){ sheetFrom = openLoc; tab = "accuse"; }
   render(); scrollTo(0,0);
+  cut.forEach(e=>interPlay(e.scene, "ev:" + e.id));
+  if (cut.length || inter && inter.k === "after") setTimeout(()=>toast("🎬 上次沒播完的片段，從頭再播一次"), 300);
+  else if (S.rq) setTimeout(()=>toast(`🧩 接著上次答到一半的推理題（第 ${S.tries||1} 次推理）`), 300);
   if (fsMode()){ goFull(); if (!S.fsTip){ S.fsTip = 1; save(); setTimeout(()=>toast("💡 筆記、案情、結案：" + menuTip()), 1500); } }
 }
 function goHome(){ screen = "home"; wBuddy = false; exitFull(); render(); scrollTo(0,0); }
@@ -910,6 +951,12 @@ function openBuddy(){
 }
 function closePanel(){ wGo = false; talkFrom = null; wRoom = null; wBuddy = false; wTalk = null; wAct = null; peek = null; wSay = null; lastSaid = null; render(); }
 function openSheet(t){ if (!SHEETS.includes(tab)) sheetFrom = openLoc; wGo = false; wRoom = null; wBuddy = false; tab = t; openSuspect = null; lastSaid = null; wTalk = null; wSay = null; peek = null; wAct = null; render(); }
+// 推理題打開著、還沒提交就要離開這一頁（回現場、換頁、Esc）：先問一聲，不小心按到才不會白白用掉一次機會。回傳 true＝留下來
+async function rqStay(){
+  if (!S || !S.rq || S.done || tab !== "accuse" || inter) return false;
+  return !await uiConfirm("推理題還沒提交，要離開嗎？\n離開以後題目會再蓋起來，剛才選的答案會清掉，這一次推理機會也用掉了。");
+}
+async function leaveSheet(){ if (!await rqStay()) closeSheet(); }   // 畫面上的按鈕用這個；closeSheet() 不會問
 function closeSheet(){ if (inter){ interNext(1); return; }   // 幕間播到一半關掉＝跳過
   tab = travel() ? "map" : "scene"; openLoc = travel() ? sheetFrom : null; sheetFrom = null; wBuddy = false; render(); }
 function goFull(){
@@ -919,7 +966,7 @@ function goFull(){
 // 電腦：Esc 關掉問話／選單／筆記，回到現場
 addEventListener("keydown", e=>{
   if (e.key !== "Escape" || !fsMode() || document.querySelector(".dlg")) return;
-  if (inter) interSkip(); else if (SHEETS.includes(tab)) closeSheet(); else if (wGo || wRoom || wBuddy || wTalk || wAct || peek || wSay) closePanel();
+  if (inter) interSkip(); else if (SHEETS.includes(tab)) leaveSheet(); else if (wGo || wRoom || wBuddy || wTalk || wAct || peek || wSay) closePanel();
 });
 function exitFull(){ try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch(e){} }
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -927,14 +974,14 @@ const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreen
 function hudHTML(l, extra){
   const nd = allDetails().length, bid = buddyId();
   const name = l ? (travel() ? l.name.replace(/（.*?）/g,"") : "案發現場") : (PH().title || C.title);
-  return `<div class="fs-hud"><button class="hb" onclick="goHome()" aria-label="回到案件列表">‹</button>
+  return `<div class="fs-hud two"><button class="hb" onclick="goHome()" aria-label="回到案件列表">‹</button>
     ${travel() && l ? `<button class="hb" onclick="leaveWorld()">🗺️ 地圖</button>` : ""}
     ${l && hasPlan(l) ? `<button class="hb go" onclick="togglePlan()">🧭 平面圖</button>` : ""}
     <b class="hn">${esc(name)}</b>
     ${CLK() ? `<span>🕐 ${nowStr()}・剩 <b style="color:${timeLeft() <= 30 ? "var(--red)" : "var(--accent)"}">${minLabel(timeLeft())}</b></span>` : travel() ? `<span>🚗 ${apLeft()} 點</span>` : `<span>🔍 ${searchLeft()}</span>`}
     ${l && nd ? `<span class="found">🔎 ${(S.found||[]).length}／${nd}</span>` : ""}
     <span class="sp"></span>${extra || ""}
-    ${canFull() && !isFull() ? `<button class="hb" onclick="goFull()" aria-label="全螢幕">⛶</button>` : ""}
+    ${canFull() && !isFull() ? `<button class="hb full" onclick="goFull()" aria-label="全螢幕">⛶</button>` : ""}
     <button class="hb buddy" onclick="openBuddy()">${bid ? "💬 " + esc(BUD().name) : "☰ 選單"}</button></div>`;
 }
 // 打橫時選單蓋住畫面右邊多少（0～1），給鏡頭和對話框避開
@@ -1153,7 +1200,7 @@ function sheetWrap(v){
   const t = { notes:"📓 筆記", brief:"📁 案情", accuse: inter ? "🎬 " + (inter.L.title || "幕間") : S.done || SOLO() ? "⚖️ 結案" : "⚖️ 跟" + BUD().name + "結案" }[tab];
   const lead = inter ? "" : tab==="accuse" && !S.done && buddyId() ? wuSay("好，把你想到的都說出來吧。就算推理錯了也不會公布真相，我們還可以回去再查。")
     : tab==="notes" && buddyId() ? wuSay("這是我幫你記下來的東西，按重點、時間線、人物、證物都可以翻。") : "";
-  return `<div class="fs-root"><div class="fs-hud"><button class="hb go" onclick="${inter ? "interSkip()" : "closeSheet()"}">${inter ? "⏭ 跳過" : `✕ 回到${travel() && !sheetFrom ? "地圖" : "現場"}`}</button><b class="hn">${t}</b><span class="sp"></span>
+  return `<div class="fs-root"><div class="fs-hud"><button class="hb go" onclick="${inter ? "interSkip()" : "leaveSheet()"}">${inter ? "⏭ 跳過" : `✕ 回到${travel() && !sheetFrom ? "地圖" : "現場"}`}</button><b class="hn">${t}</b><span class="sp"></span>
     ${CLK() ? `<span>🕐 ${nowStr()}・剩 ${minLabel(timeLeft())}</span>` : ""}</div><div class="fs-sheet" data-tab="${sheetKey()}"><div class="in">${lead}${v}</div></div></div>`;
 }
 /* 人不可以疊在一起（自動排的場景）：坐著、跪著、寫字的人跟家具有關係，先佔位置；
@@ -1245,7 +1292,7 @@ function checkEvents(){
   if (fired.length){ save();
     // atTime / popup：時間一到就跳出來（例如綁匪打電話來），不是只在角落提示
     const sc = fired.filter(e=>e.scene);   // 有 scene 的事件：播一段場面（可以有選擇、限時行動，見 arc.js）
-    if (sc.length) setTimeout(()=>sc.forEach(e=>interPlay(e.scene, "ev:" + e.id)), 700);
+    const c0 = C; if (sc.length) setTimeout(()=>{ if (C === c0 && screen === "case") sc.forEach(e=>interPlay(e.scene, "ev:" + e.id)); }, 700);   // 已經離開這一集的話，下次打開再播
     const pop = fired.filter(e=>(e.atTime || e.popup) && !e.scene);
     if (pop.length) setTimeout(()=>pop.forEach(e=>uiAlert(`📞 ${nowStr()}　${e.title}\n\n${String(e.text).replace(/<[^>]+>/g,"")}`)), 700);
     const rest = fired.filter(e=>!e.atTime && !e.popup && !e.scene);
@@ -1645,6 +1692,32 @@ function vSearch(){
 function inspectById(id){ inspect(allItems().find(x=>x.id===id)); }
 
 /* ---------- 筆記 ---------- */
+/* 時間線照真正的日期排（3/2 在 3/10 前面、去年 12 月在今年 1 月前面）。
+   認得：3/10、03/10、2023/9/04、2023-08-20、2026-07、2024、去年 12/09、民國 113.2.1、113 年 2 月、112 年底；
+   範圍（3/8 – 3/11、05/14–15）照開頭那一天排，放在那天的最後；「下午」這種說法放在那個時段的開頭；看不出是哪一天的（每個月……）放最後。
+   沒寫年份的，取離這一集最近的那一年。這一集是哪一年，從第一階段標題的「M月D日（星期）」算；要自己指定就寫 C.year */
+const TL_PART = { 凌晨:0, 清晨:5, 早上:6, 上午:8, 中午:12, 下午:13, 傍晚:17, 晚上:18, 深夜:22 };
+function caseDay(){
+  const m = /(\d{1,2})月(\d{1,2})日(?:（([日一二三四五六])）)?/.exec(phasesOf(C)[0].title || "") || [0, 12, 31], mo = +m[1], d = +m[2];
+  let y = C.year;
+  if (!y) for (y = 2025; y < 2031 && new Date(Date.UTC(y, mo - 1, d)).getUTCDay() !== "日一二三四五六".indexOf(m[3]); y++);
+  return [y > 2030 ? 2027 : y, mo, d];
+}
+function tlKey(t, [Y, M, D]){
+  const END = 1441;   // 那一天的最後
+  let y = null, mo = 0, d = 0, min = null, s = t.trim(), m;
+  if (m = /^去年\s*/.exec(s)){ y = Y - 1; s = s.slice(m[0].length); }
+  if (m = /^(\d{4})(?:[\/-](\d{1,2})(?!\d))?(?:[\/-](\d{1,2})(?!\d))?/.exec(s)){ y = +m[1]; mo = +m[2] || 0; d = +m[3] || 0; }
+  else if (m = /^(1\d\d)(?:\.(\d{1,2})(?:\.(\d{1,2}))?| 年 (\d{1,2}) 月| 年底)?(?!\d)/.exec(s)){ y = +m[1] + 1911; mo = +(m[2] || m[4]) || 0; d = +m[3] || 0; if (/年底$/.test(m[0])){ mo = 12; d = 31; min = END; } }
+  else if (m = /^(\d{1,2})\/(\d{1,2})(?!\d)/.exec(s)){ mo = +m[1]; d = +m[2];
+    if (y === null){ const far = (mo - M) * 31 + d - D; y = far > 62 ? Y - 1 : far <= -310 ? Y + 1 : Y; } }
+  else if (/^\d{1,2}:\d\d/.test(s)){ y = Y; mo = M; d = D; m = [""]; }
+  else return Infinity;
+  const rest = s.slice(m[0].length).trim(), hm = /(\d{1,2}):(\d)([\dx])(?::(\d\d))?/.exec(rest);   // 21:4x＝21:40 之後
+  if (min === null) min = !rest ? -1 : /^[–—~～、-]/.test(rest) ? END : hm ? +hm[1] * 60 + (hm[3] === "x" ? +hm[2] * 10 + .5 : +(hm[2] + hm[3])) + (+hm[4] || 0) / 60 - (/前$/.test(rest) ? .5 : 0)
+    : rest.slice(0, 2) in TL_PART ? TL_PART[rest.slice(0, 2)] * 60 - .5 : END;
+  return ((y * 13 + mo) * 32 + d) * 2000 + min + 1;
+}
 function knownThings(){
   // 所有已知的東西：{id, kind, title, text, clue, tl, who, phase}
   const out = [];
@@ -1671,11 +1744,11 @@ function vNotes(){
     const rows = [];
     K.forEach(k=>(k.tl||[]).forEach(([t,txt])=>rows.push([t,txt])));
     const seen = new Set(), uniq = rows.filter(([t,x])=>{ const key=t+x; if(seen.has(key)) return false; seen.add(key); return true; });
-    const key = t => /^\d{4}/.test(t) ? t : "2026/" + t;
-    uniq.sort((a,b)=>key(a[0])<key(b[0])?-1:key(a[0])>key(b[0])?1:0);
+    const day = caseDay(), key = new Map(uniq.map(r=>[r, tlKey(r[0], day)]));
+    uniq.sort((a,b)=>key.get(a)!==key.get(b) ? key.get(a) - key.get(b) : a[0]<b[0] ? -1 : a[0]>b[0] ? 1 : 0);
     let last = "";
     html = uniq.length ? `<div class="card"><h3>🕒 你目前拼出來的時間線</h3><p class="muted small" style="margin:0 0 8px">自動整理自你聽到、看到的內容。口供不一定是真的。</p>${uniq.map(([t,x])=>{
-      const sp = t.indexOf(" "), d = sp<0 ? t : t.slice(0,sp), hm = sp<0 ? "" : t.slice(sp+1);
+      const sp = /^\d{3} 年/.test(t) ? -1 : t.indexOf(" "), d = sp<0 ? t : t.slice(0,sp), hm = sp<0 ? "" : t.slice(sp+1);
       const hd = d!==last ? `<div style="color:var(--accent);font-weight:700;margin-top:10px">${esc(d)}</div>` : ""; last = d;
       return `${hd}<div class="small" style="display:flex;gap:10px;margin:4px 0"><span style="flex:none;min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--muted)">${esc(hm)}</span><span>${esc(x)}</span></div>`;}).join("")}</div>`
       : `<div class="card"><p class="muted small" style="margin:0">還沒有可以排進時間線的資料。</p></div>`;
@@ -1727,8 +1800,10 @@ const kindOf = id => C.kinds.find(k=>k.id===id);
 const whoKind = id => { const k = kindOf(id); return !!k && (id==="murder" || !!k.who); };
 // 有些結論不用選人，可是要回答推理題（例如證明是意外）：kinds 裡寫 reason:true
 const rqKind = id => whoKind(id) || !!(kindOf(id)||{}).reason;
-const whoTitle = id => (kindOf(id)||{}).who || "兇手是誰？（可以複選，甚至全部都選）";
+const whoTitle = id => { const w = (kindOf(id)||{}).who; return typeof w==="string" ? w : w ? "是誰？（可以複選）" : "兇手是誰？（可以複選，甚至全部都選）"; };   // who:true 也可以，用中性的那一句
 const reasonFor = (r, kind) => unlocked(r) && (!r.kinds || r.kinds.includes(kind));
+// 選項只寫短短一句；完整的那一句寫在 ans，破了案（結案的時候、結果頁）才說出來
+const fullAns = q => q.ans || q.options[q.answer];
 
 /* ---------- 推理 ---------- */
 /* ---------- 結案：所有人聚在一起，你說出推理 ---------- */
@@ -1737,13 +1812,13 @@ function courtSteps(){
   const r = S.result, P = r.pick, sol = C.solution, K = C.court || {};
   const everyone = [...C.suspects, ...C.extraPeople];
   const nm = id => (everyone.find(s=>s.id===id)||{}).name.replace(/（.*）/,"");
-  const steps = [];
+  const steps = [], said = (q,i) => r.verdict==="perfect" && P.reasoning[i]===q.answer ? fullAns(q) : q.options[P.reasoning[i]];
   steps.push({ who:"narr", text: (typeof K.open==="function" ? K.open(S.phase) : K.open) || "所有人都被叫到了一起。大家看著你，等你開口。" });
   const kd = C.kinds.find(k=>k.id===P.kind);
   steps.push({ who:"you", text: (K.kindLine && K.kindLine[P.kind]) || `我的結論是——${kd ? kd.label.replace(/^(.{2,4})：/,"$1。") : "……"}` });
-  if (!whoKind(P.kind) && rqKind(P.kind)) C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${q.options[P.reasoning[i]]}。` }); });
+  if (!whoKind(P.kind) && rqKind(P.kind)) C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${said(q,i)}。` }); });
   if (whoKind(P.kind)){
-    C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${q.options[P.reasoning[i]]}。` }); });
+    C.reasoning.forEach((q,i)=>{ if (reasonFor(q, P.kind) && P.reasoning[i]!==undefined) steps.push({ who:"you", text:`${q.q}\n——${said(q,i)}。` }); });
     if ((K.murmur||[]).length) steps.push({ who:"narr", text:K.murmur[(S.tries||1) % K.murmur.length] });
     steps.push({ who:"you", text:`${(kd && kd.whoLine) || "這一切的兇手，就是"}——${P.culprits.map(nm).join("、")}！`, focus:P.culprits });
     P.culprits.forEach(id=>{
@@ -1777,7 +1852,8 @@ function vCourt(){
     <button class="btn primary" style="margin-top:12px" onclick="courtNext(${last?1:0})">${last?"看結果":"下一步 ▶"}</button>
     ${last?"":`<button class="btn" style="text-align:center" onclick="courtNext(1)">跳過，直接看結果</button>`}</div>`;
 }
-function courtNext(end){ if (end){ delete S.court; interMaybe("after"); } else S.court++; save(); render(); scrollTo(0,0); }
+// S.courtEnd＝結案過程看完過了：之後「重看」看到一半關掉遊戲，下次不用自動打開
+function courtNext(end){ if (end){ delete S.court; S.courtEnd = 1; interMaybe("after"); } else S.court++; save(); render(); scrollTo(0,0); }
 function vAccuse(){
   if (inter) return vInter();
   if (S.done && S.court !== undefined && art()) return vCourt();
@@ -1802,7 +1878,7 @@ function vAccuse(){
     <p class="muted small">🔒 調查中出現的其他人物，也會加進這裡。</p>
   </div>`:""}
   ${rqk?`${!rqN ? "" : !S.rq ? `<div class="card"><h3>🧩 推理題（${rqN} 題，先蓋著）</h3>
-    <p class="muted small" style="margin:0 0 8px"><b>一打開推理題，就算用掉一次推理機會</b>，看了不提交也算。這會是你第 ${(S.tries||0)+1} 次推理：第一次就全對才有 S，第二次最高 A，之後最高 B。<br>題目本身也是提示，所以想清楚、查夠了再打開。離開這一頁，題目會再蓋起來。</p>
+    <p class="muted small" style="margin:0 0 8px"><b>一打開推理題，就算用掉一次推理機會</b>，看了不提交也算。這會是你第 ${(S.tries||0)+1} 次推理：第一次就全對才有 S，第二次最高 A，之後最高 B。<br>題目本身也是提示，所以想清楚、查夠了再打開。離開這一頁，題目會再蓋起來。答到一半關掉遊戲不要緊，答案會留著，下次打開接著答。</p>
     <button class="btn primary" style="text-align:center" onclick="openReasoning()">打開推理題（用掉一次機會）</button></div>`
   : C.reasoning.map((r,i)=>!reasonFor(r, P.kind)?"":`<div class="card"><h3>${n++}. ${esc(r.q)}</h3>
     ${optOrder(i).map(j=>`<div class="pick ${P.reasoning[i]===j?"on":""}" onclick="pickReason(${i},${j})"><span class="box">${P.reasoning[i]===j?"✓":""}</span>${esc(r.options[j])}</div>`).join("")}</div>`).join("")}
@@ -1813,8 +1889,20 @@ function vAccuse(){
   </div>
   <button class="btn primary" onclick="submitAccuse()">確定提交</button>`}`;
 }
-function pickKind(v){ accusePick.kind=v; if(!whoKind(v)) accusePick.culprits=[]; render(); }
-function toggleCulprit(id){ const c=accusePick.culprits; c.includes(id)?c.splice(c.indexOf(id),1):c.push(id); render(); }
+// 選到一半的推理，每選一樣就存一次（S.draft）：接電話、切去別的 App，遊戲被關掉也不會不見
+function keepPick(){ S.draft = JSON.parse(JSON.stringify(accusePick)); save(); }
+// 從存檔拿回來；資料改過、已經沒有的選項不要。推理題的答案只有題目還打開著（S.rq）才拿回來
+function draftPick(){
+  const p = freshPick(), d = S.done ? null : S.draft; if (!d) return p;
+  const people = [...C.suspects, ...C.extraPeople].map(s=>s.id), ev = evidencePool().map(x=>x.id);
+  if (kindOf(d.kind)) p.kind = d.kind;
+  p.culprits = (d.culprits||[]).filter(id=>people.includes(id));
+  p.evidence = (d.evidence||[]).filter(id=>ev.includes(id));
+  if (S.rq) C.reasoning.forEach((r,i)=>{ const j = (d.reasoning||{})[i]; if (r.options[j] !== undefined) p.reasoning[i] = j; });
+  return p;
+}
+function pickKind(v){ accusePick.kind=v; if(!whoKind(v)) accusePick.culprits=[]; keepPick(); render(); }
+function toggleCulprit(id){ const c=accusePick.culprits; c.includes(id)?c.splice(c.indexOf(id),1):c.push(id); keepPick(); render(); }
 // 推理題的選項：只有「顯示的順序」打亂，存的、算分的還是原本的編號（舊存檔、結果都不變）。
 // 每一集的每一題固定一種排法（用集的 id＋第幾題算出來，不是每次打開都不同），這樣答案不會老是在同一格。
 // 「看不出來／分不出來／查不出來／不知道／無法判斷」這種選項固定放最後。題目寫 fixed:true 就照資料裡的順序（例如由小到大的數字）。
@@ -1832,7 +1920,7 @@ function optOrder(i){
 // 結案頁「誰」的清單：也是只換顯示的順序（選的是人的 id，存檔不變）。每個人在這一集有固定的排序號碼，
 // 所以調查中多出來的人只是插進去，原本的人上下順序不會跳。這樣資料裡排第一個的人不會永遠在最上面。
 const whoOrder = list => list.map(s => [hashStr(C.id + "@" + s.id), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-function pickReason(i,j){ accusePick.reasoning[i]=j; render(); }
+function pickReason(i,j){ accusePick.reasoning[i]=j; keepPick(); render(); }
 // 推理題平常蓋著：一打開就算用掉一次推理機會（題目本身就是提示），離開推理頁就再蓋起來
 async function openReasoning(){
   if (S.done || S.rq) return;
@@ -1840,7 +1928,7 @@ async function openReasoning(){
   if (!await uiConfirm(`打開推理題？\n一打開就算用掉一次推理機會，看了不提交也算。\n這是你第 ${nth} 次推理${nth===1 ? "，第一次就全對才有 S。" : nth===2 ? "，最高只能拿 A。" : "，最高只能拿 B。"}`)) return;
   S.rq = true; S.tries = nth; save(); render();
 }
-function toggleEv(id){ const e=accusePick.evidence; if(e.includes(id)) e.splice(e.indexOf(id),1); else if(e.length<3) e.push(id); else toast("最多選 3 項"); render(); }
+function toggleEv(id){ const e=accusePick.evidence; if(e.includes(id)) e.splice(e.indexOf(id),1); else if(e.length<3) e.push(id); else toast("最多選 3 項"); keepPick(); render(); }
 async function submitAccuse(){
   const P = accusePick, murder = whoKind(P.kind), rqk = rqKind(P.kind);
   if (murder && !P.culprits.length){ toast(P.kind==="murder" ? "請至少選一名兇手" : "請至少選一個人"); return; }
@@ -1868,10 +1956,10 @@ async function submitAccuse(){
   if (verdict==="perfect" && nth === 2 && grade === "S") grade = "A";
   if (verdict==="perfect" && nth >= 3 && grade !== "B") grade = "B";
   S.done = true;
-  S.tries = nth; S.rq = false;
+  S.tries = nth; S.rq = false; delete S.draft;
   S.revealed = verdict==="perfect";
   S.result = { verdict, evHits, reasonHits, grade, pick: JSON.parse(JSON.stringify(P)), qUsed:S.asked.length, sUsed:S.seen.length + Object.keys(S.labq).length };
-  if (art()) S.court = 0;
+  if (art()){ S.court = 0; delete S.courtEnd; }
   save(); render(); scrollTo(0,0);
 }
 function vResult(){
@@ -1883,7 +1971,7 @@ function vResult(){
   const shown = S.revealed !== false;   // 舊存檔沒有這個欄位，視為已公布
   const answers = !rqKind(r.pick.kind) || !shown ? "" : `<div class="card"><h3>🧩 推理題</h3>${rq.map(([q,i])=>{
     const mine = r.pick.reasoning[i], ok = mine===q.answer;
-    return `<p style="margin:6px 0">${ok?"✅":"❌"} ${esc(q.q)}<br><span class="muted small">答案：${esc(q.options[q.answer])}${ok?"":`（${mine===undefined?"你沒有作答":"你選："+esc(q.options[mine])}）`}</span></p>`;}).join("")}</div>`;
+    return `<p style="margin:6px 0">${ok?"✅":"❌"} ${esc(q.q)}<br><span class="muted small">答案：${esc(fullAns(q))}${ok?"":`（${mine===undefined?"你沒有作答":"你選："+esc(q.options[mine])}）`}</span></p>`;}).join("")}</div>`;
   const dig = canDig();
   const digText = travel() ? (apLeft()||!lastPhase() ? "你還有時間，可以回去繼續調查，" : "調查的時間已經用完，但你可以重新整理筆記，")
     : totalQLeft()+searchLeft()>0 ? `你${multi()?PW.now:""}還有 ${totalQLeft()} 題可問、${searchLeft()} 項可查，可以回去繼續調查，`
@@ -1924,7 +2012,7 @@ function renderNav(){
     : [["brief","📁","案情"],["suspects","🗣️","問話"],["search","🔍","搜證"],["notes","📓","筆記"],["accuse","⚖️","推理"]];
   const nav = document.getElementById("nav");
   nav.innerHTML = tabs.map(([k,ic,l])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><span class="ic">${ic}</span>${l}</button>`).join("");
-  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+  nav.querySelectorAll("button").forEach(b=>b.onclick=async()=>{ if (b.dataset.tab==="accuse" || !await rqStay()) go(b.dataset.tab); });
 }
 function render(){
   const home = screen==="home", fs = !home && fsMode();
@@ -1934,7 +2022,7 @@ function render(){
   document.getElementById("nav").style.display = home ? "none" : "";
   document.getElementById("caseTitle").textContent = home ? "🕵️ 偵探檔案" : C.title;
   if (home){ document.getElementById("view").innerHTML = vHome(); return; }
-  if (S.rq && tab !== "accuse"){ S.rq = false; accusePick.reasoning = {}; save(); setTimeout(()=>toast("🧩 推理題蓋起來了，剛才那一次推理機會已經用掉"), 300); }
+  if (S.rq && tab !== "accuse"){ S.rq = false; accusePick.reasoning = {}; keepPick(); setTimeout(()=>toast("🧩 推理題蓋起來了，剛才那一次推理機會已經用掉"), 300); }
   renderClock(); renderNav();
   let v = { brief:vBrief, suspects:vSuspects, search:vSearch, map:vMap, notes:vNotes, accuse:vAccuse, scene:()=>openSuspect?vSuspects():worldView(HOME, worldDef(HOME)) }[tab]();
   if (fs && SHEETS.includes(tab)) v = sheetWrap(v);

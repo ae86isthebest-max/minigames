@@ -78,13 +78,13 @@ const EP9 = {
   ],
   extraPeople: [],
   reasoning: [
-    { q:"羅文昌是怎麼死的？", requires:["test_co"], options:["溺水","心臟病","一氧化碳中毒","頭被打"], answer:2 },
+    { q:"羅文昌是怎麼死的？", requires:["test_co"], options:["喝醉以後溺水","泡太久，心臟病發作","一氧化碳中毒","頭被人打了一下"], answer:2 },
     { q:"21:00 到 22:05，有沒有人進過湯屋「松」？", requires:["cctv_corridor"], options:["杜美玲進去過","侯振南進去過","沒有人","陳芸進去過"], answer:2 },
-    { q:"一氧化碳是從哪裡來的？", requires:["doc_heater"], requiresAll:["test_co","ev_wall"], options:["熱水器自己壞了","有人故意把排氣管堵住","熱水器的廢氣被屋後的塑膠棚圍住，被吸回去","從別的客房飄過來"], answer:2 },
-    { q:"湯屋「松」的窗戶，是什麼時候打開的？", requires:["ev_window"], requiresAll:["cctv_corridor"], options:["羅文昌自己開的","發現他以後，有人打開的","一直都開著"], answer:1 },
-    { q:"屋後的塑膠棚，是什麼時候拆掉的？", requires:["ev_wall"], requiresAll:["cctv_corridor"], options:["上禮拜","7/11 22:15 到 22:33 之間","今天早上"], answer:1 },
-    { q:"為什麼要拆掉塑膠棚？", requires:["ev_sheet"], requiresAll:["test_co"], options:["怕被追究：棚子把熱水器的廢氣圍住了","棚子被風吹壞了","颱風要來","想偷裡面的東西"], answer:0 },
-    { q:"侯振南有沒有機會下手？", requires:["hou2","qian3"], options:["有：他晚餐時威脅過羅文昌","沒有：他 21:00 到 22:30 都在卡拉 OK，老錢可以作證"], answer:1 }
+    { q:"一氧化碳是從哪裡來的？", requires:["doc_heater"], requiresAll:["test_co","ev_wall"], options:["熱水器自己壞了，漏出來的","有人故意把排氣管堵了起來","廢氣被屋後的塑膠棚圍住了","別的客房燒炭，從牆縫飄過來"], answer:2, ans:"熱水器的廢氣被屋後的塑膠棚圍住，被吸回去" },
+    { q:"湯屋「松」的窗戶，是什麼時候打開的？", requires:["ev_window"], requiresAll:["cctv_corridor"], options:["羅文昌嫌太悶，自己打開的","發現他以後，有人打開的","那天從早上就一直開著"], answer:1 },
+    { q:"屋後的塑膠棚，是什麼時候拆掉的？", requires:["ev_wall"], requiresAll:["cctv_corridor"], options:["上禮拜就已經拆掉了","那晚 22:15 到 22:33","今天早上天亮以後"], answer:1, ans:"7/11 22:15 到 22:33 之間" },
+    { q:"為什麼要拆掉塑膠棚？", requires:["ev_sheet"], requiresAll:["test_co"], options:["怕被追究，想把原因藏起來","棚子被風吹壞，留著也沒有用","颱風要來了，怕被吹走","想搬走放在棚子裡面的東西"], answer:0, ans:"怕被追究：棚子把熱水器的廢氣圍住了" },
+    { q:"侯振南有沒有機會下手？", requires:["hou2","qian3"], options:["有：他晚餐時威脅過羅文昌","沒有：他一直在卡拉 OK"], answer:1, ans:"沒有：他 21:00 到 22:30 都在卡拉 OK，老錢可以作證" }
   ],
   solution: {
     kind: "accident",

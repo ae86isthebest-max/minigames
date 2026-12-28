@@ -110,12 +110,12 @@ const EP5 = {
   ],
   extraPeople: [],
   reasoning: [
-    { q:"帶走語彤的人，是怎麼讓老師相信他的？", requires:["cctv_school"], requiresAll:["liu2"], options:["偽造家長簽名","媽媽帳號發的 App 訊息，加上陳家真的接送卡","老師本來就認識他","強行把她帶走"], answer:1 },
+    { q:"帶走語彤的人，是怎麼讓老師相信他的？", requires:["cctv_school"], requiresAll:["liu2"], options:["拿出一張有家長簽名的假同意書","App 的訊息和真的接送卡","老師本來就認識他，沒有多問","他沒有解釋，強行把她帶走"], answer:1, ans:"媽媽帳號發的 App 訊息，加上陳家真的接送卡" },
     { q:"App 上那則訊息，是從哪裡發出去的？", requires:["h_app_ip"], options:["陳家的平板","陳氏建設 8 樓","安親班","媽媽的手機"], answer:1 },
     { q:"第二通電話背景裡的兩聲長鳴，是什麼聲音？", requires:["e_call2"], requiresAll:["h_horn"], options:["火車","港口的船笛","救護車","工廠的下班鈴"], answer:1 },
-    { q:"語彤被關在哪裡？", requires:["e_rescue"], options:["海濱公園","南澳漁港的漁具倉庫","徐志賢的租屋","山上的工寮"], answer:1 },
-    { q:"陳家的備用接送卡，是怎麼到綁匪手上的？", requires:["ev_glovebox"], requiresAll:["zhang8"], options:["媽媽給的","4/12 借車的人從置物箱拿走的","保母弄丟的","安親班多發了一張"], answer:1 },
-    { q:"陳建志為什麼要參與？", requires:["h_uncle_vendor","h_uncle_cash"], options:["恨他哥哥","公司帳上有一個大洞，查帳前要補回來","欠賭債","被綁匪威脅"], answer:1 },
+    { q:"語彤被關在哪裡？", requires:["e_rescue"], options:["海濱公園附近","南澳漁港的漁具倉庫","徐志賢自己租的房子","山上的舊工寮"], answer:1 },
+    { q:"陳家的備用接送卡，是怎麼到綁匪手上的？", requires:["ev_glovebox"], requiresAll:["zhang8"], options:["媽媽自己交出去的","借車的人從車上拿走的","保母在路上弄丟，被撿走的","安親班多發了一張出去"], answer:1, ans:"4/12 借車的人從置物箱拿走的" },
+    { q:"陳建志為什麼要參與？", requires:["h_uncle_vendor","h_uncle_cash"], options:["他一直恨他哥哥，想報復","公司的帳有洞，要在查帳前補上","他在外面欠了一大筆賭債","他被綁匪抓到把柄，只好配合"], answer:1, ans:"公司帳上有一個大洞，查帳前要補回來" },
     { q:"交贖金的時候，綁匪為什麼能避開第二台便衣車？", requires:["xu6"], options:["運氣好","有人打電話告訴他","他看到了警察的無線電","他事先計畫好的路線剛好避開"], answer:1 }
   ],
   solution: {
