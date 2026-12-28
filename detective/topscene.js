@@ -475,6 +475,7 @@ const TOPSCENE = (() => {
 
   /* ---------- 畫 ---------- */
   function draw(cv, name, opt){
+    if (opt && opt.close && typeof CLOSE3 !== "undefined" && CLOSE3.on(opt.close)) return CLOSE3.draw(cv, opt.close);      // 證物近照（3D）
     if (!T || typeof SP === "undefined" || !isTop()) return false;
     const st = resolve(name, opt || {}); if (!st) return false;
     const R = st.room, cast = (opt.people || opt.cast || []).map(c => ({ ...c, L:c.L || c.look, talking:c.talking || c.mark }));

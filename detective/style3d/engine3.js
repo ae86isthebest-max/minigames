@@ -77,7 +77,7 @@ const E3 = (() => {
       const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = p.fresh || p.room !== b.id || d > 30; let head = po && po.head !== undefined ? po.head : q.head !== undefined && !lies(q.act) ? q.head : HEAD(q); if (q.moving && d > .05 && !far) head = Math.atan2(dx, dz) / D; else if (q.moving && !far) head = p.goal; p.up = st.flat ? 0 : 9; p.cam = W.yaw || 0; p.room = b.id;
       // 一直拿著公事包、拐杖的人：站著、走路、說話的時候手上都有
       const L = q.L || {}, act = q.moving ? "idle" : po && po.as || q.act || "idle", own = !q.items && !q.carry && (p.look.case || p.look.cane) && /^(idle|talk)$/.test(act) ? p.own || (p.own = CLIP3.pose("stand", p.look)) : null, hand = q.items ? { act: q.act, items: q.items } : own || { act };
-      p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: b.swap, mood: q.mood || L.mood, tear: q.tear || L.tear, sweat: q.sweat || L.sweat, say: L.talk || act === "talk", snap: far }, dt); p.g.position.y = up; p.fresh = false; });
+      p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: typeof b.swap === "function" ? b.swap(q) : b.swap, mood: q.mood || L.mood, tear: q.tear || L.tear, sweat: q.sweat || L.sweat, say: L.talk || act === "talk", snap: far }, dt); p.g.position.y = up; p.fresh = false; });
     pool.forEach(p => { if (!live.has(p) && p.g.parent) W.S.remove(p.g); }); W.ppl = list.map(q => [q, q.p3]); }
 
   /* ---------- 鏡頭：橫向看到 250 格左右，跟著主角，不會照到房間外面太多 ---------- */

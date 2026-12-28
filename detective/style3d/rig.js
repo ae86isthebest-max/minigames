@@ -102,7 +102,7 @@ const RIG = (() => {
     // 把一堆形狀掛到關節
     put(joint, f, o){ const S = new K.Soup({ r: this.st.r ?? 1, seg: this.st.seg ?? 3, ...(o || {}) }); f(S); const g = S.build(this.st.mats); this.j[joint].add(g); return g; }
     // 手機貼著臉：由耳朵斜向嘴邊，正面看得到機背
-    handset(f, o){ o = o || {}; const d = this.d, e = (d.ik && d.ik.ear) || [-d.sx * .98, d.tH + (d.earY || 5), 1.2]; return this.prop("phone", "head", S => { S.push(e[0] + (o.x || 0), e[1] - d.tH - d.ny + (o.y || 0), e[2] + (o.z || 0), o.ry ?? 38, o.rx ?? -22, o.rz ?? 0); f(S); S.pop(); }); }
+    handset(f, o, name){ o = o || {}; this.hs = o; const d = this.d, e = (d.ik && d.ik.ear) || [-d.sx * .98, d.tH + (d.earY || 5), 1.2]; return this.prop(name || "phone", "head", S => { S.push(e[0] + (o.x || 0), e[1] - d.tH - d.ny + (o.y || 0), e[2] + (o.z || 0), o.ry ?? 38, o.rx ?? -22, o.rz ?? 0); f(S); S.pop(); }); }
     prop(name, joint, f){ const g = this.put(joint, f); g.visible = false; this.props[name] = g; return g; }
   }
 
