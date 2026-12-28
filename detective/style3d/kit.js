@@ -55,6 +55,8 @@ const K = (() => {
   class Soup {
     constructor(o){ o = o || {}; this.R = o.r ?? 1; this.seg = o.seg ?? 2; this.b = {}; this.m = new T.Matrix4(); this.st = []; this.cur = "plain"; this.jit = o.jit || 0; this.rnd = rng(o.seed || 7); }
     use(name){ this.cur = name; return this; }
+    // 在現在的座標系裡報一個位置（證物、小細節的 id）：遊戲用來放星星、認點擊
+    mark(id, x = 0, y = 0, z = 0){ const v = V(x, y, z).applyMatrix4(this.m); (this.marks = this.marks || {})[id] = [v.x, v.y, v.z]; return this; }
     // 座標系：push(x, y, z, 轉 y, 轉 x, 轉 z, 大小)，畫完 pop()
     push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1){ this.st.push(this.m.clone());
       const q = new T.Quaternion().setFromEuler(new T.Euler(rx * D, ry * D, rz * D, "YXZ")), sc = Array.isArray(s) ? V(...s) : V(s, s, s);

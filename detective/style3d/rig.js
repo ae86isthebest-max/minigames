@@ -25,6 +25,9 @@ const RIG = (() => {
     think: { t: 1.2, ik: { F: "chin", B: "elbow" }, k: [{ iF: 1, iB: 1, hx: 5, hz: 4 }, { iF: 1, iB: 1, hx: 1, hz: 7, hy: 8 }] },
     cheer: { t: .24, k: [{ sF: 150, eF: 20, oF: -48, sB: 150, eB: 20, oB: -48, hop: 0, kF: 24, hF: 14, kB: 24, hB: 10, hx: -8 }, { sF: 168, eF: 6, oF: -34, sB: 168, eB: 6, oB: -34, hop: 3.4, hx: -10 }] }
   };
+  // 遊戲原本的動作表（sprite2.js 的 SP.ACTS，角度一樣）：沒有另外寫過的動作直接拿來用
+  const ONCE = /^(openDoor|drawer|switch|pickup|reach|give|knock|point|drinkFall|fall\w*|slump)$/;
+  function learn(tbl){ for (const n in tbl){ if (ACTS[n]) continue; const fr = tbl[n](4); ACTS[n] = { t: .5, once: ONCE.test(n), hand: (fr.find(q => q.hand) || {}).hand || "", k: fr.map(q => ({ ...STAND, lean: q.lean || 0, hF: q.hF ?? 0, kF: q.kF ?? 2, hB: q.hB ?? 0, kB: q.kB ?? 2, sF: q.sF ?? 6, eF: q.eF ?? 10, sB: q.sB ?? 4, eB: q.eB ?? 10, tF: q.eF > 50 ? 16 : 0, tB: q.eB > 50 ? 16 : 0, seat: q.sitting ? 1 : 0, rot: q.rot || 0, hop: q.air || 0, bob: q.breathe ? -.25 : 0, hx: q.eyes === "shut" ? 8 : 0 })) }; } }
   const ease = k => k * k * (3 - 2 * k);
   function walk(ph, st){ const s = Math.sin(ph), c = Math.cos(ph), A = st.stride ?? 30, ar = st.swing ?? 30, kn = 46 * (st.knee ?? 1);
     return { lean: st.walkLean ?? 3, hF: A * s, kF: c > 0 ? 6 : 6 + kn * -c, hB: -A * s, kB: c < 0 ? 6 : 6 + kn * c, sF: -ar * s, eF: 18 - 8 * s, sB: ar * s, eB: 18 + 8 * s,
@@ -50,13 +53,15 @@ const RIG = (() => {
       (this.frontG || []).forEach(g => { g.visible = !this.back; }); (this.backG || []).forEach(g => { g.visible = this.back; }); }
     target(dt){ const st = this.st;
       if (this.walking){ return { ...STAND, ...walk(this.ph, st), ...(this.look.gait || {}) }; }
-      const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.t / A.t, i = Math.floor(u) % n, f = ease(u - Math.floor(u)), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[(i + 1) % n] }, q = {};
+      const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.u !== undefined ? this.u : this.t / A.t, w = Math.floor(u), i = A.once ? Math.min(w, n - 1) : w % n, j = A.once ? Math.min(w + 1, n - 1) : (w + 1) % n, f = ease(u - w), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[j] }, q = {};
       for (const k in STAND) q[k] = a[k] + (b[k] - a[k]) * f; return q; }
+    // 遊戲裡用：位置、方向、走了多遠、動作都由外面給（u＝動作做到第幾格，不給就自己計時）
+    drive(o, dt){ if (this.act !== o.act){ this.act = o.act; this.t = 0; } this.u = o.u; this.path.length = 0; this.march = !!o.moving; this.gone = o.dist || 0; this.x = o.x; this.z = o.z; this.goal = o.head; if (o.snap){ this.place(o.x, o.z, o.head); this.tn = this.turn || 0; const q = this.target(0); for (const k in q) this.q[k] = q[k]; this.force = true; } this.update(dt); this.force = false; this.gone = undefined; }
     update(dt){ this.t += dt; this.tn = (this.tn || 0) + ((this.turn || 0) - (this.tn || 0)) * Math.min(1, dt * 6); const sp = this.speed || 58, st = this.st;
       if (this.path.length){ const [tx, tz] = this.path[0], dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz), s = sp * dt; this.walking = true; this.goal = Math.atan2(dx, dz) / D;
         if (d <= s){ this.x = tx; this.z = tz; this.path.shift(); if (!this.path.length){ this.walking = false; const f = this.then; this.then = null; if (f) f(); } } else { this.x += dx / d * s; this.z += dz / d * s; }
         this.ph += dt * sp / ((this.d.th + this.d.sh) * (look => look || 1)(this.look.size) * (st.step ?? 1.05)) * 1.55; }
-      else if (this.march){ this.walking = true; this.ph += dt * 5.4; } else this.walking = false;
+      else if (this.march){ this.walking = true; this.ph += this.gone === undefined ? dt * 5.4 : this.gone / ((this.d.th + this.d.sh) * (this.look.size || 1) * (st.step ?? 1.05)) * 1.55; } else this.walking = false;
       let da = ((this.goal - this.head) % 360 + 540) % 360 - 180; this.head += da * Math.min(1, dt * (st.turn ?? 11));
       const q = this.target(dt), r = this.walking ? Math.min(1, dt * 22) : Math.min(1, dt * 11); for (const k in q) this.q[k] += (q[k] - this.q[k]) * r;
       // 逐格感（黏土、紙雕：一秒只動 12 格）
@@ -123,5 +128,5 @@ const RIG = (() => {
     const N = new Float32Array(n * 3), u = new T.Vector3(), w = new T.Vector3(); for (let i = 0; i < n; i++){ const f = fn[i / 3 | 0]; w.copy(f).normalize(); u.set(0, 0, 0); m.get(key(i)).forEach(q => { const v = fn[q]; if (v.lengthSq() > 1e-12 && v.clone().normalize().dot(w) > cs) u.add(v); }); u.normalize(); N[i * 3] = u.x; N[i * 3 + 1] = u.y; N[i * 3 + 2] = u.z; }
     g.setAttribute("normal", new T.BufferAttribute(N, 3)); return g; }
 
-  return { Person, ACTS, STAND, hairCap, onHead, bodySurf, patch, crease };
+  return { Person, ACTS, STAND, learn, hairCap, onHead, bodySurf, patch, crease };
 })();

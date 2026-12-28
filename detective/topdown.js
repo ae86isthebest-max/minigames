@@ -25,6 +25,8 @@ const TOPW = (() => {
   const carOf = def => def && def.car !== undefined ? def.car : (typeof C !== "undefined" && C && C.car !== undefined ? C.car : PATROL);
   const rooms = () => cur.def.top.rooms;
   const roomOf = id => rooms()[id];
+  // 這個房間有沒有 3D 版（style3d/engine3.js；沒有載入、裝置開不到、這間還沒換畫風，都照舊畫像素）
+  const d3 = () => typeof E3 !== "undefined" && E3.on(cur);
   const firstRoom = def => def.top.start || Object.keys(def.top.rooms)[0];
 
   function state(lid, def){
@@ -226,7 +228,7 @@ const TOPW = (() => {
   }
 
   /* ---------- 點擊 ---------- */
-  function toWorld(cx, cy){ const r = cur.canvas.getBoundingClientRect(), s = cur.s; return [(cx - r.left) * VW / r.width + s.cam[0], (cy - r.top) * VH / r.height + s.cam[1]]; }
+  function toWorld(cx, cy){ if (d3()) return E3.pick(cur, cx, cy); const r = cur.canvas.getBoundingClientRect(), s = cur.s; return [(cx - r.left) * VW / r.width + s.cam[0], (cy - r.top) * VH / r.height + s.cam[1]]; }
   const here = q => !q.room || q.room === cur.s.room;
   const onBody = (b, x, y) => Math.abs(x - b.x) <= 9 && y >= b.y - 40 && y <= b.y + 2;
   function tap(e){
@@ -323,8 +325,21 @@ const TOPW = (() => {
   }
   function arrow(p, q, t){ if (!q.arrow) return; if (q.blink && Math.floor(t * 3) % 2) return; const y = q.y - 48 + Math.round(Math.sin(t * 4) * 1);
     p.R(q.x - 3, y, 7, 2, q.arrow); p.R(q.x - 2, y + 2, 5, 1, q.arrow); p.R(q.x - 1, y + 3, 3, 1, q.arrow); p.R(q.x, y + 4, 1, 1, q.arrow); }
-  function draw(){
+  // 這個房間裡的人：其他人、拍檔、主角
+  function crowd(){
+    const { s, hooks } = cur, list = [];
+    hooks.people().filter(here).forEach(q => list.push({ ...q, dir:q.view || (q.facing ? "side" : "down"), face:q.facing || 1, kind:"npc" }));
+    const buddy = hooks.buddy && hooks.buddy(), hide = s.script && step() && step().hide;
+    if (buddy && s.broom === s.room && !hide) list.push({ id:buddy.id, x:s.bx, y:s.by, L:buddy.L, dir:s.bdir, face:s.bface, moving:s.bmove, walkD:s.bwalkD, kind:"buddy", arrow:s.script ? null : "#6fd46f" });
+    if (!hide) list.push({ id:"you", x:s.px, y:s.py, L:hooks.you, dir:s.dir, face:s.face, moving:s.walking, walkD:s.walkD, kind:"you", ...(s.use && !s.walking ? { act:s.use.act, u:s.use.t * s.use.rate, f:s.use.loop ? Math.floor(s.use.t * s.use.rate) % s.use.n : Math.floor(s.use.t * s.use.rate), dir:s.use.act === "openDoor" ? "side" : s.dir } : {}) });
+    return { list, buddy };
+  }
+  function draw(dt){
+    cur.canvas.parentNode.classList.toggle("d3", d3());
+    if (d3()) return draw3(dt || 0);
     const { canvas, def, s, hooks } = cur, g = canvas.getContext("2d"), p = P(), R = roomOf(s.room);
+    if (canvas.width !== VW || canvas.height !== VH){ canvas.width = VW; canvas.height = VH; }
+    if (typeof E3 !== "undefined") E3.hide();
     g.imageSmoothingEnabled = false; p.ctx(g); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#0b0a09"; g.fillRect(0, 0, VW, VH);
     const cx = Math.round(s.cam[0]), cy = Math.round(s.cam[1]); g.translate(-cx, -cy);
     const opt = hooks.opt ? hooks.opt() : {};
@@ -332,10 +347,7 @@ const TOPW = (() => {
     // 人＋家具一起由後到前排
     const b = bubbleNow(), list = [];
     (R.props || []).forEach(pr => list.push({ y:pr.y, prop:pr }));
-    hooks.people().filter(here).forEach(q => list.push({ ...q, dir:q.view || (q.facing ? "side" : "down"), face:q.facing || 1, kind:"npc" }));
-    const buddy = hooks.buddy && hooks.buddy(), hide = s.script && step() && step().hide;
-    if (buddy && s.broom === s.room && !hide) list.push({ id:buddy.id, x:s.bx, y:s.by, L:buddy.L, dir:s.bdir, face:s.bface, moving:s.bmove, walkD:s.bwalkD, kind:"buddy", arrow:s.script ? null : "#6fd46f" });
-    if (!hide) list.push({ id:"you", x:s.px, y:s.py, L:hooks.you, dir:s.dir, face:s.face, moving:s.walking, walkD:s.walkD, kind:"you", ...(s.use && !s.walking ? { act:s.use.act, f:s.use.loop ? Math.floor(s.use.t * s.use.rate) % s.use.n : Math.floor(s.use.t * s.use.rate), dir:s.use.act === "openDoor" ? "side" : s.dir } : {}) });
+    const { list: ppl, buddy } = crowd(); list.push(...ppl);
     list.sort((a, c) => a.y - c.y);
     const bl = [];
     list.forEach(q => { if (q.prop){ q.prop.draw(p, g, s.t, opt); return; } shadow(g, q.x, q.y, 14); body(g, q, s.t); bl.push({ x:q.x, y:q.y }); if (q.kind !== "you") arrow(p, q, s.t); });
@@ -343,27 +355,51 @@ const TOPW = (() => {
     // 出口的牌子：HTML 字（中文才清楚），放在出口上面；點牌子＝點出口
     exitLabels(R, opt, cx, cy);
     // 閃光、附近
-    let nearL = [];
-    // 星星：這個房間裡每一樣還沒看過的東西都會閃（走近的那幾樣算「附近」）
-    if (!s.script && !hooks.noGlint){ nearL = hooks.spots().filter(q => q.fresh && nearYou(s, q)); if (!s.fade) hooks.spots().filter(q => q.fresh && here(q)).forEach((q, i) => glint(p, g, s, q, i, bl)); }
-    if (hooks.nearNow){ const sig = nearL.map(spotKey).join("|"); if (sig !== s.nearSig){ s.nearSig = sig; hooks.nearNow(nearL.slice().sort((a, c) => a.r[0] - c.r[0])); } }
+    nearNow((q, i) => glint(p, g, s, q, i, bl));
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (s.fade){ g.globalAlpha = Math.max(0, 1 - Math.abs(1 - s.fade)); g.fillStyle = "#000"; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
-    // 對話框（HTML）
-    const bub = cur.bub;
+    talkBox(b, list, buddy, who => [(who.x - cx) / VW, (who.y - 46 - cy) / VH]);
+  }
+  // 星星：這個房間裡每一樣還沒看過的東西都會閃（走近的那幾樣算「附近」）
+  function nearNow(star){
+    const { s, hooks } = cur; let nearL = [];
+    if (!s.script && !hooks.noGlint){ nearL = hooks.spots().filter(q => q.fresh && nearYou(s, q)); if (!s.fade) hooks.spots().filter(q => q.fresh && here(q)).forEach(star); }
+    if (hooks.nearNow){ const sig = nearL.map(spotKey).join("|"); if (sig !== s.nearSig){ s.nearSig = sig; hooks.nearNow(nearL.slice().sort((a, c) => a.r[0] - c.r[0])); } }
+  }
+  // 對話框（HTML）、跳過鈕；at(人)＝那個人頭頂在畫布上的比例
+  function talkBox(b, list, buddy, at){
+    const { canvas, s, hooks } = cur, bub = cur.bub;
     if (b && bub){
       const who = b.who === "you" ? { x:s.px, y:s.py } : buddy && (b.who === buddy.id || b.who === "wu") ? { x:s.bx, y:s.by } : list.find(q => q.id === b.who) || null;
       if (who){ bub.hidden = false; bub.querySelector("b").textContent = b.name || (b.who === "you" ? "你" : hooks.nameOf ? hooks.nameOf(b.who) : "");
         bub.querySelector("span").textContent = s.typed;
         const cw = canvas.clientWidth, ch = canvas.clientHeight, ww = cw * (1 - (hooks.cover ? hooks.cover() : 0));
         bub.style.maxWidth = Math.round(ww * 0.9) + "px";
-        const bw = bub.offsetWidth, bh = bub.offsetHeight, hx = (who.x - cx) / VW * cw, left = Math.max(4, Math.min(ww - bw - 4, hx - bw / 2));
-        const top = Math.max(4, Math.min((who.y - 46 - cy) / VH * ch - bh - 6, ch - bh - 4));
+        const bw = bub.offsetWidth, bh = bub.offsetHeight, [ax, ay] = at(who), hx = ax * cw, left = Math.max(4, Math.min(ww - bw - 4, hx - bw / 2));
+        const top = Math.max(4, Math.min(ay * ch - bh - 6, ch - bh - 4));
         bub.style.left = left + "px"; bub.style.top = top + "px"; bub.style.setProperty("--tail", Math.max(10, Math.min(bw - 10, hx - left)) + "px");
       } else bub.hidden = true;
     } else if (bub) bub.hidden = true;
     if (cur.tip) cur.tip.textContent = s.script ? (step() && step().say ? "點一下跳到下一句 ▶" : "") : "";
     const sk = canvas.parentNode.querySelector(".wskip"); if (sk) sk.hidden = !s.script;
+  }
+
+  /* ---------- 3D 房間：人和房間由 E3 畫，這裡只畫上面那一層（星星、箭頭、換房間的黑幕、對話框） ---------- */
+  function star3(g, x, y, r, a, c){ g.save(); g.globalAlpha = a; g.translate(x, y); g.beginPath(); for (let k = 0; k < 8; k++){ const q = k * Math.PI / 4 - Math.PI / 2, rr = k % 2 ? r * .34 : r; g.lineTo(Math.cos(q) * rr, Math.sin(q) * rr); } g.closePath(); g.shadowColor = "rgba(60,30,0,.55)"; g.shadowBlur = r * .5; g.fillStyle = c || "#ffd23a"; g.fill(); g.shadowBlur = 0; g.scale(.5, .5); g.fillStyle = "#fffbe6"; g.fill(); g.restore(); }
+  function draw3(dt){
+    const { canvas, s, hooks } = cur, R = roomOf(s.room), opt = hooks.opt ? hooks.opt() : {}, b = bubbleNow(), { list, buddy } = crowd();
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = canvas.clientWidth, ch = canvas.clientHeight, w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+    if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    if (!E3.draw(cur, list, dt)) return;
+    const g = canvas.getContext("2d"), u = Math.max(1, cw / 700); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
+    // 頭上的箭頭（還有話可以問的人、拍檔）
+    list.forEach(q => { if (q.kind === "you" || !q.arrow || (q.blink && Math.floor(s.t * 3) % 2)) return; const [ax, ay] = E3.personAt(cur, q.x, q.y, 50 * ((q.L || {}).size || 1)), x = ax * cw, y = ay * ch + Math.sin(s.t * 4) * 2 * u; g.beginPath(); g.moveTo(x - 9 * u, y - 7 * u); g.quadraticCurveTo(x, y - 10 * u, x + 9 * u, y - 7 * u); g.lineTo(x, y + 6 * u); g.closePath(); g.lineJoin = "round"; g.lineWidth = 4 * u; g.strokeStyle = "rgba(30,20,12,.8)"; g.stroke(); g.fillStyle = q.arrow; g.fill(); });
+    exitLabels(R, opt);
+    // 星星：平時小小的一直亮著，每隔幾秒閃大一下；被人擋住就換到那件東西的另一邊
+    const heads = list.map(q => [E3.personAt(cur, q.x, q.y, 44), E3.personAt(cur, q.x, q.y, 0)]), hid = (x, y) => heads.some(([a, c]) => Math.abs(x - c[0]) * cw < (c[1] - a[1]) * ch * .28 && y > a[1] && y < c[1]);
+    nearNow((q, i) => { const r = q.r, T = 3.2, ph = ((s.t + T - .25 - (i % 6) * .35) % T + T) % T, k = ph > .55 ? 0 : Math.sin(Math.PI * ph / .55); let at = E3.markAt(cur, q); if (!at) for (const f of GPTS){ const [fx, fy] = f || [r[2] > 8 ? .7 : .5, r[3] > 8 ? .3 : .5], a = E3.spotAt(cur, r[0] + (r[2] - 1) * fx, r[1] + (r[3] - 1) * fy); at = at || a; if (!hid(...a)){ at = a; break; } } star3(g, at[0] * cw, at[1] * ch, (6 + 7 * k + .6 * Math.sin(s.t * 3 + i)) * u, .85 + .15 * k); });
+    if (s.fade){ g.globalAlpha = Math.max(0, 1 - Math.abs(1 - s.fade)); g.fillStyle = "#000"; g.fillRect(0, 0, cw, ch); g.globalAlpha = 1; }
+    talkBox(b, list, buddy, who => E3.personAt(cur, who.x, who.y, 48));
   }
 
   // 出口可以點的範圍：出口本身＋門的圖（e.art；沒寫的門＝往上 44 格那一塊牆）
@@ -381,7 +417,8 @@ const TOPW = (() => {
       const hr = exitHit(e), lx = hr[0] + hr[2] / 2, ly = e.lab ?? (hr[1] + hr[3] / 2);   // 字放在門／樓梯那件東西的正中間
       // 字一律留在畫布裡面（出口在房間邊上時，字不要被切掉一半）
       const ew = el.offsetWidth || 0, eh = el.offsetHeight || 0, cl = (v, lo, hi) => hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
-      el.style.left = cl((lx - cx) / VW * cw, ew / 2 + 2, cw - ew / 2 - 2) + "px"; el.style.top = cl((ly - cy) / VH * ch, eh / 2 + 2, ch - eh / 2 - 2) + "px"; el.hidden = !!cur.s.script;
+      const [fx, fy] = d3() ? E3.exitAt(cur, e, hr) : [(lx - cx) / VW, (ly - cy) / VH];
+      el.style.left = cl(fx * cw, ew / 2 + 2, cw - ew / 2 - 2) + "px"; el.style.top = cl(fy * ch, eh / 2 + 2, ch - eh / 2 - 2) + "px"; el.hidden = !!cur.s.script;
     });
     Object.keys(cur.lab).forEach(k => { if (!want.has(k)){ cur.lab[k].remove(); delete cur.lab[k]; } });
   }
@@ -406,7 +443,8 @@ const TOPW = (() => {
     canvas.onpointerup = canvas.onpointercancel = e => { if (cur.hold && cur.hold.id === e.pointerId) cur.hold = null; };
     const skipBtn = wrap.querySelector(".wskip"); if (skipBtn) skipBtn.onclick = e => { e.stopPropagation(); skip(); };
     let last = performance.now();
-    const loop = now => { if (!canvas.isConnected || cur.canvas !== canvas) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); };
+    const loop = now => { if (!canvas.isConnected || cur.canvas !== canvas) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); draw(dt); requestAnimationFrame(loop); };
+    if (d3()) draw(0);   // 3D 房間：選單一開一關會重新掛上畫布，馬上畫一格才不會閃黑
     requestAnimationFrame(loop);
   }
 

@@ -206,6 +206,11 @@ body:has(.inter-scene) .toast, body:has(.wskip:not([hidden])) .toast, body.toast
 .fs-root .wmap .mlab{font-size:max(10.5px,1.05cqw)}
 .fs-root .wmap .mlab i{font-size:max(9.5px,.9cqw)}
 @media (min-width:1200px) and (min-height:700px){ .fs-hud{font-size:14.5px;min-height:42px} .fs-hud .hn{font-size:15.5px} .hb{font-size:14.5px;padding:6px 14px} .fs-panel{font-size:17px} }
+/* 3D 房間（style3d/engine3.js）：不用守住 16:9，畫面填滿 */
+.world.d3{background:none}
+.world.d3 canvas{image-rendering:auto;position:relative}
+@media (orientation:landscape){ .fs-stage .world.d3{width:100cqw;height:100cqh} .fs-stage .world.d3 canvas{height:100%} }
+@media (orientation:portrait){ .fs-stage .world.d3 canvas{height:min(88vw,56vh)} }
 .fs-sheet{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
 .fs-sheet > .in{max-width:720px;margin:0 auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
 .wusay{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
