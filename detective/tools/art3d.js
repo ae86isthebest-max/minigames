@@ -123,13 +123,13 @@ async function walk({ style, ep, loc, ph, rooms }, b){
       doors.forEach(([f, x, y]) => { if (off(x, y) > 6) say(id, "從", f, "進來的位置被擋住", x, y, "差", off(x, y)); });
       (R.exits || []).forEach(e => { const d = off(e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2); if (d > 12) say(id, "走不到出口", e.to, "差", d); });
       (R.use || []).forEach((u, i) => { if (u.when && !u.when({ phase: ph })) return; const walkTo = u.walk !== undefined, d = walkTo ? off(u.walk, u.wy ?? u.r[1] + u.r[3] + 6) : off(u.r[0] + u.r[2] / 2, u.r[1] + u.r[3] + 6); if (d > (walkTo ? 7 : 26)) say(id, "互動", i, (u.say || "").slice(0, 14), "差", d); });
-      for (const s in all){ const q = all[s]; if (q[6] !== id || !T3.today(s)) continue; spots++;
-        if (off(q[4], q[5]) > 10) say(id, s, "站不到", q[4], q[5], "差", off(q[4], q[5])); let m = B.marks[s];
+      for (const s in all){ const q = all[s], [sX, sY] = (B.stand || {})[s] || [q[4], q[5]]; if (q[6] !== id || !T3.today(s)) continue; spots++;
+        if (off(sX, sY) > 10) say(id, s, "站不到", sX, sY, "差", off(sX, sY)); let m = B.marks[s];
         if (!m){ const ev = (allItems().find(i => i.id === s) || {}).requires || []; (C.events || []).filter(e => ev.includes(e.id)).forEach(e => { S.ev[e.id] = ph; }); __step(.1); B = E3._.W.b; m = B.marks[s]; }      // 要等某件事發生才出現的東西
         if (!m){ say(id, s, "沒有 k.mark"); continue; }
-        const far = Math.hypot(m[0] - q[4], m[2] + wall - q[5]); if (far > 78) say(id, s, "星星離站的地方太遠", Math.round(far));
+        const far = Math.hypot(m[0] - sX, m[2] + wall - sY); if (far > 78) say(id, s, "星星離站的地方太遠", Math.round(far));
         // 站過去，看星星在不在畫面裡、前面有沒有東西
-        T3.stand(cur, id, q[4], q[5]); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
+        T3.stand(cur, id, sX, sY); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
         const [sx, sy] = E3.scr(...m); if (sx < .02 || sx > .98 || sy < .02 || sy > .97) say(id, s, "星星在畫面外", sx.toFixed(2), sy.toFixed(2));
         const eye = E3._.cam.position.clone(), v = new THREE.Vector3(...m).sub(eye), D = v.length(), hit = new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).find(h => h.object.name !== "pic" || h.distance < D - 12);
         if (hit) say(id, s, "被擋住：", hit.object.name || hit.object.material.name || "?", hit.point.toArray().map(Math.round), "前面", Math.round(D - hit.distance)); else seen++; } }
@@ -215,7 +215,7 @@ async function shoot({ style, ep, loc, ph, rooms }, b){
       const people = !o.people ? [] : C.suspects.filter(s => !isGone(s) && (!travel() || whereOf(s) === loc)).map(s => { const q = (top.placeFor ? top.placeFor(s, ph) : (top.place || {})[s.id]) || {}; return q.room === room && { id: s.id, L: looksFor(s.id), x: q.x, y: q.y, act: q.act || "idle", dir: q.view || "side", face: q.facing || 1 }; }).filter(Boolean);
       const over = (g, w, h, scr) => { const B = E3._.W.b, at = (x, y, z) => { const a = scr(x, y, z); return [a[0] * w, a[1] * h]; }; g.font = "12px sans-serif";
         if (o.grid) for (let x = 2; x < R.w; x += 4) for (let y = wall + 2; y < R.h; y += 4) if (B.blocked(x, y)) T3.dot(g, ...at(x, 0, y - wall), 2, "rgba(255,0,60,.6)");
-        if (!o.marks) return; for (const id in all){ const a = all[id]; if (a[6] !== room) continue; const m = B.marks[id], q = m ? at(...m) : at(a[0] + a[2] / 2, 0, a[1] + a[3] / 2 - wall), f = at(a[4], 0, a[5] - wall), c = m ? "#ffe000" : "#ff3030"; g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...f); g.lineTo(...q); g.stroke(); T3.dot(g, ...f, 5, "#00d0ff"); T3.dot(g, ...q, 4, c); T3.label(g, id, q[0] + 7, q[1]); } };
+        if (!o.marks) return; for (const id in all){ const a = all[id]; if (a[6] !== room) continue; const m = B.marks[id], q = m ? at(...m) : at(a[0] + a[2] / 2, 0, a[1] + a[3] / 2 - wall), [sX, sY] = (B.stand || {})[id] || [a[4], a[5]], f = at(sX, 0, sY - wall), c = m ? "#ffe000" : "#ff3030"; g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...f); g.lineTo(...q); g.stroke(); T3.dot(g, ...f, 5, "#00d0ff"); T3.dot(g, ...q, 4, c); T3.label(g, id, q[0] + 7, q[1]); } };
       for (let i = 0; i < 3; i++) E3.scene({ cv, R, list: people.map(q => ({ ...q })), o: { phase: ph }, t: 2 + i * .4, dt: .4, snap: true, asp: v ? 16 / 10 : wide / tall, view: v ? { x: v[0], y: v[1], w: wide, pitch } : { x: R.w / 2, y: wall + d / 2, w: wide, pitch, up: 34 }, over: i === 2 ? over : null });
       return cv.toDataURL("image/jpeg", .9); };
     return T3.rooms(top, loc, only); }, [style, ep, loc, ph, rooms, o]);

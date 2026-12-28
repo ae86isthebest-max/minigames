@@ -308,7 +308,9 @@ const TOPW = (() => {
     s.plan = []; s.after = null; s.path = findPath(s.room, s.px, s.py, x, y);
   }
   // 查東西時站哪裡：寫了 walk/wy 就照寫的；沒寫就站在東西正下方（前面）走得到的地方
+  const stand3 = q => d3() ? E3.standOf(cur, q) : null;      // 3D 房間可以自己指定
   function standFor(q){
+    const own = stand3(q); if (own) return own;
     if (q.walk !== undefined && q.wy !== undefined) return [q.walk, q.wy];
     const rid = q.room || cur.s.room, G = gridOf(rid), cx = q.walk ?? q.r[0] + q.r[2] / 2, below = q.r[1] + q.r[3] + 6;
     const c = nearestFree(G, ...cellOf(G, cx, Math.min(roomOf(rid).h - 6, below)));
@@ -320,7 +322,7 @@ const TOPW = (() => {
   /* ---------- 閃光、附近 ---------- */
   const spotKey = q => q.id || (q.ids || []).join("+");
   function nearYou(s, q){ if (!here(q) || s.script || s.fade) return false;
-    const [wx, wy] = q.walk !== undefined && q.wy !== undefined ? [q.walk, q.wy] : [q.r[0] + q.r[2] / 2, q.r[1] + q.r[3]];
+    const [wx, wy] = stand3(q) || (q.walk !== undefined && q.wy !== undefined ? [q.walk, q.wy] : [q.r[0] + q.r[2] / 2, q.r[1] + q.r[3]]);
     return Math.hypot(wx - s.px, (wy - s.py) * 1.2) <= 56; }
   const GPTS = [null, [0.2, 0.3], [0.5, 0.12], [0.88, 0.6], [0.12, 0.7], [0.5, 0.88], [0.5, 0.5]];
   function glintAt(r, bl){

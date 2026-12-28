@@ -163,6 +163,8 @@ const E3 = (() => {
   const covers = (cur, x, y) => { const z = y - (roomDef(cur).wall || 0); return cur.hooks.spots().reduce((n, q) => { if (q.room && q.room !== cur.s.room) return n; const m = boot() && markOf(cur, q), h = m ? m[1] + (z - m[2]) * .78 : -1; return n + (m && z > m[2] && Math.abs(m[0] - x) < 14 && h > 0 && h < 48 ? q.fresh ? 1 : .5 : 0); }, 0); };
   // 要走到誰旁邊的時候用：那個人在 3D 房間裡的舊座標
   const placeOf = (cur, q) => { const po = boot() && poseOf(get(cur), q) || {}; return [po.x ?? q.x, po.z === undefined ? q.y : po.z + (roomDef(cur).wall || 0)]; };
+  // 查某樣東西要站哪裡，房間可以自己指定（b.stand = { 證物: [x, y] }，舊座標）：家具擺法跟舊畫面不一樣，原本的位置可能在櫃台裡面、椅子上
+  const standOf = (cur, q) => { const own = boot() && get(cur, q.room).stand, id = own && (q.ids || [q.id]).find(i => own[i]); return id ? own[id] : null; };
   // 出口的牌子放哪裡：牆上的門＝門的上緣（站在門口的人不會被牌子遮住臉）；房間中間的樓梯＝那件東西中間；下面的出口＝地上；房間可以自己指定（b.tags = { 去哪裡: [x, y, z] }），免得蓋住證物
   function exitAt(cur, e, r){ const RR = roomDef(cur), wall = RR.wall || 0, mx = r[0] + r[2] / 2, my = r[1] + r[3] / 2, tag = (get(cur).tags || {})[e.to]; if (tag) return scr(...tag);
     const q = e.art || e.r, left = q[0] <= 8, right = q[0] + q[2] >= RR.w - 8; if (q[3] > q[2] && (left || right)) return scr(left ? 3 : RR.w - 3, 44, q[1] + q[3] / 2 - wall); if (r[1] + r[3] >= RR.h - 8) return scr(mx, 4, RR.h - wall - 4); return r[1] + r[3] <= wall + 16 ? scr(mx, 46, 2) : spotAt(cur, mx, my); }
@@ -184,5 +186,5 @@ const E3 = (() => {
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 
-  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, placeOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot } };
+  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot } };
 })();
