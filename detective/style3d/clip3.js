@@ -11,10 +11,12 @@
          view:{ x, y, w, pitch, up, yaw },  鏡頭看哪裡（舊座標）、看多闊；也可以是 (q) => view
          opt:q => ({…}),                    交給房間的 opt（第幾天、白天晚上）；一定會再加上 clip:場景名（房間用它收起當時還沒有的東西）
          head:(id, p, q) => 幾度,           這個人面向哪裡（躺著、趴著的人＝頭或腳朝哪裡，見 rig.js 的 rot）；拖東西的人不寫＝倒退著走
+         turn:(id, p, q) => 幾度,            只有頭往鏡頭這邊轉幾度（身體不動；側著站、推車的時候看得到臉）
          mood:(id, p, q) => "angry",         這個人的表情（名字見 rig.js 的 MOOD；不寫＝照動作）
          path:(id, q) => [[X, Y, 離地]…],    這一段這個人要繞過傢俬走（不寫＝照片段的路線）
-         pace:(id, q) => 0～1,               這一刻走完路線的幾成（不寫＝平均走）；先停一下再走、快跑出去都用這個
-         look:(id, look, q) => look,         這段片段裡換個樣子（包了紗布、帽子壓低看不到臉……）；不寫＝照遊戲的造型
+         pace:(id, q) => 0～1,               這一刻走完路線的幾成（不寫＝平均走）；先停一下再走、走到一半停下來刷卡、快跑出去都用這個
+         more:q => ({ 人:{ line:[[X, Y, 離地]…], k, pose, facing } }),   片段資料裡沒有寫、但是字幕有提到的人：站在哪裡（一點）或者走哪條路（房間的舊座標；k＝走了幾成）
+         look:(id, look, q) => look,         這段片段裡換個樣子（包了紗布、帽子壓低看不到臉……）；回傳 null＝這時候他不在場；不寫＝照遊戲的造型
          pose:(id, p, q) => "stand+peek",    換成別的姿勢（不寫＝照片段的；走路的時候只換手上的動作和東西）
          nod:(id, p, q) => 幾度,             頭往下低幾度（帽簷遮住臉）；負的＝抬頭
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
@@ -22,6 +24,7 @@
          cars:q => ({ id:{ x, c } }) })     片段資料裡沒有寫、但是應該停在那裡的車
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
+   - 某一集自己的東西：手上拿的加在 CLIP3.ITEM，推著走的（餐車、推車）加在 CLIP3.GROUND（原點＝推的人腳下，往 +z 畫）
    ========================================================= */
 const CLIP3 = (() => {
   const T = THREE, D = Math.PI / 180, { sh } = K, reg = {};
@@ -73,6 +76,15 @@ const CLIP3 = (() => {
     limp: { t: 3, k: [{ sF: 20, eF: 64, oF: 12, sB: 20, eB: 64, oB: 12, lean: 15, hx: 30, es: 1 }] },
     peek: { t: 1.6, back: 1, k: [{ sF: 146, eF: 10, oF: -34, sB: 146, eB: 10, oB: -34, lean: 5, hx: -8 }, { sF: 148, eF: 8, oF: -34, sB: 148, eB: 8, oB: -34, lean: 7, hx: -12, bob: .5 }] },
     clutch: { t: .5, ik2: "chest", k: [{ iF: 1, iB: 1, lean: 10, hx: 6, mo: 1 }, { iF: 1, iB: 1, lean: 16, hx: 14, hz: 5, es: 1, mo: 1 }] },
+    clap: { t: .19, k: [{ sF: 44, eF: 72, oF: 8, tF: 6, sB: 44, eB: 72, oB: 8, tB: 6 }, { sF: 46, eF: 70, tF: 34, sB: 46, eB: 70, tB: 34, bob: -.2 }] },
+    // 喘氣：一隻手抹額頭的汗，另一隻手撐著推車（"puff&coolcart"）
+    puff: { t: .55, dir: 1, k: [{ lean: 9, sF: 122, eF: 104, oF: -6, tF: 26, sB: 66, eB: 14, hx: 6, mo: 1 }, { lean: 13, sF: 118, eF: 108, oF: -6, tF: 38, sB: 64, eB: 18, hx: 10, bob: -.5 }] },
+    // 一隻手拿著東西，另一隻手用手電筒照著看
+    shine: { t: 1.4, dir: 1, front: 1, item: "torch", k: [{ sF: 64, eF: 44, tF: 10, sB: 44, eB: 72, tB: 22, lean: 3, hx: 12 }, { sF: 60, eF: 50, tF: 16, sB: 44, eB: 72, tB: 22, lean: 4, hx: 14 }] },
+    // 一隻手拿著東西，另一隻手拿放大鏡看
+    lens: { t: 1.4, dir: 1, front: 1, hand: "lens", k: [{ sF: 60, eF: 42, tF: 24, sB: 42, eB: 72, tB: 26, lean: 6, hx: 12 }, { sF: 62, eF: 40, tF: 27, sB: 42, eB: 72, tB: 26, lean: 7, hx: 14 }] },
+    // 雙手往前伸，把東西放進前面的箱子裡
+    put: { t: 1, dir: 1, front: 1, k: [{ sF: 82, eF: 16, tF: 8, sB: 74, eB: 22, tB: 8, lean: 10, hx: 16 }, { sF: 78, eF: 14, tF: 8, sB: 70, eB: 20, tB: 8, lean: 14, hx: 18 }] },
     polish: { t: .35, two: 1, k: [{ sF: 40, eF: 60, tF: 16, sB: 44, eB: 60, tB: 20, hx: 12 }, { sF: 40, eF: 60, tF: 16, sB: 50, eB: 50, tB: 8, hx: 12 }] }
   };
   ARM.mop = { ...ARM.broom, hand: "mop" };
@@ -151,12 +163,12 @@ const CLIP3 = (() => {
     if (side === "G"){ (GROUND[it.name] || (q => { k.at(0, ITEM[it.name] ? ITEM[it.name].two ? ITEM[it.name].two[1] + 2 : 8 : 0, 13, 0, () => I && I.f(q, k.col(col || "tan"), 1)); }))(k, it.name === "cart" ? it.col && k.c(it.col) : col); (P.st.flat ? P.s : P.g).add(g); }
     else if (side === "T"){ const [w, y, z] = I.two || [3, 1, 2], hy = mt.d.sy - (I.way === "flat" ? 1.4 : 3.6), n = "hold:" + it.name; mt.d.ik[n] = [P.st.flat ? 0 : -w * s, hy, mt.zf + (I.way === "flat" ? -.4 : .4)]; k.at(0, 0, 0, 0, () => I.f(k, k.col(col || "white"), 1)); const lift = I.way === "hang" ? 11.4 - y : 0; g.position.set(0, hy + lift * s, mt.zf + z * s); if (I.way === "flat"){ g.position.set(0, hy - 1.6 * s, mt.zf + .3); g.rotation.x = -54 * D; } if (I.way === "rod") g.rotation.x = -90 * D; P.j.torso.add(g); }
     else if (side === "O"){ k.at(0, 0, 0, 0, () => I.f(k, k.col(col || "tan"), 1)); g.position.set(0, mt.d.ik.ear[1] + 10 + (I.way === "hang" ? 11 : I.two ? I.two[1] : 0), 1); P.j.torso.add(g); }
-    else { k.at(0, 0, 0, I.way === "hang" ? 90 : 0, () => I.f(k, k.col(col || "white"))); g.userData.way = it.way || I.way; g.userData.x = P.st.flat ? side === "F" ? -8.8 : 3 : 0; P.j["ha" + side].add(g); }      // 紙雕：拿著的東西要在手臂那張紙的前面（後面那隻手＝後面）
+    else { k.at(0, 0, 0, I.way === "hang" ? 90 : 0, () => I.f(k, k.col(col || "white"))); g.userData.way = it.way || I.way; g.userData.x = P.st.flat ? side === "F" || it.front ? -8.8 : 3 : 0; P.j["ha" + side].add(g); }      // 紙雕：拿著的東西要在手臂那張紙的前面（後面那隻手＝後面；front＝捧在胸前，還是在前面）
     const r = k.done().group; r.scale.setScalar(side === "G" ? 1 : s); r.traverse(o => { if (o.isMesh && o.name !== "outline" && !/^(glow|glass|blob)$/.test(o.name)) o.castShadow = true; }); g.add(r); return P.items[key] = g; }
   const v0 = new T.Vector3(), q0 = new T.Quaternion(), q1 = new T.Quaternion(), e0 = new T.Euler(), AX = new T.Vector3(1, 0, 0);
   // 現在拿著什麼：list＝{ F 做事的手, B 另一隻手, T 雙手捧著, O 舉過頭, G 推著／拖著 }，各自是 { name, col, way, tip }
   function take(P, list){ P.items = P.items || {}; P.hold2 = null; for (const k in P.items) P.items[k].visible = false;
-    for (const side in list){ const it = list[side]; if (!it || !(ITEM[it.name] || GROUND[it.name])) continue; const key = [side, it.name, it.col || "", it.way || ""].join("|"), g = P.items[key] || make(P, key, side, it); g.visible = true; g.userData.it = it; if (side === "T") P.hold2 = "hold:" + it.name; } }
+    for (const side in list){ const it = list[side]; if (!it || !(ITEM[it.name] || GROUND[it.name])) continue; const key = [side, it.name, it.col || "", it.way || "", it.front || ""].join("|"), g = P.items[key] || make(P, key, side, it); g.visible = true; g.userData.it = it; if (side === "T") P.hold2 = "hold:" + it.name; } }
   // 手動完以後：順著前臂的擺好方向，掛著的、直立的轉回世界的上下方向（tip＝往前倒幾度；by＝跟著手靠近嘴邊的程度）
   function level(P){ let fresh = false; for (const k in P.items){ const g = P.items[k], way = g.userData.way, it = g.userData.it; if (!g.visible || !way) continue; if (way === "rod" || way === "flat"){ g.position.set(g.userData.x, -1.5, .2); g.rotation.set(90 * D, 0, 0); continue; }
       if (!fresh){ P.g.updateWorldMatrix(true, true); fresh = true; } g.position.set(g.userData.x, -1.4, .2); g.parent.getWorldQuaternion(q0).invert(); e0.set(0, P.st.flat ? 0 : P.head * D, 0); g.quaternion.copy(q0.multiply(q1.setFromEuler(e0))); const fl = (ITEM[it.name] || {}).floor; if (fl) g.scale.y = K.clamp((g.getWorldPosition(v0).y - P.g.position.y) / (fl * (P.look.size || 1) * metric(P).k), .4, 2); if (it.tip) g.quaternion.multiply(q1.setFromAxisAngle(AX, it.tip * (it.by ? P.q["i" + it.by] : 1) * D)); } }
@@ -172,8 +184,8 @@ const CLIP3 = (() => {
     if (item === "umbrella" && /^(raise|cup|hold|phone)$/.test(arm)) item = "umbrellaUp"; if (arm === "phone" && item === "phone") item = null; if (arm === "read" && item === "paper") item = null; if (arm === "inspect" && item === "magnifier") item = null; if (/^broom/.test(arm) && item !== "mop") item = null;
     if (item === "mop" && /^broom/.test(arm)){ item = null; arm = "mop"; act = actOf(legs, arm, left); }
     if (item && /^(read|broom2?|inspect)$/.test(arm)){ arm = bare(arm); act = actOf(legs, arm, left); }
-    if (item){ const it = { name: item, col }; if (A.ground) list.G = it; else if (A.over) list.O = it; else if (A.two || arm === "read_" && ITEM[item] && ITEM[item].two) list.T = it; else { if (A.way) it.way = A.way; if (A.tip){ it.tip = A.tip; if (A.ik) it.by = main; } list[main] = it; } }
-    if (item2) list[other] = { name: item2, col: col2 };
+    if (item){ const it = { name: item, col, front: A.front }; if (A.ground) list.G = it; else if (A.over) list.O = it; else if (A.two || arm === "read_" && ITEM[item] && ITEM[item].two) list.T = it; else { if (A.way) it.way = A.way; if (A.tip){ it.tip = A.tip; if (A.ik) it.by = main; } list[main] = it; } }
+    if (item2) list[GROUND[item2] ? "G" : other] = { name: item2, col: col2, front: A.front };
     return { act, arm, items: list, side: !!A.dir, back: legs === "back" || !!A.back }; }
 
   const FACE = { cry: "cry", clutch: "shock" };      // 有些姿勢本身就有表情
@@ -181,10 +193,13 @@ const CLIP3 = (() => {
   let lastSec = 0; const cars = new Map();
   // 片段的一點 → 房間的一點：表裡有就照表；沒有就用 def.at；再沒有就找最近的那一點，照樣偏過去
   function place(def, x, y, p, q){ const t = (typeof def.pts === "function" ? def.pts(q) : def.pts) || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
-  function along(def, p, q, id){ const P = (p.path && def.path && def.path(id, q)) || (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1, r = [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); r.dir = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / D; return r; }
-  function draw(cv, q){ const def = find(q.scene), R = roomOf(def, q), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}; if (def.pace) for (const id in q.st){ const u = def.pace(id, q); if (u !== undefined && u !== null) q.st[id] = { ...q.st[id], k: K.clamp(u, 0, 1), still: u <= 0 || u >= 1 }; } for (const id in q.st) pos[id] = along(def, q.st[id], q, id); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
-    const list = Object.entries(q.st).map(([id, p]) => { const L0 = q.looks(id), L = L0 && def.look ? def.look(id, L0, q) : L0; if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = !p.still && (p.view === "side" || /^walk/.test(String(p.pose))), own = def.pose && def.pose(id, p, q), a = own ? pose(own, L) : p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
-      const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], nod: def.nod && def.nod(id, p, q), face: f, dir: "side", aim, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
+  function along(def, p, q, id){ const P = p.line || (p.path && def.path && def.path(id, q)) || (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1, r = [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); r.dir = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / D; return r; }
+  function draw(cv, q){ const def = find(q.scene), R = roomOf(def, q), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}, soon = q.k + .002;
+    if (def.pace) for (const id in q.st){ const u = def.pace(id, q); if (u === undefined || u === null) continue; const still = u <= 0 || u >= 1 || u === def.pace(id, { ...q, k: soon }); q.st[id] = { ...q.st[id], k: K.clamp(u, 0, 1), still, go: !still }; }      // 下一刻還在同一點＝停下來了
+    if (def.more) for (const [id, p] of Object.entries(def.more(q) || {})) q.st[id] = { pose: "stand", facing: 1, k: 1, ...p, go: p.line.length > 1 && p.k > 0 && p.k < 1 };
+    for (const id in q.st) pos[id] = along(def, q.st[id], q, id); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
+    const list = Object.entries(q.st).map(([id, p]) => { const L0 = q.looks(id), L = L0 && def.look ? def.look(id, L0, q) : L0; if (!L) return null; const [x, y, up] = pos[id]; if (def.gone && def.gone(x, y, p)) return null; const walk = !p.still && (p.go || p.view === "side" || /^walk/.test(String(p.pose))), own = def.pose && def.pose(id, p, q), a = own ? pose(own, L) : p.view === "side" ? build("stand", p.arm, p.near !== p.facing > 0, p.item, p.col, p.item2, p.col2, L) : pose(p.pose, L), f = p.facing || 1;
+      const back = L.back || a.back || p.view === "back", want = def.head && def.head(id, p, q), pull = walk && p.arm === "drag", aim = want !== undefined ? !walk || pull : pull; return { id, L, x, y, up, moving: walk, act: a.act, items: a.items, mood: (def.mood && def.mood(id, p, q)) || FACE[a.arm], nod: def.nod && def.nod(id, p, q), turn: def.turn && def.turn(id, p, q), face: f, dir: "side", aim, toward: a.items.G ? 9 : 18, head: aim ? want ?? pos[id].dir + 180 : walk ? undefined : back ? 180 - f * 24 : f * (a.side ? 78 : 34) }; }).filter(Boolean);
     const extra = Object.entries({ ...(def.cars ? def.cars(q) : {}), ...q.cars }).map(([id, c]) => { const at = def.car && def.car(c.x, q, id); if (!at) return null; const g = carOf(c.c || "#7a8a6a", at); g.position.set(at.x, at.up || 0, at.z); g.rotation.set(0, (at.ry || 0) * D, (at.rz || 0) * D); return g; }).filter(Boolean);
     if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view; E3.scene({ cv, R, list, extra, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: { ...(def.opt ? def.opt(q) : {}), clip: q.scene }, over: (g, w, h) => hud(g, w, h, q) }); if (def.set) def.set(null); }
   function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}); FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren });
@@ -200,5 +215,5 @@ const CLIP3 = (() => {
     if (!q.A.clean){ g.textAlign = "right"; g.fillText("REC", w - 3.4 * u, 5 * u); if (Math.floor(q.sec * 2) % 2 === 0){ g.fillStyle = "#ff5a48"; g.beginPath(); g.arc(w - 17.5 * u, 4.7 * u, 1.9 * u, 0, 7); g.fill(); } }
     if (q.paused){ g.fillStyle = "rgba(6,10,18,.6)"; g.beginPath(); g.arc(w / 2, h / 2, 14 * u, 0, 7); g.fill(); g.fillStyle = "#ffffff"; tri(w / 2 - 4.4 * u, h / 2, 7 * u); } g.restore(); }
 
-  return { stage, on, draw, pose, take, level, ITEM, ARM, LEG, _: { reg, actOf } };
+  return { stage, on, draw, pose, take, level, ITEM, GROUND, ARM, LEG, _: { reg, actOf } };
 })();

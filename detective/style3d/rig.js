@@ -111,7 +111,7 @@ const RIG = (() => {
   function hairCap(S, c, o){ const [rx, ry, rz] = o.R, na = Math.max(36, Math.round((o.na || 72) * K.Q.k / 2) * 2), nk = Math.max(8, Math.round((o.nk || 14) * K.Q.k)), rows = [], tf = typeof o.t === "function" ? o.t : () => o.t, drop = o.drop || (() => 0), P = [], I = [], U = [];
     const pt = (az, el, t) => { const ce = Math.cos(el * D), se = Math.sin(el * D); return [Math.sin(az * D) * ce * (rx + t), se * (ry + t), Math.cos(az * D) * ce * (rz + t)]; };
     const nd = o.drop ? 8 : 0, total = nk + nd + 3;
-    for (let i = 0; i <= na; i++){ const az = -180 + 360 * i / na, e1 = o.el(az), dr = drop(az); let last = null;
+    for (let i = 0; i <= na; i++){ const az = -180 + 360 * (i % na) / na, e1 = o.el(az), dr = drop(az); let last = null;
       for (let k = 0; k <= nk; k++){ const f = k / nk, el = 90 + (e1 - 90) * f, t = tf(az, f); last = pt(az, el, t); P.push(...last); }
       for (let k = 1; k <= nd; k++){ const f = k / nd, fl = (o.flare || 0) * f * f - (o.tuck || 0) * f * f * f; P.push(last[0] * (1 + fl), last[1] - dr * f, last[2] * (1 + fl)); }
       const e = P.slice(-3), th = o.lip ?? tf(az, 1), s1 = Math.max(.3, 1 - th * .4 / rx), s2 = Math.max(.2, 1 - th * 1.1 / rx); P.push(e[0] * s1, e[1] - th * .28, e[2] * s1); P.push(e[0] * s2, e[1] + th * .05, e[2] * s2); P.push(e[0] * s2 * .97, e[1] + th * .8 + dr * .5, e[2] * s2 * .97); }
