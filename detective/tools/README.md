@@ -108,4 +108,5 @@
 
 - `art3d.js <做什麼> <第幾集[:地點[:第幾天[:房間]]]>…`：3D 卡通畫面（`style3d/`、`caseN_3d.js`）的檢查，自己開伺服器，同時開四個瀏覽器。用法寫在檔案最上面。最後印 `ART3D … PASS`。
   砌一間新房間的順序：`plan`（舊房間的圖和座標）→ 寫 `caseN_3d.js` → `rooms --marks --grid`（看站的位置和星星）→ `walk` → `rooms --style=all`（五種畫風用眼睛看，每一天都要）。
-  整集做完：`tap`、`tap --all`、`save`、`clips --style=all`。改到 `style3d/` 裡共用的檔案，前面做好的集也要再跑一次 `walk` 和 `clips`。
+  整集做完：`see`（真正的遊戲畫面，`--talk=人` 看說話的樣子）、`tap`、`tap --all`、`save`、`clips --style=all`。
+  改到 `style3d/` 裡共用的檔案：用 `git worktree` 拿出改之前的版本，`rooms 1 2 … --ends --nopeople --root=舊版本/detective --out=甲` 和不加 `--root` 的各拍一次，兩個資料夾同名的圖一張一張比，只看不一樣的；`clips` 也一樣。

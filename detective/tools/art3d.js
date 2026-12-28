@@ -9,17 +9,18 @@
      plan   舊的像素房間圖，加上每個證物、出口、人的座標（砌新房間之前看）
      rooms  3D 房間整間拍一張。--marks 畫出星星和站的位置，--grid 畫出走不到的地方，--nopeople 不畫人，
             --view=x,y,看多闊,俯角（舊座標），--use=動作,x,y（主角正在做什麼），--ev=證物,證物（已經看過）
-     see    真正的遊戲畫面：走進每間房間拍一張（介面、名字、星星都在）。--at=x,y 站在哪裡（舊座標，不寫＝一進門的地方），--size=1366x657,820x1180
+     see    真正的遊戲畫面：走進每間房間拍一張（介面、名字、星星都在）。--at=x,y 站在哪裡（舊座標，不寫＝一進門的地方），--talk=人的 id（真的點他、走過去說話），--size=1366x657,820x1180
      walk   每間房間：站的位置、出口走不走得到，人有沒有站在家具裡、被東西擋住，星星有沒有被擋住
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
      clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
    共同的選項：--style=toy,film,comic,block,paper（預設 toy；all＝五種），--out=資料夾（預設 /tmp/art3d），
-     --size=1180x820（畫面大小），--width=1500（圖片多闊），--jobs=4（同時開幾個瀏覽器）
+     --size=1180x820（畫面大小），--width=1500（圖片多闊），--jobs=4（同時開幾個瀏覽器），--ends（每個地點只看第一天和最後一天），
+     --root=另一份 detective 資料夾（例如 git worktree 出來的舊版本，拿來對照改之前、改之後）
    ========================================================= */
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path");
-const root = path.join(__dirname, ".."), STYLES = ["toy", "film", "comic", "block", "paper"];
+const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
@@ -29,6 +30,7 @@ const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "han
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
 const opt = Object.fromEntries(process.argv.filter(a => a.startsWith("--")).map(a => { const [k, ...v] = a.slice(2).split("="); return [k, v.length ? v.join("=") : true]; }));
 const SIZES = (opt.size || "1180x820").split(",").map(s => s.split("x").map(Number)), [W, H] = SIZES[0], WIDE = +(opt.width || 1500), OUT = opt.out || "/tmp/art3d";
+const root = opt.root || path.join(__dirname, "..");
 const styles = !opt.style ? ["toy"] : opt.style === "all" ? STYLES : opt.style.split(",");
 
 /* ---------- 伺服器：把 3D 的檔案加進頁面（plain＝不加，就是現在的遊戲） ---------- */
@@ -265,6 +267,7 @@ async function props({ style, list }, b){
   else if (what === "clips") jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));
   else { const b = await chromium.launch(), p = await open(b, {}), places = [];
     for (const w of words){ const [ep, loc, ph, rooms] = w.split(":"), days = ph && ph.split(",").map(Number); (await p.evaluate(ep => T3.list(ep), +ep)).forEach(([l, d]) => { if ((!loc || loc === l) && (!days || days.includes(d))) places.push({ ep: +ep, loc: l, ph: d, rooms }); }); }
+    if (opt.ends) places.splice(0, places.length, ...places.filter((q, i) => [i - 1, i + 1].some(k => !places[k] || places[k].loc !== q.loc || places[k].ep !== q.ep)));
     await b.close(); jobs = by(style => places.map(q => ({ style, ...q }))); }
   const t0 = Date.now(), res = await each(jobs, run), bad = res.filter(r => r.bad).length; server.close();
   console.log(bad ? `ART3D：${jobs.length} 個有 ${bad} 個要看` : `ART3D ${what.toUpperCase()} PASS（${jobs.length} 個，${Math.round((Date.now() - t0) / 1000)} 秒）`); process.exit(bad ? 1 : 0); })();
