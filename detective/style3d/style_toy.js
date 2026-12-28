@@ -112,7 +112,7 @@
   const phys = (o) => new K.T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .55, clearcoatRoughness: .28, envMapIntensity: .75, ...o });
   window.STYLES = window.STYLES || {};
   STYLES.toy = {
-    id: "toy", dims: { th: 3.7, sh: 3.5, an: 1.8, hx: 2.7, tH: 10, sy: 8.1, sx: 4.9, sz: 0, ua: 3.7, fa: 3.7, ny: 0, out: 17, blob: 18, ik: { ear: [-9.6, 16.4, 2.2], chin: [-3.4, 10.6, 8.2] } }, chin: -7, stride: 34, swing: 34, waddle: 3.4, bounce: .9, twist: 7, walkLean: 2, person,
+    id: "toy", dims: { th: 3.7, sh: 3.5, an: 1.8, hx: 2.7, tH: 10, sy: 8.1, sx: 4.9, sz: 0, ua: 3.7, fa: 3.7, ny: 0, out: 17, blob: 18, ik: { ear: [-9.6, 16.4, 2.2], chin: [-3.4, 10.6, 8.2] } }, chin: -10, raise: 26, stride: 34, swing: 34, waddle: 3.4, bounce: .9, twist: 7, walkLean: 2, person,
     mats: { plain: phys(), skin: phys({ roughness: .5, clearcoat: .25, sheen: .4, sheenColor: new K.T.Color("#ff9d80"), sheenRoughness: .5 }), blush: new K.T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), eye: phys({ roughness: .12, clearcoat: 1, clearcoatRoughness: .05 }), gloss: phys({ roughness: .18, clearcoat: 1 }), gold: phys({ metalness: .55, roughness: .3 }),
       glow: new K.T.MeshBasicMaterial({ vertexColors: true }), glass: new K.T.MeshPhysicalMaterial({ vertexColors: true, transparent: true, opacity: .28, roughness: .05, clearcoat: 1, depthWrite: false }) }
   };

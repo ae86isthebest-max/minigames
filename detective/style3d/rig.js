@@ -56,7 +56,7 @@ const RIG = (() => {
       if (this.path.length){ const [tx, tz] = this.path[0], dx = tx - this.x, dz = tz - this.z, d = Math.hypot(dx, dz), s = sp * dt; this.walking = true; this.goal = Math.atan2(dx, dz) / D;
         if (d <= s){ this.x = tx; this.z = tz; this.path.shift(); if (!this.path.length){ this.walking = false; const f = this.then; this.then = null; if (f) f(); } } else { this.x += dx / d * s; this.z += dz / d * s; }
         this.ph += dt * sp / ((this.d.th + this.d.sh) * (look => look || 1)(this.look.size) * (st.step ?? 1.05)) * 1.55; }
-      else this.walking = false;
+      else if (this.march){ this.walking = true; this.ph += dt * 5.4; } else this.walking = false;
       let da = ((this.goal - this.head) % 360 + 540) % 360 - 180; this.head += da * Math.min(1, dt * (st.turn ?? 11));
       const q = this.target(dt), r = this.walking ? Math.min(1, dt * 22) : Math.min(1, dt * 11); for (const k in q) this.q[k] += (q[k] - this.q[k]) * r;
       // 逐格感（黏土、紙雕：一秒只動 12 格）
@@ -85,7 +85,7 @@ const RIG = (() => {
 
   /* ---------- 頭髮：沿著髮線長出來的一頂「帽」，髮線可以任意形狀 ----------
      o.R 頭的半徑 [x,y,z]；o.el(az) 髮線有多低（度，az 0＝正面、±180＝後腦）；o.t 厚度（數字或 (az, k)＝>）；o.drop(az) 直髮再往下垂多少 */
-  function hairCap(S, c, o){ const [rx, ry, rz] = o.R, na = o.na || 72, nk = o.nk || 14, rows = [], tf = typeof o.t === "function" ? o.t : () => o.t, drop = o.drop || (() => 0), P = [], I = [], U = [];
+  function hairCap(S, c, o){ const [rx, ry, rz] = o.R, na = Math.max(36, Math.round((o.na || 72) * K.Q.k / 2) * 2), nk = Math.max(8, Math.round((o.nk || 14) * K.Q.k)), rows = [], tf = typeof o.t === "function" ? o.t : () => o.t, drop = o.drop || (() => 0), P = [], I = [], U = [];
     const pt = (az, el, t) => { const ce = Math.cos(el * D), se = Math.sin(el * D); return [Math.sin(az * D) * ce * (rx + t), se * (ry + t), Math.cos(az * D) * ce * (rz + t)]; };
     const nd = o.drop ? 8 : 0, total = nk + nd + 3;
     for (let i = 0; i <= na; i++){ const az = -180 + 360 * i / na, e1 = o.el(az), dr = drop(az); let last = null;

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222">
+<script src="/three.iife.js"></script><script src="kit.js"></script><script src="rig.js"></script><script src="cast.js"></script><script src="style_toy.js"></script><script src="style_film.js"></script><script src="style_comic.js"></script><script src="style_block.js"></script><script src="style_paper.js"></script><script src="room_hall.js"></script><script src="room_styles.js"></script><script src="room_block.js"></script><script src="room_paper.js"></script><script src="scene.js"></script>
+<script>
+window.shoot = (id, w, h, o) => { const T = THREE, cv = document.createElement('canvas'); document.body.appendChild(cv); const R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(o.dpr || 1); R.setSize(w, h); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+  K.Q.k = o.q || 1; const t0 = performance.now(), sc = SCENE.make(R, id, o); if (STYLES[id].dot) STYLES[id].dot.value = (o.dot || 4) * (o.dpr || 1); SCENE.tone(R, sc.L); if (o.night) sc.setNight(true); if (o.cast) { sc.setMode('cast', o.portrait); if (o.act) sc.list.forEach((p, i) => { p.act = o.act[i]; p.t = .3; sc.snap(p); }); } if (o.nopeople) for (const k in sc.ppl) sc.ppl[k].g.visible = false;
+  sc.list.forEach(p => sc.snap(p));
+  const cam = new T.PerspectiveCamera(); SCENE.aim(cam, w / h, o.x ?? 192, o.z ?? 66, o); R.render(sc.S, cam); return { tris: R.info.render.triangles, calls: R.info.render.calls, build: Math.round(performance.now() - t0) }; };
+</script>

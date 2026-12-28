@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>偵探畫風樣本</title>
+<meta name="claude:search" content="偵探遊戲五種 3D 卡通畫風樣本：軟膠公仔、動畫電影、漫畫描邊、積木方塊、紙雕繪本，可以走進同一個客廳比較。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { color-scheme: light; --ink: #171b24; --dim: #5b6473; --ground: #e6e9ee; --card: #ffffff; --line: #cfd5de; --on: #171b24; --onText: #ffffff; --r: 14px; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font-size: 16px; line-height: 1.6; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid #2f7bff; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* 一起看 */
+#all { max-width: 1240px; margin: 0 auto; padding: 22px 18px calc(28px + env(safe-area-inset-bottom)); }
+#all header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+h1 { font-size: clamp(26px, 4.4vw, 38px); line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: .01em; text-wrap: balance; }
+#all header p { margin: 6px 0 0; color: var(--dim); max-width: 44em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.card { background: var(--card); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
+.card .pics { display: block; border: 0; padding: 0; background: #d5dae2; width: 100%; }
+.card img { display: block; width: 100%; height: auto; }
+.card img.room { aspect-ratio: 16 / 9; object-fit: cover; }
+.card img.ppl { aspect-ratio: 1180 / 500; object-fit: cover; border-top: 3px solid var(--card); }
+.card.now img { image-rendering: pixelated; }
+.card .txt { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h2 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.num { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c, #6b7484); color: var(--ct, #fff); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.card p { margin: 0; }
+.card p.note { color: var(--dim); font-size: 15px; }
+.go { margin-top: auto; align-self: flex-start; border: 0; background: var(--on); color: var(--onText); border-radius: 999px; padding: 10px 20px; font-weight: 700; min-height: 44px; }
+.seg { display: inline-flex; background: #d3d8e1; border-radius: 999px; padding: 3px; flex: none; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 7px 16px; min-height: 40px; font-weight: 700; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 3px rgba(20, 26, 40, .22); }
+#all footer { margin-top: 18px; color: var(--dim); font-size: 15px; }
+
+/* 走進去 */
+#live { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #fff; }
+.bar { display: flex; align-items: center; gap: 10px; padding: 8px max(12px, env(safe-area-inset-left)); background: #fff; }
+#top { padding-top: max(8px, env(safe-area-inset-top)); flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
+#top .l, #top .r { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#top h2 { margin: 0; font-size: 20px; font-weight: 800; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.back { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; min-height: 42px; font-weight: 700; white-space: nowrap; }
+#view { position: relative; overflow: hidden; background: #d5dae2; }
+#view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+#view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; pointer-events: none; }
+#tip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(23, 27, 36, .86); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 15px; width: max-content; max-width: calc(100% - 28px); text-align: center; pointer-events: none; transition: opacity .3s; }
+.row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 8px max(12px, env(safe-area-inset-left)); }
+.row::-webkit-scrollbar { display: none; }
+#acts button, #styles button { flex: none; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 16px; min-height: 44px; font-weight: 700; white-space: nowrap; }
+#acts button[aria-pressed="true"] { background: var(--on); border-color: var(--on); color: var(--onText); }
+#styles { background: #eef1f5; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+#styles button { display: flex; align-items: center; gap: 8px; padding: 5px 16px 5px 6px; }
+#styles button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--on); border-color: var(--on); }
+@media (min-width: 900px) { #acts, #styles { justify-content: center; } }
+@media (max-width: 620px) { #top h2 { font-size: 18px; } .seg button { padding: 7px 12px; } #top .r { width: 100%; justify-content: space-between; } }
+@media (prefers-reduced-motion: reduce) { #view img, #tip { transition: none; } }
+</style>
+</head>
+<body>
+<main id="all">
+  <header>
+    <div><h1>同一個客廳，五種畫風</h1><p>房間、人物、站的位置全部一樣，只有畫法不同。點圖片可以走進去看。</p></div>
+    <div class="seg" id="dn0" role="group" aria-label="光線"><button data-n="0" aria-pressed="true">白天</button><button data-n="1" aria-pressed="false">晚上</button></div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer>這一頁只有畫風樣本，不會動到遊戲和存檔。</footer>
+</main>
+<section id="live" hidden aria-label="走進畫風樣本">
+  <div class="bar" id="top">
+    <div class="l"><button class="back" id="back">全部畫風</button><h2 id="name"></h2></div>
+    <div class="r"><div class="seg" id="mode" role="group" aria-label="看什麼"><button data-m="room" aria-pressed="true">場景</button><button data-m="cast" aria-pressed="false">人物</button></div><div class="seg" id="dn" role="group" aria-label="光線"><button data-n="0" aria-pressed="true">白天</button><button data-n="1" aria-pressed="false">晚上</button></div></div>
+  </div>
+  <div id="view"><canvas id="cv"></canvas><img id="still" alt=""><div id="tip"></div></div>
+  <div><div class="row" id="acts" role="group" aria-label="動作"></div><div class="row" id="styles" role="group" aria-label="換畫風"></div></div>
+</section>
+<script>/*THREE*/</script>
+<script>/*KIT*/</script>
+<script>const PIC = /*PICS*/;</script>
+<script>/*APP*/</script>
+</body>
+</html>

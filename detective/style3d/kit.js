@@ -42,9 +42,10 @@ const K = (() => {
       for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++){ const a = base + j * n + i, b = a + 1, c = a + n, e = c + 1; I.push(a, b, e, a, e, c); } });
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
   }
-  const sphere = (a, b) => cached("s" + a + "," + b, () => new T.SphereGeometry(1, a, b));
+  const Q = { k: 1 }, qs = (n, lo) => Math.max(lo, Math.round(n * Q.k));
+  const sphere = (a, b) => { a = qs(a, 8); b = qs(b, 6); return cached("s" + a + "," + b, () => new T.SphereGeometry(1, a, b)); };
   // 超橢圓球：e1/e2 越小越方（靠墊、麵包、軟軟的方塊）
-  function pill(e1, e2, a = 24, b = 16){ return cached(`p${e1},${e2},${a},${b}`, () => { const g = new T.SphereGeometry(1, a, b), p = g.attributes.position, n = g.attributes.normal, f = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+  function pill(e1, e2, a = 24, b = 16){ a = Math.max(12, Math.round(a * Q.k / 4) * 4); b = Math.max(8, Math.round(b * Q.k / 2) * 2); return cached(`p${e1},${e2},${a},${b}`, () => { const g = new T.SphereGeometry(1, a, b), p = g.attributes.position, n = g.attributes.normal, f = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
     for (let i = 0; i < p.count; i++){ const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ph = Math.asin(clamp(y, -1, 1)), th = Math.atan2(z, x), cp = Math.cos(ph);
       p.setXYZ(i, f(cp, e1) * f(Math.cos(th), e2), f(Math.sin(ph), e1), f(cp, e1) * f(Math.sin(th), e2));
       const nx = f(cp, 2 - e1) * f(Math.cos(th), 2 - e2), ny = f(Math.sin(ph), 2 - e1), nz = f(cp, 2 - e1) * f(Math.sin(th), 2 - e2), l = Math.hypot(nx, ny, nz) || 1; n.setXYZ(i, nx / l, ny / l, nz / l); }
@@ -72,7 +73,7 @@ const K = (() => {
         const nx = nm[0] * a + nm[3] * b + nm[6] * d, ny = nm[1] * a + nm[4] * b + nm[7] * d, nz = nm[2] * a + nm[5] * b + nm[8] * d, l = Math.hypot(nx, ny, nz) || 1; B.n.push(nx / l, ny / l, nz / l);
         if (c1){ if (c2){ const k = o.pow ? Math.pow((y - y0) / (y1 - y0), o.pow) : (y - y0) / (y1 - y0); B.c.push(lerp(c2[0], c1[0], k), lerp(c2[1], c1[1], k), lerp(c2[2], c1[2], k)); } else B.c.push(c1[0], c1[1], c1[2]); }
         else { const q = C(c(x, y, z, i)); B.c.push(q[0], q[1], q[2]); }
-        B.u.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); }
+        B.u.push((U ? U.getX(i) : 0) + (o.uo ? o.uo[0] : 0), (U ? U.getY(i) : 0) + (o.uo ? o.uo[1] : 0)); }
       const I = g.index; const m = I ? I.count : n;
       for (let i = 0; i < m; i += 3){ const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2; if (neg) B.i.push(B.k + a, B.k + d, B.k + b); else B.i.push(B.k + a, B.k + b, B.k + d); }
       B.k += n; return this; }
@@ -85,19 +86,19 @@ const K = (() => {
     pad(x, y, z, w, h, d, c, o){ o = o || {}; this.push(x, y + h / 2, z, 0, 0, 0, [w / 2, h / 2, d / 2]); this.add(pill(o.e1 ?? .45, o.e2 ?? .35, o.a || 28, o.b || 16), c, o); return this.pop(); }
     ball(x, y, z, rx, ry, rz, c, o){ o = o || {}; ry = ry ?? rx; rz = rz ?? rx; this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0, [rx, ry, rz]); this.add(sphere(o.a || 24, o.b || 16), c, o); return this.pop(); }
     // 車床：pts＝[半徑, 高]…；sx、sz 壓扁
-    lathe(x, y, z, pts, c, o){ o = o || {}; const g = latheGeo(pts, o.seg || 28, o.a0, o.a1); this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0, [o.sx || 1, 1, o.sz || 1]); this.add(g, c, o); return this.pop(); }
+    lathe(x, y, z, pts, c, o){ o = o || {}; const g = latheGeo(pts, qs(o.seg || 28, 10), o.a0, o.a1); this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0, [o.sx || 1, 1, o.sz || 1]); this.add(g, c, o); return this.pop(); }
     cyl(x, y, z, r0, r1, h, c, o){ o = o || {}; const b = Math.min(o.r ?? this.R * .5, r0 * .5, r1 * .5 || 1e9, h * .4); 
       return this.lathe(x, y, z, r1 <= .001 ? [[0, 0], [r0 - b, 0], [r0, b], [0.001, h]] : [[0, 0], [r0 - b, 0], [r0 - b * .3, b * .3], [r0, b], [r1, h - b], [r1 - b * .3, h - b * .3], [r1 - b, h], [0, h]], c, o); }
     // 兩點之間的圓管（手、腳、椅腳），兩端是半球
-    cap(a, b, ra, rb, c, o){ o = o || {}; const p = V(...a), q = V(...b), d = q.clone().sub(p), L = d.length() || 1e-4, n = o.n || 5, pts = [];
+    cap(a, b, ra, rb, c, o){ o = o || {}; const p = V(...a), q = V(...b), d = q.clone().sub(p), L = d.length() || 1e-4, n = o.n || (Q.k < .8 ? 3 : 5), pts = [];
       for (let i = 0; i <= n; i++){ const t = i / n * Math.PI / 2; pts.push([Math.max(ra * Math.sin(t), i ? 1e-3 : 0), -ra * Math.cos(t)]); }
       if (o.mid) o.mid.forEach(([k, r]) => pts.push([r, L * k]));
       for (let i = 0; i <= n; i++){ const t = i / n * Math.PI / 2; pts.push([i === n ? 0 : rb * Math.cos(t), L + rb * Math.sin(t)]); }
       const M = new T.Matrix4().compose(p, new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1)); if (o.flat) M.multiply(new T.Matrix4().makeScale(1, 1, o.flat));
-      return this.add(latheGeo(pts, o.seg || 16), c, { ...o, m: M }); }
-    tube(pts, r, c, o){ o = o || {}; const cv = new T.CatmullRomCurve3(pts.map(p => V(...p)), !!o.closed, "centripetal"); this.add(new T.TubeGeometry(cv, o.n || pts.length * 6, r, o.seg || 8, !!o.closed), c, o);
+      return this.add(latheGeo(pts, qs(o.seg || 16, 6)), c, { ...o, m: M }); }
+    tube(pts, r, c, o){ o = o || {}; const cv = new T.CatmullRomCurve3(pts.map(p => V(...p)), !!o.closed, "centripetal"); this.add(new T.TubeGeometry(cv, qs(o.n || pts.length * 6, 6), r, qs(o.seg || 8, 5), !!o.closed), c, o);
       if (!o.closed && !o.open){ const a = pts[0], b = pts[pts.length - 1]; this.ball(...a, r, r, r, c, { a: 10, b: 8, mat: o.mat }); this.ball(...b, r, r, r, c, { a: 10, b: 8, mat: o.mat }); } return this; }
-    ring(x, y, z, R, r, c, o){ o = o || {}; this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0, [o.sx || 1, o.sy || 1, o.sz || 1]); this.add(new T.TorusGeometry(R, r, o.b || 10, o.a || 32, (o.arc || 360) * D), c, o); return this.pop(); }
+    ring(x, y, z, R, r, c, o){ o = o || {}; this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0, [o.sx || 1, o.sy || 1, o.sz || 1]); this.add(new T.TorusGeometry(R, r, qs(o.b || 10, 6), qs(o.a || 32, 12), (o.arc || 360) * D), c, o); return this.pop(); }
     // 平面形狀（x-y 平面，向 +z 有厚度 d），pts＝[x, y]… 或 T.Shape；bev＝圓邊
     plate(x, y, z, pts, d, c, o){ o = o || {}; const s = pts instanceof T.Shape ? pts : shape(pts, o.smooth); const bev = o.bev ?? Math.min(.25, d * .3);
       const g = new T.ExtrudeGeometry(s, { depth: Math.max(.01, d - bev * 2), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: o.bs || 2, curveSegments: o.cs || 10, steps: 1 }); g.translate(0, 0, bev);
@@ -144,12 +145,12 @@ const K = (() => {
   // 布料、皮革、毛氈的細紋：在著色器裡用位置算出來的凹凸（不用貼圖檔；遠看會自動淡掉，不會閃）
   const NOISE = `float h3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
-  const HT = { paper: "(n3(p * 7.) * .5 + n3(vec3(p.x * 2.2, p.y * 9., p.z * 2.2)) * .35)", plaster: "(n3(p * 2.6) * .6 + n3(p * 6.) * .4)", carpet: "(n3(p * 6.) * .6 + n3(p * 13.) * .5)", plank: "(sin((p.z + n3(vec3(p.x * .12, p.y, p.z * .5)) * 3.) * 4.4) * .3 + n3(vec3(p.x * .5, p.y * 5., p.z * 5.)) * .6)", weave: "(sin((p.x + p.z) * 16.) * sin(p.y * 16.) * .5 + n3(p * 4.) * .5)", twill: "(sin((p.x + p.y * 1.2 + p.z) * 19.) * .4 + n3(p * 5.) * .7)", felt: "(n3(p * 5.) * .7 + n3(p * 11.) * .5)", leather: "(n3(p * 4.) * .8)", wood: "(sin((p.y + n3(p * .5) * 1.6) * 5.) * .4 + n3(vec3(p.x * 6., p.y * .8, p.z * 6.)) * .5)" };
+  const HT = { grainU: "(sin((vUW.y + n3(vec3(vUW.x * .1, vUW.y * .45, p.y * .2 + 3.)) * 5.) * 2.6) * .28 + n3(vec3(vUW.x * .35, vUW.y * 3.2, 1.)) * .65)", grainV: "(sin((vUW.x + n3(vec3(vUW.y * .1, vUW.x * .45, p.z * .2 + 3.)) * 5.) * 2.6) * .28 + n3(vec3(vUW.y * .35, vUW.x * 3.2, 1.)) * .65)", paper: "(n3(p * 7.) * .5 + n3(vec3(p.x * 2.2, p.y * 9., p.z * 2.2)) * .35)", plaster: "(n3(p * 2.6) * .6 + n3(p * 6.) * .4)", carpet: "(n3(p * 6.) * .6 + n3(p * 13.) * .5)", plank: "(sin((p.z + n3(vec3(p.x * .12, p.y, p.z * .5)) * 3.) * 4.4) * .3 + n3(vec3(p.x * .5, p.y * 5., p.z * 5.)) * .6)", weave: "(sin((p.x + p.z) * 16.) * sin(p.y * 16.) * .5 + n3(p * 4.) * .5)", twill: "(sin((p.x + p.y * 1.2 + p.z) * 19.) * .4 + n3(p * 5.) * .7)", felt: "(n3(p * 5.) * .7 + n3(p * 11.) * .5)", leather: "(n3(p * 4.) * .8)", wood: "(sin((p.y + n3(p * .5) * 1.6) * 5.) * .4 + n3(vec3(p.x * 6., p.y * .8, p.z * 6.)) * .5)" };
   const bumpy = (m, kind, amt, tint) => { m.userData.bump = kind; m.customProgramCacheKey = () => "bump-" + kind + amt + (tint || 0); m.onBeforeCompile = s => {
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP = position;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;\n" + NOISE + "\nfloat hh(vec3 p){ return " + HT[kind] + "; }")
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP; varying vec2 vUW;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP = position; vUW = uv;");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP; varying vec2 vUW;\n" + NOISE + "\nfloat hh(vec3 p){ return " + HT[kind] + "; }")
         .replace("#include <color_fragment>", "#include <color_fragment>\n{ float k = smoothstep(.55, .12, length(fwidth(vOP))); diffuseColor.rgb *= 1. + (hh(vOP) - .35) * float(" + (tint || .1) + ") * k; }")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n{ float k = smoothstep(.5, .1, length(fwidth(vOP))) * float(" + amt + "); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * (gl_FrontFacing ? 1. : -1.); vec2 dh = vec2(hh(vOP + dFdx(vOP)) - hh(vOP), hh(vOP + dFdy(vOP)) - hh(vOP)) * k; vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(det) * normal - gr); }"); }; return m; };
 
-  return { bumpy, T, D, V, C, clamp, lerp, mix, sh, rng, rbox, sphere, pill, Soup, shape, rrect, circle, ellipse, blobTex, glowTex, canvasTex, smoothNormals, latheGeo };
+  return { Q, bumpy, T, D, V, C, clamp, lerp, mix, sh, rng, rbox, sphere, pill, Soup, shape, rrect, circle, ellipse, blobTex, glowTex, canvasTex, smoothNormals, latheGeo };
 })();
