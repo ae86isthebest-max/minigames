@@ -4,6 +4,8 @@
    - 固定夥伴（LOCK）：不管哪一集，衣服永遠同一套顏色。原本造型上的狀態（濕了、包紮、戴口罩…）照樣加上去
    - hat3：只有 3D 才換的帽子（像素版分不出工地帽、機車安全帽，都寫 cap）；""＝不戴；motocam＝機車安全帽右邊夾著攝影機、motobase＝只剩底座
    - 只有 3D 才有的特徵：splay 外八（腳尖往外開幾度）、band 反光條（"arm" 袖口、"both" 袖口和褲腳）、print 背後印的字、rolled 袖子捲到手肘（"F" 右手、"B" 左手、"both"）、flip 拖鞋（顏色；"-"＝光腳）、mud 褲腳和鞋子上的泥巴（顏色）
+   - d3：{…} 只有 3D 才換的幾樣（像素版照舊），蓋過原本的；顏色寫 "=#hex"＝照這個顏色，不調亮（深藍色的外套才不會變成許知夏的藍）
+   - belly:1 懷孕的肚子；ring:1 右手戴一隻粗的金方戒；hat3:"motofull" 全罩式安全帽（面罩放下來，看不到臉）、"motochip" 面罩缺了一角
    - 光著上身：top 跟 skin 寫同一個顏色（bare 會自動補上，沒寫 shoes 就光腳）；towel＝腰上圍一條毛巾（顏色）
    - cut 外套的剪裁（像素版一律畫成大衣）：不寫就自動判斷，見 cutOf；猜錯的在 caseN_3d.js 用 LOOK3.tailor 指定
    - 某個畫風還沒有畫到的髮型或帽子，先用最接近的代替（LOOK3.miss 會列出來，選定畫風以後要補到沒有）
@@ -11,7 +13,7 @@
 const LOOK3 = (() => {
   const T = K.T, hsl = c => { const o = {}; K.C(c); new T.Color(c).getHSL(o, T.SRGBColorSpace); return o; }, out = (h, s, l) => "#" + new T.Color().setHSL(h, K.clamp(s, 0, 1), K.clamp(l, 0, 1), T.SRGBColorSpace).getHexString();
   // 衣服：灰的還是灰，有顏色的更鮮；太暗的提亮，才看得到衣服的形狀
-  const cloth = c => { if (!c || typeof c !== "string") return c; const { h, s, l } = hsl(c); return s < .1 ? out(h, s, .13 + l * .87) : out(h, Math.min(.86, s * 1.35 + .1), l < .5 ? .15 + l * .84 : .57 + (l - .5) * .84); };
+  const cloth = c => { if (!c || typeof c !== "string") return c; if (c[0] === "=") return c.slice(1); const { h, s, l } = hsl(c); return s < .1 ? out(h, s, .13 + l * .87) : out(h, Math.min(.86, s * 1.35 + .1), l < .5 ? .15 + l * .84 : .57 + (l - .5) * .84); };
   const skin = c => { const { h, s, l } = hsl(c); return out(h + .004, Math.min(1, s * 1.5 + .12), Math.min(.87, l * .72 + .27)); };
   const hair = c => { const { h, s, l } = hsl(c); return out(h, s * 1.05, l < .3 ? .1 + l * .75 : l * .92 + .08); };
 
@@ -37,7 +39,7 @@ const LOOK3 = (() => {
 
   const memo = new Map();
   // mood、tear、sweat、talk 隨時會變，不算在造型裡（同一個人不用因為換了表情就重做一次），由 E3 每一格交給人物
-  function of(look, q){ q = q || {}; const { mood, tear, sweat, talk, hat3, ...L } = look || {}; if (hat3 !== undefined) L.hat = hat3 || null; const who = WHO[q.id] || WHO[q.name], key = (who || "") + (q.av || "") + JSON.stringify(L); let r = memo.get(key); if (r) return r;
+  function of(look, q){ q = q || {}; const { mood, tear, sweat, talk, hat3, d3, ...L } = look || {}; if (d3) Object.assign(L, d3); if (hat3 !== undefined) L.hat = hat3 || null; const who = WHO[q.id] || WHO[q.name], key = (who || "") + (q.av || "") + JSON.stringify(L); let r = memo.get(key); if (r) return r;
     if (L.kind === "dog") r = { ...L };
     else if (who){ r = { ...LOCK[who] }; KEEP.forEach(k => { if (L[k]) r[k] = L[k]; }); }
     else { const f = woman(L, q), old = L.age === "old", white = L.coat && hsl(L.coat).l > .9 && hsl(L.coat).s < .5; r = { ...L, skin: skin(L.skin || "#e8c09a"), hair: hair(L.hair || "#2a2420"), top: cloth(L.top || "#8a8f98"), coat: L.coat ? cloth(L.coat) : undefined, bottom: cloth(L.bottom || "#3a4050"), tie: L.tie ? cloth(L.tie) : undefined, shoes: L.shoes ? cloth(L.shoes) : f ? "#5a3a40" : "#4a3428", lash: f && !old, old, fem: f, lab: white, cut: L.coat && !white ? cutOf(L) : undefined };
@@ -47,7 +49,7 @@ const LOOK3 = (() => {
     r.key = key; memo.set(key, r); return r; }
 
   /* ---------- 這個畫風畫不畫得到？畫不到先換最接近的 ---------- */
-  const ALL = "short bob bun pony twin long spiky slick balding bald", HAIRS = { toy: ALL, film: ALL, comic: ALL, block: ALL, paper: ALL }, CAPS = "fedora police cap helmet moto motobase motocam nurse douli", HATS = { toy: CAPS, film: CAPS, comic: CAPS, block: CAPS, paper: CAPS };
+  const ALL = "short bob bun pony twin long spiky slick balding bald", HAIRS = { toy: ALL, film: ALL, comic: ALL, block: ALL, paper: ALL }, CAPS = "fedora police cap helmet moto motobase motocam motofull motochip nurse douli", HATS = { toy: CAPS, film: CAPS, comic: CAPS, block: CAPS, paper: CAPS };
   const NEAR = { bob: "pony", long: "pony", spiky: "short", slick: "short", balding: "short", bald: "short" }, NEARHAT = { cap: "police" };
   const fit = new Map();
   function forStyle(r, id){ if (r.kind === "dog") return null; const k = id + r.key; let o = fit.get(k); if (o) return o; o = { ...r }; delete o.key; const hs = (HAIRS[id] || HAIRS.toy).split(" "); if (!hs.includes(o.hairStyle)) o.hairStyle = NEAR[o.hairStyle] || "short"; if (o.hood && /^(long|pony|twin|bun)$/.test(o.hairStyle)) o.hairStyle = "bob";      // 戴著帽兜，長髮收在裡面

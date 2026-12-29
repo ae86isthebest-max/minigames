@@ -599,7 +599,7 @@
     return { night: () => true, nightL: { ...NIGHT, k: .7, h: .9, env: .5 } };
   });
 
-  const at = q => q ? q.beat.t : "", within = (u, a, b) => K.clamp((u - a) / (b - a), 0, 1), soft = u => { u = K.clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u, span = (a, b, u) => lerp(a, b, soft(u));
+  const { at, within, soft, lerp, span, vw, glide, pov } = CLIP3.kit;
   const KBOX = setroom("k_box", 196, 150, 62, k => {
     const PU = C3("#5f479c", "#6a52a4", "#4d3a86"), PD = C3("#3f2d6e", "#4a377a", "#33235c"), PINK = "#ff5aa8";
     k.room({ h: 62, wall: { c: PU, base: PD, crown: "#ff8ac4", dado: { h: 17, c: PD, kind: "panel", rail: "#ffb8dc" } }, floor: { kind: "carpet", c: C3("#54408c", "#5d4994", "#463579"), pat: 0 }, lip: 0 });
@@ -611,12 +611,9 @@
     return { night: () => true, nightL: { key: "#ffe6f4", k: .9, sky: "#cbb8f0", land: "#6a4a94", h: .95, env: .5 } };
   });
 
-  const pov = (x, y, z, yaw, pitch, fov, wall, asp) => { const d = 40, u = Math.PI / 180, c = Math.cos(pitch * u) * d; return { x: x - Math.sin(yaw * u) * c, y: z - Math.cos(yaw * u) * c + wall, up: y - Math.sin(pitch * u) * d, yaw, pitch, fov, w: 2 * d * Math.tan(fov / 2 * u) * (asp || 16 / 9) }; };      // 眼睛在 (x, y, z)；yaw 90＝往左邊看、-90＝往右邊看；asp＝那一格畫面的寬高比
   // 黑色的背包（比衣服淺一點，才看得出來）
   const CLIPS = {}, PACK = { pack: "#454a58", prop: null };
-  // 走位表：{ 幾點幾分:{ 人: q => ({ line 走哪條路, k 走了幾成, pose, head, nod, turn, mood, still, look }) } }；沒有寫在表裡的人＝那一段不在場
-  const cast = (tab, def) => { const who = (id, q) => { const f = (tab[at(q)] || {})[id]; return f ? f(q) : null; }, get = n => (id, p, q) => (who(id, q) || {})[n];
-    return { more: q => Object.fromEntries(Object.keys(tab[at(q)] || {}).map(id => [id, who(id, q)]).filter(([, p]) => p).map(([id, p]) => [id, { line: p.line, k: p.k ?? 1, pose: p.pose || "stand", still: p.still, facing: 1 }])), look: (id, L, q) => { const p = who(id, q); return p ? { ...L, ...(/^kang[TN]$/.test(id) ? PACK : null), ...p.look } : null; }, head: get("head"), turn: get("turn"), mood: get("mood"), nod: (id, p, q) => (who(id, q) || {}).nod || 0, ...def }; };
+  const cast = (tab, def) => CLIP3.kit.cast(tab, def, { kangT: PACK, kangN: PACK });
 
   /* ---------- 當舖門口的騎樓 ---------- */
   // 兩隻手抓著鐵門的下緣往下拉：四種高度，越來越低
@@ -725,8 +722,8 @@
   CLIP3.ITEM.bundle = { way: "hang", c: "#2a5ab8", two: [3.4, 5.4, 3.4], f(k, c){ const q = k.c(c); k.use("fabric"); k.turn(0, -9.4, 0, [[0, 0], [2.6, .2], [3.7, 1.8], [3.5, 4.2], [2, 6.4], [.9, 7.6], [1.1, 8.2], [2.3, 10], [1.2, 9.6], [0, 9]], q, { seg: 20 }); [[-2.3, .2, 24], [2.1, .5, -30]].forEach(([x, y, a]) => k.at(x, y - .6, .3, 0, () => k.pad(0, 0, 0, 2.2, 1.9, 1.1, sh(q, .12), { e1: .5, e2: .5 }))); k.use("thin"); k.pic(0, -6.6, 3.62, 3.4, 1.7, (g, a, b) => { g.clearRect(0, 0, a, b); T(g, "遠興", a / 2, b * .54, b * .86, "#dbe6fb", { b: 900 }); }, { cut: 1, k: 30 }); } };
   CLIP3.ARM.sing = { t: .5, ik: "mouth", k: [{ iF: .82, sF: 50, eF: 100, sB: 30, eB: 40, oB: 30, hx: -6, mo: 1 }, { iF: .82, sF: 50, eF: 100, sB: 44, eB: 36, oB: 34, hx: -2, bob: .5, mo: 1 }] };
   CLIP3.ARM.clapup = { t: .22, k: [{ sF: 66, eF: 74, oF: 6, tF: 8, sB: 66, eB: 74, oB: 6, tB: 8, mo: 1 }, { sF: 68, eF: 72, tF: 34, sB: 68, eB: 72, tB: 34, bob: .4 }] };
-  const paper = () => E3.style === "paper", page = () => paper() ? "@leaf37" : "@paper", PB = "pawn/pback", T4 = "tp_apt/t4f", vw = (x, z, w, pitch, up, yaw) => ({ x, z, w, pitch, up, yaw: yaw || 0 }), glide = (a, b, u) => Object.fromEntries(Object.keys(a).map(n => [n, lerp(a[n], b[n], soft(u))])), LOW = { nod: 24 };
-  const HALL = { room: "rest/rhall", who: [...PARTY.map((_, i) => "g" + (i + 1)), "linL"], rect: [0, 0, .6, 1], view: { ...pov(6, 62, 62, -68, 25, 56, 0, 16 / 15) } }, COOK = { room: "rest/rkitchen", who: ["kangC"], rect: [.6, 0, .4, 1], view: { ...pov(176, 62, 100, 57, 24, 56, 0, 32 / 45) } }; [HALL, COOK].forEach(c => { c.view.z = c.view.y; delete c.view.y; });
+  const paper = () => E3.style === "paper", page = () => paper() ? "@leaf37" : "@paper", PB = "pawn/pback", T4 = "tp_apt/t4f", LOW = { nod: 24 };
+  const HALL = { room: "rest/rhall", who: [...PARTY.map((_, i) => "g" + (i + 1)), "linL"], rect: [0, 0, .6, 1], view: { ...pov(6, 62, 62, -68, 25, 56, 0, 16 / 15) } }, COOK = { room: "rest/rkitchen", who: ["kangC"], rect: [.6, 0, .4, 1], view: { ...pov(176, 62, 100, 57, 24, 56, 0, 32 / 45) } };
   const FEAST = Object.fromEntries(PARTY.map((pose, i) => { const a = (i + .5) * Math.PI / 4, x = Math.cos(a) * 32.4, z = Math.sin(a) * 22; return ["g" + (i + 1), { at: [[177 + x, 45 + z]], pose, head: Math.atan2(-x, -z) * 180 / Math.PI }]; }));
   const TRAIN = { place: "末班列車　7 ⇄ 8 車", room: VEST }, APT = { place: "台北・西園路的老公寓　四樓", room: T4 };
   CLIPS.cut10 = CLIP3.cuts({

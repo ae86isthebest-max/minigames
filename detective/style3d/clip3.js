@@ -248,5 +248,16 @@ const CLIP3 = (() => {
     if (!q.A.clean){ g.textAlign = "right"; g.fillText("REC", w - 3.4 * u, 5 * u); if (Math.floor(q.sec * 2) % 2 === 0){ g.fillStyle = "#ff5a48"; g.beginPath(); g.arc(w - 17.5 * u, 4.7 * u, 1.9 * u, 0, 7); g.fill(); } }
     if (q.paused){ g.fillStyle = "rgba(6,10,18,.6)"; g.beginPath(); g.arc(w / 2, h / 2, 14 * u, 0, 7); g.fill(); g.fillStyle = "#ffffff"; tri(w / 2 - 4.4 * u, h / 2, 7 * u); } g.restore(); }
 
-  return { stage, cuts, chip, on, draw, pose, take, level, ITEM, GROUND, ARM, LEG, _: { reg, actOf } };
+  /* ---------- 每一集寫片段、重現都用得到的小工具：const { at, within, … } = CLIP3.kit ----------
+     at(q) 這一段幾點幾分；within(u, a, b) u 在 a～b 之間走了幾成；soft 慢慢起步、慢慢停；span(a, b, u)、glide(鏡頭甲, 鏡頭乙, u) 順順地從一個變成另一個
+     vw(x, z, 多闊, pitch, up, yaw) 重現用的鏡頭；pov(x, y, z, yaw, pitch, fov, 牆高, 那一格的寬高比) 監視器的眼睛（yaw 90＝往左看、-90＝往右看、180＝往街上看）
+     cast(走位表, 其他選項, { 人:造型 })：走位表＝{ 幾點幾分:{ 人: q => ({ line 走哪條路, k 走了幾成, pose, head, nod, turn, mood, still, look }) } }；沒有寫在表裡的人＝那一段不在場 */
+  const at = q => q ? q.beat.t : "", within = (u, a, b) => K.clamp((u - a) / (b - a), 0, 1), soft = u => { u = K.clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u, span = (a, b, u) => lerp(a, b, soft(u));
+  const vw = (x, z, w, pitch, up, yaw) => ({ x, z, w, pitch, up, yaw: yaw || 0 }), glide = (a, b, u) => Object.fromEntries(Object.keys(a).map(n => [n, lerp(a[n], b[n], soft(u))]));
+  const pov = (x, y, z, yaw, pitch, fov, wall, asp) => { const d = 40, c = Math.cos(pitch * D) * d, Z = z - Math.cos(yaw * D) * c; return { x: x - Math.sin(yaw * D) * c, y: Z + (wall || 0), z: Z, up: y - Math.sin(pitch * D) * d, yaw, pitch, fov, w: 2 * d * Math.tan(fov / 2 * D) * (asp || 16 / 9) }; };
+  const cast = (tab, def, wear = {}) => { const who = (id, q) => { const f = (tab[at(q)] || {})[id]; return typeof f === "function" ? f(q) : f; }, get = n => (id, p, q) => (who(id, q) || {})[n];
+    return { more: q => Object.fromEntries(Object.keys(tab[at(q)] || {}).map(id => [id, who(id, q)]).filter(([, p]) => p).map(([id, p]) => [id, { line: p.line, k: p.k ?? 1, pose: p.pose || "stand", still: p.still, facing: 1 }])), look: (id, L, q) => { const p = who(id, q); return p ? { ...L, ...wear[id], ...p.look } : null; }, head: get("head"), turn: get("turn"), mood: get("mood"), nod: (id, p, q) => (who(id, q) || {}).nod || 0, ...def }; };
+  const kit = { at, within, soft, lerp, span, vw, glide, pov, cast };
+
+  return { stage, cuts, chip, kit, on, draw, pose, take, level, ITEM, GROUND, ARM, LEG, _: { reg, actOf } };
 })();
