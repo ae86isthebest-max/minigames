@@ -4,11 +4,13 @@
    - room(案件 id)(地點, 房間, build(k, 第幾天), 多的 key)：登記一個 3D 房間；第幾天、是不是監視器片段、哪一種樣子（set）已經算在 key 裡
    - got(證物 id)：這樣證物看過了沒有（房間的樣子會因此改變時，要寫進多的 key）
    - ceil 看不到燈具的天花板燈 · C3(軟膠, 紙雕, 其他, 漫畫) 每種畫風自己的顏色（漫畫風的灰色會偏紫，要米色、灰綠就另外給一個）· sheet 平放的紙 · pinned 釘在牆上的紙 · sticky 便條
+   - setroom(案件 id)(名字, 寬, 高, 牆高, build(k), key)：只有監視器片段、真相重現才看得到的場景（遊戲裡走不進去），回傳的東西直接放進 CLIP3 的 room
    - rows 左邊對齊的幾行字 · scrib 看不清楚的幾行小字 · doormat 地墊 · woodsign 木頭招牌 · lightsign 會亮的招牌 · tag 證物牌
    ========================================================= */
 const NOTE3 = (() => {
   const { R, RR, T } = ART2D, F = FURN;
   const room = cid => (loc, id, build, more) => E3.room(`${cid}:${loc}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : "") + (o.set || "") + (more ? more(o) : ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done(build(k, o.phase || 0) || {}); } });
+  const setroom = cid => (name, w, h, wall, build, key) => { const S3 = { id3: `${cid}:set:${name}`, w, h, wall, exits: [] }; E3.room(S3.id3, { key: key || (() => ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done({ edge: 1e4, ...build(k) }); } }); return S3; };
   const got = id => typeof S !== "undefined" && !!S && !!S.ev && S.ev[id] !== undefined;
   const ceil = (k, x, z, q, c) => k.light(x, 60, z, { s: 0, k: q || 1, dz: 0, c });
   const C3 = (toy, paper, _, comic) => ({ toy: "=" + toy, paper: "=" + paper, _, ...(comic ? { comic: "=" + comic } : {}) });
@@ -21,5 +23,5 @@ const NOTE3 = (() => {
   const woodsign = (k, x, y, z, w, h, t, o = {}) => k.at(x, y, z, 0, () => { k.use("wood"); k.box(0, 0, .9, w, h, 1.8, k.c(o.c || "#6d4128"), { r: k.v(1.2, .5) }); if (o.edge !== 0) k.box(0, .9, 1.2, w - 2.4, h - 1.8, 1.4, k.c(o.c || "#6d4128", .12), { r: k.v(.8, .3) }); k.pic(0, 1.2, 1.96, w - 3, h - 2.4, (g, a, b) => { g.clearRect(0, 0, a, b); T(g, t, a / 2, b * .54, Math.min(b * .92, a * .96 / [...t].length), o.tc || "#f7e0a4", { b: 900 }); }, { cut: 1, k: 12 }); });
   const lightsign = (k, x, y, z, w, h, t, o = {}) => k.at(x, y, z, 0, () => { k.use("plain"); k.box(0, 0, .9, w, h, 1.8, k.c(o.frame || "#2f3446"), { r: k.v(1.1, .4) }); k.pic(0, .7, 1.86, w - 1.4, h - 1.4, (g, a, b) => { RR(g, 0, 0, a, b, b * .16, o.c || "#c8302a"); T(g, t, a / 2, b * .54, Math.min(b * .74, a * .92 / [...t].length), o.tc || "#ffffff", { b: 900 }); }, { lit: 1, k: 12 }); });
   const tag = (k, x, y, z, n, s) => k.at(x, y, z, 0, () => F.marker(k, { n }), s || .8);
-  return { room, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag };
+  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag };
 })();
