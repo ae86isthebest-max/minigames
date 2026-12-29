@@ -744,7 +744,7 @@ function actCard(l){
       : `<button class="wq" style="border-color:var(--accent)" ${S.done||sl<=0||(CLK()&&timeLeft()<costItem(it))?"disabled":""} onclick="doAct('${it.id}')">${it.cctv?"▶️ 看":"🔍 調查"}「${esc(it.title)}」 <span class="tag cost">${cost(it)}</span></button>`).join("")}</div>`;
 }
 function itemBody(it, auto){
-  return `${art() && it.anim ? animHTML(it, auto) : art() && it.scene ? sceneHTML(it.scene, it.sceneOpt) : ""}${it.cctv?`<div class="cctv"><span class="rec">● REC</span>\n${esc(it.text)}</div>`:`<div class="muted">${nl(it.text)}</div>`}${docHTML(it)}`;
+  return `${art() && it.anim ? animHTML(it, auto) : art() && it.scene ? sceneHTML(it.scene, { phase:it.phase||0, ...it.sceneOpt }) : ""}${it.cctv?`<div class="cctv"><span class="rec">● REC</span>\n${esc(it.text)}</div>`:`<div class="muted">${nl(it.text)}</div>`}${docHTML(it)}`;
 }
 /* ---------- 文件（月結單、通聯紀錄……）：一行一行看，點可疑的那一行把它圈起來 ----------
    it.doc = { cols:["日期","摘要",…], rows:[ ["12/01","…"], { c:["12/05","…"], hit:{ id, clue, tl } }, … ] }

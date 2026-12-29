@@ -5,11 +5,11 @@ const URL = 'http://localhost:8765/index.html';
 (async () => {
   const b = await chromium.launch();
   const cloud = {};                       // "data/users/u_test/<key>" → { t, json }
-  const cfg = { fail: null, delay: 0, writes: 0 };
+  const cfg = { fail: null, gate: null, writes: 0 };   // gate：雲端先不回答，等這個 Promise
   const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
   await ctx.exposeFunction('__cloud', async (op, path, data) => {
-    if (cfg.delay) await new Promise(r => setTimeout(r, cfg.delay));
+    if (cfg.gate) await cfg.gate;
     if (cfg.fail) return { err: cfg.fail };
     if (op === 'list') return { docs: Object.keys(cloud).filter(k => k.startsWith(path + '/')).map(k => ({ id: k.slice(path.length + 1), data: cloud[k] })) };
     if (op === 'set'){ cloud[path] = data; cfg.writes++; return {}; }
@@ -57,12 +57,12 @@ const URL = 'http://localhost:8765/index.html';
   const more = await seen(); await p.goto(URL); await p.waitForFunction(() => BACKUP.state() === 'on'); await p.waitForTimeout(200);
   r.localMore = [await p.evaluate(() => !document.querySelector('.dlg')), more, await seen()]; await p.evaluate(() => BACKUP.flush()); r.localMore.push(cseen());
 
-  // 6) 一開畫面就進案件（備份還沒回來）：玩的時候不會往備份寫；回首頁才處理
-  await p.evaluate(() => localStorage.clear()); cfg.delay = 700; const w0 = cfg.writes, before = cseen();
+  // 6) 一開畫面就進案件（備份還沒回來）：玩的時候不會往備份寫；回首頁才處理。雲端等人進了案件才回答，電腦再慢順序都一樣
+  await p.evaluate(() => localStorage.clear()); let answer; cfg.gate = new Promise(z => { answer = z; }); const w0 = cfg.writes, before = cseen();
   await p.goto(URL); await p.evaluate(() => { openCase(0); inspectById('ev_phone'); });
-  await p.waitForTimeout(1200); await p.evaluate(() => BACKUP.flush());
+  cfg.gate = null; answer(); await p.waitForFunction(() => BACKUP.state() === 'on'); await p.waitForTimeout(300); await p.evaluate(() => BACKUP.flush());
   r.midCase = [cfg.writes === w0, cseen() === before, await p.evaluate(() => !document.querySelector('.dlg'))];
-  cfg.delay = 0; await p.evaluate(() => goHome()); await dlg(true); r.midCase.push(await seen() === before);
+  await p.evaluate(() => goHome()); await dlg(true); r.midCase.push(await seen() === before);
 
   // 7) 自己刪掉的存檔：備份那邊也刪，重開不會又跑回來
   await p.evaluate(() => { slotDelete(1); }); await dlg(true); await p.evaluate(() => BACKUP.flush());

@@ -290,7 +290,7 @@ EP2.art = true;
     if (ANIM[it.id]) it.anim = ANIM[it.id];
   });
 
-  const PS = [["farm",{phase:0}],["pool",{}],["farm",{phase:2}],["farm",{phase:3}],["police",{}],["farm",{phase:2}]];
+  const PS = [["farm",{phase:0}],["pool",{}],["farm",{phase:2}],["farm",{phase:3}],["police",{}],["farm",{phase:5}]];
   EP2.phases.forEach((p,i) => { p.scene = PS[i][0]; p.sceneOpt = PS[i][1]; });
 
   /* ---------- 最後：所有人回到茶園客廳 ---------- */
