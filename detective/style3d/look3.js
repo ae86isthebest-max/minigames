@@ -14,8 +14,8 @@ const LOOK3 = (() => {
   const T = K.T, hsl = c => { const o = {}; K.C(c); new T.Color(c).getHSL(o, T.SRGBColorSpace); return o; }, out = (h, s, l) => "#" + new T.Color().setHSL(h, K.clamp(s, 0, 1), K.clamp(l, 0, 1), T.SRGBColorSpace).getHexString();
   // 衣服：灰的還是灰，有顏色的更鮮；太暗的提亮，才看得到衣服的形狀
   const cloth = c => { if (!c || typeof c !== "string") return c; if (c[0] === "=") return c.slice(1); const { h, s, l } = hsl(c); return s < .1 ? out(h, s, .13 + l * .87) : out(h, Math.min(.86, s * 1.35 + .1), l < .5 ? .15 + l * .84 : .57 + (l - .5) * .84); };
-  const skin = c => { const { h, s, l } = hsl(c); return out(h + .004, Math.min(1, s * 1.5 + .12), Math.min(.87, l * .72 + .27)); };
-  const hair = c => { const { h, s, l } = hsl(c); return out(h, s * 1.05, l < .3 ? .1 + l * .75 : l * .92 + .08); };
+  const skin = c => { if (c[0] === "=") return c.slice(1); const { h, s, l } = hsl(c); return out(h + .004, Math.min(1, s * 1.5 + .12), Math.min(.87, l * .72 + .27)); };
+  const hair = c => { if (c[0] === "=") return c.slice(1); const { h, s, l } = hsl(c); return out(h, s * 1.05, l < .3 ? .1 + l * .75 : l * .92 + .08); };
 
   /* ---------- 固定夥伴：每一集都是同一套 ---------- */
   const LOCK = {
