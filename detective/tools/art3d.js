@@ -14,7 +14,7 @@
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
      clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
-     scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--lines 每一句都畫，--cols=3，--2d 像素版
+     scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--lines 每一句都畫，--arc=旗標,旗標（主線已經發生過的事），--cols=3，--2d 像素版
      people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作，--turn=面向幾度（180＝看背後）
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
      names  有沒有同名的家具、圖畫、動作（後面的檔案會把前面的蓋掉，舊房間就變了樣）。不用寫哪裡
@@ -28,7 +28,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -149,7 +149,7 @@ async function walk({ style, ep, loc, ph, rooms }, b){
         if (hit) say(id, s, "被擋住：", hit.object.name || hit.object.material.name || "?", hit.point.toArray().map(Math.round), "前面", Math.round(D - hit.distance)); else seen++; } }
     // 站著的人腳下不能有家具，也不能被前面的東西擋掉大半
     S.ev = {}; cur.hooks.people().forEach(q => { if (!list.includes(q.room)) return; const R = top.rooms[q.room], pose = () => (E3._.W.b.poses || []).find(o => o.at && Math.hypot(o.at[0] - q.x, o.at[1] - q.y) < 4 && (!o.act || o.act === q.act)) || {}; T3.stand(cur, q.room, q.x, Math.min(R.h - 8, q.y + 34)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
-      const B = E3._.W.b, eye = E3._.cam.position, wall = R.wall || 0, po = pose(), low = /^sit|lie|sleep|dead|slump/.test(po.as || q.act || ""), x = po.x ?? q.x, z = po.z ?? q.y - wall;      // 房間自己指定的位置（櫃檯後面……）和動作
+      const B = E3._.W.b, eye = E3._.cam.position, wall = R.wall || 0, po = pose(), low = /^sit|^type$|lie|sleep|dead|slump/.test(po.as || q.act || ""), x = po.x ?? q.x, z = po.z ?? q.y - wall;      // 房間自己指定的位置（櫃檯後面……）和動作
       const open = [8, 16, 24, 32, 38].filter(y => { const v = new THREE.Vector3(x, y, z).sub(eye), D = v.length(); return !new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).some(h => h.object.name !== "pic" && h.object.material.name !== "glass"); });
       if (!low && (open.length < 3 || !open.includes(38))) say(q.room, "人被擋住：", q.id, q.x, q.y, q.act, "只看得到", open); if (low) return;
       let n = 0; for (let dx = -4; dx <= 4; dx += 2) for (let dy = -3; dy <= 3; dy += 2) if (B.blocked.raw(x + dx, z + wall + dy)) n++; if (n) say(q.room, "人站在家具裡：", q.id, q.x, q.y, q.act); });
@@ -274,8 +274,8 @@ async function clips({ style, ep }, b){
 /* ---------- scenes：劇情畫面（章節、事件、幕間、揭開真相），跟遊戲裡用同一個函式畫 ---------- */
 async function scenes({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 3);
-  const r = await p.evaluate(async ([style, ep, only, cols, wide, every]) => {
-    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const old = style === "2d"; if (!old) E3.use(style); const shots = [], seen = new Set();
+  const r = await p.evaluate(async ([style, ep, only, cols, wide, every, flags]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); flags.forEach(f => ARC.set(f, C.id, "found")); const old = style === "2d"; if (!old) E3.use(style); const shots = [], seen = new Set();
     const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o], (n, v) => n === "mark" || n === "line" && !every ? undefined : v); if (!scene || seen.has(k) || only && !name.includes(only)) return; seen.add(k); shots.push({ name, phase, scene, o }); };
     // 一段場面：每一句輪到誰、什麼姿勢、有沒有換場（跟 arc.js 的 vInter 一樣）
     const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand", mark: me }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast, title: s.title || "", line: i }); }); };
@@ -293,7 +293,7 @@ async function scenes({ style, ep }, b){
       const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, q.name + "　" + q.scene]); }
     if (!pics.length) return { lines, n: 0 }; const h = Math.round(w * 9 / 16), out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 13px sans-serif";
     pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
-  }, [style, ep, opt.only, cols, WIDE, !!opt.lines]);
+  }, [style, ep, opt.only, cols, WIDE, !!opt.lines, opt.arc ? opt.arc.split(",") : []]);
   if (r.url) r.lines.push(save(`scenes_ep${ep}_${style}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 張", errs: p.errs }; }
 
 /* ---------- people：這一集的人物造型 ---------- */
