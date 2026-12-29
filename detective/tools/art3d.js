@@ -280,7 +280,7 @@ async function scenes({ style, ep }, b){
     // 一段場面：每一句輪到誰、什麼姿勢、有沒有換場（跟 arc.js 的 vInter 一樣）
     const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand", mark: me }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast, title: s.title || "" }); }); };
     const last = (C.phases || [0]).length - 1; if (C.before && C.before.lines) play("開場", 0, C.before);
-    (C.phases || []).forEach((q, i) => add("第 " + (i + 1) + " 段", i, q.scene, q.sceneOpt || { phase: i }));
+    (C.phases || []).forEach((q, i) => add("第 " + (i + 1) + " 段", i, q.scene, { phase: i, ...q.sceneOpt }));
     (C.events || []).filter(e => e.scene).forEach(e => play(e.id, e.phase || 0, e.scene));
     const K = C.court || {}, ids = ((typeof K.who === "function" ? K.who(last) : K.who) || C.suspects.filter(q => !q.witness).map(q => q.id)), n = ids.length, cast = (f, pose) => [{ id: "_you", x: 16, y: 100, pose: f ? "stand" : "point", facing: 1 }, ...ids.map((id, j) => ({ id, x: 44 + (n === 1 ? 70 : j * 134 / (n - 1)), y: 96 + j % 2 * 4, pose: f === id ? pose : "stand", facing: -1, mark: f === id }))];
     if (K.scene) [[null], [ids[0], "cry"], [ids[n - 1], "point"]].forEach(([f, q], i) => add("揭開真相 " + (i + 1), last, K.scene, { ...(K.opt || {}), phase: last, cast: cast(f, q) })); if (C.after && C.after.lines) play("收工之後", last, C.after);

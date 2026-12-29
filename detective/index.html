@@ -1444,7 +1444,7 @@ function phaseBlock(i){
 function vBrief(){
   const P = PH(), m = multi();
   const head = m
-    ? `${art()&&P.scene?sceneHTML(P.scene, P.sceneOpt||{phase:S.phase}):""}<div class="card intro"><span class="phase">📅 ${esc(P.title)}</span><h2>${S.phase===0?esc(C.title):esc(P.headline||P.short)}</h2>${phaseBlock(S.phase)}</div>
+    ? `${art()&&P.scene?sceneHTML(P.scene, {phase:S.phase, ...P.sceneOpt}):""}<div class="card intro"><span class="phase">📅 ${esc(P.title)}</span><h2>${S.phase===0?esc(C.title):esc(P.headline||P.short)}</h2>${phaseBlock(S.phase)}</div>
        ${S.phase>0?phasesOf(C).slice(0,S.phase).map((p,i)=>`<details class="past card"><summary>回顧：${esc(p.title)}</summary>${phaseBlock(i)}</details>`).reverse().join(""):""}`
     : `<div class="card intro"><h2>${C.title}</h2>${C.intro.map(p=>`<p>${p}</p>`).join("")}</div>`;
   const rules = travel() && CLK()
