@@ -9,7 +9,7 @@
 (() => {
   const EP9 = typeof CASES !== "undefined" && CASES.find(c => c.id === "fog");
   if (!EP9 || !EP9.world || !EP9.world.inn || !EP9.world.inn.top || typeof E3 === "undefined") return;
-  LOOK3.tailor(EP9, { zhiming: "open", zmL: "open" });
+  LOOK3.tailor(EP9, { zhiming: "open", zmL: "open" }); EP9.looks.luoB.towel = "#f2f2ea";
   const { sh, mix } = K, { R, RR, T, O, L, P, V: grad } = ART2D, LINES = ART2D.lines, F = FURN, Y1 = 17.5;
   const room = (id, build, loc) => E3.room(`fog:${loc || "inn"}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : "") + (o.set || ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done(build(k, o.phase || 0) || {}); } });
   const FOGW = ph => ART2D.view[ph ? "fog" : "fognight"];      // 窗外：白天一片白、晚上灰藍色
@@ -94,23 +94,30 @@
   /* ---------- 湯屋「松」：檜木浴池；木窗被撬開一條縫，霧一直飄進來 ---------- */
   // 泡在浴池裡：身體往後靠、頭歪向一邊（水面以下看不到）
   RIG.ACTS.soak = { t: 2, k: [{ hF: 80, kF: 76, hB: 84, kB: 80, seat: 1, lean: -17, sF: 20, eF: 22, oF: 16, sB: 12, eB: 26, oB: 14, hx: -4, hz: 21, es: 1 }] };
-  // 被白漆封死、又被撬開的小木窗：左扇還黏著，右扇開著一條縫；漆裂得一段一段的。side：1＝從裡面看、-1＝從外面看
+  // 被白漆封死、又被撬開的小木窗：左扇還黏著，右扇開著一條縫；漆裂得一段一段的。shut＝漆還封得好好的；pry(o)＝從封死（0）撬到打開（1）
   const ajar = (k, x, y, z, w, h, o = {}) => { const c = k.c(o.c || "#a8845a"), W = "#ffffff", q = K.rng(8), L = w / 2 - 1.2, sash = (m, b) => { k.use(k.film ? "wood" : "plain"); k.box(m, 0, 0, L, 2, 1.6, b, { r: .3 }); k.box(m, h - 2, 0, L, 2, 1.6, b, { r: .3 }); [-1, 1].forEach(s => k.box(m + s * (L / 2 - 1), 0, 0, 2, h, 1.6, b, { r: .3 })); k.box(m, 2, 0, L - 4, h - 4, .4, "#cfe2ea", { r: .05, seg: 1, mat: "glass" }); };
-    k.at(x, y, z, 0, () => { k.at(-w / 2, 0, 0, 0, () => sash(L / 2, c)); k.at(w / 2, 0, .4, o.a ?? 30, () => { sash(-L / 2, c); k.use("noline"); [[2, 3.4], [7.6, 2.2], [11.6, 4], [17.4, 2.4]].forEach(([b, e]) => b + e < h && k.box(-L + .3, b, .3, .9, e, 1.5, W, { r: .1, seg: 1 })); });
-      k.use("noline"); const edge = (len, whole, f) => { let p = 0; while (p < len - .6){ const e = Math.min(len - p, whole ? 5 + q() * 6 : 1.2 + q() * 3.6); f(p, e, .8 + q() * 1.1); p += e + (whole ? .25 : .7 + q() * 2.2); } }, dab = (x, y, a, b) => k.box(x, y, 0, a, b, 3.2, W, { r: .1, seg: 1 });
-      [[-w / 2, 1], [0, 0]].forEach(([x0, whole]) => { edge(w / 2, whole, (p, e, t) => dab(x0 + p + e / 2, h - .5, e, t)); edge(w / 2, whole, (p, e, t) => dab(x0 + p + e / 2, .4 - t, e, t)); }); edge(h, 1, (p, e, t) => dab(-w / 2 - .1, p, t, e)); edge(h, 0, (p, e, t) => dab(w / 2 + .1, p, t, e)); }); };
+    k.at(x, y, z, 0, () => { k.at(-w / 2, 0, 0, 0, () => sash(L / 2, c)); const right = () => { sash(-L / 2, c); if (o.shut) return; k.use("noline"); [[2, 3.4], [7.6, 2.2], [11.6, 4], [17.4, 2.4]].forEach(([b, e]) => b + e < h && k.box(-L + .3, b, .3, .9, e, 1.5, W, { r: .1, seg: 1 })); };
+      const edge = (len, whole, f) => { let p = 0; while (p < len - .6){ const e = Math.min(len - p, whole ? 5 + q() * 6 : 1.2 + q() * 3.6); f(p, e, .8 + q() * 1.1); p += e + (whole ? .25 : .7 + q() * 2.2); } }, dab = (x, y, a, b) => k.box(x, y, 0, a, b, 3.2, W, { r: .1, seg: 1 });
+      // 左扇的漆一直是完整的；右扇的漆有完整和裂開兩種
+      const strip = (x0, whole) => { edge(w / 2, whole, (p, e, t) => dab(x0 + p + e / 2, h - .5, e, t)); edge(w / 2, whole, (p, e, t) => dab(x0 + p + e / 2, .4 - t, e, t)); }, paint = whole => { k.use("noline"); strip(0, whole); edge(h, whole, (p, e, t) => dab(w / 2 + .1, p, t, e)); if (whole) edge(h, 1, (p, e, t) => dab(0, p, t, e)); };
+      k.use("noline"); strip(-w / 2, 1); edge(h, 1, (p, e, t) => dab(-w / 2 - .1, p, t, e));
+      if (o.pry){ const g = k.part(w / 2, 0, .4, right), A = k.part(0, 0, 0, () => paint(1)), B = k.part(0, 0, 0, () => paint(0)); k.tick((t, a) => { const u = o.pry(a); A.visible = u < .3; B.visible = !A.visible; g.rotation.y = Math.max(0, u - .3) / .7 * Math.PI / 6; }); }
+      else { k.at(w / 2, 0, .4, o.shut ? 0 : 30, right); paint(o.shut); } }); };
   const HINO = C3("#f0cb8e", "#ecd09c", "#dfb981"), HIN2 = C3("#e6bb78", "#e3c188", "#d3a96e"), BEAM = "#8a5f3c";
   room("isong", (k, ph) => {
     const CLIP = k.o.clip, CUT = k.o.set || "";
     k.room({ h: 66, wall: { c: HINO, pat: "board", pc: C3("#ebc382", "#e7c890", "#d8b076"), base: BEAM, crown: BEAM, dado: { h: 26, c: HIN2, kind: "board", rail: BEAM } }, floor: { kind: "stone", c: C3("#9ba8a6", "#a3afac", "#848f8d") }, win: [{ x: 47, y: 27, w: 32, h: 21, nx: 1, frame: BEAM, view: FOGW(ph), glass: 0 }], lip: BEAM, gap: [[96, 128]] });
     k.use("wood"); [82, 194].forEach(x => k.box(x, 0, .8, 4, 63, 3, k.c(BEAM), { r: k.v(.9, .4) }));
-    ajar(k, 47, 27, 1.6, 31, 21); k.mark("ev_window", 47, 39, 6); k.put("fogbank", 0, 0, { a: .62, drift: 3, seed: 4, list: [[50, 22, 7, 24, 15], [60, 16, 13, 26, 13], [40, 12, 11, 20, 11]] });
+    ajar(k, 47, 27, 1.6, 31, 21, { shut: !!CUT }); k.mark("ev_window", 47, 39, 6); if (!CUT) k.put("fogbank", 0, 0, { a: .62, drift: 3, seed: 4, list: [[50, 22, 7, 24, 15], [60, 16, 13, 26, 13], [40, 12, 11, 20, 11]] });
     // 木匾、毛巾架、不會轉的排風扇（開關上貼著便條）
     k.use("wood"); k.tilt(125, 40, .6, 0, 0, 0, () => { k.box(0, 0, 0, 20, 20, 1.8, k.c("#7a5238"), { r: k.v(1.4, .6) }); k.pic(0, 1.4, 1.02, 17, 17, (g, a, b) => { g.clearRect(0, 0, a, b); T(g, "松", a / 2, b * .54, b * .86, "#f7e0a4", { b: 900 }); }, { cut: 1 }); }); towels(k, 125, 36, 26, ["#ffffff", "#bfe0ea"]);
     k.put("exhaustfan", 164, .4, { y: 36, w: 23, sky: ph ? "#c9d2d6" : "#3d4a5e", on: () => 0 }); k.put("switch", 183, .5, { y: 27 }); sticky(k, 183, 32.6, 1.1, 14, 11, ["故障待修", "7/5　志明"], "#ffe98a", -4); k.mark("ev_fan", 180, 45, 4);
     // 檜木浴池；靠牆一條木頭台子，上面一個托盤（清酒、倒下的杯子）
     k.use("wood"); k.box(120, 0, 5, 124, 13.6, 9.6, k.c(HIN2), { r: k.v(.9, .4) }); k.box(120, 13, 5, 126, 2, 10.4, k.c(HINO), { r: k.v(.8, .4) }); k.put("hinokitub", 120, 36, { w: 124, d: 52, c: HINO, steam: CLIP || CUT ? o => o.steam ?? .8 : 0 });
-    k.put("bamboospout", 74, 4, { h: 27, reach: 12, to: 12.6, run: CLIP || CUT ? o => o.run ?? 1 : () => 0 }); if (!CUT){ k.at(129, 15, 5.4, 0, () => F.saketray(k, { y: 1 }), .84); k.mark("o_sake", 129, 24, 8); }
+    k.put("bamboospout", 74, 4, { h: 27, reach: 12, to: 12.6, run: CLIP || CUT ? o => o.run ?? 1 : () => 0 }); k.mark("o_sake", 129, 24, 8); if (!CUT) k.at(129, 15, 5.4, 0, () => F.saketray(k, { y: 1 }), .84);
+    else {      // 重現：o.sake 0 還沒拿來、1 酒瓶（杯子在手上）、2 杯子倒了；牆縫裡一直飄出看不見的一氧化碳（畫成灰色）
+      const tray = cup => k.part(129, 15, 5.4, () => k.at(0, 0, 0, 0, () => F.saketray(k, { y: 1, cup }), .84)), T1 = tray(0), T2 = tray(); k.tick((t, o) => { T1.visible = o.sake === 1; T2.visible = o.sake === 2; });
+      k.put("gasflow", 0, 0, { n: 6, size: .8, v: .06, on: o => o.gas || 0, paths: [[[96, 17, 2], [100, 26, 8], [116, 38, 16], [138, 46, 22], [160, 50, 24]], [[186, 17, 2], [184, 28, 8], [178, 40, 16], [166, 48, 24], [146, 52, 24]], [[142, 40, 2], [146, 44, 8], [152, 50, 14], [150, 56, 22]]] }); }
     k.put("washstool", 20, 57, { ry: 12 }); k.put("woodpail", 200, 54, {}); k.at(206, 0, 41, -20, () => F.washstool(k, {}));
     // 門後的告示（貼在門邊的木板上，紙很新）
     k.near(() => k.put("standsign", 148, 82, { w: 30, h: 13, y: 3, t: ["泡湯請勿超過 40 分鐘", "飲酒後請勿泡湯"] })); k.mark("d9_sign", 148, 12, 86);
@@ -149,10 +156,14 @@
     k.wallRun({ a: -110, b: 430, h: 86, c: C3("#ecdfc2", "#eadfc8", "#d6c8aa"), base: "#5a4838", crown: 0, dado: { h: 26, c: "#94684a", kind: "board", rail: "#5f4330" }, open: [[30, 56, 0, 47], [107, 139, 27, 48]] });
     k.doorway(30, 56, 47, { kind: "metal", c: "#7f8d8a", frame: "#565f5e", hinge: "r", beyond: "#e6b878" }, "icorr"); k.at(152, 86, 0, 0, () => F.eaves(k, { w: 540 }));
     // 「松」的窗戶（從外面看）：窗下的泥巴地上一片白漆屑、一支沾白漆的螺絲起子
-    k.pic(123, 20, -9, 46, 34, (g, w, h) => grad(g, 0, 0, w, h, ["#f7dca4", "#e6b878"]), { lit: 1 }); k.use("wood"); [[107, 1], [139, 1]].forEach(([x]) => k.box(x, 25, .6, 2.6, 25, 3.4, k.c("#8a5f3c"), { r: .6 })); [25, 48].forEach(y => k.box(123, y, .6, 35, 2.4, 3.6, k.c("#8a5f3c"), { r: .6 })); k.at(123, 27.4, .4, 180, () => ajar(k, 0, 0, 0, 29.6, 20.4, { a: k.o.pry !== undefined ? 0 : 30 }));
-    if (!CUT){ k.put("flakes", 123, 9, { w: 38, d: 10, n: 34 }); k.put("flatdriver", 134, 14, { paint: 1, a: -14 }); k.mark("o_chips", 123, 4, 11); }
+    k.pic(123, 20, -9, 46, 34, (g, w, h) => grad(g, 0, 0, w, h, ["#f7dca4", "#e6b878"]), { lit: 1 }); k.use("wood"); [[107, 1], [139, 1]].forEach(([x]) => k.box(x, 25, .6, 2.6, 25, 3.4, k.c("#8a5f3c"), { r: .6 })); [25, 48].forEach(y => k.box(123, y, .6, 35, 2.4, 3.6, k.c("#8a5f3c"), { r: .6 })); k.at(123, 27.4, .4, 180, () => ajar(k, 0, 0, 0, 29.6, 20.4, { pry: CUT && (o => o.pry || 0) }));
+    k.mark("o_chips", 123, 4, 11); if (!CUT){ k.put("flakes", 123, 9, { w: 38, d: 10, n: 34 }); k.put("flatdriver", 134, 14, { paint: 1, a: -14 }); }
+    else { const q = K.rng(6), pile = k.part(123, 0, 9, () => F.flakes(k, { w: 38, d: 10, n: 34 }), { cast: false }), bits = Array.from({ length: 18 }, (_, i) => { const x = 109 + q() * 28, y = 27 + (i % 3 ? q() * 20 : 0), z = 3.4 + q() * 3, g = k.part(x, y, z, () => { k.use("noline"); k.box(0, 0, 0, 1 + q() * 1.6, .7 + q() * .9, .24, "#ffffff", { r: .05, seg: 1 }); }, { cast: false }); return [g, y, z, .3 + q() * .5, (q() - .5) * 9]; });
+      k.tick((t, o) => { const u = o.pry || 0; pile.visible = u > .62; bits.forEach(([g, y, z, a, spin]) => { const f = Math.min(1, Math.max(0, u - a) / .2); g.visible = f > 0 && f < 1; g.position.y = y * (1 - f * f); g.position.z = z + f * 5; g.rotation.z = f * spin; }); }); }
     // 熱水器：排氣口周圍燻黑一片；牆上一排新的螺絲孔、膠帶撕掉的痕跡
-    if (!CUT){ k.put("sootmark", 209, 0, { y: 17, w: 54, h: 46, z: .5 }); k.put("tapemark", 212, 0, { y: 2, w: 58, h: 58 }); k.put("plasticscrap", 181, 1, { y: 45 }); }
+    k.put("sootmark", 209, 0, { y: 17, w: 54, h: 46, z: .5 }); const torn = () => { k.put("tapemark", 212, 0, { y: 2, w: 58, h: 58 }); k.put("plasticscrap", 181, 1, { y: 45 }); };
+    if (!CUT) torn(); else { const g = k.part(0, 0, 0, torn, { cast: false }), on = o => (o.shelter ?? 1) > .02; k.tick((t, o) => { g.visible = !on(o); });
+      k.at(212, 0, 0, 0, () => F.fogshelter(k, { left: o => o.shelter ?? 1, heap: o => o.heap ?? 1 })); k.put("gasflow", 0, 0, { n: 8, size: .8, v: .09, on: o => o.gas || 0, paths: [[[208, 41, 14], [206, 47, 24], [194, 52, 20], [189, 36, 14], [196, 16, 18], [208, 12, 22]], [[208, 41, 14], [216, 46, 25], [230, 50, 18], [235, 30, 14], [226, 12, 18], [212, 8, 22]], [[208, 41, 14], [210, 50, 26], [214, 54, 14], [200, 54, 8]]] }); }
     k.put("outheater", 211, 0, { w: 30, h: 38, d: 13, lift: 14, on: CLIP || CUT ? o => o.heat !== 0 : 0 }); if (!CUT) sticky(k, 190.6, 21, .7, 9.4, 8, ["7/4 15:20", "重新開機"], "#fff6cf", 3);
     k.mark("doc_heater", 208, 27, 15).mark("ev_wall", 241, 45, 2).mark("o_label", 224.6, 27, 13);
     // 後門口的拖鞋；從後門走到熱水器、再走回來的腳印
@@ -323,6 +334,51 @@
         push: [ZHU, SONG].map(X => Object.keys(q.st).reduce((m, id) => { const p = q.at(id), a = p && Math.abs(p[0] - X) < 14 ? soft(1 - Math.abs(p[1] - 63) / 17) : 0; return a > .02 ? a * (Math.abs(p.dir || 0) > 90 ? 66 : -66) : m; }, 0)) }),
       door: (to, close, q) => { const t = at(q), u = q.k; if (to === "izhu") return t === "19:58:20" ? within(u, .34, .5) - within(u, .84, .96) : t === "20:41:10" ? 1 - within(u, .34, .5) : 0; if (to === "isong") return t === "20:58:30" ? within(u, .52, .64) - within(u, .86, .98) : t === "22:10:05" ? within(u, .04, .14) : t > "22:11" ? 1 : 0; if (to === "iback") return t === "22:15:20" ? within(u, .62, .76) - within(u, .94, 1) : t === "22:33:10" ? 1 - within(u, .3, .46) : 0; return 0; },
       view: q => { const u = q ? q.k : 0, [yaw, fov, pitch] = { "19:58:20": [-59, 40, 17], "20:41:10": [span(-59, -52, u), 42, 18], "20:58:30": [span(-70, -77, u * 1.3), span(34, 26, u * 1.3), 12], "21:30:00": [-70, 36, 15], "22:06:10": [-76, 26, 11], "22:06:30": [-76, 24, 11], "22:08:00": [-77, 26, 11], "22:10:05": [-77, 24, 11], "22:12:00": [span(-74, -77, u), 27, 11], "22:15:20": [span(-77, -82, u), 25, 11], "22:33:10": [span(-83, -79, u), 22, 10] }[at(q)] || [-70, 36, 15]; return pov(12, 52, 48, yaw, pitch, fov, 62); } });
+
+    /* =========================================================
+       真相重現。克制：泡在水裡的人只是睡著了，臉色跟平常一樣，看不到傷
+       ========================================================= */
+    // 剖開來看的一面牆：左邊是湯屋裡面，右邊是屋後的棚子；灰色的氣從牆板的縫鑽進去（o.reach＝鑽到哪裡）
+    const SEC = { id3: "fog:section", w: 236, h: 110, wall: 60, exits: [] };
+    E3.room(SEC.id3, { build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o), CUTF = C3("#a9794a", "#ad8457", "#8d6640"), SOOT = "=#241d24";
+      // 屋後：霧、泥地
+      k.pic(120, -30, -44, 360, 170, FOGW(0), { lit: 1 }); k.use("plain"); k.box(206, -44, -8, 164, 44, 62, k.c(MUDG(1)), { r: .4 }); k.put("bamboograss", 190, -30, { w: 50, d: 12, h: 12, seed: 3, c: "#5f8f62" }); k.put("bamboograss", 222, -20, { w: 40, d: 12, h: 13, seed: 8, c: "#5a8a60" });
+      // 湯屋裡面：木板牆、石板地、浴池、牆邊的木頭台子
+      k.use("wood"); for (let i = -4; i < 10; i++) k.box(3 + i * 12.4, 0, -36, 12.1, 64, 2, k.c(HINO, (i * 7 % 5 - 2) * .018), { r: .3, seg: 1 }); k.box(33, 0, -34.6, 174, 3, 1.4, k.c(BEAM), { r: .4 }); k.use("plain"); k.box(33, -44, -8, 174, 44, 62, k.c(C3("#9ba8a6", "#a3afac", "#848f8d")), { r: .4 }); k.put("hinokitub", 80, -8, { w: 50, d: 42, c: HINO, steam: () => .55 }); k.use("wood"); k.box(110.6, 0, -8, 9, 13.6, 44, k.c(HIN2), { r: k.v(.9, .4) }); k.box(110.6, 13, -8, 9.8, 2, 45, k.c(HINO), { r: k.v(.8, .4) }); k.at(110.6, 15, 4, 90, () => F.saketray(k, { y: 1 }), .7); k.put("bamboospout", 42, -30, { h: 27, reach: 8, to: 12.6, run: () => 1 });
+      // 剖開的牆：一片一片疊著的木板，兩條燻黑的縫；上面是屋簷
+      k.use("wood"); [[0, 7], [9, 24], [36, 28]].forEach(([y, h], i) => { k.box(121, y, -15, 10, h, 38, k.c(CUTF, i * .02), { r: .3, seg: 1 }); k.box(121, y + .6, 4.1, 8.6, h - 1.2, .5, k.c(CUTF, .16), { r: .2, seg: 1 }); for (let j = 1; j < h / 6; j++) k.box(121, y + j * 6, 4.4, 8.4, .5, .4, k.c(CUTF, -.12), { r: .1, seg: 1 }); }); k.use("plain"); [7, 34].forEach(y => { k.box(121, y - .2, -16, 9, 2.4, 36, SOOT, { r: .1, seg: 1 }); k.box(121, y, 3, 10.4, 2, 1.6, SOOT, { r: .1, seg: 1 }); }); k.use("wood"); k.tilt(168, 58, -10, 0, 0, -7, () => k.box(0, 0, 0, 98, 3.4, 48, k.c("#5f4330"), { r: .8 })); k.box(33, 63.4, -10, 180, 4, 50, k.c(BEAM), { r: .8 });
+      k.use("plain"); k.box(121.5, -44, -8, 11, 44, 63, k.c("#8f8a86"), { r: .4 });
+      // 熱水器和罩著它的塑膠棚
+      k.at(126, 0, -13, 90, () => { F.outheater(k, { w: 30, h: 38, d: 13, lift: 14, on: () => 1 }); F.fogshelter(k, { w: 42, h: 56, d: 32, cut: "L" }); });
+      k.put("gasflow", 0, 0, { n: 9, size: .8, v: .09, paths: [[[141, 41, -4], [149, 47, 2], [150, 53, 4], [138, 54, 4], [130, 48, 5]], [[141, 41, -4], [152, 34, 3], [152, 16, 4], [142, 6, 5], [130, 9, 5]], [[141, 40, 0], [147, 50, 5], [134, 54, 5], [129, 38, 5]]] });
+      k.put("gasflow", 0, 0, { n: 12, size: .7, v: .06, reach: o => o.reach ?? 1, paths: [[[146, 8, 5], [134, 8, 6], [122, 8, 8], [116, 9, 17], [111, 17, 17], [104, 29, 10], [98, 40, 6], [90, 48, 4], [72, 52, 2]], [[144, 40, 5], [134, 35, 5], [121, 35, 6], [110, 39, 7], [98, 46, 6], [80, 44, 4], [62, 50, 2]]] });
+      k.light(74, 50, 14, { c: "#ffe2ae", k: 1.1, s: 0 }); k.light(176, 48, 22, { c: "#cfd8f2", k: .75, s: 0 });
+      return k.done({ night: () => true, nightL: { key: "#ffe9c6", k: .8, sky: "#cfd6ea", land: "#8a7664", h: .8, env: .5 }, edge: 1e4 }); } });
+    CLIP3.LEG.bath = { hF: 80, kF: 76, hB: 84, kB: 80, seat: 1, lean: -9 }; CLIP3.ARM.soak = { ...RIG.ACTS.soak }; CLIP3.ARM.rim = { t: 2, k: [{ sF: 26, eF: 20, oF: 18, sB: 22, eB: 24, oB: 18 }] };
+    CLIP3.ARM.tear = { t: .42, k: [{ sF: 94, eF: 44, tF: 8, sB: 90, eB: 48, tB: 8, lean: 4, hx: -8 }, { sF: 58, eF: 40, tF: 12, sB: 50, eB: 48, tB: 12, lean: 15, hx: 8 }] }; CLIP3.ARM.nose = { t: 1.2, ik2: "mouth", k: [{ iF: 1, sB: 10, eB: 14, lean: -6, hx: -3 }, { iF: 1, sB: 14, eB: 16, lean: -8, hx: -5 }] };
+    CLIP3.ARM.pry = { t: .5, k: [{ sF: 94, eF: 34, sB: 84, eB: 52, tB: 22, lean: 5, hx: -4 }, { sF: 84, eF: 50, sB: 76, eB: 62, tB: 26, lean: 10, hx: -2 }] };
+    CLIP3.ITEM.flathead = { way: "rod", c: "#e0402f", f(k, c){ k.use("plain"); k.rod([0, 0, -2.4], [0, 0, 3], 1.2, c, { seg: 10 }); k.use("metal"); k.rod([0, 0, 3], [0, 0, 10], .5, "#d5dce4"); k.box(0, -.3, 11, 1.7, .6, 2.6, "#d5dce4", { r: .1, seg: 1 }); } };
+    const SG = "inn/isong", BK = "inn/iback", CR = "inn/icorr", vw = (x, z, w, pitch, up, yaw) => ({ x, z, w, pitch, up, yaw: yaw || 0 }), lerpV = (a, b, u) => Object.fromEntries(Object.keys(a).map(n => [n, mix(a[n], b[n], soft(u))])), LUO = { mood: "smile" };
+    // 每一個鏡頭：在哪裡、鏡頭（z＝3D 的深度）、房間的樣子、誰在哪裡（[X, Z, 離地]）
+    const CUTS = {
+      "20:15:00": q => ({ room: BK, view: lerpV(vw(206, 20, 168, 13, 32, 16), vw(203, 15, 58, 25, 28, -21), within(q.k, .24, .92)), opt: { gas: 1 }, who: {} }),
+      "20:58:30": q => { const u = q.k; return u < .5 ? { room: SG, view: lerpV(vw(52, 4, 108, 8, 33, 0), vw(47, 2, 62, 4, 38, 0), u / .5), opt: { sake: 0 }, who: {} } : { room: SG, view: lerpV(vw(150, 30, 150, 12, 27, 0), vw(160, 26, 134, 11, 29, 0), (u - .5) / .5), opt: { sake: 0 }, who: { luoB: { at: [[108, 72], [126, 62], [138, 60]], u: within(u, .5, .96), ...LUO } } }; },
+      "20:59:00": q => ({ room: SG, view: lerpV(vw(142, 26, 138, 15, 20, 0), vw(150, 24, 112, 14, 21, 0), q.k), opt: { sake: 1, gas: .3 }, who: { luoB: { at: [[158, 23, -3.6]], pose: "bath+rim", head: -10, ...LUO } } }),
+      "21:30:00": q => { const u = q.k; return u < .42 ? { room: SG, view: lerpV(vw(150, 24, 112, 14, 21, 0), vw(154, 22, 84, 13, 23, 0), u / .42), opt: { sake: 1, gas: .6 }, who: { luoB: { at: [[158, 23, -3.6]], pose: "bath+drink:R@cup/#f4f8f6", head: -14, mood: "smile" } } }
+        : { room: SEC, view: lerpV(vw(128, 0, 214, 7, 30, 0), vw(116, 0, 176, 7, 30, 0), (u - .42) / .58), opt: { reach: within(u, .46, .92) }, who: { luoB: { at: [[91, -6, -3.6]], pose: "bath+rim", head: -66, mood: "tired" } } }; },
+      "21:50:00": q => ({ room: SG, view: lerpV(vw(154, 22, 92, 13, 22, 0), vw(136, 26, 196, 17, 24, 0), q.k), opt: { sake: 2, gas: 1, steam: .5 }, who: { luoB: { at: [[158, 22, -3.6]], pose: "soak", head: 0 } } }),
+      "22:15:20": q => ({ room: BK, view: vw(62, 12, 118, 11, 25, -14), opt: { door: 1 }, who: { zmL: { at: [[43, -16], [44, 10], [76, 24]], u: within(q.k, .05, .95), pose: "carry:R@phone", look: RUN, mood: "worried" } } }),
+      "22:16:00": q => { const u = q.k, n = Math.min(4, Math.floor(u / .19)); return { room: BK, view: lerpV(vw(198, 20, 156, 13, 28, 10), vw(204, 16, 134, 12, 29, 10), u), opt: { shelter: 1 - (n + within(u * 100 % 19, 11, 18) * (n < 4)) / 4, gas: 1 - within(u, .3, .8) }, who: { zmL: { at: [[176, 40]], pose: u < .8 ? "tear" : "nose", head: u < .8 ? 118 : 104, look: RUN, mood: u < .8 ? "worried" : "shock" } } }; },
+      "22:31:00": q => ({ room: BK, view: lerpV(vw(200, 14, 118, 11, 28, 24), vw(203, 10, 92, 10, 30, 24), q.k), opt: { shelter: 0, heap: 0, heat: q.k < .56 ? 1 : 0 }, who: { zmL: { at: [[172, 34], [188, 26]], u: within(q.k, 0, .3), pose: q.k > .36 && q.k < .7 ? "door" : "stand", head: 128, look: DIRTY, mood: "worried" } } }),
+      "22:31:30": q => ({ room: BK, view: lerpV(vw(130, 10, 104, 10, 29, -34), vw(128, 8, 84, 9, 31, -34), q.k), opt: { shelter: 0, heap: 0, heat: 0, pry: within(q.k, .12, .9) }, who: { zmL: { at: [[142, E3.style === "block" ? 19 : 13]], pose: q.k < .9 ? "pry@flathead" : "stand", head: -126, look: DIRTY, mood: "worried" } } }),
+      "22:33:00": q => ({ room: CR, view: lerpV(vw(206, 30, 142, 14, 22, 0), vw(210, 30, 116, 13, 23, 0), q.k), opt: { mudx: 236 }, who: { zmL: { at: [[262, 32], [234, 34]], u: within(q.k, 0, .3), pose: q.k > .34 ? "talk" : "stand", head: -62, look: DIRTY, mood: "worried" }, yunL: { at: [[196, 26]], head: 58, mood: "sad" }, duL: { at: [[170, 30]], pose: "cry", head: 44 } } })
+    };
+    const cut = q => (CUTS[at(q)] || CUTS["20:15:00"])(q), actor = (id, q) => cut(q).who[id], WALL9 = { [SG]: 60, [BK]: 62, [CR]: 62 }, wallOf = r => WALL9[r] || SEC.wall;
+    CLIPS.i_cut = { room: q => q ? cut(q).room : BK, view: q => { const c = cut(q), { z, ...v } = c.view; return { ...v, y: z + wallOf(c.room) }; }, opt: q => ({ phase: 0, set: "cut", ...cut(q).opt }), look: (id, L, q) => { const p = actor(id, q); return p ? { ...L, ...p.look } : null; }, door: (to, close, q) => cut(q).opt.door || 0,
+      more: q => { const c = cut(q), w = wallOf(c.room); return Object.fromEntries(Object.entries(c.who).map(([id, p]) => [id, { line: p.at.map(([x, z, y]) => [x, z + w, y || 0]), k: p.u ?? 1, pose: p.pose || "stand", facing: 1 }])); },
+      head: (id, p, q) => (actor(id, q) || {}).head, mood: (id, p, q) => (actor(id, q) || {}).mood || "",
+      over: (g, w, h, q) => { const t = at(q), sec = t === "21:30:00" && q.k >= .42, label = (s, x, y, a) => { g.font = `700 ${Math.round(h * .046)}px "Noto Sans TC","Microsoft JhengHei",sans-serif`; const m = g.measureText(s).width + h * .05, X = x - m * a; g.fillStyle = "rgba(28,24,40,.72)"; g.beginPath(); g.roundRect(X, y, m, h * .076, h * .02); g.fill(); g.fillStyle = "#fff8e8"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(s, X + h * .025, y + h * .04); };
+        if (sec){ label("湯屋「松」", w * .05, h * .12, 0); label("屋後", w * .95, h * .12, 1); } if (sec || cut(q).opt.gas > .08) label("示意：灰色＝看不見的一氧化碳", w * .5, h * .885, .5); if (t === "21:50:00"){ g.fillStyle = `rgba(14,12,26,${.46 * soft(within(q.k, .5, 1))})`; g.fillRect(0, 0, w, h); } } };
 
     for (const id in CLIPS) CLIP3.stage("fog:" + id, CLIPS[id]);
   }

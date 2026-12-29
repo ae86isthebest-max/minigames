@@ -3,7 +3,8 @@
    - LOOK3.of(look, { id, name, av })：補上 3D 需要的細節（睫毛、白袍、制服…）、把顏色調亮調鮮
    - 固定夥伴（LOCK）：不管哪一集，衣服永遠同一套顏色。原本造型上的狀態（濕了、包紮、戴口罩…）照樣加上去
    - hat3：只有 3D 才換的帽子（像素版分不出工地帽、機車安全帽，都寫 cap）；""＝不戴；motocam＝機車安全帽右邊夾著攝影機、motobase＝只剩底座
-   - 只有 3D 才有的特徵：splay 外八（腳尖往外開幾度）、band 反光條（"arm" 袖口、"both" 袖口和褲腳）、print 背後印的字、rolled 袖子捲到手肘（"F" 右手、"B" 左手、"both"）、flip 拖鞋（顏色）、mud 褲腳和鞋子上的泥巴（顏色）
+   - 只有 3D 才有的特徵：splay 外八（腳尖往外開幾度）、band 反光條（"arm" 袖口、"both" 袖口和褲腳）、print 背後印的字、rolled 袖子捲到手肘（"F" 右手、"B" 左手、"both"）、flip 拖鞋（顏色；"-"＝光腳）、mud 褲腳和鞋子上的泥巴（顏色）
+   - 光著上身：top 跟 skin 寫同一個顏色（bare 會自動補上，沒寫 shoes 就光腳）；towel＝腰上圍一條毛巾（顏色）
    - cut 外套的剪裁（像素版一律畫成大衣）：不寫就自動判斷，見 cutOf；猜錯的在 caseN_3d.js 用 LOOK3.tailor 指定
    - 某個畫風還沒有畫到的髮型或帽子，先用最接近的代替（LOOK3.miss 會列出來，選定畫風以後要補到沒有）
    ========================================================= */
@@ -41,7 +42,8 @@ const LOOK3 = (() => {
     else if (who){ r = { ...LOCK[who] }; KEEP.forEach(k => { if (L[k]) r[k] = L[k]; }); }
     else { const f = woman(L, q), old = L.age === "old", white = L.coat && hsl(L.coat).l > .9 && hsl(L.coat).s < .5; r = { ...L, skin: skin(L.skin || "#e8c09a"), hair: hair(L.hair || "#2a2420"), top: cloth(L.top || "#8a8f98"), coat: L.coat ? cloth(L.coat) : undefined, bottom: cloth(L.bottom || "#3a4050"), tie: L.tie ? cloth(L.tie) : undefined, shoes: L.shoes ? cloth(L.shoes) : f ? "#5a3a40" : "#4a3428", lash: f && !old, old, fem: f, lab: white, cut: L.coat && !white ? cutOf(L) : undefined };
       if (old && hsl(r.hair).l > .6) r.brow = K.mix(r.hair, "#8a7c90", .4); if (/^(cap|helmet|moto\w*)$/.test(L.hat)) r.hatColor = cloth(L.capColor || "#3a5a8a"); if (L.hat === "police"){ r.uniform = true; r.hatColor = cloth(L.hatColor || L.top); } ["apron", "gloves", "hood", "sleeve", "collar"].forEach(k => { if (typeof L[k] === "string") r[k] = cloth(L[k]); });
-      if (L.skirt) r.legs = f && !old ? "#ffe3d2" : "#e9d8cc"; if (L.tall) r.size = 1.06; else if (L.age === "young") r.size = .93; }
+      if (L.skirt) r.legs = f && !old ? "#ffe3d2" : "#e9d8cc"; if (!L.coat && !L.sleeve && L.top && L.top === L.skin){ r.bare = true; r.top = r.skin; r.legs = r.skin; if (L.towel){ r.skirt = true; r.bottom = cloth(L.towel); } if (!L.shoes && !L.flip) r.flip = "-"; }
+      if (L.tall) r.size = 1.06; else if (L.age === "young") r.size = .93; }
     r.key = key; memo.set(key, r); return r; }
 
   /* ---------- 這個畫風畫不畫得到？畫不到先換最接近的 ---------- */
