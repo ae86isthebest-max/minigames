@@ -93,14 +93,14 @@ const E3 = (() => {
   const whoIs = (cur, q) => { if (q.kind === "you") return { id: "_you" }; const all = typeof C !== "undefined" && C && C.suspects || [], s = all.find(o => o.id === q.id) || /^[a-z]+[A-Z_]/.test(q.id || "") && all.find(o => o.id === q.id.match(/^[a-z]+/)[0]); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : "", av: s && s.av }; };
   function person(cur, q, tag){ const L3 = LOOK3.of(q.L, whoIs(cur, q)), key = (tag || "") + (q.id || "?") + L3.key; let p = pool.get(key); if (!p){ p = new RIG.Person(st, { id: q.id, ...LOOK3.forStyle(L3, st.id) }); p.fresh = true; pool.set(key, p); if (pool.size > 40){ const k = pool.keys().next().value; if (k !== key){ const o = pool.get(k); W.S.remove(o.g); pool.delete(k); } } } return p; }
   // 房間可以指定：站在舊座標某一點做某件事的人，在 3D 裡的位置和姿勢（坐在椅子上、躺在床上）
-  // b.poses = [{ at:[x, y], act 只有這個動作才算, x, z, up 離地, head 面向幾度, as 換成哪個動作 }]
+  // b.poses = [{ at:[x, y], act 只有這個動作才算, x, z, up 離地, head 面向幾度, turn 頭再轉幾度, as 換成哪個動作 }]
   const poseOf = (b, q) => q.moving ? null : (b.poses || []).find(r => Math.abs(q.x - r.at[0]) < 4 && Math.abs(q.y - r.at[1]) < 4 && (!r.act || r.act === q.act));
   const lies = a => { const A = RIG.ACTS[a]; return !!(A && Math.abs(A.k[A.k.length - 1].rot || 0) > 40); };          // 躺下、跌倒：身體要剛好橫著
   const HEAD = q => lies(q.act) ? (q.face || 1) * 90 : q.dir === "up" ? 180 : q.dir === "down" ? 0 : (q.face || 1) > 0 ? 62 : -62;      // 側面：轉 62 度就好，看得到臉
   const deg = a => ((a + 180) % 360 + 360) % 360 - 180;
   function sync(cur, list, dt, b, tag){ const wall = b.R.wall || 0, live = new Set(), me = list.find(q => q.kind === "you");
     list = list.filter(q => !(q.L && q.L.kind === "dog")); list.forEach(q => { const p = q.p3 = person(cur, q, tag); live.add(p); if (!p.g.parent) W.S.add(p.g); const po = poseOf(b, q); let x = q.x, z = q.y - wall, up = q.up !== undefined ? q.up : b.ground ? b.ground(x, z) : 0; if (po){ const near = !p.fresh && p.room === b.id && Math.hypot((po.x ?? x) - p.x, (po.z ?? z) - p.z) < 30, k = near ? Math.min(1, dt * 7) : 1; x = p.x * (1 - k) + (po.x ?? x) * k; z = p.z * (1 - k) + (po.z ?? z) * k; up = (near ? p.g.position.y : 0) * (1 - k) + (po.up ?? up) * k; } else if (q.act === "lie"){ const a = spotIn(b, q.x - (q.face || 1) * 16, q.y - 2); if (a[1] > 3 && a[1] < 26){ up = a[1]; z = a[2]; } }   // 睡在床上：床有多高就多高
-      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = p.fresh || p.room !== b.id || d > 30; let head = po && po.head !== undefined ? po.head : q.head !== undefined && (q.aim || !lies(q.act)) ? q.head : HEAD(q); if (q.aim) ; else if (q.moving && d > .05 && !far){ head = Math.atan2(dx, dz) / D; if (q.toward) head -= Math.sin(head * D) * q.toward; } else if (q.moving && !far) head = p.goal; let turn = q.turn ? -Math.sign(Math.sin(head * D)) * q.turn : 0;
+      const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), far = p.fresh || p.room !== b.id || d > 30; let head = po && po.head !== undefined ? po.head : q.head !== undefined && (q.aim || !lies(q.act)) ? q.head : HEAD(q); if (q.aim) ; else if (q.moving && d > .05 && !far){ head = Math.atan2(dx, dz) / D; if (q.toward) head -= Math.sin(head * D) * q.toward; } else if (q.moving && !far) head = p.goal; let turn = q.turn ? -Math.sign(Math.sin(head * D)) * q.turn : po && po.turn || 0;
       // 正在跟主角說話的人看著主角：閒著站的整個人轉過去，坐著、手上在忙的只轉頭
       if (q.mark && me && !q.moving && !lies(q.act)){ if (!po && /^(idle|talk|cross|clasp|think)?$/.test(q.act || "")) head = me.x > x ? 62 : -62; else turn = K.clamp(deg(Math.atan2(me.x - x, me.y - wall - z) / D - head), -48, 48); }
       p.turn = turn; p.up = st.flat || q.nod ? 0 : 9; p.nod = (p.nod || 0) + ((q.nod || 0) * (st.flat ? .5 : 1) - (p.nod || 0)) * (far ? 1 : Math.min(1, dt * 8)); p.cam = W.yaw || 0; p.room = b.id;
@@ -157,6 +157,8 @@ const E3 = (() => {
   const scr = (x, y, z) => { v.set(x, y, z).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; };
   // 房間可以報到：b.marks = { 證物或小細節 id: [x, y, z] }（kit 的 S.mark(id) 會自動記）。有報到的就用真正的位置，沒有的照舊座標去找
   const markOf = (cur, q) => { const m = get(cur).marks; if (!m) return null; for (const id of q.ids || [q.id]) if (m[id]) return m[id]; return null; };
+  // 3D 的房間把這樣東西擺到別處去了（報到的位置離舊座標的框很遠）：點到舊的框裡，就不是點它
+  const moved = (cur, q) => { const m = markOf(cur, q); if (!m) return false; const [x, y, w, h] = q.r, X = m[0], Y = (get(cur).R.wall || 0) + m[2] - m[1]; return Math.hypot(Math.max(x - X, 0, X - x - w), Math.max(y - Y, 0, Y - y - h)) > 16; };
   // 舊畫面的一點 (x, y) 是房間裡哪一件東西：沿著舊畫面看出去的方向（45 度向下）射一條線，碰到什麼就是什麼
   const spot = (cur, x, y, rid) => spotIn(get(cur, rid), x, y);
   function spotIn(b, x, y){ const key = Math.round(x) + "," + Math.round(y); let a = b.anchor.get(key); if (a) return a; const wall = b.R.wall || 0; ray.set(v.set(x, 300, y - wall + 300).clone(), new T.Vector3(0, -Math.SQRT1_2, -Math.SQRT1_2)); ray.near = 0; ray.far = 1e4; const h = ray.intersectObjects(b.hits, false)[0];
@@ -197,5 +199,5 @@ const E3 = (() => {
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 
-  return { room, use, on, sceneOn, standable, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, crownAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
+  return { room, use, on, sceneOn, standable, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, moved, personAt, crownAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
 })();

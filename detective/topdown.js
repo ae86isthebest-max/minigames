@@ -286,8 +286,9 @@ const TOPW = (() => {
     const bodies = at.three ? [] : ppl.map(q => ({ x:q.x, y:q.y })); if (!at.three && buddy && s.broom === s.room) bodies.push({ x:s.bx, y:s.by });
     const onSomeone = bodies.some(b => onBody(b, x, y));
     const stand = q => standFor(q);
+    const flat = at.three ? spots.filter(q => !E3.moved(cur, q)) : spots;      // 照舊座標的框去找的東西：3D 房間裡搬到別處的不算
     // 1. 還沒看過的東西（被人擋住時：點在人身上＝找人）
-    const fresh = at.spot || at.who ? at.spot && at.spot.fresh && at.spot : spots.filter(q => q.fresh && (onSomeone ? inBox(...q.r) && !glintAt(q.r, [...bodies, { x:s.px, y:s.py }]).free : q.k === "item" ? inBox(q.r[0] - 5, q.r[1] - 5, q.r[2] + 10, q.r[3] + 10) : inBox(...q.r)))
+    const fresh = at.spot || at.who ? at.spot && at.spot.fresh && at.spot : flat.filter(q => q.fresh && (onSomeone ? inBox(...q.r) && !glintAt(q.r, [...bodies, { x:s.px, y:s.py }]).free : q.k === "item" ? inBox(q.r[0] - 5, q.r[1] - 5, q.r[2] + 10, q.r[3] + 10) : inBox(...q.r)))
       .sort((a, c) => dist(a.r) - dist(c.r) || a.r[2] * a.r[3] - c.r[2] * c.r[3])[0];
     if (fresh){ s.lastTap = "spot"; const [tx, ty] = stand(fresh); return goThen(tx, ty, () => useSpot(fresh, () => hooks.onSpot(fresh))); }
     // 2. 人
@@ -298,7 +299,7 @@ const TOPW = (() => {
     const ex = at.spot ? null : (roomOf(s.room).exits || []).find(e => inBox(...big(exitHit(e))));
     if (ex && !(ex.when && !ex.when(hooks.opt()))){ s.lastTap = "exit"; s.plan = [{ exit:ex }]; s.after = null; nextLeg(); hooks.onGround && hooks.onGround(); return; }
     // 4. 其他東西（看過的、小細節）
-    const h = at.spot || spots.filter(q => inBox(...q.r)).sort((a, b) => a.r[2] * a.r[3] - b.r[2] * b.r[3])[0] || spots.filter(q => inBox(...big(q.r))).sort((a, c) => dist(a.r) - dist(c.r))[0];
+    const h = at.spot || flat.filter(q => inBox(...q.r)).sort((a, b) => a.r[2] * a.r[3] - b.r[2] * b.r[3])[0] || flat.filter(q => inBox(...big(q.r))).sort((a, c) => dist(a.r) - dist(c.r))[0];
     if (h){ s.lastTap = "spot"; const [tx, ty] = stand(h); return goThen(tx, ty, () => useSpot(h, () => hooks.onSpot(h))); }
     // 4b. 房間裡純粹好玩的東西（坐低、開燈、拉窗簾……）：R.use = [{ r, walk, wy, act, face, actT, hold, useAt, say, on }]，不花時間、不記錄
     const fl = (roomOf(s.room).use || []).filter(u => !(u.when && !u.when(hooks.opt()))).find(u => inBox(...u.r));
