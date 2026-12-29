@@ -34,7 +34,8 @@ const E3 = (() => {
     R.toneMapping = L.tone === "none" ? T.NoToneMapping : T.NeutralToneMapping; R.toneMappingExposure = L.exp || 1;
     W = { S, L, key, hemi, side, pts, day: grad(...L.bg), night: grad(...(L.bgN || ["#1b2148", "#2f2350"])), glow: [], cx: 0 }; return W; }
   // 白天／晚上。b.nightL、b.dayL＝這間房間自己的燈光（陰天、黃昏、下雨……，見 sky3.js）
-  function light(b, o){ const L = W.L, night = !!(b.night && b.night(o)), n = night ? { key: "#c3b8ff", k: .21, sky: "#8088e0", land: "#8a5a78", h: .24, env: .22, ...(L.night || {}), ...(b.nightL || {}) } : b.dayL || {}; W.S.background = night ? W.night : W.day; W.key.color.set(n.key || L.key[0]); W.key.intensity = L.key[1] * (n.k ?? 1); if (L.hemi){ W.hemi.intensity = L.hemi[2] * (n.h ?? 1); W.hemi.color.set(n.sky || L.hemi[0]); W.hemi.groundColor.set(n.land || L.hemi[1]); }
+  // b.fog＝霧（{ c 顏色, n, f } 或 o => …）：比鏡頭看的那一點遠 n 格開始變白，遠 f 格就什麼都看不見；一團一團飄的霧是 k.fog
+  function light(b, o){ const L = W.L, night = !!(b.night && b.night(o)), n = night ? { key: "#c3b8ff", k: .21, sky: "#8088e0", land: "#8a5a78", h: .24, env: .22, ...(L.night || {}), ...(b.nightL || {}) } : b.dayL || {}; W.haze = (typeof b.fog === "function" ? b.fog(o) : b.fog) || null; if (W.haze){ W.mist = W.mist || new T.Fog("#ffffff", 1, 2); W.mist.color.set(W.haze.c); } W.S.fog = W.haze ? W.mist : null; W.S.background = W.haze ? W.mist.color : night ? W.night : W.day; W.key.color.set(n.key || L.key[0]); W.key.intensity = L.key[1] * (n.k ?? 1); if (L.hemi){ W.hemi.intensity = L.hemi[2] * (n.h ?? 1); W.hemi.color.set(n.sky || L.hemi[0]); W.hemi.groundColor.set(n.land || L.hemi[1]); }
     W.S.environmentIntensity = (L.env || 0) * (n.env ?? 1); W.side.forEach(([l, q]) => { l.intensity = q[1] * (night ? .2 : 1); }); if (st.night && W.isNight !== night) st.night(night); W.isNight = night;
     const lamps = (b.lamps || []); W.pts.forEach((p, i) => { const q = lamps[i]; if (!q || (q.on && !q.on(o))){ p.intensity = 0; return; } p.position.set(q.x, q.y, q.z); p.color.set(q.c || "#ffd08a"); p.intensity = night ? (n.lamp ?? 5200) * (q.k || 1) : (q.day || 0); }); }
 
@@ -62,7 +63,7 @@ const E3 = (() => {
   const standable = (RR, x, y, o) => { if (!boot()) return true; const b = getRoom(idOfRoom(RR), RR, timed(o || {})); return !(b.filled || (b.filled = blocked(b, b.front)))(x, y); };
   // 光暈是一張正對鏡頭的圖，鏡頭往下看，上半張會插進牆裡被切掉：深度算近一點（畫面上的位置不變）
   const halo = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("gl_Position = projectionMatrix * mvPosition;", "gl_Position = projectionMatrix * mvPosition; vec4 nearer = projectionMatrix * ( mvPosition + vec4( 0., 0., 18., 0. ) ); gl_Position.z = nearer.z / nearer.w * gl_Position.w;"); }; m.customProgramCacheKey = () => "halo"; return m; };
-  const sprite = q => { const m = new T.Sprite(halo(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; return m; };
+  const sprite = q => { const m = new T.Sprite(halo(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false }))); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; return m; };
   function show(b){ if (W.b === b) return; if (W.b) W.S.remove(W.b.group); W.glow.forEach(g => W.S.remove(g)); W.b = b; W.S.add(b.group); W.snap = true; R.shadowMap.needsUpdate = true;
     W.glow = b.halos || (b.halos = (b.glow || []).map(sprite)); W.glow.forEach(g => W.S.add(g)); }
 
@@ -111,7 +112,7 @@ const E3 = (() => {
 
   /* ---------- 鏡頭：橫向看到 250 格左右，跟著主角，不會照到房間外面太多 ---------- */
   const PITCH = 38, FOV = 27;
-  function aim(x, z, ty, h, asp, pitch, fov, yaw, roll){ const p = pitch * D, w = (yaw || 0) * D, dist = h / 2 / Math.tan(fov / 2 * D); cam.fov = fov; cam.aspect = asp; cam.near = 5; cam.far = 1800; cam.position.set(x + Math.sin(w) * Math.cos(p) * dist, ty + Math.sin(p) * dist, z + Math.cos(w) * Math.cos(p) * dist); cam.lookAt(x, ty, z); if (roll) cam.rotateZ(roll * D); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); }
+  function aim(x, z, ty, h, asp, pitch, fov, yaw, roll){ const p = pitch * D, w = (yaw || 0) * D, dist = h / 2 / Math.tan(fov / 2 * D); cam.fov = fov; cam.aspect = asp; cam.near = 5; cam.far = 1800; if (W.haze){ W.mist.near = dist + W.haze.n; W.mist.far = dist + W.haze.f; } cam.position.set(x + Math.sin(w) * Math.cos(p) * dist, ty + Math.sin(p) * dist, z + Math.cos(w) * Math.cos(p) * dist); cam.lookAt(x, ty, z); if (roll) cam.rotateZ(roll * D); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); }
   // 影子的範圍跟著鏡頭（一次搬 8 格，影子邊緣才不會抖）
   function sun(x, z, rd){ const sx = Math.round(x / 8) * 8, sz = Math.round(Math.min(z + 14, rd / 2 + 20) / 8) * 8; if (W.key.target.position.x !== sx || W.key.target.position.z !== sz){ W.key.target.position.set(sx, 0, sz); R.shadowMap.needsUpdate = true; } W.key.position.set(sx + W.L.key[2][0], W.L.key[2][1], sz + W.L.key[2][2]); W.side.forEach(([l, q]) => l.position.set(sx + q[2][0], q[2][1], sz + q[2][2])); W.key.target.updateMatrixWorld(); }
   // 畫面上緣大約在後牆頂（b.h）、下緣大約在房間前面（b.edge）：淺的房間就拉近一點，不要露出一大片空白
