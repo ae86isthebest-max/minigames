@@ -130,7 +130,7 @@ const CG3 = (() => {
 
   /* ---------- 以晴的房間：淡紫色直條、一整面便條、書桌、床 ----------
      o.desk(k)＝桌上多放的東西（桌高 Y1）；o.bed(k)＝床上（床面 y 13）；o.props(k)＝其他；o.bag＝地上的書包露出一本存摺 */
-  function zhaogirl(k, ph, o){ o = o || {}; const PU = { toy: "=#8d78ae", paper: "=#9582b2", _: "#6f5c90" }, WT = "#f4efe6";
+  function zhaogirl(k, ph, o){ o = o || {}; const FLAT = k.id === "paper" ? 7 : 0, PU = { toy: "=#8d78ae", paper: "=#9582b2", _: "#6f5c90" }, WT = "#f4efe6";
     k.room({ h: 58, wall: { c: { toy: "=#eadff4", paper: "=#ebe2f3", _: "#d9cbe8" }, pat: "stripe", pc: { toy: "=#e0d2ef", paper: "=#e3d7ee", _: "#ccbbe0" }, base: PU, crown: "#ffffff" }, floor: { kind: "plank", c: { toy: "=#d9b384", paper: "=#dcb98e", _: "#c09a6c" } }, win: [{ x: 222, y: 18, w: 42, h: 29, view: SKY3.win(ph, "city"), frame: "#ffffff", nx: 2, curtain: "#d3b8ec", open: .8 }], lip: PU });
     // 牆上貼滿便條，中間最大的一張：「考上」，下面小小的「加油　爸」
     const W0 = ["英文單字", "三角函數", "國文默書", "牛頓定律", "公民重點", "背年表", "化學式", "作文素材", "錯題", "數學模考", "地理圖表", "加油！", "再一次", "早點睡", "進度"], C0 = ["#fff09a", "#aee9c9", "#ffcbdc", "#c9dcff"]; for (let i = 0; i < 27; i++){ const c = i % 9, r = i / 9 | 0, x = 61 + c * 10.6 + (r % 2) * 4, y = 41 - r * 13; if (x > 100 && x < 142 && r < 2 || x > 153) continue; const t = W0[i % W0.length]; NOTE3.sticky(k, x, y, .5, 8.4, 8.4, [t.slice(0, 2), t.slice(2)].filter(Boolean), C0[i % 4], (i * 37 % 9) - 4); }
@@ -143,7 +143,7 @@ const CG3 = (() => {
     k.put("bed", 221, 36, { w: 50, d: 60, n: 1, c: WT, cover: "#cdb6ea", sheet: "#ffffff", h: 25 }); k.at(233, 14.4, 44, -20, () => F.teddy(k, { c: "#e3b98a" }), .92); if (o.bed) o.bed(k);
     k.at(101, 0, 42, -10, () => { F.backpack(k, { c: "#31478a" }); if (o.bag){ k.tilt(2.6, 11, 4.4, 8, 18, -10, () => { k.use("plain"); k.box(0, 0, 0, 8.4, 11, 1, k.c("#3f9a6a"), { r: .3 }); k.box(.3, .3, 0, 8, 10.4, .6, "#ffffff", { r: .1, seg: 1 }); k.pic(0, .4, .56, 7.8, 10.2, (g, w, h) => { R(g, 0, 0, w, h, "#3f9a6a"); RR(g, w * .1, h * .1, w * .8, h * .3, .4, "#eaf6ee"); T(g, "存摺", w / 2, h * .26, h * .22, "#2f7a50", { b: 900 }); T(g, "趙德安", w / 2, h * .66, h * .16, "#eaf6ee", { b: 800 }); }); }); } k.use("gold"); k.ring(-7.4, 7, 5, 1.1, .3, "gold", { a: 14, b: 6 }); k.use("plain"); k.ball(-7.4, 4.8, 5, 1.4, 1.5, 1, "#ff8fb0", { a: 12, b: 9 }); }, 1.04); k.mark("ev_passbook", 104, 20, 51);
     if (o.props) o.props(k); ceil(k, 70, 42, .95); ceil(k, 190, 42, .9);
-    return { ...SKY3.lit(ph, "warm"), view: 250, poses: [{ at: [84, 84], act: "sit", x: 84, z: 22 + (k.id === "paper" ? 7 : 0), up: k.v(4.4, 2.4), head: -58 }, { at: [212, 110], x: 210, z: 63, up: k.v(4.6, 3.4), head: -10 }] }; }
+    return { ...SKY3.lit(ph, "warm"), view: 250, poses: [{ at: [84, 84], act: "sit", x: 84, z: 22 + FLAT, up: k.v(4.4, 2.4), head: -58 }, { at: [212, 110], x: 210, z: 63 + FLAT, up: k.v(4.6, 3.4), head: -10 }] }; }
   /* 老公寓五樓走廊、安全屋的門口（第 12 集收工之後、第 15 集）：左邊是樓梯間（後面往頂樓、前面往樓下），牆上 5B 的木門、5A 的灰鐵門，右邊電梯
      o.night；o.tape＝5A 門口拉封鎖線；o.desk(k)＝看守桌上的東西（原點＝桌面中央，38×16）；o.lunch＝椅腳邊的便當盒；o.to＝{ flat, lift } 門通往哪裡 */
   const WELL5 = [8, 46, 58, 90];
