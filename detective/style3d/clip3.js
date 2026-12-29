@@ -118,6 +118,8 @@ const CLIP3 = (() => {
      two＝雙手捧在身前：[手離中間多遠, 東西的底要在手下面多少, 東西中心離手多遠] */
   const F = () => FURN, ITEM = {
     bag: { way: "hang", c: "#cdbf9c", two: [4.6, 6.4, 3.4], f(k, c){ k.use("fabric"); k.pad(0, -11.4, 0, 9.4, 8.6, 5.6, c, { e1: .5, e2: .5 }); [-1.3, 1.3].forEach(z => k.tube([[-2.4, -3.6, z], [-1.8, -.6, z * .3], [1.8, -.6, z * .3], [2.4, -3.6, z]], .36, sh(c, -.24))); } },
+    medbag: { way: "hang", c: "#f0603a", two: [6.4, 5, 3.4], f(k, c){ k.use("fabric"); k.box(0, -11.6, 0, 14, 8.6, 6, c, { r: 1.4 }); k.box(0, -6.4, 0, 14.2, .8, 6.2, "white", { r: .2, seg: 1 }); [3.1, -3.1].forEach(z => { k.box(0, -10.2, z, 1.4, 4.2, .3, "white", { r: .1, seg: 1 }); k.box(0, -8.8, z, 4.2, 1.4, .3, "white", { r: .1, seg: 1 }); }); k.tube([[-3.4, -3.4, 0], [-2.4, -.3, 0], [2.4, -.3, 0], [3.4, -3.4, 0]], .55, sh(c, -.3)); } },      // 急救箱（布的）
+    lunch: { way: "hang", c: "#ffffff", f(k, c){ [-1, 1].forEach(s => k.tube([[0, 0, s * .3], [s * 1.2, -2, s], [s * 2.6, -4.4, s * 1.2]], .3, c, { seg: 6 })); k.use("plain"); k.box(0, -8, 0, 8, 2.6, 5.4, k.c("#e8c48e"), { r: .3 }); k.box(0, -5.5, 0, 7.8, 2.2, 5.2, "white", { r: .3 }); k.box(0, -5.6, 0, 1.1, 2.5, 5.5, k.c("#e84636"), { r: .1, seg: 1 }); k.box(0, -8.4, 0, 9, 5.8, 6.4, c, { r: 1, mat: "glass" }); } },      // 一袋便當
     case: { way: "hang", c: "#5a3a26", two: [5.4, 4.6, 2.4], f(k, c){ k.use(k.film ? "leather" : "plain"); k.box(0, -9.8, 0, 11.6, 8.2, 3.6, c, { r: .9 }); k.box(0, -4.9, 0, 11.8, .8, 3.8, sh(c, .16), { r: .2, seg: 1 }); [-3.4, 3.4].forEach(x => k.box(x, -5.4, 1.9, 1.2, 1.7, .4, "gold", { r: .1, seg: 1, mat: "gold" })); k.tube([[-2.2, -1.8, 0], [-1.8, -.2, 0], [1.8, -.2, 0], [2.2, -1.8, 0]], .5, sh(c, -.2)); } },
     bucket: { way: "hang", c: "steel", two: [4.4, 4.4, 4.2], f(k, c, two){ k.at(0, two ? -8 : -11, 0, 0, () => F().bucket(k, { y: 1, c, r: 4, h: 7.6, ice: 1, hd: two ? 0 : 1, m: "metal" })); } },
     cooler: { way: "hang", c: "#2a6ad8", two: [5, 5, 4], f(k, c){ k.use("plain"); k.box(0, -10, 0, 10.4, 6.6, 7, c, { r: 1 }); k.box(0, -3.6, 0, 10.8, 1.8, 7.4, "white", { r: .7 }); k.tube([[-4, -2, 0], [-3.4, -.2, 0], [3.4, -.2, 0], [4, -2, 0]], .5, "white"); } },
@@ -139,6 +141,7 @@ const CLIP3 = (() => {
     pill: { way: "up", c: "white", f(k, c){ k.ball(0, -.4, .6, .8, .5, .8, c, { a: 10, b: 8 }); } },
     umbrella: { way: "rod", c: "#2f4a8a", f(k, c){ k.use("wood"); k.tube([[0, 1.6, -2.4], [0, 0, -3], [0, 0, 0], [0, 0, 4]], .55, "wood"); k.use("fabric"); k.turn(0, 0, 3.4, [[0, 0], [1.7, .8], [1.4, 8], [.5, 14], [0, 14.4]], c, { rx: 90, seg: 12 }); k.rod([0, 0, 17], [0, 0, 19.4], .3, "steel"); } },
     umbrellaUp: { way: "up", c: "#2f4a8a", f(k, c){ k.use("wood"); k.rod([0, -3, 0], [0, 28, 0], .5, "wood"); k.use("fabric"); k.turn(0, 23, 0, [[18, 0], [16, 3.4], [11, 6.4], [5, 8.2], [0, 8.8], [0, 8], [5, 7.4], [10.6, 5.6], [15.4, 2.6], [17.6, 0]], c, { seg: 8 }); k.rod([0, 31.6, 0], [0, 34, 0], .4, "steel"); } },
+    foldknife: { way: "rod", c: "#30343f", f(k, c){ k.use("plain"); k.box(0, -.7, .4, 1.3, 1.5, 6, c, { r: .5 }); k.box(0, .7, 1.6, .7, .4, .8, "steel", { r: .1, seg: 1 }); } },      // 摺起來的折疊刀
     knife: { way: "rod", c: "steel", f(k, c){ k.use("plain"); k.rod([0, 0, -1.6], [0, 0, 2], .62, "dark"); k.box(0, -.8, 4.8, .34, 1.6, 5.6, c, { r: .1, seg: 1, mat: "metal" }); } },
     cleaver: { way: "rod", c: "steel", f(k, c){ k.use("plain"); k.rod([0, 0, -1.8], [0, 0, 2], .7, "#5a3a26"); k.box(0, -2.7, 5.4, .4, 4, 6.8, c, { r: .15, seg: 1, mat: "metal" }); } },
     scissors: { way: "rod", c: "red", f(k, c){ k.use("plain"); [-1, 1].forEach(s => { k.ring(s * .9, 0, .2, .8, .26, c, { rx: 90, a: 14, b: 6 }); k.rod([s * .5, 0, 1], [s * -.35, 0, 5.4], .26, "steel", { mat: "metal" }); }); } },
@@ -174,6 +177,7 @@ const CLIP3 = (() => {
   };
   // 推著走、拖著走的東西：放在人前面的地上
   const GROUND = {
+    gurney(k){ k.at(0, 0, 33, 90, () => F().gurney(k, { blob: 0 })); },      // 救護人員推的擔架床
     cart(k, c){ k.use("metal"); [3, 11].forEach(y => k.box(0, y, 15, 15, 1, 20, "grey", { r: .3 })); [[-6.6, 6], [6.6, 6], [-6.6, 24], [6.6, 24]].forEach(([x, z]) => { k.rod([x, 2.4, z], [x, 13, z], .5, "steel"); k.ball(x, 1.2, z, 1.2, 1.2, 1.2, "black", { a: 12, b: 8 }); }); [-6.6, 6.6].forEach(x => k.rod([x, 12, 6], [x, 19, 5], .5, "steel")); k.rod([-6.6, 19, 5], [6.6, 19, 5], .7, "dark"); k.use("plain"); if (c) k.box(0, 12, 15.6, 12.6, 9, 16, c, { r: .9 }); else [[-4, 10, "white"], [0, 16, "sky"], [4, 12, "white"], [-2, 21, "yellow"]].forEach(([x, z, q]) => k.at(x, 12, z, 0, () => F().cup(k, { c: q }))); }
   };
 

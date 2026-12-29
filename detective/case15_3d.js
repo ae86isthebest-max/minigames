@@ -41,7 +41,7 @@
     k.at(66, 17.6, 8, -3, () => F.ledger(k, { w: 18, d: 11, c: "#7a3a34", l: (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); T(g, "訪客登記", w / 2, h * .11, h * .11, "#3a4a5a", { b: 900 }); rows(g, ["14:20 水電", "16:05 瓦斯"], w * .08, h * .3, h * .2, h * .12, "#3a4a5a"); }, r: (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); for (let i = 0; i < 5; i++) R(g, w * .1, h * (.24 + i * .15), w * .8, h * .012, "#c4cad4"); } })); k.mark("o15_visitor", 66, 19, 9); k.at(79, 17.6, 9, 28, () => { k.use("plain"); k.rod([-3, .5, 0], [3, .5, 0], .5, "#2f55c0"); });
     // 信箱、電梯
     k.at(120, 9, 0, 0, () => { F.mailboxes(k, { cols: 2, rows: 5, u: 18.4, v: 7.6, c: C3("#b3b8b4", "#b8bcb8", "#94998f", "#aab0a0"), tag: n => BOXES[n], full: [[0, "#f4e08a"], [8, "#fffaf0"]] }); k.use("noline"); [[-14, 35.4, "#f7b8c8", -9], [-5.4, 36, "#bfe3f4", 7]].forEach(([x, y, c, a]) => k.tilt(x, y, 4.6, 0, 22, a, () => k.box(0, -2.8, .4, 4.4, 5.6, .3, k.c(c), { r: .05, seg: 1 }))); [[-15, 9.6], [10, 24], [2, 17], [-4, 32], [14, 38.6]].forEach(([x, y], i) => k.pad(x, y, 4.02, 2.6 - i % 2, 1.3, .3, "=#a8683a", { e1: 1, e2: 1, a: 9, b: 5 })); k.pic(-2.9, 17.4, 4.1, 5, 3.3, LINES("#2f74c0", [["港務局", 1, "#ffffff"]]), { k: 26 }); }); k.mark("o15_mail", 120, 34, 6);
-    k.at(165, 0, 0, 0, () => F.lift(k, { w: 30, h: 46, deep: 14, c: "#c3ccd4", f: "#8b97a3", n: "1", to: "hall5" })); k.mark("doc_elev", 165, 53, 4); k.put("extinguisher", 196, 6); pinned(k, 203, 25, 13, 17, (g, w, h) => { R(g, 0, 0, w, h, "#fffdf4"); R(g, 0, 0, w, h * .22, "#d8463a"); T(g, "公告", w / 2, h * .12, h * .14, "#ffffff", { b: 900 }); scrib(g, w * .12, h * .34, w * .76, 5, h * .12); }, 2, 1.5);
+    k.at(165, 0, 0, 0, () => F.lift(k, { w: 30, h: 46, deep: 14, c: "#c3ccd4", f: "#8b97a3", n: "1", to: "hall5", floors: CLIP ? ["1", "2", "3", "4", "5"] : 0 })); k.mark("doc_elev", 165, 53, 4); k.put("extinguisher", 196, 6); pinned(k, 203, 25, 13, 17, (g, w, h) => { R(g, 0, 0, w, h, "#fffdf4"); R(g, 0, 0, w, h * .22, "#d8463a"); T(g, "公告", w / 2, h * .12, h * .14, "#ffffff", { b: 900 }); scrib(g, w * .12, h * .34, w * .76, 5, h * .12); }, 2, 1.5);
     // 樓梯口的鐵柵門：拉起來一半；監視器畫面裡（那天晚上）整排拉上
     CG3.wellup(k, 219, 279); k.at(CLIP ? 249 : 233, 0, 1.4, 0, () => F.foldgate(k, { w: CLIP ? 57 : 25, h: 49, n: CLIP ? 10 : 7, tw: 23, t: [["頂樓門已鎖", 1, "#2b2f45"], ["曬衣請洽管理員", .8, "#d8342a"]] })); k.use("metal"); [219, 279].forEach(x => k.box(x, 0, 1, 2.6, 52, 3, "#66727e", { r: .4 })); k.box(249, 50, 1, 62, 2.6, 3, "#66727e", { r: .4 }); k.mark("d15_stairs", 233, 30, 4);
     // 傘桶、綁好的舊報紙、廣告單的小桌、盆栽
@@ -53,10 +53,11 @@
   });
 
   /* ---------- 5F 走廊：值勤簿、沒動過的便當、螢幕朝下推到最邊邊的手機 ---------- */
-  room("safehouse", "hall5", (k, ph) => ({ ...CG3.hall5(k, { night: ph === 0, tape: ph === 0, to: { flat: "living", lift: "lobby5" }, desk(q){
+  room("safehouse", "hall5", (k, ph) => ({ ...CG3.hall5(k, { night: ph === 0, tape: ph === 0 && !k.o.clip, to: { flat: "living", lift: "lobby5" }, desk(q){
     q.at(-9, 0, .4, 0, () => F.ledger(q, { w: 17, d: 11, c: "#2f5a86", l: (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); T(g, "看守登記", w / 2, h * .1, h * .11, "#3a4a5a", { b: 900 }); rows(g, ["20:00", "20:30", "21:00", "21:30", "22:20", "22:30"], w * .1, h * .24, h * .13, h * .1, "#3a4a5a"); }, r: (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); rows(g, ["23:30", "00:30"], w * .1, h * .24, h * .13, h * .1, "#3a4a5a"); } })); q.mark("doc_guardlog", -9, 1.4, 1);
-    q.at(7, 0, -1, 4, () => { q.use("plain"); q.box(0, 0, 0, 9.4, 3, 7, "#fffaf0", { r: .8 }); q.box(0, 2.6, 0, 9.8, .8, 7.4, q.c("#e8b04a"), { r: .4 }); });
-    q.at(16.4, 0, 1.4, 12, () => { q.use("plain"); q.box(0, 0, 0, 4.6, .9, 8.4, "#2b3040", { r: .8 }); q.ball(-1.2, .9, -2.8, .6, .2, .6, "#8a97a6", { a: 10, b: 6 }); }); q.mark("o15_lingame", 16.4, 1, 2);
+    q.at(6, 0, -2.4, 0, () => { q.use("plain"); q.turn(0, 0, 0, [[0, 0], [1.9, 0], [2.3, 6.2], [2.1, 6.4], [0, 6.2]], q.c("#4f86c8"), { seg: 20 }); q.turn(0, 6, 0, [[0, 0], [1.9, 0], [1.9, .3], [0, .3]], "=#6b3a1e", { seg: 18 }); });
+    const phone = q.part(16.4, 0, 1.4, () => q.at(0, 0, 0, 12, () => { q.use("plain"); q.box(0, 0, 0, 4.6, .9, 8.4, "#2b3040", { r: .8 }); q.ball(-1.2, .9, -2.8, .6, .2, .6, "#8a97a6", { a: 10, b: 6 }); })), knife = q.part(12.4, 0, 5, () => q.at(0, 0, 0, 24, () => { q.use("plain"); q.box(0, 0, 0, 6.4, 1, 1.5, "=#30343f", { r: .4 }); q.box(2.6, .9, 0, .8, .4, .8, "=#c9d2de", { r: .1, seg: 1 }); })); q.mark("o15_lingame", 16.4, 1, 2);
+    q.tick((t, o) => { phone.visible = !o.held; knife.visible = !!o.knife; });
   }, lunch(q){ q.use("plain"); q.box(0, 0, 0, 10, 3.4, 7.4, "#fffaf0", { r: .8 }); q.box(0, 3, 0, 10.4, .8, 7.8, q.c("#e8b04a"), { r: .4 }); q.box(0, 3.7, 0, 1.4, .3, 8, "#d8483e", { r: .1, seg: 1 }); } }), view: 262, stand: { cctv_hall5: [224, 84] },
     poses: [{ at: [112, 104], act: "sit", x: 107, z: 28 + sitz(k), up: k.v(4.4, 2.4), head: 58 }, { at: [182, 80], act: "write", x: 170, z: 30, head: 24 }, { at: [96, 78], act: "hold", x: 75, z: 14, head: 20 }, { at: [72, 88], act: "idle", x: 74, z: 58, head: 34 }] }));
 
@@ -223,4 +224,49 @@
     ceil(k, 80, 42, .9, "#fff6dc"); ceil(k, 210, 42, .9, "#fff6dc");
     return { ...SKY3.lit(ph, "warm"), view: 254, stand: { o15_menu: [148, 122], o15_orderbook: [188, 118], o15_platform: [208, 118], d15_chili: [228, 118] }, poses: [{ at: [256, 122], x: 262, z: 62, as: "bentobag", head: -20 }] };
   });
+
+  /* =========================================================
+     監視器片段
+     ========================================================= */
+  const { at, within, soft, span, vw, glide, pov, cast } = CLIP3.kit, CLIPS = {}, W5 = (x, z, h) => [x, z + 60, h || 0], back = a => a.slice().reverse();
+  const flatSit = () => E3.style === "paper" ? 7 : 0, seatH = () => E3.style === "toy" || E3.style === "paper" ? 4.4 : 2.4;
+
+  /* ---------- 五樓走廊：從電梯那一頭往樓梯口看，看守桌和 5A 的門都在畫面裡 ---------- */
+  const UP5 = [W5(34, 86, -32), W5(34, 48), W5(40, 36)], INSIDE = [W5(191, 14), W5(191, -16)], LOCK = W5(180, 14), CHAIR = () => W5(107, 28 + flatSit(), seatH());
+  const guard = (pose, head, x) => ({ line: [CHAIR()], pose: pose || "sit", head: head ?? 62, ...x }), RISE = [W5(107, 44), W5(150, 45), LOCK], SITS = back(RISE);
+  // 從椅子站起來走到門口（u 0～1）；走回來坐下
+  const toDoor = (u, x) => ({ line: RISE, k: u, head: u < 1 ? undefined : 164, ...x }), toSeat = (u, x) => u < 1 ? { line: SITS, k: u, ...x } : guard("sit", 62);
+  const look5 = q => q.k < .06 ? guard() : q.k < .3 ? toDoor(within(q.k, .06, .28)) : q.k < .42 ? toDoor(1, { pose: "stand+reach@key" }) : q.k < .6 ? toDoor(1, { pose: "stand+peek" }) : q.k < .7 ? toDoor(1, { pose: "stand+door" }) : toSeat(within(q.k, .72, .94));
+  CLIPS.s15_hall = cast({
+    "21:00:10": { liC: q => ({ line: [...UP5, W5(150, 56), W5(204, 34), ...INSIDE], k: q.k < .62 ? within(q.k, 0, .52) * .88 : .88 + .12 * within(q.k, .66, .82), head: q.k > .52 && q.k < .66 ? 200 : undefined }), linC: q => q.k < .1 ? guard() : toDoor(within(q.k, .1, .36), q.k > .36 ? { pose: q.k < .56 ? "stand+reach@key" : q.k > .84 ? "stand+door" : "stand" } : {}) },
+    "21:30:20": { liC: q => ({ line: [...back(INSIDE), W5(204, 34), W5(150, 56), ...back(UP5)], k: within(q.k, .04, 1) }), linC: q => q.k < .34 ? toDoor(1, { pose: "stand", head: 150 }) : q.k < .62 ? toDoor(1, { pose: "stand+peek" }) : q.k < .74 ? toDoor(1, { pose: "stand+door" }) : toSeat(within(q.k, .76, .99)) },
+    "22:20:05": { jieC: q => ({ line: [...UP5, W5(96, 52), W5(150, 50)], k: within(q.k, 0, .34), pose: q.k < .34 ? "stand+carry@lunch" : q.k < .44 ? "stand+give@lunch" : "stand", head: q.k < .34 ? undefined : q.k < .5 ? 118 : 128, mood: q.k > .7 ? "smile" : "plain" }),
+      linC: q => q.k < .12 ? guard() : q.k < .3 ? { line: [W5(107, 44), W5(168, 40)], k: within(q.k, .12, .29) } : q.k < .44 ? { line: [W5(168, 40)], pose: "stand+reach", head: -84 } : q.k < .52 ? { line: [W5(168, 40), W5(176, 16)], k: within(q.k, .44, .51), pose: "stand+carry@lunch", head: q.k < .51 ? undefined : 164 } : q.k < .72 ? { line: [W5(176, 16)], pose: "stand+carry@lunch", head: 164 } : { line: [W5(176, 16)], pose: q.k < .82 ? "stand+give@lunch" : "stand", head: q.k < .82 ? 100 : 60 },
+      zhaoR: q => q.k < .64 ? null : { line: [W5(194, -16), W5(194, 2)], k: within(q.k, .64, .72), pose: q.k < .74 ? "stand" : q.k < .83 ? "stand+reach" : "stand+carry@lunch", head: q.k < .72 ? undefined : q.k < .83 ? -70 : -44, mood: q.k > .84 ? "smile" : "plain" } },
+    "22:21:00": { jieC: q => ({ line: [W5(150, 50), W5(96, 52), ...back(UP5)], k: within(q.k, .1, 1), head: q.k < .1 ? 118 : undefined }), linC: q => q.k < .2 ? { line: [W5(178, 14)], pose: "stand+door", head: 164 } : toSeat(within(q.k, .22, .68)) },
+    "22:30:00": { linC: look5 },
+    "22:45:00": { linC: guard("sit+text", 62, { nod: 8 }) },
+    "23:12:30": { linC: q => q.k > .26 && q.k < .62 ? guard("sit+text", 62, { turn: -34, nod: -8 }) : guard("sit+text", 62, { nod: 8 }) },
+    "23:30:00": { linC: guard("sit+text", 62, { nod: 8 }) },
+    "00:30:10": { linC: q => q.k < .05 ? guard() : q.k < .26 ? toDoor(within(q.k, .05, .25)) : q.k < .5 ? toDoor(1, { pose: "stand+knock", mood: "worried" }) : q.k < .62 ? toDoor(1, { pose: "stand+reach@key", mood: "worried" }) : { line: [LOCK, ...INSIDE], k: within(q.k, .68, .84), mood: "worried" } },
+    "00:31:00": { linC: q => q.k < .3 ? { line: [...back(INSIDE), W5(172, 34)], k: within(q.k, 0, .26), mood: "shock", head: q.k < .26 ? undefined : -120 } : q.k < .46 ? { line: [W5(172, 34)], pose: "stand+reach", head: -100, mood: "shock" } : { line: [W5(172, 34), ...INSIDE], k: within(q.k, .48, .76), pose: "stand+carry@foldknife", mood: "shock" } },
+    "00:42:00": { emtC: q => ({ line: [...UP5, W5(150, 54), ...INSIDE], k: within(q.k, 0, .8), pose: "stand+carry@medbag", mood: "worried" }), emtD: q => ({ line: [W5(34, 104, -46), ...UP5, W5(150, 54), ...INSIDE], k: within(q.k, .06, .98), pose: "stand+carry@medbag", mood: "worried" }) },
+    "01:00:30": { liC: q => ({ line: [...UP5, W5(150, 54), W5(190, 24)], k: within(q.k, 0, .8), head: q.k < .8 ? undefined : 170, mood: "shock" }) }
+  }, { room: () => "safehouse/hall5", gone: (x, y) => x > 180 && y < 46, view: vw(134, 30, 232, 23, 23, 22), opt: q => { const t = at(q), u = q ? q.k : 0; return { phase: 0, tall: 1, held: /^(22:45|23:12|23:30)/.test(t), knife: t < "01" ? t === "00:31:00" ? u < .42 : t < "00:31" : 1 }; },
+    door: (to, near, q) => { if (to !== "living") return 0; const t = at(q), u = q ? q.k : 0; return t === "21:00:10" ? within(u, .54, .64) - within(u, .84, .94) : t === "21:30:20" ? 1 - within(u, .62, .73) : t === "22:20:05" ? within(u, .54, .64) : t === "22:21:00" ? 1 - within(u, 0, .16) : t === "22:30:00" ? within(u, .34, .42) * .7 - within(u, .6, .69) * .7 : t === "00:30:10" ? within(u, .58, .68) : /^00:31|^00:42|^01/.test(t) ? 1 : 0; } });
+
+  /* ---------- 一樓大門：從大門上面往裡面看，信箱、電梯、拉上的鐵柵門都在畫面裡 ---------- */
+  const LIFT5 = [W5(144, 128), W5(146, 84), W5(162, 22)], CAR5 = [W5(165, 14), W5(165, -9)], RIDE = "stand+type";
+  const enter = (id, x = {}, stop = .5) => q => q.k < stop ? { line: LIFT5, k: within(q.k, 0, stop - .02), ...x } : q.k < .7 ? { line: [LIFT5[2]], head: 158, ...x, pose: x.press || RIDE } : { line: [LIFT5[2], ...CAR5], k: within(q.k, .7, .88), ...x };
+  const leave5 = x => q => ({ line: [...back(CAR5), ...back(LIFT5)], k: within(q.k, .16, 1), ...x });
+  CLIPS.s15_lobby = cast({
+    "20:58:30": { liC: enter("liC") }, "21:31:10": { liC: leave5() },
+    "22:18:20": { jieC: enter("jieC", { pose: "stand+carry@lunch", press: "stand+type&lunch" }) }, "22:23:00": { jieC: leave5() },
+    "22:50:40": { capC: q => q.beat.st && q.beat.st.floor === 3 ? null : { ...enter("capC")(q), nod: 26 } },
+    "00:41:00": { emtC: q => q.beat.st.floor === 5 ? null : enter("emtC", { pose: "stand+carry@medbag", press: "stand+type&medbag", mood: "worried" }, .36)(q), emtD: q => q.beat.st.floor === 5 ? null : { line: q.k < .66 ? [W5(132, 190), W5(136, 110), W5(150, 84)] : [W5(150, 84), W5(165, 56), W5(165, -8)], k: q.k < .66 ? within(q.k, .04, .56) : within(q.k, .68, .98), pose: "stand+push@gurney", head: q.k < .56 || q.k > .68 ? undefined : 160, mood: "worried" } },
+    "00:59:10": { liC: q => q.beat.st.floor === 5 ? null : enter("liC", { mood: "shock" }, .4)(q) }
+  }, { room: () => "safehouse/lobby5", view: q => { const f = q && q.beat.st && q.beat.st.floor || 1; return f > 1 ? glide(vw(152, 34, 236, 26, 24, 5), vw(166, 8, 118, 12, 38, 3), within(q.k, 0, .4)) : vw(152, 34, 236, 26, 24, 5); }, opt: q => { const f = q && q.beat.st && q.beat.st.floor || 1, u = q ? q.k : 0, n = q && f > 1 ? Math.min(f, 1 + Math.floor(within(u, .04, .6) * f)) : 1; return { phase: 0, tall: 1, lift: [String(n), 0] }; },
+    door: (to, near, q) => { const t = at(q), u = q ? q.k : 0; return to !== "hall5" || (q && q.beat.st && q.beat.st.floor > 1) ? 0 : /^(21:31|22:23)/.test(t) ? within(u, .02, .16) - within(u, .5, .62) : within(u, t === "00:41:00" ? .4 : .6, t === "00:41:00" ? .5 : .7) - within(u, .92, 1); } });
+
+  for (const id in CLIPS) CLIP3.stage("safehouse:" + id, CLIPS[id]);
 })();
