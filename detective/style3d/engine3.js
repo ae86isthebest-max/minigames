@@ -58,8 +58,10 @@ const E3 = (() => {
     const f = (x, y) => { const i = Math.floor(x / CS), j = Math.floor((y - wall) / CS); return i < 0 || j < 0 || i >= gw || j >= gh ? false : !!out[j * gw + i]; }; f.raw = (x, y) => { const i = Math.floor(x / CS), j = Math.floor((y - wall) / CS); return i >= 0 && j >= 0 && i < gw && j < gh && !!hit[j * gw + i]; }; return f; }
   const v0 = () => new T.Vector3();
   const solid = (cur, rid) => on(cur, rid) && boot() ? get(cur, rid).blocked : null;
+  // 光暈是一張正對鏡頭的圖，鏡頭往下看，上半張會插進牆裡被切掉：深度算近一點（畫面上的位置不變）
+  const halo = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("gl_Position = projectionMatrix * mvPosition;", "gl_Position = projectionMatrix * mvPosition; vec4 nearer = projectionMatrix * ( mvPosition + vec4( 0., 0., 18., 0. ) ); gl_Position.z = nearer.z / nearer.w * gl_Position.w;"); }; m.customProgramCacheKey = () => "halo"; return m; };
   function show(b){ if (W.b === b) return; if (W.b) W.S.remove(W.b.group); W.glow.forEach(g => W.S.remove(g)); W.b = b; W.S.add(b.group); W.snap = true; R.shadowMap.needsUpdate = true;
-    W.glow = (b.glow || []).map(q => { const m = new T.Sprite(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; W.S.add(m); return m; }); }
+    W.glow = (b.glow || []).map(q => { const m = new T.Sprite(halo(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; W.S.add(m); return m; }); }
 
   // 房間物件 → 登記的名字（C.world 每個地點的 top.rooms；過場自己的場景用 R.id3）
   const ids = new WeakMap();

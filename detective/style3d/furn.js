@@ -122,7 +122,7 @@ const FURN = (() => {
   F.pendant = (k, o) => { const c = k.c(o.c || "yellow"), L = o.L || 20; k.hang(() => { k.use("plain"); k.rod([0, 6, 0], [0, 6 + L, 0], .3, "dark"); k.turn(0, 0, 0, k.v([[6.4, 0], [6.8, .8], [5.6, 4.4], [2.4, 6.6], [0, 7]], [[7, 0], [7.1, .4], [4.8, 4], [1.6, 6.4], [0, 6.6]]), c, { seg: 30 }); k.ball(0, .6, 0, 2.6, 2.2, 2.6, "#fffbe8", { mat: "glow", a: 14, b: 8 }); }); k.light(0, -1, 0, { s: 60, a: .3, ...o.light }); };
   // 長條日光燈
   F.tube = (k, o) => { const w = o.w || 40; k.hang(() => { k.use("plain"); k.box(0, 1.4, 0, w + 3, 1.6, 5.4, "white", { r: .5 }); [-1, 1].forEach(s => k.rod([-w / 2, .9, s * 1.3], [w / 2, .9, s * 1.3], .62, "#fbffff", { mat: "glow" })); }); k.light(0, -1, 4, { c: "#eaf4ff", gc: "#e8f4ff", s: 60, a: .14, k: .6, dz: 24, ...o.light }); };
-  F.wallLamp = (k, o) => { k.use("gold"); k.turn(0, 0, 0, [[2, 0], [2, .4], [0, .9]], "gold", { rx: 90, seg: 18 }); k.tube([[0, 0, .6], [0, -1.4, 3], [0, .6, 4.4]], .4, "gold"); k.at(0, .6, 4.4, 0, () => F.shade(k, { s: .42, on: o.on })); k.light(0, 4, 5, { k: .5, s: 40, a: .3, on: o.on, ...o.light }); };
+  F.wallLamp = (k, o) => { k.use("gold"); k.turn(0, 0, 0, [[2, 0], [2, .4], [0, .9]], "gold", { rx: 90, seg: 18 }); k.tube([[0, 0, .6], [0, -1.4, 3], [0, .6, 4.4]], .4, "gold"); k.at(0, .6, 4.4, 0, () => F.shade(k, { s: .42, on: o.on })); k.light(0, 4, 5, { k: .5, s: 40, a: .24, on: o.on, ...o.light }); };
 
   /* ================= 牆上的東西（原點＝東西的底邊中央，貼在牆面 z＝0） ================= */
   // 畫框：draw 畫裡面；m＝白邊
