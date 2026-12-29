@@ -595,6 +595,9 @@ const searchCap = l => at(l.search === undefined ? 99 : l.search, S.phase);
 const searchLeftAt = l => CLK() ? (timeLeft() > 0 ? 99 : 0) : Math.max(0, searchCap(l) - S.seen.filter(id=>(S.sp[id]||0)===S.phase && (allItems().find(x=>x.id===id)||{}).loc===l.id).length);
 const testsLeftAt = l => Math.max(0, (l.perVisit||0) - tests().filter(t=>t.loc===l.id && S.labq[t.id]===S.phase).length);
 
+// 只在一棟大樓、一條船、一個園區裡的集數：EPn.goWord（代替「開車」）、EPn.goIcon（代替 🚗），可以是字串，也可以是 (要去的地點) => 字串。沒有寫的，字和以前一樣
+const goW = l => (typeof C.goWord === "function" ? C.goWord(l) : C.goWord) || "開車", goI = l => (typeof C.goIcon === "function" ? C.goIcon(l) : C.goIcon) || "🚗";
+const goLate = (l, m) => `來不及了：${C.goWord ? goW(l) : "開過去"}要 ${minLabel(m)}`;
 async function visit(id){
   const l = LOC(id);
   if (mapBusy) return;
@@ -602,8 +605,8 @@ async function visit(id){
   if (CLK() && here(id) && id !== from && !S.done){
     // 時間制：開車回今天去過的地方也要花時間
     const m = costTravel(l);
-    if (timeLeft() < m){ toast(`來不及了：開過去要 ${minLabel(m)}`); return; }
-    if (!await uiConfirm(`開回「${l.name}」？\n開車要 ${minLabel(m)}。\n${timeTag()}。`)) return;
+    if (timeLeft() < m){ toast(goLate(l, m)); return; }
+    if (!await uiConfirm(`${C.goWord ? "回到" : "開回"}「${l.name}」？\n${goW(l)}要 ${minLabel(m)}。\n${timeTag()}。`)) return;
     spend(m); save();
   }
   if (!here(id)){
@@ -611,8 +614,8 @@ async function visit(id){
     const cost = l.cost||1;
     if (CLK()){
       const m = costTravel(l);
-      if (timeLeft() < m){ toast(`來不及了：開過去要 ${minLabel(m)}`); return; }
-      if (!await uiConfirm(`前往「${l.name}」？\n開車要 ${minLabel(m)}。\n${timeTag()}。`)) return;
+      if (timeLeft() < m){ toast(goLate(l, m)); return; }
+      if (!await uiConfirm(`前往「${l.name}」？\n${goW(l)}要 ${minLabel(m)}。\n${timeTag()}。`)) return;
       spend(m);
     } else {
       if (apLeft() < cost){ toast(pw("今天的行動點不夠了")); return; }
@@ -1030,14 +1033,14 @@ function buddyMenu(l){
   if (wBuddy === "help") return `<div class="card">${head}<p class="small" style="margin:6px 0;line-height:1.7">${helpText(l)}</p><button class="back" onclick="wBuddy=true;render()">‹ 返回</button></div>`;
   const nx = multi() && !lastPhase() && !S.done ? phasesOf(C)[S.phase+1] : null;
   return `<div class="card">${head}
-    ${!l && bid ? `<p class="muted small" style="margin:4px 0">${CLK() ? timeTag() + "。" : ""}點地圖上的地點開車過去。</p>` : ""}
+    ${!l && bid ? `<p class="muted small" style="margin:4px 0">${CLK() ? timeTag() + "。" : ""}點地圖上的地點${C.goWord ? "" : "開車"}過去。</p>` : ""}
     ${canAsk ? B("🗣️", `問${esc(BUD().name)}問題`, `wBuddy=false;wChat=false;wSay=null;wTalk='${BUD().id}';render()`) : ""}
     ${B("📓", "翻筆記", "openSheet('notes')", "問過的話、看過的證物、時間線都記在這裡")}
     ${seenHere.length ? B("🧾", `重看這裡查到的東西（${seenHere.length}）`, "wBuddy='items';render()") : ""}
     ${l && l.perVisit ? B(labW(l).ic, `${labW(l).nm}（這次還能${labW(l).v} ${testsLeftAt(l)} 件）`, "wBuddy=false;wSay=null;peek={kind:'lab'};render()") : ""}
     ${pending.length ? `<p class="small muted" style="margin:6px 2px">⏳ 化驗中：${pending.map(t=>`${esc(t.title)}（${S.labq[t.id]+t.days-S.phase} ${PW.unit}後）`).join("、")}</p>` : ""}
     ${B("📁", "案情・玩法", "openSheet('brief')")}
-    ${travel() && l ? B("🗺️", "回地圖，開車去別的地方", "wBuddy=false;leaveWorld()") : ""}
+    ${travel() && l ? B("🗺️", `回地圖，${C.goWord ? "" : "開車"}去別的地方`, "wBuddy=false;leaveWorld()") : ""}
     ${nx ? B(PW.icon, `${PW.end}，進入「${esc(nx.short)}」`, "nextPhase()") : ""}
     ${B("❓", "操作說明", "wBuddy='help';render()")}
     ${B("⚖️", S.done ? "看結案結果" : SOLO() ? "我知道真相了！結案" : `我知道真相了！跟${esc(BUD().name)}結案`, "openSheet('accuse')", S.done ? "" : "隨時都可以結案；推理錯了不會公布真相，可以繼續查。不過第一次就全對才有 S", "accent")}
@@ -1155,7 +1158,7 @@ function goList(l, def){
     <div class="muted small" style="margin:2px 0 6px">選一個地方，你會自己走過去。走路不花時間。</div>
     ${g2.length ? `<div class="muted small" style="margin:6px 2px 2px">一樓・外面</div>` : ""}${g1.map(row).join("")}
     ${g2.length ? `<div class="muted small" style="margin:8px 2px 2px">二樓</div>${g2.map(row).join("")}` : ""}
-    ${travel() ? `<button class="wq" onclick="wGo=false;leaveWorld()">🗺️ 回地圖，開車去別的地方</button>` : ""}</div>`;
+    ${travel() ? `<button class="wq" onclick="wGo=false;leaveWorld()">🗺️ 回地圖，${C.goWord ? "" : "開車"}去別的地方</button>` : ""}</div>`;
 }
 function roomList(l, def){
   const { open, locked } = areaItems(l, def, wRoom);
@@ -1254,8 +1257,8 @@ function worldHooks(l, def){
     bubble: () => {
       if (wSay) return wSay;
       if (wTalk){ const s = sus(wTalk); const q = lastSaid && lastSaid.sid===wTalk ? s.questions.find(x=>x.id===lastSaid.qid) : null;
-        return { who:wTalk, text: q ? textOf(q).a : qLeft(s) ? (s.hello || "……你想問什麼？") : pw("今天就到這裡吧。") }; }
-      if (peek && peek.kind==="detail"){ const d = allDetails().find(x=>x.id===peek.id); return d ? { who:"you", text:d.text.replace(/\n/g," ") } : null; }
+        return { who:wTalk, text: q ? plain(textOf(q).a) : qLeft(s) ? (s.hello || "……你想問什麼？") : pw("今天就到這裡吧。") }; }
+      if (peek && peek.kind==="detail"){ const d = allDetails().find(x=>x.id===peek.id); return d ? { who:"you", text:plain(d.text).replace(/\n/g," ") } : null; }
       return null;
     },
     nameOf: id => id===BUDDY.id || (C.buddy && (id===BUD().id || id==="wu")) ? BUD().name : (extrasOf(def).find(e=>e.id===id) || {}).name || (sus(id) || { name:"" }).name.replace(/（.*）/,""),
@@ -1404,8 +1407,13 @@ function inspect(item){
   if (availCount() > before) setTimeout(()=>toast("🔓 有新的問題或地方可以查了"), 400);
 }
 
-const esc = s => String(s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const nl = s => esc(s).replace(/\n/g,"<br>");
+// 資料文字裡可以用 <b> 粗體、<u> 底線、<s> 刪除線，別的一律照字面顯示。
+// nl（說明文字：證物、化驗、報告、事件、小細節）會照樣畫出來；粗體用 <strong>，因為卡片裡的 <b> 是標題的樣式。
+// esc（標題、表格、口供、監視器、筆記重點……）和對話框（plain）只留下字：表格裡要圈的那一行，不可以先幫玩家標出來。
+const plain = s => String(s).replace(/<\/?[bus]>/g, "");
+const escH = s => String(s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const esc = s => escH(plain(s));
+const nl = s => escH(s).replace(/&lt;(\/?)([bus])&gt;/g, (m,e,t)=>`<${e}${t==="b" ? "strong" : t}>`).replace(/\n/g,"<br>");
 
 /* ---------- 選集首頁 ---------- */
 function vHome(){
@@ -1440,7 +1448,7 @@ function vBrief(){
        ${S.phase>0?phasesOf(C).slice(0,S.phase).map((p,i)=>`<details class="past card"><summary>回顧：${esc(p.title)}</summary>${phaseBlock(i)}</details>`).reverse().join(""):""}`
     : `<div class="card intro"><h2>${C.title}</h2>${C.intro.map(p=>`<p>${p}</p>`).join("")}</div>`;
   const rules = travel() && CLK()
-    ? `🕐 時間：${PW.each} ${P.clock.start} 到 ${P.clock.end} 可以調查。<b>走路不花時間</b>；開車去別的地方要花時間（越遠越久），問一題約 ${costAsk()} 分鐘，查一樣證物約 ${P.clock.item||10} 分鐘，看監視器要看錄影長度，送化驗約 ${costTest()} 分鐘。時間用完，${PW.now}就結束了。<br>
+    ? `🕐 時間：${PW.each} ${P.clock.start} 到 ${P.clock.end} 可以調查。${C.goWord ? "<b>在同一個地方走動，不花時間</b>；" : "<b>走路不花時間</b>；開車"}去別的地方要花時間（越遠越久），問一題約 ${costAsk()} 分鐘，查一樣證物約 ${P.clock.item||10} 分鐘，看監視器要看錄影長度，送化驗約 ${costTest()} 分鐘。時間用完，${PW.now}就結束了。<br>
        🗣️ 問話：每個人${PW.each}最多只肯回答你 ${P.questionLimit} 題。有人會說謊。人${PW.each}會在不同的地方。<br>
        🧪 化驗：把證物送到鑑識中心，<b>要等 1–2 ${PW.unit}才有結果</b>，結果會在早上${SOLO() ? "通知你" : `由${BUD().name}告訴你`}。想清楚先送什麼。<br>
        📅 案件一共 ${phasesOf(C).length} ${PW.unit}，準備好了就「進入${PW.next}」。<br>
@@ -1550,7 +1558,7 @@ function mapView(){
   const labels = C.locations.filter(mapKnown).map(l=>{
     const [x,y,side] = pos[l.id] || [120,70,"d"], isOpen = locOpen(l), n = C.suspects.filter(s=>!isGone(s) && whereOf(s)===l.id && s.id!==BUD().id).length;
     const cur = mapFrom || PH().startAt;
-    const tag = !isOpen ? "去不了" : CLK() ? (l.id===cur ? "📍 你在這裡" : `🚗 ${minLabel(costTravel(l))}`) : here(l.id) ? "📍 免費" : `🚗 ${l.cost||1} 點`;
+    const tag = !isOpen ? "去不了" : CLK() ? (l.id===cur ? "📍 你在這裡" : `${goI(l)} ${minLabel(costTravel(l))}`) : here(l.id) ? "📍 免費" : `🚗 ${l.cost||1} 點`;
     return `<button class="mlab ${side||"d"}${isOpen?"":" off"}${here(l.id)?" here":""}" style="left:${(x/2.4).toFixed(1)}%;top:${(y/1.35).toFixed(1)}%" ${isOpen?`onclick="visit('${l.id}')"`:`onclick="toast('${esc(l.closedText||"現在去不了")}')"`}>${l.icon} ${esc(l.name.replace(/（.*?）|・.*/g,""))}<i>${tag}${n&&isOpen?`・👤${n}`:""}</i></button>`;
   }).join("");
   const pending = tests().filter(t=>S.labq[t.id]!==undefined && !testReady(t));
@@ -1561,7 +1569,7 @@ function mapView(){
   }
   return `<div class="wtop"><b>${esc(P.title||C.title)}</b>${CLK()?`<span>🕐 ${nowStr()}・剩 <b style="color:var(--accent)">${minLabel(timeLeft())}</b></span>`:`<span>🚗 行動點 <b style="color:var(--accent)">${apLeft()}</b>／${P.actions||0}</span>`}</div>
   <div class="world wmap"><canvas id="mapcv"></canvas>${labels}</div>
-  <p class="hint" style="margin:0 2px 10px">${CLK() ? "點地點，會先問你要不要開車過去。開車要花時間，越遠越久。" : pw("點地點，開車過去（用行動點）。📍 今天已經去過的地方，可以免費回去。")}${hidden?`<br>🔒 還有 ${hidden} 個地方，要先查到相關線索才會出現在地圖上。`:""}</p>
+  <p class="hint" style="margin:0 2px 10px">${CLK() ? (C.goWord ? "點地點，會先問你要不要過去。過去要花時間，越遠越久。" : "點地點，會先問你要不要開車過去。開車要花時間，越遠越久。") : pw("點地點，開車過去（用行動點）。📍 今天已經去過的地方，可以免費回去。")}${hidden?`<br>🔒 還有 ${hidden} 個地方，要先查到相關線索才會出現在地圖上。`:""}</p>
   ${pending.length?`<div class="card"><h3>⏳ 化驗中</h3>${pending.map(t=>`<p class="small" style="margin:4px 0">🧪 ${esc(t.title)}<span class="muted">（${S.labq[t.id]+t.days-S.phase} ${PW.unit}後）</span></p>`).join("")}</div>`:""}
   ${next}`;
 }
