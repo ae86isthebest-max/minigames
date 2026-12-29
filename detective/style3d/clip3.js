@@ -141,6 +141,7 @@ const CLIP3 = (() => {
     pill: { way: "up", c: "white", f(k, c){ k.ball(0, -.4, .6, .8, .5, .8, c, { a: 10, b: 8 }); } },
     umbrella: { way: "rod", c: "#2f4a8a", f(k, c){ k.use("wood"); k.tube([[0, 1.6, -2.4], [0, 0, -3], [0, 0, 0], [0, 0, 4]], .55, "wood"); k.use("fabric"); k.turn(0, 0, 3.4, [[0, 0], [1.7, .8], [1.4, 8], [.5, 14], [0, 14.4]], c, { rx: 90, seg: 12 }); k.rod([0, 0, 17], [0, 0, 19.4], .3, "steel"); } },
     umbrellaUp: { way: "up", c: "#2f4a8a", f(k, c){ k.use("wood"); k.rod([0, -3, 0], [0, 28, 0], .5, "wood"); k.use("fabric"); k.turn(0, 23, 0, [[18, 0], [16, 3.4], [11, 6.4], [5, 8.2], [0, 8.8], [0, 8], [5, 7.4], [10.6, 5.6], [15.4, 2.6], [17.6, 0]], c, { seg: 8 }); k.rod([0, 31.6, 0], [0, 34, 0], .4, "steel"); } },
+    chopsticks: { way: "rod", c: "#d8a868", f(k, c){ k.use("thin"); [-.45, .45].forEach(x => k.rod([x, 0, -1.6], [x * .5, -.5, 6], .24, c, { seg: 7 })); } },
     foldknife: { way: "rod", c: "#30343f", f(k, c){ k.use("plain"); k.box(0, -.7, .4, 1.3, 1.5, 6, c, { r: .5 }); k.box(0, .7, 1.6, .7, .4, .8, "steel", { r: .1, seg: 1 }); } },      // 摺起來的折疊刀
     knife: { way: "rod", c: "steel", f(k, c){ k.use("plain"); k.rod([0, 0, -1.6], [0, 0, 2], .62, "dark"); k.box(0, -.8, 4.8, .34, 1.6, 5.6, c, { r: .1, seg: 1, mat: "metal" }); } },
     cleaver: { way: "rod", c: "steel", f(k, c){ k.use("plain"); k.rod([0, 0, -1.8], [0, 0, 2], .7, "#5a3a26"); k.box(0, -2.7, 5.4, .4, 4, 6.8, c, { r: .15, seg: 1, mat: "metal" }); } },
