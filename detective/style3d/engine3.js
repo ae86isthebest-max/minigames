@@ -104,7 +104,7 @@ const E3 = (() => {
       p.turn = turn; p.up = st.flat || q.nod ? 0 : 9; p.nod = (p.nod || 0) + ((q.nod || 0) * (st.flat ? .5 : 1) - (p.nod || 0)) * (far ? 1 : Math.min(1, dt * 8)); p.cam = W.yaw || 0; p.room = b.id;
       // 一直拿著公事包、拐杖的人：站著、走路、說話的時候手上都有
       const L = q.L || {}, F = q.mood || L.mood ? {} : feel(q, cur), act = q.moving ? "idle" : po && po.as || q.act || "idle", own = !q.items && !q.carry && (p.look.case || p.look.cane) && /^(idle|talk)$/.test(act) ? p.own || (p.own = CLIP3.pose("stand", p.look)) : null, hand = q.items ? { act: q.act, items: q.items } : own || { act };
-      p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: typeof b.swap === "function" ? b.swap(q) : b.swap, mood: q.mood || L.mood || F.mood, tear: q.tear || L.tear || F.tear, sweat: q.sweat || L.sweat || F.sweat, say: L.talk || act === "talk", snap: far }, dt); p.g.position.y = up; p.fresh = false; });
+      p.drive({ x, z, head, moving: q.moving, dist: far ? 0 : d, act: hand.act, items: hand.items, rate: q.rate, u: q.u, load: q.carry, swap: typeof b.swap === "function" ? b.swap(q) : b.swap, mood: q.mood || po && po.mood || L.mood || F.mood, tear: q.tear || L.tear || F.tear, sweat: q.sweat || L.sweat || F.sweat, say: L.talk || act === "talk" || q.talking, snap: far }, dt); p.g.position.y = up; p.fresh = false; });
     pool.forEach(p => { if (!live.has(p) && p.g.parent) W.S.remove(p.g); }); W.ppl = list.map(q => [q, q.p3]); }
 
   /* ---------- 鏡頭：橫向看到 250 格左右，跟著主角，不會照到房間外面太多 ---------- */
@@ -137,12 +137,14 @@ const E3 = (() => {
          parts 分割畫面：[{ R, list, view, o, door, extra, rect:[左, 上, 寬, 高]（0～1） }]，一格一格畫到同一張畫布上 }
      走動畫面同時在畫的話先排隊，等它畫之前才一齊畫（兩邊共用同一個 3D 畫布，才不會互相蓋掉） */
   const queue = new Map(); let walkAt = -1e9, uid = 0;
-  function scene(q){ if (!boot()) return false; q.tag = q.cv.dataset.e3 || (q.cv.dataset.e3 = "s" + ++uid + ":"); if (performance.now() - walkAt < 250) queue.set(q.cv, q); else paint(q); return true; }
+  // 每張畫布有自己的一班人；畫布不在畫面上了（下一句台詞會換一張新的畫布），新的那張就接手同一班人，不用重做
+  const tags = []; function tagOf(c){ if (c.dataset.e3) return c.dataset.e3; const free = tags.find(q => !q[0].isConnected) || (tags.push([c, "s" + ++uid + ":"]), tags[tags.length - 1]); free[0] = c; return c.dataset.e3 = free[1]; }
+  function scene(q){ if (!boot()) return false; q.tag = tagOf(q.cv); if (performance.now() - walkAt < 250) queue.set(q.cv, q); else paint(q); return true; }
   function paint(q){ if (q.parts){ q.parts.forEach((p, i) => paint({ ...q, ...p, parts: null, over: i === q.parts.length - 1 && q.over })); return true; }
     const c = q.cv, whole = q.asp || 16 / 9, [rx, ry, rw, rh] = q.rect || [0, 0, 1, 1], asp = whole * rw / rh, px = Math.min(2, window.devicePixelRatio || 1), full = Math.max(320, Math.round((c.clientWidth || 640) * px)), tall = Math.round(full / whole), alive = performance.now() - walkAt < 250; let pw = Math.round(full * rw), ph = Math.round(tall * rh);
     if (cv.width < pw || cv.height < ph){ if (alive){ const k = Math.min(cv.width / pw, cv.height / ph); pw = Math.floor(pw * k); ph = Math.floor(ph * k); } else { R.setPixelRatio(1); R.setSize(Math.max(cv.width, pw), Math.max(cv.height, ph), false); if (W) W.w = 0; } }
-    const o = timed(q.o || {}), b = getRoom(idOfRoom(q.R), q.R, o); show(b); if (st.dot) st.dot.value = 3.4 * pw / rw / (c.clientWidth || 640); light(b, o); if (b.people) q.list = q.list.concat(b.people(o)); W.yaw = (q.view && q.view.yaw) || 0; sync(null, q.list, q.dt, b, q.tag); doors(b, q); if (b.tick) b.tick(q.t, o); W.glow.forEach(g => { const u = g.userData; g.visible = !u.on || u.on(o); g.scale.setScalar((u.s || 60) * (W.isNight ? 1.5 : 1)); });
-    const wall = q.R.wall || 0, rd = q.R.h - wall, v = q.view || {}, vw = v.w || 220, x = v.x ?? q.R.w / 2, z = (v.y ?? q.R.h / 2) - wall; const go = zz => aim(x, zz, v.up ?? 18, vw / asp, asp, v.pitch ?? 30, v.fov || 27, v.yaw, v.roll); go(z); const low = floorAt(0, -1), over = low - (b.edge ?? rd + 9); if (over > 0) go(z - over);      // 畫面下緣不要超過房間前面的牆
+    const o = timed(q.o || {}), b = getRoom(idOfRoom(q.R), q.R, o); show(b); if (st.dot) st.dot.value = 3.4 * pw / rw / (c.clientWidth || 640); light(b, o); const v = q.view || b.shot && b.shot(q.list.map(p => ({ ...p, x3: (poseOf(b, p) || {}).x })), o) || q.auto || {}; if (b.people) q.list = q.list.concat(b.people(o)); W.yaw = v.yaw || 0; sync(null, q.list, q.dt, b, q.tag); doors(b, q); if (b.tick) b.tick(q.t, o); W.glow.forEach(g => { const u = g.userData; g.visible = !u.on || u.on(o); g.scale.setScalar((u.s || 60) * (W.isNight ? 1.5 : 1)); });
+    const wall = q.R.wall || 0, rd = q.R.h - wall, vw = v.w || 220, x = v.x ?? q.R.w / 2, z = (v.y ?? q.R.h / 2) - wall; const go = zz => aim(x, zz, v.up ?? 18, vw / asp, asp, v.pitch ?? 30, v.fov || 27, v.yaw, v.roll); go(z); const low = floorAt(0, -1), over = low - (b.edge ?? rd + 9); if (over > 0) go(z - over);      // 畫面下緣不要超過房間前面的牆
     if (b.near) b.near.visible = !(o.clip && !q.list.length) && !q.list.some(k => k.p3 && k.p3.z < rd - 12); sun(x, z, rd); W.snap = true;
     const pr = R.getPixelRatio(); R.setScissorTest(true); R.setViewport(0, 0, pw / pr, ph / pr); R.setScissor(0, 0, pw / pr, ph / pr); (q.extra || []).forEach(g => W.S.add(g)); R.shadowMap.needsUpdate = true; R.render(W.S, cam); (q.extra || []).forEach(g => W.S.remove(g)); R.setScissorTest(false); R.setViewport(0, 0, cv.width / pr, cv.height / pr);
     if (c.width !== full || c.height !== tall){ c.width = full; c.height = tall; c.style.imageRendering = "auto"; } const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(cv, 0, cv.height - ph, pw, ph, full * rx, tall * ry, full * rw, tall * rh); if (q.over) q.over(g, c.width, c.height, scr); return true; }
@@ -162,6 +164,7 @@ const E3 = (() => {
   const crown = p => p.crown || (p.crown = (() => { const h = p.j.head, inv = new T.Matrix4(), m4 = new T.Matrix4(), all = new T.Box3(), one = new T.Box3(); p.g.updateMatrixWorld(true); inv.copy(h.matrixWorld).invert();
     h.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); all.union(one.copy(m.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld))); }); return new T.Vector3(0, all.max.y, 0); })());
   const bodyOf = p => [new T.Vector3(p.x, p.g.position.y, p.z), p.j.head.localToWorld(crown(p).clone())];
+  const crownAt = q => bodyOf(q.p3)[1];          // 過場裡這個人的頭頂（畫箭頭用）
   const drawnAt = (x, y) => (W && W.ppl || []).find(([q]) => q.x === x && q.y === y);
   // up：0＝腳邊，44＝頭頂，再大＝頭頂上面
   const personAt = (cur, x, y, up) => { const e = drawnAt(x, y), h = up || 0; if (!e) return scr(x, h, y - (roomDef(cur).wall || 0)); const [foot, top] = bodyOf(e[1]); foot.lerp(top, Math.min(1, h / 44)); return scr(foot.x, foot.y + Math.max(0, h - 44), foot.z); };
@@ -192,5 +195,5 @@ const E3 = (() => {
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 
-  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
+  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, crownAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
 })();

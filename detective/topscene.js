@@ -403,22 +403,17 @@ const TOPSCENE = (() => {
     return { room, row:[40, 120, 76] };
   };
 
+  // 自己畫的場景：房間標上 "stage:名字"，有 3D 版（style3d/stage3.js）的時候就認得出來
+  const FALLBACK = { s15_hall:"hall5", hospital:"hospHall", funeral:"funeralOut", c19_street:"oldLane", c20_apart:"messyFlat", c26_pier:"pierPhone", c29_car:"carNight", c36_home:"myBlock" };
+  const own = (n, opt) => { const st = STAGES[n](opt); st.room.id3 = "stage:" + n; return st; };
   function resolve(name, opt){
     try { if (typeof C !== "undefined" && C && C.topStages && C.topStages[name]){ const s0 = C.topStages[name](opt); if (s0) return s0; } } catch (e){}
-    if (name === "police" && /頂樓/.test(opt.title || "")) return STAGES.roof(opt);
-    if (ALIAS[name]) return STAGES[ALIAS[name]](opt);
-    if (STAGES[name]) return STAGES[name](opt);
+    if (name === "police" && /頂樓/.test(opt.title || "")) return own("roof", opt);
+    if (ALIAS[name]) return own(ALIAS[name], opt);
+    if (STAGES[name]) return own(name, opt);
     const R = findRoom(name);
     if (R) return { room:R };
-    if (name === "s15_hall") return STAGES.hall5(opt);
-    if (name === "hospital") return STAGES.hospHall(opt);
-    if (name === "funeral") return STAGES.funeralOut(opt);
-    if (name === "c19_street") return STAGES.oldLane(opt);
-    if (name === "c20_apart") return STAGES.messyFlat(opt);
-    if (name === "c26_pier") return STAGES.pierPhone(opt);
-    if (name === "c29_car") return STAGES.carNight(opt);
-    if (name === "c36_home") return STAGES.myBlock(opt);
-    return null;
+    return FALLBACK[name] ? own(FALLBACK[name], opt) : null;
   }
   function findRoom(name){
     try {
@@ -438,10 +433,12 @@ const TOPSCENE = (() => {
       for (let x = 10; x <= R.w - 10; x += 2){ if (freeAt(R, x, y)){ if (!run) st = x; run += 2; const sc = run + (y - (R.wall || 0)) * .15; if (!best || sc > best.sc) best = { sc, x0:st, x1:x, y }; } else run = 0; } }
     return best ? [best.x0 + 6, best.x1 - 6, best.y] : [20, R.w - 20, R.h - 20];
   }
-  function layout(st, cast){
+  // near＝站著的人彼此至少隔多遠（3D 的人比較胖，隔開一點，站得下才隔）
+  function layout(st, cast, near = 20){
     const R = st.room, row = (st.row || (R.stage && R.stage.row) || autoRow(R)).slice(), seats = (st.seats || (R.stage && R.stage.seats) || []).map(s => ({ x:s[0], y:s[1], f:s[2], used:false }));
     if (row[1] - row[0] > 240){ const c0 = (row[0] + row[1]) / 2; row[0] = c0 - 120; row[1] = c0 + 120; }
     const ppl = [], sorted = cast.slice().sort((a, b) => (a.x || 0) - (b.x || 0));
+    const gap = Math.max(20, Math.min(near, (row[1] - row[0] + 10) / Math.max(1, sorted.filter(c => !/^sit/.test(c.pose || "")).length - 1)));
     const mapX = x => Math.round(row[0] + Math.max(0, Math.min(192, x || 0)) / 192 * (row[1] - row[0]));
     sorted.forEach((c, j) => {
       const pose = String(c.pose || "stand"), sit = /^sit/.test(pose);
@@ -451,10 +448,10 @@ const TOPSCENE = (() => {
         if (!s && st.order) s = seats.find(z => !z.used && z.f === (c.facing || 1)) || seats.find(z => !z.used);
         if (!s && seats.length){ const mx = mapX(c.x); s = seats.filter(z => !z.used).sort((a, b) => (a.f !== (c.facing || 1)) - (b.f !== (c.facing || 1)) || Math.abs(a.x - mx) - Math.abs(b.x - mx))[0]; }
         if (s){ s.used = true; ppl.push({ ...c, x:s.x, y:s.y, face:s.f, act:SIT[pose] || "sit", view:"side" }); return; } }
-      // 站著：排在空著的那一排，彼此至少隔 20
+      // 站著：排在空著的那一排，彼此至少隔 gap
       let x = mapX(c.x), y = row[2] + (j % 2) * 4;
       for (let d = 0; d < 80 && !freeAt(R, x, y); d += 2){ if (freeAt(R, x + d, y)){ x += d; break; } if (freeAt(R, x - d, y)){ x -= d; break; } }
-      const prev = ppl.filter(q => q.view !== "seat" && Math.abs(q.y - y) < 10 && Math.abs(q.x - x) < 20)[0]; if (prev) x = Math.min(row[1] + 10, prev.x + 20);
+      const prev = ppl.filter(q => q.view !== "seat" && Math.abs(q.y - y) < 10 && Math.abs(q.x - x) < gap)[0]; if (prev) x = Math.min(row[1] + 10, prev.x + gap);
       let act = POSE[pose] || "idle"; if (act === "idle" && c.talking) act = "talk";
       ppl.push({ ...c, x, y, face:c.facing || 1, act, view:"side" });
     });
@@ -462,14 +459,16 @@ const TOPSCENE = (() => {
   }
 
   /* ---------- 3D 版（style3d/engine3.js）：這個房間有 3D 版才用，沒有就照舊畫像素 ---------- */
-  function draw3(cv, R, ppl, o, st){
+  const three = R => typeof E3 !== "undefined" && E3.sceneOn(R);
+  function draw3(cv, R, ppl, o){
     const xs = ppl.length ? ppl.map(q => q.x) : [R.w / 2], ys = ppl.length ? ppl.map(q => q.y) : [(R.wall || 0) + 40], x0 = Math.min(...xs), x1 = Math.max(...xs);
     const w = Math.max(150, Math.min(286, x1 - x0 + 104)), cx = R.w <= w ? R.w / 2 : Math.max(w / 2 - 6, Math.min(R.w - w / 2 + 6, (x0 + x1) / 2)), cy = (Math.min(...ys) + Math.max(...ys)) / 2;   // 人少就拍近一點
     const t0 = performance.now(); let last = t0;
-    const list = ppl.map(q => ({ ...q, dir:q.view === "front" ? "down" : q.view === "back" ? "up" : "side" })), view = o.cam3 || { x:cx, y:cy + 6, w, pitch:26, up:w * .11 };      // cam3＝這張圖自己的鏡頭（證物照片對著那件東西）
-    const over = (g, W, H, scr) => { const k = W / 288; list.forEach(q => { if (!q.mark) return; const a = scr(q.x, /^sit/.test(q.act || "") ? 47 : 55, q.y - (R.wall || 0)), x = a[0] * W, y = a[1] * H + Math.sin(performance.now() / 250) * 1.5 * k;
+    const list = ppl.map(q => ({ ...q, act:q.act === "sit" && /read/.test(q.pose || "") ? "sitNews" : q.act, dir:q.view === "front" ? "down" : q.view === "back" ? "up" : "side" }));
+    const view = o.cam3, auto = { x:cx, y:cy + 6, w, pitch:26, up:w * .11 };      // cam3＝這張圖自己的鏡頭（證物照片對著那件東西）；沒有的話用房間自己的 shot，再沒有就用 auto
+    const over = (g, W, H, scr) => { const k = W / 288; list.forEach(q => { if (!q.mark || !q.p3) return; const top = E3.crownAt(q), a = scr(top.x, top.y + 9, top.z), x = a[0] * W, y = a[1] * H + Math.sin(performance.now() / 250) * 1.5 * k;
       g.beginPath(); g.moveTo(x - 6 * k, y - 6 * k); g.lineTo(x + 6 * k, y - 6 * k); g.lineTo(x, y + 1.5 * k); g.closePath(); g.fillStyle = "#f2c43a"; g.strokeStyle = O; g.lineWidth = 1.6 * k; g.lineJoin = "round"; g.fill(); g.stroke(); }); };
-    const loop = () => { if (!cv.isConnected) return; const n = performance.now(); E3.scene({ cv, R, list, view, t:(n - t0) / 1000, dt:Math.min(.1, (n - last) / 1000), o, asp:VW / VH, over }); last = n; requestAnimationFrame(loop); };
+    const loop = () => { if (!cv.isConnected) return; const n = performance.now(); E3.scene({ cv, R, list, view, auto, t:(n - t0) / 1000, dt:Math.min(.1, (n - last) / 1000), o, asp:VW / VH, over }); last = n; requestAnimationFrame(loop); };
     loop(); return true;
   }
 
@@ -478,14 +477,14 @@ const TOPSCENE = (() => {
     if (opt && opt.close && typeof CLOSE3 !== "undefined" && CLOSE3.on(opt.close)) return CLOSE3.draw(cv, opt.close);      // 證物近照（3D）
     // 證物的現場照片（3D）：pic3＝{ room 哪一間（"farm/tearoom"）, phase 第幾天, view 鏡頭（舊座標）, who 在場的人 [{ L, x, y, pose, face }] }；沒有開 3D 就不看，照舊畫
     const p3 = opt && opt.pic3, R3 = p3 && typeof E3 !== "undefined" && E3.roomAt(p3.room);
-    if (R3 && E3.sceneOn(R3)) return draw3(cv, R3, (p3.who || []).map(q => ({ ...q, ...CLIP3.pose(q.pose || "stand", q.L), view:"side" })), { ...opt, ...p3, cam3:p3.view }, {});
+    if (R3 && three(R3)) return draw3(cv, R3, (p3.who || []).map(q => ({ ...q, ...CLIP3.pose(q.pose || "stand", q.L), view:"side" })), { ...opt, ...p3, cam3:p3.view });
     if (!T || typeof SP === "undefined" || !isTop()) return false;
     const st = resolve(name, opt || {}); if (!st) return false;
     const R = st.room, cast = (opt.people || opt.cast || []).map(c => ({ ...c, L:c.L || c.look, talking:c.talking || c.mark }));
-    const ppl = st.custom ? cast : layout(st, cast.filter(c => c.L));
+    const on3 = three(R), ppl = !st.custom ? layout(st, cast.filter(c => c.L), on3 ? 30 : 20) : on3 ? cast.filter(c => c.L).slice(0, 2).map((c, i) => ({ ...c, x:st.SEAT[i], y:120, act:"sit", view:"back" })) : cast;
     cv.width = VW; cv.height = VH;
     const g = cv.getContext("2d"), p = PX.prim, o = { ...(opt || {}), phase:(opt && opt.phase) || 0 };
-    if (!st.custom && typeof E3 !== "undefined" && E3.sceneOn(R)) return draw3(cv, R, ppl, o, st);
+    if (on3) return draw3(cv, R, ppl, o);
     const xs = ppl.length ? ppl.map(q => q.x || 0) : [R.w / 2], mid = (Math.min(...xs) + Math.max(...xs)) / 2;
     const cx = R.w <= VW ? -(VW - R.w) / 2 : Math.max(0, Math.min(R.w - VW, mid - VW / 2));
     const ys = ppl.length && !st.custom ? ppl.map(q => q.y) : [R.h / 2], my = (Math.min(...ys) + Math.max(...ys)) / 2 - 10;

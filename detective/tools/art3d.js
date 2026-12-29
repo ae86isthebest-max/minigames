@@ -26,7 +26,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "note3", "base3", "engine3", "clip3", "close3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -260,9 +260,9 @@ async function scenes({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 3);
   const r = await p.evaluate(async ([style, ep, only, cols, wide]) => {
     localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const old = style === "2d"; if (!old) E3.use(style); const shots = [], seen = new Set();
-    const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o]); if (!scene || seen.has(k) || only && !name.includes(only)) return; seen.add(k); shots.push({ name, phase, scene, o }); };
+    const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o], (n, v) => n === "mark" ? undefined : v); if (!scene || seen.has(k) || only && !name.includes(only)) return; seen.add(k); shots.push({ name, phase, scene, o }); };
     // 一段場面：每一句輪到誰、什麼姿勢、有沒有換場（跟 arc.js 的 vInter 一樣）
-    const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand" }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast }); }); };
+    const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand", mark: me }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast, title: s.title || "" }); }); };
     const last = (C.phases || [0]).length - 1; if (C.before && C.before.lines) play("開場", 0, C.before);
     (C.phases || []).forEach((q, i) => add("第 " + (i + 1) + " 段", i, q.scene, q.sceneOpt || { phase: i }));
     (C.events || []).filter(e => e.scene).forEach(e => play(e.id, e.phase || 0, e.scene));
@@ -270,7 +270,7 @@ async function scenes({ style, ep }, b){
     if (K.scene) [[null], [ids[0], "cry"], [ids[n - 1], "point"]].forEach(([f, q], i) => add("揭開真相 " + (i + 1), last, K.scene, { ...(K.opt || {}), phase: last, cast: cast(f, q) })); if (C.after && C.after.lines) play("收工之後", last, C.after);
     const w = Math.floor(wide / cols), pics = [], lines = [];
     for (const q of shots){ S.phase = q.phase; document.body.innerHTML = `<div style="width:${w}px">${sceneHTML(q.scene, q.o)}</div>`; const cv = document.querySelector("canvas"), o = { ...q.o, people: q.o.cast ? q.o.cast.map(c => ({ ...c, L: c.look || looksFor(c.id) })).filter(c => c.L) : (q.o.who || []).map(looksFor).filter(Boolean) };
-      if (old) PX.draw(cv, q.scene, o); else { if (!TOPSCENE.draw(cv, q.scene, o)) lines.push(q.name + " 沒有 3D 場景：" + q.scene); for (let i = 0; i < 4; i++) await new Promise(r => setTimeout(() => requestAnimationFrame(r), 60)); }
+      const st = !(o.close || o.pic3) && TOPSCENE.resolve(q.scene, o), flat = !old && st && !E3.sceneOn(st.room); if (!TOPSCENE.draw(cv, q.scene, o)) PX.draw(cv, q.scene, o); if (!old && (!st && !(o.close || o.pic3) || flat)) lines.push(q.name + " 還是像素版：" + q.scene); if (!old || st){ for (let i = 0; i < 4; i++) await new Promise(r => setTimeout(() => requestAnimationFrame(r), 60)); }
       const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, q.name + "　" + q.scene]); }
     if (!pics.length) return { lines, n: 0 }; const h = Math.round(w * 9 / 16), out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 13px sans-serif";
     pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
