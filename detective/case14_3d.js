@@ -63,7 +63,7 @@
     if (night){ k.use("plain"); const n = 13; for (let i = 0; i < n; i++){ const u = i / (n - 1), x = 241 + u * 50; k.box(x, 22 - Math.sin(u * Math.PI) * 4.6, 4, 3.6, 2.4, 1.6, i % 2 ? "=#2b2f3c" : "=#ffce33", { r: .7, seg: 1 }); } }
     // 值班台：四格監視器、受理紀錄、茶杯（杯墊上一圈茶漬）、電話、便條紙
     k.put("dutydesk", 116, 30, { w: 114, d: 25, h: 22, c: TAN }); const Y = 22.2; k.at(76, Y, 27, 14, () => F.monitor(k, { w: 27, h: 17, draw: ART2D.cctv([0, 1, 2, 3].map(LOBCAM), 2) })); if (night) k.light(76, 32, 36, { c: "#9ad0ff", k: .25, gc: "#9ad0ff", s: 50, a: .2 });
-    k.tilt(105, Y + .2, 35, -4, 24, 0, () => { k.use("plain"); k.box(0, 0, -6, 21, 1.2, 15, "=#2b3448", { r: .8 }); k.pic(0, 1.24, -6, 19, 13, DUTYLOG, { lay: 1, lit: 1, k: 14 }); }); k.mark("doc_duty", 105, 27, 31);
+    k.tilt(105, Y + .2, 35, -4, 24, 0, () => { k.use("plain"); k.box(0, 0, -6, 21, 1.2, 15, "=#2b3448", { r: .8 }); k.pic(0, 1.24, -6, 19, 13, DUTYLOG, { lay: 1, lit: 1, k: 14 }); }); k.mark("doc_duty", 109, 25, 36);
     const cup = k.part(127, Y, 34, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [4.6, 0], [4.6, .5], [0, .5]], "=#b98a5a", { seg: 24 }); k.ring(.9, .56, .4, 2.9, .34, "=#7a4f2a", { rx: 90, a: 26, b: 5 }); F.cup(k, { c: "#f4f6f0", fill: "#8a5a2a" }); }); k.tick((t, o) => { const a = o.shake || 0; cup.rotation.z = Math.sin(t * 34) * .1 * a; cup.position.x = Math.sin(t * 41) * .6 * a; }); k.mark("o14_cup", 127, 32, 34);
     k.put("phone", 146, 31, { y: Y, c: "#2f3a52" }); k.put("paper", 163, 32, { y: Y, w: 10, d: 13, ry: -6, n: 3, draw: ART2D.doc({ n: 5 }) }); k.put("pen", 156, 37, { y: Y, ry: 30, c: "blue" });
     if (!CLIP) k.at(ph ? 98 : 76, 0, 9, 0, () => F.office(k, { c: "#33415c", c2: "#5a74a0", ry: 0 }));
@@ -72,7 +72,7 @@
     // 藍色的長椅、飲水機、大門邊的盆栽
     k.put("waitseats", 47, 60, { n: 4, c: "#4f86c6" }); k.put("cooler", 14, 11, {}); k.front(() => [116, 184].forEach((x, i) => k.put("plant", x, 84, { size: .8, kind: "leaf", pot: "#c9714c", seed: 3 + i * 4 }))); doormat(k, 150, 82, 38, 13, "#5a6a80");
     tubes(k, [[65, 34], [175, 34], [120, 74, .6]]);
-    return { ...SKY3.lit(ph, "cool"), night: () => night, nightL: { key: "#eaf4ff", k: .7, sky: "#c4d6f0", land: "#8a7a64", h: .8, env: .4 }, ground: under(HOLE1), tags: { facility: [266, 10, 66] }, stand: { doc_duty: [105, 116], o14_cup: [127, 116], o14_stairsign: [218, 122], o14_clock: [170, 70] }, poses: [{ at: [40, 128], x: 40, z: 62 + sitz(k), up: 2, head: 24 }, { at: [96, 70], x: 100, z: 11, head: 12 }] };
+    return { ...SKY3.lit(ph, "cool"), night: () => night, nightL: { key: "#eaf4ff", k: .7, sky: "#c4d6f0", land: "#8a7a64", h: .8, env: .4 }, ground: under(HOLE1), tags: { facility: [266, 10, 66] }, stand: { doc_duty: [105, 116], o14_cup: [127, 116], o14_stairsign: [218, 122], o14_clock: [170, 70] }, poses: [{ at: [40, 128], x: 40, z: 62 + sitz(k), up: 2, head: 24 }, { at: [96, 70], x: 95, z: 11, up: 7, head: 14 }] };
   });
 
   /* ---------- 2F 總務科：冷氣一直吹；預算白板、獎牌、窗外是員工停車場；科長的桌子旁邊有碎紙機 ---------- */
@@ -151,7 +151,7 @@
     // 豆花：第 2 天坐著，第 3 天趴著咬小吳的鞋帶
     if (ph > 0 && !CLIP) k.at(116, 0, 60, 0, () => { F.dog(k, { pose: ph > 1 ? "lie" : "sit", vest: "豆花", vestC: "#3a5a8a", collar: "#d8342a" }); if (ph > 1){ k.use("noline"); k.tube([[13.4, 6.4, 6], [16, 4, 8], [20, .5, 9], [25, .4, 7], [29, .5, 10]], .42, "=#ffffff"); } });
     tubes(k, [[60, 34], [180, 34], [300, 34, .7]]);
-    return { night: () => false, dayL: COOL, stand: { o14_wetsign: [78, 78], o14_doorwin: [180, 70], o14_reader: [194, 68] }, block: ph > 0 && !CLIP ? [[104, 52, 132, 68]] : [], poses: [{ at: [64, 104], x: 60, z: 46 }, { at: [96, 116], x: 92, z: 64, head: 20 }, { at: [176, 76], x: 184, z: 36, head: -20 }] };
+    return { night: () => false, dayL: COOL, stand: { o14_wetsign: [78, 78], o14_doorwin: [180, 70], o14_reader: [194, 68] }, block: ph > 0 && !CLIP ? [[104, 52, 132, 68]] : [], poses: [{ at: [64, 104], x: 60, z: 46 }, { at: [96, 116], x: 92, z: 64, head: 20 }, { at: [176, 76], x: 184, z: 36, head: -20 }, { at: [196, 92], x: 222, z: 24, head: -16 }, { at: [214, 100], x: 235, z: 50, head: -24 }] };
   });
 
   /* ---------- 證物室前台：老鄭的位子（夾克、照片、便當、門禁電腦）、月曆、排班表、壞掉的監視器 ---------- */
