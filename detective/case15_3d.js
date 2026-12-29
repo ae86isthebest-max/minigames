@@ -75,7 +75,7 @@
     const SET = k.o.set || "", CUT = /^cut/.test(SET), SOFA = SET === "cutsofa", BROKE = SET === "cutbroken";
     const WL = C3("#ece5d2", "#ede7d8", "#d5ccb4", "#e2dabd"), BS = C3("#8d8573", "#938b7b", "#6d6555"), WD = C3("#a87750", "#ac7f5a", "#865c3b"), DK = C3("#8a5f40", "#8f664a", "#6b482f"), first = ph === 0;
     k.room({ h: 60, wall: { c: WL, base: BS, crown: "#fffaf0" }, floor: { kind: "lino", c: C3("#d8cbae", "#dbcfb5", "#bfb091", "#cdc09c"), size: 16 }, ...(SOFA ? { back: 0 } : {}), win: SOFA ? [] : [{ x: 189, y: 16, w: 50, h: 30, view: SKY3.win(ph, "harbor"), frame: "#c6ced6", nx: 2 }], doors: { bedroom: SOFA ? { kind: "skip" } : { kind: "panel", c: C3("#cfa67c", "#d2ac86", "#ab8258"), frame: "#8f7355", H: 46, beyond: "#dcdccb" }, bath: { kind: CUT ? "flat" : "none", c: C3("#f4efe4", "#f4efe4", "#f4efe4", "#f3e4b6"), frame: "#f1ece0", H: 46, beyond: "#cfe4ea", ...(CUT ? { deep: 34, view: (g, w, h) => { R(g, 0, 0, w, h, "#d3e6ea"); for (let i = 1; i < 6; i++) R(g, w * i / 6 - w * .006, 0, w * .012, h, "#b6cfd6"); for (let i = 1; i < 9; i++) R(g, 0, h * i / 9 - h * .004, w, h * .008, "#b6cfd6"); } } : {}) }, hall5: {} }, lip: CUT ? 0 : BS });
-    if (SOFA) k.at(k.w / 2, 0, k.d, 180, () => { k.wallRun({ a: -k.w / 2, b: k.w / 2, h: 118, t: 6, c: WL, base: BS, open: [[64, 96, 0, 46]] }); k.doorway(64, 96, 46, { kind: "metal", c: "#93a0ad", frame: "#7f8c99", beyond: "#d8d0b4", deep: 18, knob: 0 }, "hall5"); k.at(-16, 42, 1, 0, () => F.wallClock(k, { r: 6.4, c: "#4f86c8", now: (t, o) => o.now }));
+    if (SOFA) k.at(k.w / 2, 0, k.d, 180, () => { k.wallRun({ a: -k.w / 2, b: k.w / 2, h: 118, t: 6, c: WL, base: BS, open: [[64, 96, 0, 46]] }); k.doorway(64, 96, 46, { kind: "metal", c: "#93a0ad", frame: "#7f8c99", beyond: "#d8d0b4", deep: 18, knob: 0 }, "hall5"); k.at(-16, 42, 1, 0, () => F.wallClock(k, { r: 6.4, c: "#4f86c8" }));
       k.use("plain"); [[-62, 26, 24, 17, "#cfe6ee"], [-92, 31, 15, 19, "#f0e2bc"]].forEach(([x, y, w, h, c]) => { k.box(x, y, .4, w, h, 1.2, WD, { r: .4 }); k.box(x, y + 1.6, 1, w - 3.2, h - 3.2, .8, "#fffdf6", { r: .2, seg: 1 }); k.box(x, y + 4, 1.4, w - 8, h - 8, .6, c, { r: .2, seg: 1 }); }); });
     if (BROKE) k.zone("R", () => { k.use("noline"); [[53.6, 15], [55, 27]].forEach(([x, y], i) => k.plate(x, y, 2, i ? CRACK : CRACK.map(([a, b]) => [-a, b]).reverse(), .9, RAWWOOD(), { bev: 0 })); });
     if (CUT && !BROKE && !SOFA) k.zone("R", () => { const line = k.part(36, 0, 0, () => k.box(0, .9, 1.9, 27, 1.1, .5, "=#fff2b8", { r: 0, seg: 1, mat: "glow" })); k.tick((t, o) => { line.visible = !!o.under; }); });      // 門縫底下的光
@@ -137,13 +137,13 @@
     k.put("toilet", 82, 14, { c: "#ffffff" });
     // 浴缸：兩件內衣掉在裡面；上面的曬衣桿
     k.put("tub", 182, 20, { w: 74, d: 34, c: "#ffffff" }); k.use("fabric"); [[166, 21, 20, "#ffffff"], [194, 24, -34, "#aebccc"]].forEach(([x, z, a, c]) => k.at(x, 12.6, z, a, () => { k.pad(0, 0, 0, 13, 2.2, 10, k.c(c), { e1: .7, e2: .5 }); k.pad(5, .6, 2, 6, 2, 7, sh(k.c(c), -.06), { e1: .8, e2: .6 }); }));
-    k.at(182, 48, 7, 0, () => F.bentrail(k, { w: 72, off: 7, sag: 2.4, cord: -10 })); k.mark("o15_knot", 172, 33, 9); k.mark("o15_rod", 206, 47, 8);
+    k.at(182, 48, 7, 0, () => F.bentrail(k, { w: 72, off: 7, sag: 2.4, cord: -10 })); k.mark("o15_knot", 172, 33, 9); k.mark("o15_rod", 198, 47, 8);
     // 倒下的塑膠凳、另一隻拖鞋、排水孔
     k.at(128, 0, 41, 8, () => F.plasstool(k, { tip: 1, print: 1 })); k.mark("o15_stool", 128, 9, 48); k.at(144, 0, 50, 62, () => { k.use("plain"); k.pad(0, 0, 0, 5, 1.4, 11, "#6b7fa2", { e1: .5, e2: .5 }); k.pad(0, 1, -2.6, 5.4, 2.8, 4.6, "#4f638a", { e1: .7, e2: .5 }); }); k.use("metal"); k.turn(118, .02, 66, [[0, 0], [3.4, 0], [3.4, .3], [0, .3]], "=#8fa3ac", { seg: 20 }); k.use("noline"); [-1.6, 0, 1.6].forEach(x => k.box(118 + x, .3, 66, .7, .1, 3.8, "=#4a5a64", { r: 0, seg: 1 }));
     // 第一天：蓋著白布
     if (first) k.at(84, 0, 52, 0, () => { k.blob(0, 0, 62, 24); F.drape(k, { w: 58, d: 24, up: [[-21, 13, 0, 8, 8], [-8, 12, 0, 12, 9.6], [8, 8.6, 0, 14, 8], [23, 10.4, 0, 4.4, 7]] }); }); if (first) k.mark("o15_body", 84, 13, 56);
     ceil(k, 70, 40, .95, "#eefafc"); ceil(k, 170, 40, .95, "#eefafc");
-    return { ...SKY3.lit(ph, "cool"), view: 232, stand: { d15_towel: [28, 78], o15_sink: [52, 84] }, poses: [{ at: [30, 110], act: "kneel", x: 36, z: 66, head: -66 }] };
+    return { ...SKY3.lit(ph, "cool"), view: 232, stand: { o15_rod: [186, 106], d15_towel: [28, 78], o15_sink: [52, 84] }, poses: [{ at: [30, 110], act: "kneel", x: 36, z: 66, head: -66 }] };
   });
 
   /* =========================================================
@@ -237,6 +237,18 @@
     ceil(k, 80, 42, .9, "#fff6dc"); ceil(k, 210, 42, .9, "#fff6dc");
     return { ...SKY3.lit(ph, "warm"), view: 254, stand: { o15_menu: [148, 122], o15_orderbook: [188, 118], o15_platform: [208, 118], d15_chili: [228, 118] }, poses: [{ at: [256, 122], x: 262, z: 62, as: "bentobag", head: -20 }] };
   });
+
+  /* =========================================================
+     最後推理：刑大會議室（原本的資料寫的是安全屋的客廳，文字說的是會議室，所以 3D 照文字）
+     ========================================================= */
+  // 窗簾縫外面：天剛黑，樓下停著幾台 SNG 車，車頂的小耳朵、打亮的燈
+  const SNG = (g, w, h) => { grad(g, 0, 0, w, h, ["#3f4f8a", "#e08a6a", "#f6c08a"]); [[0, .4, .2], [.2, .3, .16], [.62, .34, .18], [.82, .44, .2]].forEach(([x, y, a]) => { R(g, w * x, h * y, w * a, h, "#3a4468"); for (let i = 0; i < 6; i++) R(g, w * (x + .03 + (i % 2) * a * .45), h * (y + .06 + (i >> 1) * .12), w * a * .22, h * .05, "#ffdf9a"); }); [.3, .52, .74].forEach((x, i) => { RR(g, w * (x - .1), h * .8, w * .19, h * .22, h * .03, "#f4f6f8"); L(g, [[w * x, h * .8], [w * x, h * .62]], "#cfd6de", w * .008); g.save(); g.translate(w * x, h * .6); g.rotate(-.6 + i * .3); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(0, 0, w * .055, h * .034, 0, 0, 7); g.fill(); g.restore(); O(g, w * (x + .06), h * .84, h * .018, "#ff5a4a"); }); };
+  const MEET = { time: "dusk", view: SNG, open: .3, now: 17 * 60 + 50,
+    seats: { _you: p => ({ seat: "left", act: p.act }), lin: { seat: 0, act: "sitHands", mood: "sad", head: 22, nod: 14 }, chen: { seat: 1 }, yijun: { seat: 2 }, jie: { seat: 3 }, ye: { seat: 4, act: "sitNote" }, mei: p => ({ seat: 5, mood: "sad", nod: 8, ...CLIP3.pose("sit+clutch@paper", p.L) }), li: { seat: "end", act: "sitNote" }, zhou: { seat: [240, 16], act: "cross", head: -30 } },
+    more: [{ id: "ye", L: EP15.looks.ye }],
+    // 桌上：信的影本、門禁紀錄、相片、給林美鳳的面紙
+    props(k, y){ sheet(k, 60, y, 52, 14, 10, 13, LETTER15(2)); sheet(k, 71, y + .1, 53, -9, 10, 13, GATELOG); k.put("folder", 96, 50, { y, ry: -8, c: "#e8c98a" }).put("folder", 150, 50, { y, ry: 6, c: "#9fc0d8" }); k.at(193, y, 52, 12, () => F.tissuebox(k, { c: "#8fc0b4" })); k.at(112, y, 52, 16, () => { k.use("plain"); k.box(0, 0, 0, 4.6, .9, 8.4, "#2b3040", { r: .8 }); }); } };
+  STAGE3.stage("meet15", (k, o) => CG3.meeting(k, o, MEET)); const MEETROOM = { id3: "stage:meet15", id: "meet15", name: "刑大會議室", w: 252, h: 204, wall: 74, props: [], floor(){} }; EP15.topStages = { ...EP15.topStages, s15_living: o => E3.sceneOn(MEETROOM) && (o.people || o.cast || []).length > 4 ? { room: MEETROOM } : null };
 
   /* =========================================================
      監視器片段

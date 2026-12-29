@@ -163,7 +163,7 @@ const CG3 = (() => {
     k.at(70, 31, .5, 0, () => { k.use("plain"); k.box(0, 0, 0, 15, 15, 1.4, k.c("#2f8a5e"), { r: 1 }); k.pic(0, .8, .8, 13.6, 13.4, (g, w, h) => { R(g, 0, 0, w, h, "#2f8a5e"); [["↑", "頂樓", .3], ["↓", "1F", .72]].forEach(([a, t, y]) => { T(g, a, w * .2, h * y, h * .36, "#ffffff", { b: 900 }); T(g, t, w * .65, h * y, h * .29, "#ffffff", { b: 800 }); }); }, { k: 18 }); });
     // 5B：木門、貓眼，門縫裡伸出一隻橘貓的爪子
     const plate = (x, t) => k.at(x, 50.6, .5, 0, () => { k.use("plain"); k.box(0, 0, 0, 17, 7.2, 1.3, "#fffaf0", { r: 1 }); k.pic(0, .7, .72, 15.6, 5.8, (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); T(g, t, w / 2, h * .56, h * .98, "#3a4a5a", { b: 900 }); }, { k: 18 }); });
-    k.doorway(84, 112, 47, { kind: "panel", c: "#a9693a", frame: "#6f452a" }); plate(98, "5B"); k.at(98, 32, 1.2, 0, () => { k.use("metal"); k.ring(0, 0, 0, 1.7, .5, "gold"); k.ball(0, 0, -.1, 1.4, 1.4, .8, "#2c3440", { a: 12, b: 8 }); }); k.mark("o15_peep", 98, 32, 3);
+    k.doorway(84, 112, 47, { kind: "panel", c: "#a9693a", frame: "#6f452a" }); plate(98, "5B"); k.at(98, 32, 1.2, 0, () => { k.use("metal"); k.ring(0, 0, 0, 1.7, .5, "gold"); k.ball(0, 0, -.1, 1.4, 1.4, .8, "#2c3440", { a: 12, b: 8 }); }); k.mark("o15_peep", 94, 38, 3);
     const paw = k.part(88, .4, 1.6, () => { k.use("fabric"); k.ball(0, 1.4, 1.2, 1.7, 1.5, 3, k.c("#f0a04a"), { a: 14, b: 10 }); k.ball(0, 1.2, 3.6, 1.9, 1.4, 1.6, "#fff6e8", { a: 14, b: 10 }); }); k.tick(t => { const u = t % 5; paw.position.z = 1.6 + (u < 1.6 ? Math.abs(Math.sin(u * Math.PI / .8)) * 1.8 : 0); });
     // 5A：灰色鐵門，兩道鎖
     k.doorway(176, 206, 47, { kind: "metal", c: "#8893a0", frame: "#55606c", beyond: "#e6d2b0", ...(o.flat || {}) }, to.flat); plate(191, "5A"); k.at(201.4, 0, 1.3, 0, () => { k.use("metal"); k.box(0, 27, 0, 4.4, 5, 1.4, "gold", { r: .8 }); k.box(0, 28.6, .8, .9, 2, .3, "#3a3024", { r: .1, seg: 1 }); }); k.mark("o15_lock5a", 201, 26, 3);
@@ -174,5 +174,19 @@ const CG3 = (() => {
     if (o.tape){ k.use("metal"); [168, 214].forEach(x => { k.turn(x, 0, 12, [[0, 0], [5, 0], [5, .8], [1.2, 1.8], [0, 1.8]], "#4a4f58", { seg: 20 }); k.rod([x, 1, 12], [x, 21, 12], 1.1, "#f2c22e"); k.ball(x, 21.6, 12, 1.7, 1.7, 1.7, "#f2c22e", { a: 14, b: 10 }); }); k.put("tape", 0, 0, { a: [168, 18.6, 12], b: [214, 18.6, 12] }); }
     ceil(k, 146, 40, 1.05, "#fff2cc"); ceil(k, 40, 24, .5, "#fff2cc");
     return { ...SKY3.lit(o.night ? "night" : "day", "warm"), ground: (x, z) => x > WELL5[0] && x < WELL5[2] && z > WELL5[1] ? -Math.min(28, (z - WELL5[1]) * .95) : 0 }; }
-  return { desk, lab, morgue, goldshop, zhaohome, zhaogirl, WHO12, hall5, wellup, oldwall, OLDFLAT, skull, pin, memo, powders };
+
+  /* 會議室（252×130，牆高 74）：窗簾拉起來的三扇窗、牆上的警徽和鐘、長桌。桌子後面六張椅子 SEAT[0～5]（由左到右，0 在桌子外面的邊邊上），右邊桌頭 END 一張，左前方留給站著的主角
+     q＝{ time:"dusk"|"day"|"night", view 窗外, open 窗簾留多大的縫, now 牆上的鐘（分）, title 桌上三角牌, seats:{ 人:p => ({ seat:0～5|"end"|"left"（主角站的地方）|[x, z], act, head, mood … }) }, more:[桌子旁多出來的人], props(k, 桌面高) }
+     seats 沒有寫到的人照 x 排在桌子前面；回傳的 dress／people 給過場圖用 */
+  const SEAT = [39, 68, 95, 122, 149, 176];
+  function meeting(k, o, q){ const { C3 } = NOTE3, H = 17, WL = C3("#dfe0d6", "#e2e3da", "#c6c9bc", "#d6dcc2"), WD = C3("#a9794e", "#ad7f58", "#85603f"), BS = C3("#6d5a48", "#725f4d", "#54443a"), z = k.id === "paper" ? 7 : 0, up = k.v(4.4, 2.4), sky = q.time || "dusk", cur = C3("#7f97b6", "#889db8", "#627a9c");
+    k.room({ h: 74, lip: 0, wall: { c: WL, base: BS, crown: "#f4f2ea", dado: { h: 20, c: WD, kind: "panel", rail: sh(k.c(WD), .16) } }, floor: { kind: "carpet", c: C3("#8d9ab0", "#95a1b4", "#707e96", "#8896a4"), pat: 0 }, win: [48, 126, 204].map(x => ({ x, y: 27, w: 46, h: 32, view: q.view || SKY3.win(sky, "city"), frame: "#f2efe6", nx: 2 })), ways: [{ side: "R", at: [60, 86], H: 50, kind: "panel", c: WD, frame: BS, hinge: "l" }] });
+    [48, 126, 204].forEach((x, i) => k.at(x, 21.6, 2.2, 0, () => F.curtain(k, { w: 47, h: 42, c: cur, open: i === 1 ? q.open ?? .1 : .02, rod: "steel" })));
+    k.at(87, 47, .6, 0, () => F.policebadge(k, { r: 9 })); k.at(165, 40, .6, 0, () => F.wallClock(k, { r: 7.4, c: "#4a5a72", now: q.now }));
+    k.zone("L", () => k.at(-48, 24, .8, 0, () => F.board(k, { w: 46, h: 27, kind: "white", c: "steel" })));
+    SEAT.forEach((x, i) => k.at(x, 0, 24, i ? 0 : 7, () => F.confchair(k, {}))); k.at(213, 0, 47, -84, () => F.confchair(k, {})); k.at(124, 0, 48, 0, () => F.conftable(k, { w: 158, d: 30 }));
+    if (q.title) k.at(124, H, 57, 0, () => F.deskplate(k, { w: 26, t: q.title })); [[84, 44], [138, 42], [190, 45]].forEach(([x, z1], i) => k.at(x, H, z1, 0, () => F.minibottle(k, {}))); if (q.props) q.props(k, H); NOTE3.ceil(k, 74, 44, 1, "#fff6e2"); NOTE3.ceil(k, 182, 44, 1, "#fff6e2");
+    const place = p => { const f = (q.seats || {})[p.id], s = f && (typeof f === "function" ? f(p, o) : f); if (!s) return null; const { seat, ...r } = s; if (seat === "left") return { x: 19, y: 72 + 74, dir: "side", face: 1, head: 62, ...r }; if (Array.isArray(seat)) return { x: seat[0], y: seat[1] + 74, dir: "side", face: 1, ...r }; return seat === "end" ? { x: 213 - z, y: 47 + z * .4 + 74, up, act: "sit", head: -66, dir: "side", face: -1, ...r } : { x: SEAT[seat], y: 26 + z + 74, up, act: "sit", head: SEAT[seat] < 118 ? 10 : -10, dir: "side", face: 1, ...r }; };
+    return { ...SKY3.lit("day", "warm"), shot: () => ({ x: 122, y: 40 + 74, w: 262, pitch: 13, up: 31 }), poses: [], dress: p => place(p) || {}, people: () => (q.more || []).map(p => ({ kind: "npc", ...p, ...place(p) })) }; }
+  return { desk, lab, morgue, meeting, goldshop, zhaohome, zhaogirl, WHO12, hall5, wellup, oldwall, OLDFLAT, skull, pin, memo, powders };
 })();
