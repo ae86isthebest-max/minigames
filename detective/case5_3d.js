@@ -154,7 +154,7 @@
   // 船公司的公告：上面有渡輪
   const NOTICE = (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); R(g, 0, 0, w, h * .24, "#2f5a9c"); T(g, "澄港港務局　公告", w / 2, h * .13, h * .14, "#ffffff", { b: 800 }); P(g, [[w * .08, h * .62], [w * .4, h * .62], [w * .36, h * .76], [w * .12, h * .76]], "#3f78b8"); R(g, w * .14, h * .46, w * .18, h * .16, "#dfe9f2"); [.4, .54, .68, .82].forEach((u, i) => R(g, w * .48, h * u, w * (i % 2 ? .34 : .44), h * .045, "#8d97ac")); };
   room("pdesk", (k, ph) => {
-    const back = CG3.desk(k, ph, { meet: "pmeet", board: [[172, 38, 15, 17, FACE, -2], [128, 19, 30, 18, NOTICE, 0], [162, 20, 29, 15, CG3.memo("#fffdf6", 5), 1]], tables: q => q.at(209, Y1, 32, 0, () => F.bento(q, { n: 5 })),
+    const back = CG3.desk(k, ph, { meet: "pmeet", board: [[172, 38, 15, 17, FACE, -2], [128, 19, 30, 18, NOTICE, 0], [162, 20, 29, 15, CG3.memo("#fffdf6", 5), 1]], tables: q => q.at(209, Y1, 32, 0, () => F.bentostack(q, { n: 5 })),
       screen: (g, w, h) => { R(g, 0, 0, w, h, "#1c2430"); R(g, w * .04, h * .05, w * .92, h * .8, "#5d6f86"); R(g, w * .04, h * .58, w * .92, h * .27, "#8a97a8"); [.1, .3, .72].forEach((u, i) => { R(g, w * u, h * .2, w * .16, h * .4, "#75869c"); for (let j = 0; j < 4; j++) R(g, w * (u + .01 + j * .036), h * .24, w * .028, h * .1, ["#d8705a", "#e8c45a", "#7fb48a", "#8fb0d8"][(i + j) % 4]); }); O(g, w * .56, h * .34, h * .07, "#d8b08c"); R(g, w * .53, h * .4, w * .07, h * .24, "#2b3040"); R(g, w * .525, h * .25, w * .075, h * .05, "#15181f"); T(g, "舊港門市　04/10　21:38", w * .5, h * .92, h * .09, "#e8eef6", { b: 700 }); } });
     k.mark("cctv_store", 31, 30, 24); k.mark("doc_ferry", 143, 29, 3); k.mark("d5_bento", 209, 34, 36); return back;
   }, "police");

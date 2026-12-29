@@ -25,6 +25,8 @@ const LOOK3 = (() => {
     kui: { skin: "#ffd6b0", hair: "#7a4a30", hairStyle: "bob", lash: true, top: "#f6c21c", bottom: "#4a6fae", shoes: "#ffffff" }
   };
   const WHO = { _you: "you", 沈岳: "you", _wu: "wu", 吳子豪: "wu", 小吳: "wu", 許知夏: "xu", 陳葵: "kui" };
+  // 常出場的其他人：平常那件衣服調亮以後會跟夥伴撞色，3D 照這裡的顏色（"="＝不調亮）。戴警帽、穿制服的時候照原本的
+  const DYE = { zhao: { "#3a5a8a": "=#33477a", "#2a3a5a": "=#2a3658" } };
   const KEEP = ["wet", "bandage", "bruise", "mask", "hood", "gloves", "handMark", "tattoo", "pack", "shake", "blink", "prop", "case", "back"];     // 夥伴身上照樣保留的狀態
 
   const FEM = /[\u{1F469}\u{1F475}\u{1F467}\u{1F470}\u{1F930}]|♀/u;
@@ -39,7 +41,7 @@ const LOOK3 = (() => {
 
   const memo = new Map();
   // mood、tear、sweat、talk 隨時會變，不算在造型裡（同一個人不用因為換了表情就重做一次），由 E3 每一格交給人物
-  function of(look, q){ q = q || {}; const { mood, tear, sweat, talk, hat3, d3, ...L } = look || {}; if (d3) Object.assign(L, d3); if (hat3 !== undefined) L.hat = hat3 || null; const who = WHO[q.id] || WHO[q.name], key = (who || "") + (q.av || "") + JSON.stringify(L); let r = memo.get(key); if (r) return r;
+  function of(look, q){ q = q || {}; const { mood, tear, sweat, talk, hat3, d3, ...L } = look || {}; if (d3) Object.assign(L, d3); if (hat3 !== undefined) L.hat = hat3 || null; const dye = !L.hat && DYE[q.id]; if (dye) ["top", "bottom"].forEach(k => { L[k] = dye[L[k]] || L[k]; }); const who = WHO[q.id] || WHO[q.name], key = (who || "") + (q.av || "") + JSON.stringify(L); let r = memo.get(key); if (r) return r;
     if (L.kind === "dog") r = { ...L };
     else if (who){ r = { ...LOCK[who] }; KEEP.forEach(k => { if (L[k]) r[k] = L[k]; }); }
     else { const f = woman(L, q), old = L.age === "old", white = L.coat && hsl(L.coat).l > .9 && hsl(L.coat).s < .5; r = { ...L, skin: skin(L.skin || "#e8c09a"), hair: hair(L.hair || "#2a2420"), top: cloth(L.top || "#8a8f98"), coat: L.coat ? cloth(L.coat) : undefined, bottom: cloth(L.bottom || "#3a4050"), tie: L.tie ? cloth(L.tie) : undefined, shoes: L.shoes ? cloth(L.shoes) : f ? "#5a3a40" : "#4a3428", lash: f && !old, old, fem: f, lab: white, cut: L.coat && !white ? cutOf(L) : undefined };

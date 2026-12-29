@@ -14,6 +14,7 @@
      o.door＝往後面走廊的出口（不寫＝門關著）；o.broken＝左、中兩個玻璃櫃被敲破；o.empty＝玻璃換好了，裡面還是空的
      o.price、o.cal、o.dvr＝金價牌（ART2D.goldprice 的選項）、日曆、監視器主機的畫面；o.stool＝高腳椅 [x, z]（0＝不放）；o.props(k)＝其他；o.front:0＝不要鏡頭前面的鐵捲門；o.night＝鐵捲門外面是晚上
    CG3.zhaohome(k, 第幾天, o)、CG3.zhaogirl(k, 第幾天, o)：趙家的客廳、以晴的房間（第 12、15 集），選項寫在函式前面
+   CG3.hall5(k, o)：安全屋門口的五樓走廊（第 12 集收工之後、第 15 集），選項寫在函式前面
    回傳值直接給房間用（視野、燈光）
    ========================================================= */
 const CG3 = (() => {
@@ -77,14 +78,14 @@ const CG3 = (() => {
     k.room({ h: 60, wall: { c: RED, pat: "damask", base: DK, crown: GD, dado: { h: 13, c: DK, kind: "panel", rail: GD } }, floor: { kind: "tile", c: { toy: "=#f3e6cd", paper: "=#f1e6d2", _: "#ece0c8" }, c2: { toy: "=#ecdcbe", paper: "=#e9dcc3", _: "#e3d4b6" }, size: 30 }, doors: o.door ? { [o.door]: door } : {}, ways: o.door ? [] : [{ side: "T", at: [250, 278], ...door }], lip: DK, ...(o.room || {}) });
     // 牆上：金價牌、招牌（上面三盞小燈）、監視器主機、日曆、時鐘
     k.at(36, 16, 2.2, 0, () => F.goldprice(k, o.price || { date: "8/24", a: "黃金（買進）每錢", n: "14,050" })); k.at(130, 36.5, 1, 0, () => F.goldsign(k, { w: 82, h: 18 })); [102, 130, 158].forEach(x => k.at(x, 56.6, 0, 0, () => { k.use("gold"); k.tube([[0, 0, 1], [0, 1.4, 3], [0, 1, 6]], .4, "gold", { mat: "gold" }); k.tilt(0, 1.2, 6.4, 0, 26, 0, () => k.turn(0, -2.6, 0, [[2, 0], [1.4, 1.8], [0, 2.6]], "gold", { seg: 18, mat: "gold" })); k.light(0, -2, 7, { k: 0, s: 26, a: .3, gc: "#ffe2a0" }); }));
-    k.use("wood"); k.box(155, 16.4, 4.2, 40, 1.8, 8, k.c(DK), { r: .4 }); [139, 171].forEach(x => k.box(x, 12.4, 3, 1.6, 4.4, 5, k.c(DK, .1), { r: .3, seg: 1 })); k.use("plain"); k.box(142, 18.2, 4, 9, 3.2, 6.6, k.c("#2b2f3a"), { r: .4, seg: 1 }); k.box(139.6, 19.4, 7.4, .8, .8, .3, "#7dffa8", { r: .1, seg: 1, mat: "glow" }); k.put("monitor", 160, 4.4, { y: 18.2, w: 23, h: 14.4, draw: o.dvr || ART2D.cctv([ART2D.cam.hall, null], 2) });
+    k.use("wood"); k.box(155, 16.4, 4.2, 40, 1.8, 8, k.c(DK), { r: .4 }); [139, 171].forEach(x => k.box(x, 12.4, 3, 1.6, 4.4, 5, k.c(DK, .1), { r: .3, seg: 1 })); k.use("plain"); k.box(142, 18.2, 4, 9, 3.2, 6.6, k.c("#2b2f3a"), { r: .4, seg: 1 }); k.box(139.6, 19.4, 7.4, .8, .8, .3, "#7dffa8", { r: .1, seg: 1, mat: "glow" }); k.put("monitor", 160, 4.4, { y: 18.2, w: 23, h: 14.4, draw: o.dvr || ART2D.cctv([ART2D.cam.corridor, null], 2) });
     k.use("plain"); k.box(205, 23.4, .6, 17, 23.6, 1.2, k.c("#c8302a"), { r: .3, seg: 1 }); k.pic(205, 24, 1.3, 16, 22.4, o.cal || ART2D.almanac({ m: "8 月", d: "24", good: "納財", bad: "動土" })); k.put("wallClock", 230, 1.2, { y: 41, r: 6, c: GD }); k.put("cam", 262, 1, { y: 53, turn: -26 });
     k.at(83, 17, 2.1, 0, () => { k.use("gold"); k.box(0, 0, .5, 17, 18, 1, "gold", { r: .3, seg: 1, mat: "gold" }); k.pic(0, .7, 1.1, 15.6, 16.6, BANGLES); });
     // 櫃台後面：矮櫃（紅紙盒、紙袋）、高腳椅
     k.put("cabinet", 92, 4.8, { w: 46, d: 8.6, h: 13.4, c: DK }); [[76, 6, 5, 6], [83, 5, 4, 5.4], [90.4, 7, 6, 6.4]].forEach(([x, w, h, d], i) => { k.use("plain"); k.box(x, 13.4, 4.4, w, h, d, k.c("#d23a34", i % 2 ? .1 : 0), { r: .3, seg: 1 }); k.box(x, 13.4 + h - .1, 4.4, w - 1.6, .3, d - 1.6, "gold", { r: .1, seg: 1, mat: "gold" }); });
     if (o.stool !== 0) k.put("stool", ...(o.stool || [124, 17]), { h: 14, c: "#c8302a", leg: GD });
     // 三個玻璃櫃
-    k.put("goldcase", 61, 35, { w: 62, d: 22, kind: neck, broken: o.broken, hit: .56, seed: 4 }).put("goldcase", 135, 35, { w: 70, d: 22, kind: neck, broken: o.broken, hit: .4, seed: 9 }).put("goldcase", 208, 35, { w: 56, d: 22, kind: "gilt" }); k.use("metal"); k.box(169.7, 2.6, 45.7, 1.9, 9.4, 1.9, "greyD", { r: .3, seg: 1 });
+    k.put("jewelcase", 61, 35, { w: 62, d: 22, kind: neck, broken: o.broken, hit: .56, seed: 4 }).put("jewelcase", 135, 35, { w: 70, d: 22, kind: neck, broken: o.broken, hit: .4, seed: 9 }).put("jewelcase", 208, 35, { w: 56, d: 22, kind: "gilt" }); k.use("metal"); k.box(169.7, 2.6, 45.7, 1.9, 9.4, 1.9, "greyD", { r: .3, seg: 1 });
     k.at(222, 24, 29.6, 0, () => F.ringtray(k, {})); k.put("luckycat", 189, 32, { y: 24, c: "#f0bd3c" }); k.put("phone", 79, 30, { y: 24, ry: 6, c: "#c8302a" }).put("digiscale", 150, 29, { y: 24 });
     // 前面：地毯、客人的椅子、發財樹
     k.use("rug"); k.box(150, 0, 73, 128, .8, 33, k.c({ toy: "=#c8473e", paper: "=#c9584b", _: "#9c2a22" }), { r: .4, seg: 1 }); k.pic(150, .92, 73, 126, 31, RUG, { lay: 1, cut: 1, k: 6 }); k.put("chair", 40, 70, { ry: 34, c: DK, seat: "#c8302a" }); k.put("plant", 283, 80, { size: 1.15, pot: "#c8302a" });
@@ -143,5 +144,29 @@ const CG3 = (() => {
     k.at(101, 0, 42, -10, () => { F.backpack(k, { c: "#31478a" }); if (o.bag){ k.tilt(2.6, 11, 4.4, 8, 18, -10, () => { k.use("plain"); k.box(0, 0, 0, 8.4, 11, 1, k.c("#3f9a6a"), { r: .3 }); k.box(.3, .3, 0, 8, 10.4, .6, "#ffffff", { r: .1, seg: 1 }); k.pic(0, .4, .56, 7.8, 10.2, (g, w, h) => { R(g, 0, 0, w, h, "#3f9a6a"); RR(g, w * .1, h * .1, w * .8, h * .3, .4, "#eaf6ee"); T(g, "存摺", w / 2, h * .26, h * .22, "#2f7a50", { b: 900 }); T(g, "趙德安", w / 2, h * .66, h * .16, "#eaf6ee", { b: 800 }); }); }); } k.use("gold"); k.ring(-7.4, 7, 5, 1.1, .3, "gold", { a: 14, b: 6 }); k.use("plain"); k.ball(-7.4, 4.8, 5, 1.4, 1.5, 1, "#ff8fb0", { a: 12, b: 9 }); }, 1.04); k.mark("ev_passbook", 104, 20, 51);
     if (o.props) o.props(k); ceil(k, 70, 42, .95); ceil(k, 190, 42, .9);
     return { ...SKY3.lit(ph, "warm"), view: 250, poses: [{ at: [84, 84], act: "sit", x: 84, z: 22 + (k.id === "paper" ? 7 : 0), up: k.v(4.4, 2.4), head: -58 }, { at: [212, 110], x: 210, z: 63, up: k.v(4.6, 3.4), head: -10 }] }; }
-  return { desk, lab, morgue, goldshop, zhaohome, zhaogirl, WHO12, skull, pin, memo, powders };
+  /* 老公寓五樓走廊、安全屋的門口（第 12 集收工之後、第 15 集）：左邊是樓梯間（後面往頂樓、前面往樓下），牆上 5B 的木門、5A 的灰鐵門，右邊電梯
+     o.night；o.tape＝5A 門口拉封鎖線；o.desk(k)＝看守桌上的東西（原點＝桌面中央，38×16）；o.lunch＝椅腳邊的便當盒；o.to＝{ flat, lift } 門通往哪裡 */
+  const WELL5 = [8, 46, 58, 90];
+  function hall5(k, o){ o = o || {}; const { C3 } = NOTE3, WL = C3("#f3ebd8", "#f2ecdc", "#dccfb0", "#e8dfc4"), TL = C3("#9fd2b2", "#aad8ba", "#7fb592", "#92c6a2"), BS = "#5d7a68", ST = C3("#d3cec2", "#d8d3c8", "#b5afa2", "#c4beae"), RAIL = "#5b6672", to = o.to || {};
+    k.room({ h: 62, wall: { c: WL, base: BS, crown: "#fffaf0", dado: { h: 27, c: TL, kind: "tile", rail: BS } }, floor: { kind: "tile", c: C3("#d6d0c3", "#dbd6ca", "#bbb5a8", "#c8c2b2"), c2: C3("#c9c2b3", "#d0cabc", "#ada799", "#bbb4a3"), size: 18 }, holes: [[8, 58, 0, 52], [84, 112, 0, 47], [176, 206, 0, 47], [243, 275, 0, 48]], floorHoles: [WELL5], doors: { living: { kind: "skip" }, lobby5: { kind: "skip" } }, lip: BS });
+    // 樓梯間：往頂樓的樓梯在牆後面，往下的在前面；一塊平台、兩段扶手
+    k.stairsUp({ x0: 9, x1: 57, z1: -1, n: 6, h: 36, dz: 5, c: ST, riser: "#a49d8e", rail: 0 }); k.use("wall"); [[-5, 57, 8], [-14, 50, 10], [-24, 43, 10]].forEach(([z, h, d]) => [7.4, 58.6].forEach(x => { k.box(x, 0, z, 1.8, 27, d, sh(k.c(TL), -.06), { r: 0, seg: 1 }); k.box(x, 27, z, 1.8, h - 27, d, sh(k.c(WL), -.06), { r: 0, seg: 1 }); })); k.box(33, 0, -32, 52, 44, 1.6, sh(k.c(WL), -.12), { r: 0, seg: 1 }); k.tall(() => { k.use("wall"); k.box(33, 44, -32, 52, 26, 1.6, sh(k.c(WL), -.12), { r: 0, seg: 1 }); [7.4, 58.6].forEach(x => k.box(x, 43, -16, 1.8, 24, 32, sh(k.c(WL), -.06), { r: 0, seg: 1 })); });
+    k.use("metal"); k.rod([55, 17, 1], [55, 46, -26], 1.1, "#8a5a3c"); for (let i = 0; i < 5; i++) k.rod([55, 3 + i * 6, -2 - i * 5], [55, 19 + i * 5.6, -2 - i * 5], .55, RAIL); k.box(55, 0, 2, 3, 19, 3, k.c(RAIL), { r: .8 }); k.ball(55, 20, 2, 1.9, 1.9, 1.9, "#a0704c", { a: 14, b: 10 });
+    k.stairsDown({ x0: WELL5[0], x1: WELL5[2], z0: WELL5[1], z1: WELL5[3], dir: 1, n: 5, depth: 30, c: ST, wall: "#9cb8a4" }); k.railing({ x0: 59.6, z0: WELL5[1], x1: 59.6, z1: k.d + 2, h: 15, c: RAIL, hand: "#8a5a3c", post: 0, step: 7 });
+    // 樓層的牌子、頂樓的牌子
+    k.at(70, 31, .5, 0, () => { k.use("plain"); k.box(0, 0, 0, 15, 15, 1.4, k.c("#2f8a5e"), { r: 1 }); k.pic(0, .8, .8, 13.6, 13.4, (g, w, h) => { R(g, 0, 0, w, h, "#2f8a5e"); [["↑", "頂樓", .3], ["↓", "1F", .72]].forEach(([a, t, y]) => { T(g, a, w * .2, h * y, h * .36, "#ffffff", { b: 900 }); T(g, t, w * .65, h * y, h * .29, "#ffffff", { b: 800 }); }); }, { k: 18 }); });
+    // 5B：木門、貓眼，門縫裡伸出一隻橘貓的爪子
+    const plate = (x, t) => k.at(x, 50.6, .5, 0, () => { k.use("plain"); k.box(0, 0, 0, 17, 7.2, 1.3, "#fffaf0", { r: 1 }); k.pic(0, .7, .72, 15.6, 5.8, (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); T(g, t, w / 2, h * .56, h * .98, "#3a4a5a", { b: 900 }); }, { k: 18 }); });
+    k.doorway(84, 112, 47, { kind: "panel", c: "#a9693a", frame: "#6f452a" }); plate(98, "5B"); k.at(98, 32, 1.2, 0, () => { k.use("metal"); k.ring(0, 0, 0, 1.7, .5, "gold"); k.ball(0, 0, -.1, 1.4, 1.4, .8, "#2c3440", { a: 12, b: 8 }); }); k.mark("o15_peep", 98, 32, 3);
+    const paw = k.part(88, .4, 1.6, () => { k.use("fabric"); k.ball(0, 1.4, 1.2, 1.7, 1.5, 3, k.c("#f0a04a"), { a: 14, b: 10 }); k.ball(0, 1.2, 3.6, 1.9, 1.4, 1.6, "#fff6e8", { a: 14, b: 10 }); }); k.tick(t => { const u = t % 5; paw.position.z = 1.6 + (u < 1.6 ? Math.abs(Math.sin(u * Math.PI / .8)) * 1.8 : 0); });
+    // 5A：灰色鐵門，兩道鎖
+    k.doorway(176, 206, 47, { kind: "metal", c: "#8893a0", frame: "#55606c", beyond: "#e6d2b0", ...(o.flat || {}) }, to.flat); plate(191, "5A"); k.at(201.4, 0, 1.3, 0, () => { k.use("metal"); k.box(0, 27, 0, 4.4, 5, 1.4, "gold", { r: .8 }); k.box(0, 28.6, .8, .9, 2, .3, "#3a3024", { r: .1, seg: 1 }); }); k.mark("o15_lock5a", 201, 26, 3);
+    // 電梯、滅火器、走廊盡頭的監視器（對著 5A 的門和看守桌）
+    k.at(259, 0, 0, 0, () => F.lift(k, { w: 30, h: 47, deep: 14, c: "#c3ccd4", f: "#8b97a3", n: "5", to: to.lift })); k.put("extinguisher", 228, 6); k.at(222, 53, 4, 0, () => F.cam(k, { turn: -38 })); k.mark("cctv_hall5", 222, 52, 6);
+    // 看守桌：摺疊桌、摺疊椅
+    k.put("foldtable", 139, 26, { w: 40, d: 17, h: 17, c: "#dfe4e8" }); k.put("foldchair", 107, 28, { ry: 78, c: "#46505e" }); k.at(139, 17, 26, 0, () => o.desk && o.desk(k)); if (o.lunch) k.at(100, 0, 41, 14, () => o.lunch(k)); k.mark("d15_chair", 107, 14, 28);
+    if (o.tape){ k.use("metal"); [168, 214].forEach(x => { k.turn(x, 0, 12, [[0, 0], [5, 0], [5, .8], [1.2, 1.8], [0, 1.8]], "#4a4f58", { seg: 20 }); k.rod([x, 1, 12], [x, 21, 12], 1.1, "#f2c22e"); k.ball(x, 21.6, 12, 1.7, 1.7, 1.7, "#f2c22e", { a: 14, b: 10 }); }); k.put("tape", 0, 0, { a: [168, 18.6, 12], b: [214, 18.6, 12] }); }
+    ceil(k, 146, 40, 1.05, "#fff2cc"); ceil(k, 40, 24, .5, "#fff2cc");
+    return { ...SKY3.lit(o.night ? "night" : "day", "warm"), ground: (x, z) => x > WELL5[0] && x < WELL5[2] && z > WELL5[1] ? -Math.min(28, (z - WELL5[1]) * .95) : 0 }; }
+  return { desk, lab, morgue, goldshop, zhaohome, zhaogirl, WHO12, hall5, skull, pin, memo, powders };
 })();

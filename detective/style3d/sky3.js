@@ -2,7 +2,8 @@
    天色和天氣：每一集第幾天是什麼天氣，遊戲本來就有一張表（worldkit.js 的 WK.skyOf，案件可以用 C.worldSky 換掉）
    SKY3 把它翻成 3D 用的東西：遠景、窗外的景、燈光、雨
    - kind：day 晴 · cloudy 陰 · rain 下雨 · dusk 黃昏 · night 晚上 · storm 晚上下大雨
-   - SKY3.far(第幾天, 景)＝室外的大遠景；SKY3.win(第幾天, 景)＝窗外看到什麼
+   - SKY3.far(第幾天, 景, hz)＝室外的大遠景（hz＝天空佔圖的幾成，不寫是 .54）；SKY3.win(第幾天, 景)＝窗外看到什麼
+   - SKY3.low(景, 比例)＝把景畫在圖的最下面那一截：片段的鏡頭看得到比較多天空，圖要高一點，景的大小不變
      景：hills 山 · tea 茶園 · city 市區 · street 對面的房子 · sea 海 · garden 樹；也可以自己寫 (g, w, h, C, kind) => …
    - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；SKY3.lit(第幾天, "warm"|"cool")＝晚上也開著大燈的室內；k.weather(第幾天)＝下雨（房間外面、院子才用）；k.sea(第幾天, { z0, z1, y })＝海面
    - 「第幾天」也可以直接寫 kind 的名字（"night"、"dusk"……）：監視器片段拍的是前一晚，跟哪一天的天氣無關
@@ -24,11 +25,14 @@ const SKY3 = (() => {
     sea: (g, w, h, C, kd) => { A.hill(g, w, h * .56, h, h * .03, w / 8, 1, C("#8fc4c0")); V(g, 0, h * .6, w, h * .4, [C("#58b7de"), C("#2f8fc4")]); const q = K.rng(9); for (let i = 0; i < 26; i++) R(g, q() * w, h * (.62 + q() * .36), w * (.02 + q() * .04), Math.max(.3, h * .008), dark(kd) ? "rgba(255,226,150,.35)" : "rgba(255,255,255,.5)"); },
     garden: (g, w, h, C) => { A.hill(g, w, h * .64, h, h * .04, w / 6, 0, C("#93cf98")); [.1, .3, .52, .74, .93].forEach((u, i) => A.tree(g, w * u, h * .94, h * (.075 + (i % 3) * .014), C(i % 2 ? "#4faa5c" : "#3b8f50"), C("#7a5638"))); R(g, 0, h * .92, w, h * .08, C("#6cc06c")); }
   };
-  function paint(kd, land, big){ return (g, w, h) => { const C = tone(kd), q = K.rng(11), hz = big ? .54 : .7, S = SKY[kd]; V(g, 0, 0, w, h, S.map((c, i) => [i * hz / 2, c]).concat([[1, S[2]]])); const u = big ? 1.7 : h * .026;
+  function paint(kd, land, big, hz = big ? .54 : .7){ const f = (g, w, h) => { const C = tone(kd), q = K.rng(11), S = SKY[kd]; V(g, 0, 0, w, h, S.map((c, i) => [i * hz / 2, c]).concat([[1, S[2]]])); const u = big ? 1.7 : h * .026;
     if (kd === "night"){ A.stars(g, w, h * hz * .9, big ? w * h / 260 : Math.min(w * h / 38, 30 + w * h / 220), 7); A.moon(g, w * .8, h * .2, big ? 5 : h * .09); } else if (kd === "day" || kd === "dusk") for (let i = 0, n = big ? w / 60 : 2; i < n; i++) A.cloud(g, w * (big ? q() : .24 + i * .5), h * (.08 + q() * .24), u * (1 + q() * .8), kd === "dusk" ? "#f7bfae" : "#ffffff"); else for (let i = 0, n = big ? w / 34 : 4; i < n; i++) A.cloud(g, w * q(), h * (.04 + q() * .26), u * (1.5 + q()), C(kd === "storm" ? "#8e9ad0" : "#dde6ec"));
     (typeof land === "function" ? land : LAND[land || "hills"])(g, w, h, C, kd);
-    if (kd === "rain" || kd === "storm"){ const n = w * h / (big ? 60 : kd === "storm" ? 11 : 17), e = big ? 5 : h * .075; for (let i = 0; i < n; i++){ const x = q() * w, y = q() * h; L(g, [[x, y], [x - e * .24, y + e]], "rgba(228,240,255,.5)", big ? .4 : h * .007); } } }; }
-  const far = (ph, land) => paint(kind(ph), land, true), win = (ph, land) => paint(kind(ph), land, false);
+    if (kd === "rain" || kd === "storm"){ const n = w * h / (big ? 60 : kd === "storm" ? 11 : 17), e = big ? 5 : h * .075; for (let i = 0; i < n; i++){ const x = q() * w, y = q() * h; L(g, [[x, y], [x - e * .24, y + e]], "rgba(228,240,255,.5)", big ? .4 : h * .007); } } }; f.sky = kd; return f; }
+  const far = (ph, land, hz) => paint(kind(ph), land, true, hz), win = (ph, land) => paint(kind(ph), land, false);
+  // 大遠景上面再接一截天空：只有過場的鏡頭看得到那麼高（P.outdoor 自己會接）
+  const above = kd => (g, w, h) => { const c = SKY[kd][0], q = K.rng(5); V(g, 0, 0, w, h, [mix(c, kd === "day" ? "#2f8fdc" : "#141a3c", kd === "day" ? .3 : .24), c]); if (kd === "night") for (let i = 0; i < w * h / 300; i++) O(g, q() * w, q() * h, .3 + q() * .5, "rgba(255,255,255," + (.3 + q() * .5).toFixed(2) + ")"); };
+  const low = (land, u) => (g, w, h, C, kd) => { const e = h * u; g.save(); g.translate(0, h - e); (typeof land === "function" ? land : LAND[land])(g, w, e, C, kd); g.restore(); };
   const NIGHTL = { night: { k: .5, h: .62, key: "#b9c6ff", sky: "#93a6ff", land: "#6f6aa8", env: .4, lamp: 6400 }, storm: { k: .42, h: .58, key: "#aabcf2", sky: "#8799e0", land: "#62659c", env: .36, lamp: 6800 } };
   const DAYL = { cloudy: { k: .74, h: 1.1, key: "#eef3fa", env: 1 }, rain: { k: .54, h: 1, key: "#d3e0f0", sky: "#c0cfe0", env: .88 }, dusk: { k: .94, h: .92, key: "#ffb989", sky: "#ffd0b4", env: .9 } };
   const light = ph => { const kd = kind(ph); return dark(kd) ? { night: () => true, nightL: NIGHTL[kd] } : { night: () => false, dayL: DAYL[kd] }; };
@@ -52,5 +56,5 @@ const SKY3 = (() => {
     [0, 1, 2].forEach(j => { const g = k.part(0, 0, 0, () => { k.use("noline"); for (let i = 0; i < n; i++) k.box(x0 + Q() * (x1 - x0), y + .06, z0 + 2 + Q() * (z1 - z0 - 4), 5 + Q() * 12, .16, .8, j === 1 ? "#ffffff" : k.c(c, .3), { r: .3, seg: 1, mat: "flat" }); }, { cast: false }); k.tick(t => { g.position.x = Math.sin(t * .5 + j * 2.1) * 5; g.position.y = Math.sin(t * .9 + j * 2) * .12; }); }); return k; };
   FORM.Kit.prototype.weather = function (ph, o){ return this.rain(rain(ph), o); };
 
-  return { kind, rain, tone, far, win, light, inside, lit, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
+  return { kind, rain, tone, far, win, low, above, light, inside, lit, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };
 })();

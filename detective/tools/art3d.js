@@ -17,6 +17,7 @@
      scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--cols=3，--2d 像素版
      people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
+     names  有沒有同名的家具、圖畫、動作（後面的檔案會把前面的蓋掉，舊房間就變了樣）。不用寫哪裡
      serve  開著伺服器、一打開就是 3D 畫面（哪裡改成埠號，例如 serve 8766），給 tools/ 裡其他的檢查用：node tools/marks.js 8766
    共同的選項：--style=toy,film,comic,block,paper（預設 toy；all＝五種），--out=資料夾（預設 /tmp/art3d），
      --size=1180x820（畫面大小），--width=1500（圖片多闊），--jobs=4（同時開幾個瀏覽器），--ends（每個地點只看第一天和最後一天），
@@ -36,6 +37,17 @@ const SIZES = (opt.size || "1180x820").split(",").map(s => s.split("x").map(Numb
 const root = opt.root || path.join(__dirname, "..");
 const styles = !opt.style ? ["toy"] : opt.style === "all" ? STYLES : opt.style.split(",");
 
+/* ---------- names：每載入一個檔案就對一次，哪個名字換了內容就記下來 ---------- */
+const WATCH = `<script>window.__same = []; window.__watch = (was => file => {
+  const own = { FURN: () => FURN, ART2D: () => ART2D, "ART2D.cam": () => ART2D.cam, "ART2D.view": () => ART2D.view, SKY3: () => SKY3, NOTE3: () => NOTE3, CG3: () => CG3, "RIG.ACTS": () => RIG.ACTS,
+    "CLIP3.LEG": () => CLIP3.LEG, "CLIP3.ARM": () => CLIP3.ARM, "CLIP3.ITEM": () => CLIP3.ITEM, "CLIP3.GROUND": () => CLIP3.GROUND };
+  for (const [t, get] of Object.entries(own)){ let o; try { o = get() || {}; } catch (e){ continue; }      // 還沒載入
+    for (const k of Object.keys(o)){ const id = t + "." + k, w = was[id]; if (w && w.v !== o[k]) __same.push(id + "：" + file + " 蓋掉了 " + w.file); if (!w || w.v !== o[k]) was[id] = { v: o[k], file }; } } })({});</script>`;
+const watched = html => html.replace(/<script/, WATCH + "<script").replace(/<script src="(style3d\/[^"]+|case\d+_3d\.js)"><\/script>/g, (m, f) => m + `<script>__watch("${f}")</script>`);
+async function names(){
+  await new Promise(r => server.listen(0, r)); const b = await chromium.launch(), p = await open(b, { page: "index.html?names" }), same = await p.evaluate(() => __same); await b.close();
+  same.forEach(s => console.log("✗ " + s)); console.log(same.length ? `ART3D：${same.length} 個名字撞在一起` : "ART3D NAMES PASS"); return same.length; }
+
 /* ---------- 伺服器：把 3D 的檔案加進頁面（plain＝不加，就是現在的遊戲） ---------- */
 const TYPE = { ".js": "text/javascript", ".html": "text/html; charset=utf-8", ".css": "text/css", ".png": "image/png", ".json": "application/json" };
 const tag = f => `<script src="${f}"></script>`;
@@ -49,7 +61,7 @@ const server = http.createServer((q, r) => {
   if (u === "/props.html") return send(`<!doctype html><body>${["sprite2.js", ...FILES].map(tag).join("")}</body>`, TYPE[".html"]);
   fs.readFile(path.join(root, u), (e, d) => {
     if (e){ r.writeHead(404); return r.end(); }
-    send(u === "/index.html" && !/plain/.test(query) ? inject(d.toString()) : d, TYPE[path.extname(u)] || "application/octet-stream"); }); });
+    send(u === "/index.html" && !/plain/.test(query) ? /names/.test(query) ? watched(inject(d.toString())) : inject(d.toString()) : d, TYPE[path.extname(u)] || "application/octet-stream"); }); });
 
 /* ---------- 瀏覽器：clock＝時鐘由我們一步一步推（走路很快就走完，也不必每一格都畫） ---------- */
 async function open(b, { page = "index.html", clock, w = W, h = H }){
@@ -310,6 +322,7 @@ async function props({ style, list }, b){
 /* ---------- 開始 ---------- */
 (async () => {
   if (what === "serve"){ server.listen(+words[0] || 8766, () => console.log(`http://localhost:${server.address().port}/index.html　${styles[0]}`)); return; }
+  if (what === "names") process.exit(await names() ? 1 : 0);
   const RUN = { see, walk, tap, save: saves, rooms: shoot, plan, clips, scenes, people, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
   fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => server.listen(0, r)); const by = f => (what === "plan" ? [""] : /^(clips|scenes)$/.test(what) && opt["2d"] ? ["2d"] : styles).flatMap(f); let jobs;
   if (what === "props") jobs = by(style => ({ style, list: words, at: "家具" }));

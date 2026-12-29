@@ -38,7 +38,7 @@
   Object.assign(F, {
     /* ================= 銀樓 ================= */
     // 玻璃展示櫃：下面是紅漆金線的櫃子，上面玻璃。kind＝neck 金項鍊、gilt 鍍金飾品、empty 只剩架子；broken＝玻璃被敲破（hit＝敲在左右哪個位置 0～1）；f(k, 寬, 深)＝自己放裡面的東西
-    goldcase(k, o){ const { w = 62, d = 22, h = 24, b = 11, kind = "neck", broken, hit = .5, seed = 4 } = o, c = k.c(o.c || "#a02a20"), X = w / 2 - .7, Z = d / 2 - .7, q = "#dcf2fb", satin = k.c({ toy: "#f6e2bc", film: "#f2dfba", _: "#f7e6c4" }), red = k.c("#8e1f2c"), empty = broken || kind === "empty", GL = { r: 0, seg: 1, mat: "glass" };
+    jewelcase(k, o){ const { w = 62, d = 22, h = 24, b = 11, kind = "neck", broken, hit = .5, seed = 4 } = o, c = k.c(o.c || "#a02a20"), X = w / 2 - .7, Z = d / 2 - .7, q = "#dcf2fb", satin = k.c({ toy: "#f6e2bc", film: "#f2dfba", _: "#f7e6c4" }), red = k.c("#8e1f2c"), empty = broken || kind === "empty", GL = { r: 0, seg: 1, mat: "glass" };
       k.blob(0, 0, w + 10, d + 10); k.use("paint"); k.box(0, 0, 0, w - 2, 2.2, d - 2, sh(c, -.4), { r: .3, seg: 1 }); k.box(0, 1.8, 0, w, b - 1.8, d, c, { r: k.v(1.1, .4) }); [1.8, b - .8].forEach(y => k.box(0, y, 0, w + .5, .9, d + .5, "gold", { r: .3, seg: 1, ...GOLD }));
       const n = Math.max(2, Math.round(w / 21)), u = (w - 3) / n; for (let i = 0; i < n; i++) k.pic(-w / 2 + 1.5 + u * (i + .5), 2.9, d / 2 + .14, u - 1.2, b - 4, goldPanel, { cut: 1, k: 14 });
       // 裡面：緞面的斜板，後排半身架，前排小墊子
