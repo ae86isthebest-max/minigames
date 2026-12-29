@@ -5,7 +5,7 @@
    - got(證物 id)：這樣證物看過了沒有（房間的樣子會因此改變時，要寫進多的 key）
    - ceil 看不到燈具的天花板燈 · C3(軟膠, 紙雕, 其他, 漫畫) 每種畫風自己的顏色（漫畫風的灰色會偏紫，要米色、灰綠就另外給一個）· sheet 平放的紙 · pinned 釘在牆上的紙 · sticky 便條
    - setroom(案件 id)(名字, 寬, 高, 牆高, build(k), key)：只有監視器片段、真相重現才看得到的場景（遊戲裡走不進去），回傳的東西直接放進 CLIP3 的 room
-   - rows 左邊對齊的幾行字 · scrib 看不清楚的幾行小字 · doormat 地墊 · woodsign 木頭招牌 · lightsign 會亮的招牌 · tag 證物牌
+   - rows 左邊對齊的幾行字 · scrib 看不清楚的幾行小字 · doormat 地墊 · woodsign 木頭招牌 · lightsign 會亮的招牌 · tag 證物牌 · handlamp 跟著主角走的手電筒光
    ========================================================= */
 const NOTE3 = (() => {
   const { R, RR, T } = ART2D, F = FURN;
@@ -23,5 +23,9 @@ const NOTE3 = (() => {
   const woodsign = (k, x, y, z, w, h, t, o = {}) => k.at(x, y, z, 0, () => { k.use("wood"); k.box(0, 0, .9, w, h, 1.8, k.c(o.c || "#6d4128"), { r: k.v(1.2, .5) }); if (o.edge !== 0) k.box(0, .9, 1.2, w - 2.4, h - 1.8, 1.4, k.c(o.c || "#6d4128", .12), { r: k.v(.8, .3) }); k.pic(0, 1.2, 1.96, w - 3, h - 2.4, (g, a, b) => { g.clearRect(0, 0, a, b); T(g, t, a / 2, b * .54, Math.min(b * .92, a * .96 / [...t].length), o.tc || "#f7e0a4", { b: 900 }); }, { cut: 1, k: 12 }); });
   const lightsign = (k, x, y, z, w, h, t, o = {}) => k.at(x, y, z, 0, () => { k.use("plain"); k.box(0, 0, .9, w, h, 1.8, k.c(o.frame || "#2f3446"), { r: k.v(1.1, .4) }); k.pic(0, .7, 1.86, w - 1.4, h - 1.4, (g, a, b) => { RR(g, 0, 0, a, b, b * .16, o.c || "#c8302a"); T(g, t, a / 2, b * .54, Math.min(b * .74, a * .92 / [...t].length), o.tc || "#ffffff", { b: 900 }); }, { lit: 1, k: 12 }); });
   const tag = (k, x, y, z, n, s) => k.at(x, y, z, 0, () => F.marker(k, { n }), s || .8);
-  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag };
+  // 手電筒：走動畫面裡跟著主角走，照在他前面（一盞真的燈、地上一圈光、手上射出去的光柱）；過場、片段裡停在 at。r＝光圈多大、ahead＝照多遠、beam:0＝沒有光柱
+  const handlamp = (k, o) => { const { at = [k.w / 2, k.d / 2], k: pow = .5, c = "#fff0cc", r = 34, ahead = 26, beam = 1, on = () => 1 } = o || {}; k.light(at[0], 26, at[1], { s: 0, k: pow, dz: 0, c, on }); const L = k.lamps[k.lamps.length - 1], rad = Math.PI / 180;
+    const pool = k.part(at[0], .34, at[1], () => k.pic(0, 0, 0, r * 2, r * 1.5, (g, w, h) => { g.clearRect(0, 0, w, h); g.save(); g.scale(1, h / w); const q = g.createRadialGradient(w / 2, w / 2, 1, w / 2, w / 2, w / 2); [[0, .46], [.45, .34], [.72, .14], [1, 0]].forEach(([u, a]) => q.addColorStop(u, `rgba(255,244,208,${a})`)); g.fillStyle = q; g.fillRect(0, 0, w, w); g.restore(); }, { lay: 1, cut: 1, air: 1, lit: 1, k: 2 })), B = beam ? k.beam({ from: [at[0], 22, at[1]], to: [at[0], 1, at[1] + 1], r0: 1, r1: r * .46, c, a: .4 }) : null; let p = null;
+    k.tick((t, q) => { const u = !!on(q), m = q.me, a = m ? m.head * rad : 0; let y = 1; if (m){ const X = m.x + Math.sin(a) * ahead, Z = m.z + Math.cos(a) * ahead, far = !p || Math.hypot(p[0] - X, p[1] - Z) > 90; p = far ? [X, Z] : [p[0] + (X - p[0]) * .16, p[1] + (Z - p[1]) * .16]; } else p = null; const z = p ? Math.max(3, p[1]) : at[1], x = p ? p[0] : at[0]; if (p && p[1] < 3) y = Math.min(24, 1 + (3 - p[1]) * 1.1); L.x = x; L.z = z; L.y = 24 + y * .3; pool.position.set(x, .34, z); pool.visible = u; if (B){ B.a(u && m ? 1 : 0); if (m) B.set([m.x + Math.sin(a - .7) * 6.5, 21, m.z + Math.cos(a - .7) * 6.5], [x, y, z]); } }); };
+  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag, handlamp };
 })();
