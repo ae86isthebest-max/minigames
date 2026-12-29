@@ -50,7 +50,7 @@ const FORM = (() => {
 
   class Kit {
     constructor(st, R, o){ const A = art(st); Object.assign(this, { st, id: st.id, A, R: R || {}, o: o || {}, dim: DIM[st.id], ticks: [], lamps: [], glow: [], doors: [], marks: {}, pics: [], pal: {} });
-      this.w = this.R.w || 0; this.wall = this.R.wall || 0; this.d = (this.R.h || 0) - this.wall; this.G = new T.Group(); this.N = new T.Group(); this.into = this.G; this.rnd = K.rng(17); this.S = this.main = this.soup(); this.near0 = this.soup(); this.hang0 = this.soup(); if (OVER[st.id]) Object.assign(this, OVER[st.id]); }
+      this.w = this.R.w || 0; this.wall = this.R.wall || 0; this.d = (this.R.h || 0) - this.wall; this.G = new T.Group(); this.N = new T.Group(); this.into = this.G; this.rnd = K.rng(17); this.S = this.main = this.soup(); this.near0 = this.soup(); this.hang0 = this.soup(); this.tall0 = this.soup(); this.H = new T.Group(); this.front0 = this.soup(); this.X = new T.Group(); if (OVER[st.id]) Object.assign(this, OVER[st.id]); }
     soup(){ return new K.Soup({ r: this.A.r, seg: this.A.seg }); }
     // 每種畫風各自的數值：公仔、電影、漫畫（積木跟漫畫、紙雕跟公仔）
     v(toy, film, comic){ return this.id === "toy" || this.id === "paper" ? toy : this.id === "film" ? film : comic ?? film; }
@@ -70,6 +70,8 @@ const FORM = (() => {
     layer(S, into, f){ const a = this.S, b = this.into; S.m.copy(a.m); this.S = S; this.into = into; f(this); this.S = a; this.into = b; return this; }
     near(f){ return this.layer(this.near0, this.N, f); }        // 鏡頭前面的東西：過場時收起來，才不會擋住人
     hang(f){ return this.layer(this.hang0, this.G, f); }        // 吊在天花板的：不投影
+    front(f){ return this.layer(this.front0, this.X, f); }     // 房間前半邊的東西（傘桶、椅子、垃圾桶…）：走動時跟平常一樣，有人的過場就收起來，不要擋住人
+    tall(f){ return this.layer(this.tall0, this.H, f); }        // 只有過場才看得到的（牆再往上那一段，走動的時候鏡頭由上往下看，用不著）
     // 會動的零件：以 (x, y, z) 為中心自己一組，回傳 group（一開始都是 0，轉、移動、顯示直接改它）
     part(x, y, z, f, o){ const a = this.S, into = this.into, base0 = this.base, g = new T.Group(), base = new T.Group(), M = a.m.clone().multiply(new T.Matrix4().makeTranslation(x, y, z)), S = this.S = this.soup(); this.into = g; this.base = base0 ? base0.clone().multiply(M) : M; f(this); this.S = a; this.into = into; this.base = base0;
       [...S.build(this.A.mats, o).children].forEach(q => g.add(q)); M.decompose(base.position, base.quaternion, base.scale); base.add(g); into.add(base); return g; }
@@ -119,8 +121,8 @@ const FORM = (() => {
         const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(P, 3)); q.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); q.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); q.setIndex(I); const lit = kind === "lit" || kind === "far", mt = this.A.mats[lit ? "lit0" : "pic0"].clone(), me = new T.Mesh(q, mt); mt.map = tex; if (kind === "cut" || kind === "air") Object.assign(mt, { transparent: true, side: T.DoubleSide, depthWrite: false }); if (kind === "far"){ mt.depthWrite = false; me.renderOrder = -9; } me.name = kind === "air" ? "sheen" : "pic"; me.receiveShadow = !lit; me.userData.own = [mt, tex]; into.add(me); })); }
 
     /* ---------- 收工：合成、交給 engine3 ---------- */
-    done(o){ const M = this.A.mats; this.G.add(this.main.build(M)); const n = this.near0.build(M); this.N.add(n); this.G.add(this.N); const up = this.hang0.build(M, { cast: false }); this.G.add(up); this.atlas();
-      return { group: this.G, near: this.N, over: [up], h: this.h, art: this.A, marks: this.marks, lamps: this.lamps, glow: this.glow, doors: this.doors, tick: this.ticks.length ? (t, q) => this.ticks.forEach(f => f(t, q)) : null, ...(o || {}) }; }
+    done(o){ const M = this.A.mats; this.G.add(this.main.build(M)); const n = this.near0.build(M); this.N.add(n); this.G.add(this.N); const up = this.hang0.build(M, { cast: false }); this.G.add(up); this.H.add(this.tall0.build(M, { cast: false })); this.H.visible = false; this.G.add(this.H); this.X.add(this.front0.build(M)); this.G.add(this.X); this.atlas();
+      return { group: this.G, near: this.N, tall: this.H, front: this.X, over: [up, this.H], h: this.h, art: this.A, marks: this.marks, lamps: this.lamps, glow: this.glow, doors: this.doors, tick: this.ticks.length ? (t, q) => this.ticks.forEach(f => f(t, q)) : null, ...(o || {}) }; }
   }
 
   /* ---------- 積木、紙雕：同樣的方法，換一種做法 ---------- */

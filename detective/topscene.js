@@ -433,8 +433,8 @@ const TOPSCENE = (() => {
       for (let x = 10; x <= R.w - 10; x += 2){ if (freeAt(R, x, y)){ if (!run) st = x; run += 2; const sc = run + (y - (R.wall || 0)) * .15; if (!best || sc > best.sc) best = { sc, x0:st, x1:x, y }; } else run = 0; } }
     return best ? [best.x0 + 6, best.x1 - 6, best.y] : [20, R.w - 20, R.h - 20];
   }
-  // near＝站著的人彼此至少隔多遠（3D 的人比較胖，隔開一點，站得下才隔）
-  function layout(st, cast, near = 20){
+  // near＝站著的人彼此至少隔多遠（3D 的人比較胖，隔開一點，站得下才隔）；fits(x, y)＝這一點站不站得下
+  function layout(st, cast, near = 20, fits = (x, y) => freeAt(st.room, x, y)){
     const R = st.room, row = (st.row || (R.stage && R.stage.row) || autoRow(R)).slice(), seats = (st.seats || (R.stage && R.stage.seats) || []).map(s => ({ x:s[0], y:s[1], f:s[2], used:false }));
     if (row[1] - row[0] > 240){ const c0 = (row[0] + row[1]) / 2; row[0] = c0 - 120; row[1] = c0 + 120; }
     const ppl = [], sorted = cast.slice().sort((a, b) => (a.x || 0) - (b.x || 0));
@@ -450,7 +450,7 @@ const TOPSCENE = (() => {
         if (s){ s.used = true; ppl.push({ ...c, x:s.x, y:s.y, face:s.f, act:SIT[pose] || "sit", view:"side" }); return; } }
       // 站著：排在空著的那一排，彼此至少隔 gap
       let x = mapX(c.x), y = row[2] + (j % 2) * 4;
-      for (let d = 0; d < 80 && !freeAt(R, x, y); d += 2){ if (freeAt(R, x + d, y)){ x += d; break; } if (freeAt(R, x - d, y)){ x -= d; break; } }
+      for (let d = 0; d < 80 && !fits(x, y); d += 2){ if (fits(x + d, y)){ x += d; break; } if (fits(x - d, y)){ x -= d; break; } }
       const prev = ppl.filter(q => q.view !== "seat" && Math.abs(q.y - y) < 10 && Math.abs(q.x - x) < gap)[0]; if (prev) x = Math.min(row[1] + 10, prev.x + gap);
       let act = POSE[pose] || "idle"; if (act === "idle" && c.talking) act = "talk";
       ppl.push({ ...c, x, y, face:c.facing || 1, act, view:"side" });
@@ -460,12 +460,20 @@ const TOPSCENE = (() => {
 
   /* ---------- 3D 版（style3d/engine3.js）：這個房間有 3D 版才用，沒有就照舊畫像素 ---------- */
   const three = R => typeof E3 !== "undefined" && E3.sceneOn(R);
+  // 站得下嗎：3D 的家具擺法跟舊畫面不完全一樣，看 3D 房間裡真正空著的地方
+  const roomy = (R, o) => (x, y) => x >= 12 && x <= R.w - 12 && y >= (R.wall || 0) + 9 && y <= R.h - 7 && E3.standable(R, x, y, o) && !(R.exits || []).some(e => x > e.r[0] - 2 && x < e.r[0] + e.r[2] + 2 && y > e.r[1] - 4 && y < e.r[1] + e.r[3] + 4);
+  // 3D 的人比較大：六個人以上就前後錯開站兩排（像拍團體照），鏡頭才可以靠近一點
+  function crowd(R, ppl, fits){
+    if (ppl.length < 6 || ppl.some(q => /^sit|lie/.test(q.act))) return ppl; const n = ppl.length, gap = 24, wide = (n - 1) * gap, mean = k => ppl.reduce((a, q) => a + q[k], 0) / n, line = ppl.slice().sort((a, b) => a.x - b.x);
+    for (const dy of [0, 5, -5, 10, -10, 15, 20]) for (const dx of [0, 10, -10, 20, -20, 32, -32]){ const x0 = Math.max(12, Math.min(R.w - 12 - wide, mean("x") + dx - wide / 2)), y0 = Math.min(R.h - 18, mean("y")) + dy, at = line.map((q, i) => ({ ...q, x:x0 + i * gap, y:y0 + (i % 2 ? -11 : 9) })); if (at.every(q => fits(q.x, q.y))) return at; }
+    return ppl;
+  }
   function draw3(cv, R, ppl, o){
     const xs = ppl.length ? ppl.map(q => q.x) : [R.w / 2], ys = ppl.length ? ppl.map(q => q.y) : [(R.wall || 0) + 40], x0 = Math.min(...xs), x1 = Math.max(...xs);
-    const w = Math.max(150, Math.min(286, x1 - x0 + 104)), cx = R.w <= w ? R.w / 2 : Math.max(w / 2 - 6, Math.min(R.w - w / 2 + 6, (x0 + x1) / 2)), cy = (Math.min(...ys) + Math.max(...ys)) / 2;   // 人少就拍近一點
+    const w = !ppl.length ? Math.min(236, R.w + 12) : Math.max(150, Math.min(286, x1 - x0 + (ppl.length > 5 ? 76 : 104))), cx = R.w <= w ? R.w / 2 : Math.max(w / 2 - 6, Math.min(R.w - w / 2 + 6, (x0 + x1) / 2)), cy = (Math.min(...ys) + Math.max(...ys)) / 2;   // 人少就拍近一點
     const t0 = performance.now(); let last = t0;
     const list = ppl.map(q => ({ ...q, act:q.act === "sit" && /read/.test(q.pose || "") ? "sitNews" : q.act, dir:q.view === "front" ? "down" : q.view === "back" ? "up" : "side" }));
-    const view = o.cam3, auto = { x:cx, y:cy + 6, w, pitch:26, up:w * .11 };      // cam3＝這張圖自己的鏡頭（證物照片對著那件東西）；沒有的話用房間自己的 shot，再沒有就用 auto
+    const view = o.cam3, auto = { x:cx, y:cy + 6, w, pitch:ppl.length ? 26 : 32, up:w * .11 };      // cam3＝這張圖自己的鏡頭（證物照片對著那件東西）；沒有的話用房間自己的 shot，再沒有就用 auto
     const over = (g, W, H, scr) => { const k = W / 288; list.forEach(q => { if (!q.mark || !q.p3) return; const top = E3.crownAt(q), a = scr(top.x, top.y + 9, top.z), x = a[0] * W, y = a[1] * H + Math.sin(performance.now() / 250) * 1.5 * k;
       g.beginPath(); g.moveTo(x - 6 * k, y - 6 * k); g.lineTo(x + 6 * k, y - 6 * k); g.lineTo(x, y + 1.5 * k); g.closePath(); g.fillStyle = "#f2c43a"; g.strokeStyle = O; g.lineWidth = 1.6 * k; g.lineJoin = "round"; g.fill(); g.stroke(); }); };
     const loop = () => { if (!cv.isConnected) return; const n = performance.now(); E3.scene({ cv, R, list, view, auto, t:(n - t0) / 1000, dt:Math.min(.1, (n - last) / 1000), o, asp:VW / VH, over }); last = n; requestAnimationFrame(loop); };
@@ -481,7 +489,7 @@ const TOPSCENE = (() => {
     if (!T || typeof SP === "undefined" || !isTop()) return false;
     const st = resolve(name, opt || {}); if (!st) return false;
     const R = st.room, cast = (opt.people || opt.cast || []).map(c => ({ ...c, L:c.L || c.look, talking:c.talking || c.mark }));
-    const on3 = three(R), ppl = !st.custom ? layout(st, cast.filter(c => c.L), on3 ? 30 : 20) : on3 ? cast.filter(c => c.L).slice(0, 2).map((c, i) => ({ ...c, x:st.SEAT[i], y:120, act:"sit", view:"back" })) : cast;
+    const on3 = three(R), fits = on3 && roomy(R, { ...(opt || {}), phase:(opt && opt.phase) || 0 }), ppl = !st.custom ? on3 ? crowd(R, layout(st, cast.filter(c => c.L), 30, fits), fits) : layout(st, cast.filter(c => c.L)) : on3 ? cast.filter(c => c.L).slice(0, 2).map((c, i) => ({ ...c, x:st.SEAT[i], y:120, act:"sit", view:"back" })) : cast;
     cv.width = VW; cv.height = VH;
     const g = cv.getContext("2d"), p = PX.prim, o = { ...(opt || {}), phase:(opt && opt.phase) || 0 };
     if (on3) return draw3(cv, R, ppl, o);

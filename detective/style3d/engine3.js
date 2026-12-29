@@ -47,9 +47,9 @@ const E3 = (() => {
      回傳 (x, y) => 舊座標這一點是不是被擋住；吊著的東西、前面的矮牆、玻璃光暈不算。
      看起來沒有東西、可是不能走的地方（海、水溝、躺在地上的人）：房間回傳 block:[[x0, z0, x1, z1]…] */
   const LOW = 5, HIGH = 40, CS = 2, BODY = [6, 4.5];
-  function blocked(b){ const wall = b.R.wall || 0, gw = Math.ceil(b.R.w / CS), gh = Math.ceil((b.R.h - wall) / CS), hit = new Uint8Array(gw * gh), P = [v0(), v0(), v0()];
+  function blocked(b, gone){ const wall = b.R.wall || 0, gw = Math.ceil(b.R.w / CS), gh = Math.ceil((b.R.h - wall) / CS), hit = new Uint8Array(gw * gh), P = [v0(), v0(), v0()];
     const dot = (x, y, z) => { if (y < LOW || y > HIGH) return; const i = Math.floor(x / CS), j = Math.floor(z / CS); if (i >= 0 && j >= 0 && i < gw && j < gh) hit[j * gw + i] = 1; };
-    const skip = new Set(); [b.near, ...(b.over || [])].forEach(g => g && g.traverse(q => skip.add(q)));
+    const skip = new Set(); [b.near, ...(b.over || []), gone].forEach(g => g && g.traverse(q => skip.add(q)));
     b.hits.forEach(m => { if (skip.has(m) || m.name === "pic") return; const p = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : p.count; for (let i = 0; i < n; i += 3){ for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(p, I ? I.getX(i + k) : i + k).applyMatrix4(m.matrixWorld);
       const [a, c, d] = P; if (Math.max(a.y, c.y, d.y) < LOW || Math.min(a.y, c.y, d.y) > HIGH) continue; const N = Math.ceil(Math.max(a.distanceTo(c), c.distanceTo(d), d.distanceTo(a)) / 1.6); if (N <= 1){ dot(a.x, a.y, a.z); dot(c.x, c.y, c.z); dot(d.x, d.y, d.z); continue; }
       for (let r = 0; r <= N; r++) for (let t = 0; t <= N - r; t++){ const e = r / N, f = t / N, g = 1 - e - f; dot(a.x * g + c.x * e + d.x * f, a.y * g + c.y * e + d.y * f, a.z * g + c.z * e + d.z * f); } } });
@@ -58,6 +58,8 @@ const E3 = (() => {
     const f = (x, y) => { const i = Math.floor(x / CS), j = Math.floor((y - wall) / CS); return i < 0 || j < 0 || i >= gw || j >= gh ? false : !!out[j * gw + i]; }; f.raw = (x, y) => { const i = Math.floor(x / CS), j = Math.floor((y - wall) / CS); return i >= 0 && j >= 0 && i < gw && j < gh && !!hit[j * gw + i]; }; return f; }
   const v0 = () => new T.Vector3();
   const solid = (cur, rid) => on(cur, rid) && boot() ? get(cur, rid).blocked : null;
+  // 過場：這一點站不站得下人（有人的過場會收起來的東西不算）
+  const standable = (RR, x, y, o) => { if (!boot()) return true; const b = getRoom(idOfRoom(RR), RR, timed(o || {})); return !(b.filled || (b.filled = blocked(b, b.front)))(x, y); };
   // 光暈是一張正對鏡頭的圖，鏡頭往下看，上半張會插進牆裡被切掉：深度算近一點（畫面上的位置不變）
   const halo = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("gl_Position = projectionMatrix * mvPosition;", "gl_Position = projectionMatrix * mvPosition; vec4 nearer = projectionMatrix * ( mvPosition + vec4( 0., 0., 18., 0. ) ); gl_Position.z = nearer.z / nearer.w * gl_Position.w;"); }; m.customProgramCacheKey = () => "halo"; return m; };
   const sprite = q => { const m = new T.Sprite(halo(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; return m; };
@@ -126,7 +128,7 @@ const E3 = (() => {
   /* ---------- 畫一格 ---------- */
   // 牆上的鐘走的是遊戲裡的時間；片段、重現自己會給 now
   const timed = o => o.now === undefined && typeof CLK === "function" && typeof C !== "undefined" && C && S && CLK() ? { ...o, now: nowMin() } : o;
-  function draw(cur, list, dt){ const c = cur.canvas, w = c.clientWidth, h = c.clientHeight; if (!boot() || !w || !h) return false; if (queue.size){ const q = [...queue.values()]; queue.clear(); q.forEach(paint); } walkAt = performance.now(); const b = get(cur); show(b); if (b.near) b.near.visible = true; const o = timed(cur.hooks.opt ? cur.hooks.opt() : {}), wrap = c.parentNode; if (cv.parentNode !== wrap) wrap.insertBefore(cv, c);
+  function draw(cur, list, dt){ const c = cur.canvas, w = c.clientWidth, h = c.clientHeight; if (!boot() || !w || !h) return false; if (queue.size){ const q = [...queue.values()]; queue.clear(); q.forEach(paint); } walkAt = performance.now(); const b = get(cur); show(b); if (b.near) b.near.visible = true; if (b.tall) b.tall.visible = false; if (b.front) b.front.visible = true; const o = timed(cur.hooks.opt ? cur.hooks.opt() : {}), wrap = c.parentNode; if (cv.parentNode !== wrap) wrap.insertBefore(cv, c);
     if (W.w !== w || W.h !== h || W.r !== ratio){ W.w = w; W.h = h; W.r = ratio; R.setPixelRatio(ratio); R.setSize(w, h, false); if (st.dot) st.dot.value = 3.4 * ratio; W.snap = true; }
     light(b, o); W.yaw = 0; sync(cur, b.people ? list.concat(b.people(o).map(q => ({ ...q, prop: 1 }))) : list, dt, b); (b.doors || []).forEach(d => swing(d, TOPW.doorAmt(cur.s.room, d.to))); if (b.tick) b.tick(cur.s.t, o); W.glow.forEach(g => { const q = g.userData, ok = !q.on || q.on(o); g.visible = ok; g.scale.setScalar((q.s || 60) * (W.isNight ? 1.5 : 1)); }); camera(b, cur.s, w / h, dt); if (++odd % 2) R.shadowMap.needsUpdate = true; R.render(W.S, cam);
     const now = performance.now(), gap = now - last; last = now; if (gap < 400){ frames++; slow += gap; if (frames >= 45 || (slow > 1600 && frames > 4)){ const a = slow / frames; frames = slow = 0; if (a > 36 && ratio > 1) ratio = Math.max(1, ratio * .8); } } return true; }
@@ -145,7 +147,7 @@ const E3 = (() => {
     if (cv.width < pw || cv.height < ph){ if (alive){ const k = Math.min(cv.width / pw, cv.height / ph); pw = Math.floor(pw * k); ph = Math.floor(ph * k); } else { R.setPixelRatio(1); R.setSize(Math.max(cv.width, pw), Math.max(cv.height, ph), false); if (W) W.w = 0; } }
     const o = timed(q.o || {}), b = getRoom(idOfRoom(q.R), q.R, o); show(b); if (st.dot) st.dot.value = 3.4 * pw / rw / (c.clientWidth || 640); light(b, o); const v = q.view || b.shot && b.shot(q.list.map(p => ({ ...p, x3: (poseOf(b, p) || {}).x })), o) || q.auto || {}; if (b.people) q.list = q.list.concat(b.people(o)); W.yaw = v.yaw || 0; sync(null, q.list, q.dt, b, q.tag); doors(b, q); if (b.tick) b.tick(q.t, o); W.glow.forEach(g => { const u = g.userData; g.visible = !u.on || u.on(o); g.scale.setScalar((u.s || 60) * (W.isNight ? 1.5 : 1)); });
     const wall = q.R.wall || 0, rd = q.R.h - wall, vw = v.w || 220, x = v.x ?? q.R.w / 2, z = (v.y ?? q.R.h / 2) - wall; const go = zz => aim(x, zz, v.up ?? 18, vw / asp, asp, v.pitch ?? 30, v.fov || 27, v.yaw, v.roll); go(z); const low = floorAt(0, -1), over = low - (b.edge ?? rd + 9); if (over > 0) go(z - over);      // 畫面下緣不要超過房間前面的牆
-    if (b.near) b.near.visible = !(o.clip && !q.list.length) && !q.list.some(k => k.p3 && k.p3.z < rd - 12); sun(x, z, rd); W.snap = true;
+    if (b.near) b.near.visible = !((o.clip || !q.view) && !q.list.length) && !q.list.some(k => k.p3 && k.p3.z < rd - 12); if (b.tall) b.tall.visible = !o.clip; if (b.front) b.front.visible = !!(o.clip || q.view || !q.list.length || q.list.some(k => /^sit/.test(k.act || ""))); sun(x, z, rd); W.snap = true;
     const pr = R.getPixelRatio(); R.setScissorTest(true); R.setViewport(0, 0, pw / pr, ph / pr); R.setScissor(0, 0, pw / pr, ph / pr); (q.extra || []).forEach(g => W.S.add(g)); R.shadowMap.needsUpdate = true; R.render(W.S, cam); (q.extra || []).forEach(g => W.S.remove(g)); R.setScissorTest(false); R.setViewport(0, 0, cv.width / pr, cv.height / pr);
     if (c.width !== full || c.height !== tall){ c.width = full; c.height = tall; c.style.imageRendering = "auto"; } const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(cv, 0, cv.height - ph, pw, ph, full * rx, tall * ry, full * rw, tall * rh); if (q.over) q.over(g, c.width, c.height, scr); return true; }
 
@@ -195,5 +197,5 @@ const E3 = (() => {
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 
-  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, crownAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
+  return { room, use, on, sceneOn, standable, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, crownAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
 })();
