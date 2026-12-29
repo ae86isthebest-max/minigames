@@ -42,6 +42,9 @@
   // 地上的一條帶子（輪胎痕）：沿著 pts＝[[x, z]…] 走，w 寬
   const band = (k, pts, w, c, y = .1) => { const V = new K.T.CatmullRomCurve3(pts.map(([x, z]) => K.V(x, 0, z))), a = [], b = []; for (let i = 0; i <= 22; i++){ const p = V.getPointAt(i / 22), t = V.getTangentAt(i / 22); a.push([p.x + t.z * w / 2, -(p.z - t.x * w / 2)]); b.unshift([p.x - t.z * w / 2, -(p.z + t.x * w / 2)]); } k.use("noline"); k.tilt(0, y, 0, 0, -90, 0, () => k.plate(0, 0, 0, a.concat(b), .12, c, { bev: 0, smooth: 0 })); };
 
+  // 片段的鏡頭會左右看：後面、左邊、右邊都要有遠景（hz 約在眼睛的高度）
+  const around = (k, kind, land, x = 200, y = -70, h = 480) => { const p = SKY3.far(kind, land); k.pic(x, y, -420, 1900, h, p, { far: true, k: 1 }); k.pic(x - 800, y, 100, 1500, h, p, { far: true, ry: 90, k: 1 }); k.pic(x + 800, y, 100, 1500, h, p, { far: true, ry: -90, k: 1 }); };
+
   /* =========================================================
      港濱路口：對面一排老騎樓、港濱路、從下面接上來的海港街
      z0、z1＝港濱路的上下兩邊；x0、x1＝海港街的左右兩邊；a、b＝左右畫到哪裡；front＝往前畫到哪裡
@@ -182,7 +185,7 @@
     k.at(245, 0, 17, 0, () => F.desk(k, { w: 50, d: 19, l: "door", r: "drawers", c: WALNUT })); k.at(240, Y1, 14, 3, () => F.monitor(k, { w: 27, h: 17, draw: GATECAM(n) })); k.mark("o26_doorcam", 240, 33, 16); k.at(262, Y1, 13, -16, () => F.deskLamp(k, { c: "gold", k: n ? .2 : 0 })); k.at(259, Y1, 23, -10, () => F.phone(k, { c: "#3a3440" }), .82); k.put("wallClock", 213, 1, { y: 46, r: 6 });
     k.put("umbrellas", 9, 14, { list: ["#2c3650", "#7c2a2a"] }); doormat(k, 40, 82, 40, 11, "#8a5a3a"); k.at(289, 0, 77, 0, () => { k.use("wood"); k.blob(0, 0, 18, 18); k.turn(0, 0, 0, [[0, 0], [6.4, 0], [6.4, 1.6], [3, 3], [2.4, 14], [6, 17], [6, 18.6], [0, 18.6]], WALNUT, { seg: 24 }); }); k.at(289, 18.6, 77, 0, () => F.vase(k, { h: 15, c: "#4f86b8", f: ["#f6c6d2", "#ffffff"], seed: 4 }));
     // 挑高的上半面：一盞大水晶燈（只有分段的畫面看得到）
-    k.tall(() => { k.at(150, 78, 34, 0, () => F.crystal(k, { r: 20, n: 4, up: 18 })); });
+    k.at(150, 78, 34, 0, () => F.crystal(k, { r: 20, n: 4, up: 18, show: o => !!(o.scene || o.clip || o.cast) }));
     return { ...(n ? SKY3.lit("night", "warm") : SKY3.inside("cloudy")), stand: { o26_photo: [178, 80], d26_plant: [70, 92], o26_doorcam: [244, 106] },
       poses: C ? [] : [{ at: [144, 116], act: "sitText", x: 144, z: 51, up: k.v(4.4, 2.4), head: 0 }, { at: [132, 66], act: "idle", x: 96, z: 12, head: 14 }, { at: [100, 68], act: "phone", x: 97, z: 12, head: 10 }, { at: [208, 66], act: "cross", x: 206, z: 9, head: -12 }], row: [92, 214, 82] };
   }, o => !!o.night);
@@ -192,9 +195,9 @@
      後面是別墅的牆，四個車位；前面一道圍牆，中間是大門，外面的馬路往左邊下坡
      clip＝鏡頭在馬路上：圍牆、門柱是完整的高度；房間裡只畫矮矮一截，才看得到裡面
      ========================================================= */
-  const GX = [86, 160];
+  const GX = [66, 152];
   const SLOPE = (k, q) => { const { n, clip } = q, ST = C3("#f0e6d2", "#f1e8d6", "#dccfb8", "#f5ead0"), PV = C3("#c3beb4", "#c8c3b9", "#a39d93", "#cfc5b2"), GW = C3("#d6c8b2", "#d9ccb8", "#bcad96", "#ddcfb6"), AS = C3("#7a7e8c", "#81848f", "#5f636f", "#878d9d"), GR = C3("#8fc47a", "#9acb88", "#6fa35c", "#9ccb7c");
-    k.outdoor({ h: 62, z0: -8, far: SKY3.far(n ? "night" : "cloudy", "hills"), fz: -90, fy: -14, fh: 160, out: 180 }); k.floor({ kind: "paving", c: PV, size: 24, x0: -16, x1: 304, z0: 0, z1: 102, slab: 0 }); [[-150, -16], [304, 440]].forEach(([a, b]) => k.floor({ kind: "grass", c: GR, x0: a, x1: b, z0: -8, z1: 102, slab: 0 })); k.floor({ kind: "grass", c: GR, x0: -170, x1: 460, z0: -100, z1: -8, slab: 0 });
+    if (clip) around(k, n ? "night" : "cloudy", "hills"); else k.outdoor({ h: 62, z0: -8, far: SKY3.far(n ? "night" : "cloudy", "hills"), fz: -90, fy: -14, fh: 160, out: 180 }); k.floor({ kind: "paving", c: PV, size: 24, x0: -16, x1: 304, z0: 0, z1: 102, slab: 0 }); [[-150, -16], [304, 440]].forEach(([a, b]) => k.floor({ kind: "grass", c: GR, x0: a, x1: b, z0: -8, z1: 102, slab: 0 })); k.floor({ kind: "grass", c: GR, x0: clip ? -700 : -170, x1: clip ? 900 : 460, z0: clip ? -330 : -100, z1: -8, slab: 0 }); if (clip) k.floor({ kind: "grass", c: GR, x0: -700, x1: -150, z0: -8, z1: 98, slab: 0, y: -.2 });
     k.wallRun({ a: -16, b: 304, h: 62, c: ST, pat: "siding", base: "#a89a86", crown: "#fff8ea", dado: { h: 12, c: GW, kind: "stone" }, open: [[240, 264, 0, 43]] }); k.tall(() => k.at(0, 61, 0, 0, () => { k.wallRun({ a: -16, b: 304, h: 60, c: ST, pat: "siding", base: 0, crown: "#fff8ea" }); [30, 100, 170, 250].forEach((x, i) => { const on = n && i === 3; k.use("plain"); k.box(x, 14, .8, 30, 32, 1.6, CREAM, { r: .5, seg: 1 }); k.pic(x, 16, 1.8, 26, 28, (g, w, h) => { grad(g, 0, 0, w, h, on ? ["#ffe6a4", "#f6bd6c"] : n ? ["#223056", "#36456f"] : ["#9fbacc", "#cfdde4"]); R(g, w * .48, 0, w * .04, h, "#fff6e2"); R(g, 0, h * .4, w, h * .03, "#fff6e2"); }, { lit: on ? 1 : 0, k: 5 }); }); }));
     k.doorway(240, 264, 43, { kind: "panel", c: WALNUT, frame: "#fff6e2", beyond: "#f2e2c0", deep: 14 }, "hall"); [231, 273].forEach((x, i) => k.put("wallLamp", x, 1, { y: 38, light: { k: n && i === 0 ? .5 : 0 } }));
     // 車位的白線和號碼
@@ -203,12 +206,12 @@
     [-12, 300].forEach(x => k.at(x, 0, 48, 90, () => F.hedge(k, { w: 92, d: 9, h: 15 }))); const wh = clip ? 20 : 8; [[-150, GX[0]], [GX[1], 440]].forEach(([a, b]) => { k.use("stone"); k.box((a + b) / 2, 0, 98, b - a, wh, 5, GW, { r: .6 }); k.box((a + b) / 2, wh, 98, b - a + 1, 1.6, 7, sh(k.c(GW), .12), { r: .5 }); }); k.use("metal"); k.box((GX[0] + GX[1]) / 2, .1, 98, GX[1] - GX[0], .3, 1.2, "=#59606e", { r: 0, seg: 1 });
     if (clip) k.at((GX[0] + GX[1]) / 2, 0, 98, 0, () => F.villagate(k, { w: GX[1] - GX[0], h: 36, open: q.gate || 1 })); else GX.forEach((x, i) => { k.use("stone"); k.box(x + (i ? 6 : -6), 0, 98, 13, 13, 13, GW, { r: k.v(.9, .4) }); k.box(x + (i ? 6 : -6), 13, 98, 14.6, 2, 14.6, sh(k.c(GW), .12), { r: k.v(.8, .4) }); });
     // 門口的馬路：大門右邊是平的，往左邊下坡
-    const road = (a, b) => { k.floor({ kind: "asphalt", c: AS, x0: a, x1: b, z0: 106, z1: 190, slab: 0 }); k.use("stone"); k.box((a + b) / 2, -.8, 104, b - a, 1.6, 5, "=#d6cfc2", { r: .3, seg: 1 }); k.use("noline"); for (let x = a + 14; x < b - 8; x += 30) k.box(x, .02, 150, 16, .14, 1.8, "=#f4f1e8", { r: 0, seg: 1 }); }; road(100, 440); k.tilt(100, 0, 0, 0, 0, 4, () => road(-260, 0)); k.floor({ kind: "grass", c: GR, x0: -260, x1: 440, z0: 190, z1: 230, y: -22, slab: 0 });
+    const road = (a, b) => { k.floor({ kind: "asphalt", c: AS, x0: a, x1: b, z0: 106, z1: clip ? 330 : 190, slab: 0 }); if (clip){ k.use("noline"); k.box((a + b) / 2, .02, 190, b - a, .14, 1.8, "=#f4f1e8", { r: 0, seg: 1 }); } k.use("stone"); k.box((a + b) / 2, -.8, 104, b - a, 1.6, 5, "=#d6cfc2", { r: .3, seg: 1 }); k.use("noline"); for (let x = a + 14; x < b - 8; x += 30) k.box(x, .02, 150, 16, .14, 1.8, "=#f4f1e8", { r: 0, seg: 1 }); }; road(100, 440); k.tilt(100, 0, 0, 0, 0, 4, () => road(-260, 0)); k.use("stone"); k.box(-70, -30, 101, 332, 30, 1, sh(k.c(GW), -.08), { r: .2, seg: 1 });
     return SKY3.light(n ? "night" : "cloudy"); };
   room("wang", "carport", (k, ph) => {
     const n = !!ph || !!k.o.night, sky = SLOPE(k, { n }), OIL = "=#2c2f3a", RUB = "=#6a6b74";
     // 1 號車位：空的；一灘新的油漬、拖吊車的雙輪胎痕一路到大門、幾粒車燈的碎玻璃
-    k.put("puddle", 50, 40, { w: 25, d: 12, mat: "gloss", c: OIL }); [-13, -9.4, 9.4, 13].forEach(u => band(k, [[44 + u, 18], [46 + u, 44], [60 + u * .9, 68], [92 + u * .6, 86 - u * .5], [124 + u * .2, 101 - u * .5]], 2.7, RUB, .12)); const R1 = K.rng(8); k.use("glass"); for (let i = 0; i < 9; i++) k.tilt(24 + R1() * 16, .3, 50 + R1() * 11, R1() * 180, 8, 0, () => k.plate(0, 0, 0, [[-1.3, 0], [1, -.4], [.6, 1.5]], .4, i % 3 ? "=#e8f6ff" : "=#ffb45a", { bev: .1 })); k.mark("o26_tire", 50, 5, 44); k.mark("d26_number", 40, 4, 82);
+    k.put("puddle", 50, 40, { w: 25, d: 12, mat: "gloss", c: OIL }); [-13, -9.4, 9.4, 13].forEach(u => band(k, [[44 + u, 18], [46 + u, 44], [60 + u * .9, 68], [92 + u * .6, 86 - u * .5], [118 + u * .2, 101 - u * .5]], 2.7, RUB, .12)); const R1 = K.rng(8); k.use("glass"); for (let i = 0; i < 9; i++) k.tilt(24 + R1() * 16, .3, 50 + R1() * 11, R1() * 180, 8, 0, () => k.plate(0, 0, 0, [[-1.3, 0], [1, -.4], [.6, 1.5]], .4, i % 3 ? "=#e8f6ff" : "=#ffb45a", { bev: .1 })); k.mark("o26_tire", 50, 5, 44); k.mark("d26_number", 40, 4, 82);
     // 2 號：積了灰的紅色跑車（車頭朝外）；3 號：架子、球袋、紙箱、舊腳踏車
     k.at(116, 0, 41, -90, () => F.sportscar(k, { dusty: 1 })); k.mark("o26_sports", 116, 22, 48);
     k.put("rack", 176, 9, { w: 40, d: 13, h: 40, n: 3, fill: (q, w, h, i) => { const Z = K.rng(i + 3); for (let x = -w / 2 + 5; x < w / 2 - 3; x += 8.6){ const c = ["=#e0604e", "=#4f8fc8", "=#e8b84a", "=#6aa86a", "=#c8ccd4"][Math.floor(Z() * 5)]; if (i === 2){ q.use("paper"); q.box(x + 1, 0, 0, 7.6, 7, 8, "=#d9aa72", { r: .3, seg: 1 }); } else { q.use("metal"); q.turn(x, 0, 0, [[0, 0], [2.9, 0], [2.9, 6.6], [2.4, 7], [0, 7]], c, { seg: 18 }); } } } }); k.at(206, 0, 10, -8, () => F.golfbag(k, {})); k.put("carton", 211, 30, { w: 16, d: 13, h: 11, ry: 9 }); k.put("carton", 210, 30, { y: 11, w: 12, d: 10, h: 8, ry: -12 }); k.at(184, 0, 38, 14, () => F.citybike(k, { c: "#7fa8a0" })); doormat(k, 252, 9, 26, 9, "#8a7a5a");
@@ -261,7 +264,7 @@
     // 吧台上面三盞小吊燈
     [36, 84, 130].forEach((x, i) => k.hang(() => k.at(x, 58, 14, 0, () => { k.use("metal"); k.rod([0, 2, 0], [0, 9, 0], .35, "=#3a3036"); k.turn(0, -1.6, 0, [[4.6, 0], [4, 2.2], [1.6, 4], [0, 4.2]], "=#e2b04a", { seg: 24 }); k.ball(0, -1, 0, 2.1, 2, 2.1, "#ffe6a8", { a: 14, b: 10, mat: "glow" }); if (i !== 1) k.light(0, -3, 6, { k: .42, c: "#ffcf8a", s: 74, a: .3 }); })));
     return { night: () => true, nightL: { key: "#ffdfb4", k: .56, sky: "#d8c4d4", land: "#8a6a5c", h: .68, env: .44 }, stand: { o26_seat7: [46, 129], o26_tab: [156, 129], dash26_bar: [196, 126], d26_bottles: [104, 129] },
-      poses: C ? [] : [{ at: [90, 68], act: "idle", x: 92, z: 20, up: k.v(3, 1.6), head: 0 }], hold: (q, o) => q.id === "bartender" && !o.clip ? "stand+polish@glass" : null };
+      poses: C ? [] : [{ at: [90, 68], as: "idle", x: 92, z: 20, up: k.v(7, 3), head: 0 }], hold: (q, o) => q.id === "bartender" && !o.clip ? "stand+polish@glass" : null };
   });
 
   /* =========================================================
@@ -284,4 +287,113 @@
       hold: (q, o) => q.id === "liu" && !o.clip ? "stand+cuff" : null,
       people: o => o.clip || o.cast ? [] : [actor("liuwife26", 98, 60 + 20, { L: LIUWIFE, act: "sitCuff", head: 12, mood: "sad", up: k.v(3.4, 1.8), talking: false })] };
   });
+
+  /* =========================================================
+     片段和真相動畫專用的場地：夜裡的路口（路更寬）、港濱路的直線段、匝道口、酒吧門口的街、王家的坡道
+     車子都是場地的一部分：在哪裡、燈亮不亮、門開不開，由每一段的 opt 決定
+     ========================================================= */
+  const { at: now, within, soft, lerp, glide, vw, pov, fade, either } = CLIP3.kit, set = NOTE3.setroom("junction"), SKYN = () => SKY3.light("night");
+  // 車燈照在地上的光（往 +x）
+  const beam = (k, z, L = 96, B = 30) => k.pic(38 + L / 2, .5, z, L, B, (g, w, h) => { g.clearRect(0, 0, w, h); const q = g.createRadialGradient(0, h / 2, h * .05, w * .28, h / 2, w * .72); [[0, .8], [.4, .36], [1, 0]].forEach(([u, a]) => q.addColorStop(u, `rgba(255,240,196,${a})`)); g.fillStyle = q; g.beginPath(); g.moveTo(0, h * .34); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .66); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
+  // 那台休旅車（o.suv）：{ x, z, y, ry, rz, lamp, hit, mir, open, driver }；撞過以後右邊的大燈不亮
+  const SUV = k => rig(k, () => { F.bigsuv(k, { state: (t, o) => o.suv || {}, last: 1 }); S2.forEach(s => { const g = k.part(0, 0, 0, () => beam(k, s * 10), { cast: false }); k.tick((t, o) => { const q = o.suv; g.visible = !!(q && q.lamp && !(s > 0 && q.hit)); }); }); }, o => o.suv);
+  // 外送機車（o.bike）：{ x, z, y, ry, rx, lit, lamp, hit, split }；掉在旁邊的外送箱（o.box）
+  const BIKE = k => { rig(k, () => { F.delivbike(k, { shadow: 0, state: (t, o) => o.bike || {} }); const g = k.part(0, 0, 0, () => beam(k, 0, 60, 24), { cast: false }); k.tick((t, o) => { const q = o.bike; g.visible = !!(q && q.lamp && !q.hit); g.position.x = -22; }); }, o => o.bike); rig(k, () => { k.blob(0, 0, 22, 18); F.delivbox(k, { split: 1 }); }, o => o.box); };
+  // 騎車的人：白色安全帽、綠色外送外套
+  W.junC = { skin: "#e6b48a", hair: "#2a2422", hairStyle: "short", top: "#3a9a5c", coat: "#3a9a5c", bottom: "#3c4252", hat: "cap", hat3: "moto", capColor: "=#f6f4ee", d3: { coat: "=#37a861", top: "=#37a861", bottom: "=#3c4252", cut: "zip" } };
+  const rider = (x, z, h = 0) => ({ at: [[x, z + 2.6, h + 12.6]], pose: "sit+ride", head: 180 });
+
+  const XR = set("xroad", 640, 480, 68, k => { const J = JUNC(k, { n: 1, z0: 16, z1: 136, x0: 110, x1: 230, a: -330, b: 760, front: 410, wide: 1 }); k.at(240, 1.6, 8, 0, () => F.signalpost(k, { h: 64, reach: -40, a: () => 2, b: () => 0 })); k.at(100, 1.6, 146, 0, () => F.speedsign(k, { n: 50, h: 52 }));
+    [[96, 9, 1, .62], [262, 9, -1, .5], [-60, 9, 1, 0], [420, 9, 1, .4]].forEach(([x, z, arm, a]) => k.at(x, 1.6, z, 0, () => F.streetLamp(k, { h: 66, arm, c: "#6a7488", light: { k: a, s: 80 } }))); SUV(k); BIKE(k); return { ...SKYN() }; });
+  // 港濱路的直線段：同方向兩線道，左邊是房子、右邊是海堤；車子和鏡頭一起往 +x 開
+  const LONG = set("long", 2000, 300, 62, k => { const A = -160, B = 2300, m = (A + B) / 2, w = B - A, flat = { r: 0, seg: 1 }, q = K.rng(21); k.pic(2280, -90, 60, 3000, 480, SKY3.far("night", "city"), { far: true, ry: -90, k: 1 }); k.floor({ kind: "asphalt", c: C3("#767a88", "#7d808c", "#5b5f6b", "#838799"), x0: A, x1: B, z0: -64, z1: 154, slab: 0 }); k.use("stone"); k.box(m, 0, -72, w, 2, 16, "=#b9b2a8", { r: .3, seg: 1 }); k.box(m, 0, 162, w, 2, 16, "=#b9b2a8", { r: .3, seg: 1 }); k.box(m, 0, 172, w, 13, 5, "=#a8a6ac", { r: .5, seg: 1 }); k.box(m, 0, 58, w, 5, 3, "=#c8c4bc", { r: .4, seg: 1 }); k.use("noline"); for (let x = A + 10; x < B; x += 44) [-3, 106].forEach(z => k.box(x, .05, z, 24, .16, 2.4, "=#f4f1e8", flat)); [66, 148].forEach(z => k.box(m, .05, z, w, .16, 1.8, "=#f4f1e8", flat));
+    k.use("plain"); k.box(m, -8, 420, w, .8, 490, "=#22315c", { ...flat, mat: "water" }); for (let x = A, i = 0; x < B; i++){ const a = 70 + q() * 50, H = 70 + q() * 90, c = ["=#4b4668", "=#3f4a70", "=#584a62"][i % 3]; k.use("wall"); k.box(x + a / 2, 0, -108, a - 4, H, 50, c, { r: 1, seg: 1 }); k.use("plain"); for (let y = 14; y < H - 10; y += 19) for (let j = 0; j < 3; j++) if (q() > .5) k.box(x + a * (.22 + j * .28), y, -82.6, 9, 10, .8, q() > .4 ? "=#ffd98a" : "=#f2b06a", { ...flat, mat: "glow" }); x += a; }
+    for (let x = 0; x < B; x += 150) k.at(x, 2, 160, -90, () => F.streetLamp(k, { h: 74, arm: -1, c: "#6a7488", light: { k: 0, s: 36, a: .16 } })); k.light(0, 52, 100, { k: .55, c: "#ffe2a8", s: 0, a: 0 }); const L1 = k.lamps[k.lamps.length - 1]; k.tick((t, o) => { if (o.suv){ L1.x = o.suv.x - 46; L1.z = o.suv.z; L1.y = 40; } L1.k = o.lampk ?? .3; }); SUV(k); return { night: () => true, nightL: { key: "#b4c0f2", k: .5, sky: "#8f9ee0", land: "#5f5c88", h: .62, env: .4 } }; });
+  // 往聯絡道的匝道口：右邊開始往上爬，路邊一塊綠色的大路牌，後面是夜裡的港口
+  const RAMP = set("ramp", 560, 320, 62, k => { const AS = C3("#767a88", "#7d808c", "#5b5f6b", "#838799"), flat = { r: 0, seg: 1 }, part = (a, b) => { k.floor({ kind: "asphalt", c: AS, x0: a, x1: b, z0: 14, z1: 132, slab: 0 }); k.use("stone"); [[10, 12], [136, 7]].forEach(([z, h]) => { k.box((a + b) / 2, 0, z, b - a, h, 7, "=#c2bfba", { r: .8, seg: 1 }); for (let x = a + 8; x < b; x += 26) k.box(x, h * .3, z + 3.7, 11, h * .34, .4, "=#ffb52e", { r: .1, seg: 1, mat: "glow" }); }); k.use("noline"); for (let x = a + 12; x < b; x += 30) k.box(x, .04, 73, 16, .16, 2.2, "=#f4f1e8", flat); };
+    around(k, "night", "city", 200, -90, 480); k.floor({ kind: "grass", c: C3("#7fb06c", "#8ab878", "#5f8f50", "#8cb870"), x0: -300, x1: 900, z0: -150, z1: 8, slab: 0 }); part(-300, 210); k.tilt(210, 0, 0, 0, 0, 5, () => part(0, 500)); k.floor({ kind: "asphalt", c: AS, x0: -300, x1: 900, z0: 140, z1: 330, y: -.2, slab: 0 });
+    k.at(228, 0, -2, 0, () => F.gantrysign(k, { w: 104, h: 72 })); [[118, 1, .8], [-80, 1, 0]].forEach(([x, arm, a]) => k.at(x, 0, 2, 0, () => F.streetLamp(k, { h: 70, arm, c: "#6a7488", light: { k: a, s: 100 } }))); k.light(128, 30, 150, { k: .7, c: "#fff2d0", s: 0, a: 0 }); const L1 = k.lamps[k.lamps.length - 1]; k.tick((t, o) => { L1.k = o.truck ? .85 : .12; }); const g = k.part(0, 0, 0, () => [104, 152].forEach(x => k.at(x, 0, 206, 90, () => beam(k, 0, 120, 44))), { cast: false }); k.tick((t, o) => { g.visible = !!o.truck; }); SUV(k); return { ...SKYN() }; });
+  // 港灣酒吧門口：紅線、霓虹燈、玻璃門；老闆的車停在對面
+  const BARSIDE = (g, w, h) => { grad(g, 0, 0, w, h, ["#6a3a30", "#a05a3a"]); for (let r = 0; r < 2; r++){ R(g, 0, h * (.3 + r * .2), w, h * .015, "#ffd98a"); for (let i = 0; i < 9; i++) RR(g, w * (.04 + i * .108), h * (.17 + r * .2), w * .055, h * .13, w * .012, ["#e0a03a", "#5fa86a", "#c8463e", "#6f9ad0"][(i + r) % 4]); } R(g, 0, h * .66, w, h * .34, "#5a2e24"); [.24, .72].forEach(x => { O(g, w * x, h * .05, h * .05, "#ffe6a8"); }); };
+  const STREET = set("street", 520, 330, 62, k => { const BR = C3("#7a4a3c", "#84564a", "#55342b", "#8a5646"), GR = C3("#8d93a6", "#969bab", "#6d7386", "#9a9fb4"), flat = { r: 0, seg: 1 }; k.outdoor({ h: 64, z0: -8, far: SKY3.far("night", "city"), fz: -90, fy: -10, fh: 160, out: 160 }); k.floor({ kind: "asphalt", c: C3("#767a88", "#7d808c", "#5b5f6b", "#838799"), x0: -260, x1: 620, z0: 30, z1: 330, slab: 0 }); k.use("stone"); k.box(180, -.6, 15, 880, 1.9, 30, "=#c6bfb4", { r: .5, seg: 1 }); k.floor({ kind: "paving", c: C3("#cfc6ba", "#d2cabf", "#b3aa9e", "#d8cdb8"), size: 17, x0: -260, x1: 620, z0: 1, z1: 28, y: 1.6, slab: 0 }); k.use("noline"); k.box(180, .04, 34, 880, .16, 2.2, "=#e2453a", flat); for (let x = -250; x < 620; x += 30) k.box(x, .04, 140, 17, .16, 2.4, "=#f4f1e8", flat);
+    k.wallRun({ a: -260, b: 122, h: 64, c: GR, pat: "siding", base: "#6a6458", crown: "#b8b4bc" }); k.wallRun({ a: 122, b: 284, h: 64, c: BR, pat: "board", base: "#3f2620", crown: "#c98f5a", open: [[214, 246, 0, 45]] }); k.wallRun({ a: 284, b: 620, h: 64, c: GR, pat: "siding", base: "#6a6458", crown: "#b8b4bc" }); [[20, 60], [90, 50], [330, 70]].forEach(([x, w]) => k.at(x, 1.6, 1.4, 0, () => F.shutter(k, { w, h: 42, down: 1, c: "#9aa2ac" })));
+    k.tall(() => k.at(0, 63, 0, 0, () => { [[-260, 122, GR], [122, 284, BR], [284, 620, GR]].forEach(([a, b, c], j) => { k.wallRun({ a, b, h: 70, c, pat: "siding", base: 0, crown: "#b8b4bc" }); for (let x = a + 34, i = 0; x < b - 20; x += 54, i++){ const on = (i * 3 + j) % 4 === 0; k.pic(x, 14, 1.4, 28, 28, (g, w, h) => { grad(g, 0, 0, w, h, on ? ["#ffe6a4", "#f6bd6c"] : ["#26345e", "#3a4a78"]); R(g, w * .47, 0, w * .06, h, "#5a6078"); }, { lit: on ? 1 : 0, k: 4 }); } }); }));
+    k.use("wood"); k.box(168, 12, .8, 74, 27, 1.6, "=#c98f5a", { r: .5, seg: 1 }); k.pic(168, 13.4, 1.8, 70, 24, BARSIDE, { lit: 1, k: 6 }); k.at(172, 45, 1, 0, () => F.neon(k, { t: "HARBOR", w: 76, h: 16, c: "#ff6a9a", c2: "#7ae8ff", light: { k: .55, c: "#ff9ac0" } })); k.doorway(214, 246, 45, { kind: "glass", c: "gold", frame: "#c98f5a", beyond: "#e8a05a", deep: 20, view: BARSIDE }, "bar"); k.light(230, 34, 14, { k: .5, c: "#ffc98a", s: 60, a: .3 });
+    [[84, 1, .5], [330, -1, .34]].forEach(([x, arm, a]) => k.at(x, 1.6, 24, 0, () => F.streetLamp(k, { h: 72, arm, c: "#6a7488", light: { k: a, s: 80 } }))); SUV(k); return { ...SKYN() }; });
+  // 王家的坡道：鏡頭在馬路對面；2 號車位的跑車沒有動過；o.tow＝早上的拖吊車（後面吊著休旅車）
+  const HILL = set("hill", 480, 330, 62, k => { const n = k.o.night !== false, sky = SLOPE(k, { n, clip: 1, gate: (t, o) => o.gate ?? 1 }); k.at(116, 0, 41, -90, () => F.sportscar(k, { dusty: 1 })); if (n) k.light(60, 46, 60, { k: .4, c: "#ffe2b0", s: 0, a: 0 }); SUV(k); rig(k, () => F.towtruck(k, {}), o => o.tow); return { ...sky }; }, o => o.night !== false);
+  const upHill = x => x < 100 ? (x - 100) * Math.tan(4 * D) : 0;
+
+  /* ---------- 八段片段 ---------- */
+  const NT = { tall: 1, night: true }, OUT = {};
+  // 車子裡往外拍：下面看得到引擎蓋的上緣
+  const hood = (g, w, h, c) => { const q = g.createLinearGradient(0, h * .84, 0, h); q.addColorStop(0, c); q.addColorStop(1, "#0c0f1a"); g.fillStyle = q; g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * .95); g.quadraticCurveTo(w * .5, h * .83, w, h * .95); g.lineTo(w, h); g.closePath(); g.fill(); g.strokeStyle = "rgba(190,206,240,.35)"; g.lineWidth = h * .006; g.beginPath(); g.moveTo(0, h * .95); g.quadraticCurveTo(w * .5, h * .83, w, h * .95); g.stroke(); };
+  // 放大的車牌：只看得清楚前面幾個字
+  const plateCard = (g, w, h, u) => { const W0 = w * .36, H0 = h * .25, X = w * .61, Y = h * .5; g.save(); g.globalAlpha = u; R(g, X - h * .012, Y - h * .012, W0 + h * .024, H0 + h * .024, "#0b0f16"); RR(g, X, Y, W0, H0, H0 * .1, "#eef1f2"); g.strokeStyle = "#2b3350"; g.lineWidth = H0 * .035; g.strokeRect(X + H0 * .07, Y + H0 * .08, W0 - H0 * .14, H0 * .84); T(g, "BKV-80", X + W0 * .06, Y + H0 * .54, H0 * .52, "#20263a", { a: "left", b: 900 }); for (let i = 0; i < 26; i++){ const x = X + W0 * (.66 + (i * .37 % 1) * .27), y = Y + H0 * (.2 + (i * .61 % 1) * .58); R(g, x, y, W0 * .1, H0 * .06, i % 2 ? "rgba(80,90,110,.42)" : "rgba(238,241,242,.75)"); } R(g, X, Y + H0 + h * .012, w * .1, h * .06, "#0b0f16"); T(g, "放大", X + w * .05, Y + H0 + h * .044, h * .042, "#f2f8f4", { b: 700 }); g.restore(); };
+  const suvAt = (x, z, more) => ({ x, z, y: 0, ry: 0, lamp: 1, driver: 1, ...more }), DOWN = { x: 232, z: 118, y: 5.6, ry: 14, rx: 84, hit: 1, split: 1 }, LOST = { x: 262, z: 138, ry: -20 };
+  const TRUCKCAM = pov(38, 35, 121, -76, 11, 43, 68), LINCAM = pov(12, 56, 31, -58, 25, 46, 68), TAXICAM = pov(196, 23, 268, 3, 4, 42, 68);
+  const DOORCAM26 = pov(236, 32, 236, 36, 7, 48, 62), OWNERCAM = pov(150, 27, 236, -6, 6, 36, 62);
+  // 甩著一串鑰匙；扶著車門、扶著車頂
+  Object.assign(CLIP3.ARM, { keyswing26: { t: .24, item: "key", k: [{ sF: 26, eF: 78, tF: -20, oF: 8 }, { sF: 30, eF: 92, tF: 30, oF: 8 }, { sF: 26, eF: 78, tF: 60, oF: 8 }, { sF: 24, eF: 66, tF: 10, oF: 8 }] }, leanon26: { t: 1.3, get k(){ const a = high() ? 24 : 0; return [{ sF: 74 + a, eF: 8, lean: 9, hx: 14 }, { sF: 78 + a, eF: 6, lean: 12, hx: 18, bob: -.3 }]; } } });
+  const high = () => /toy|block/.test(E3.style), choose = (pick, all) => Object.fromEntries([...new Set(all.flatMap(Object.keys))].map(n => [n, (...p) => { const f = pick(p.find(v => v && v.beat) || { A: {}, beat: {} })[n]; return typeof f === "function" ? f(...p) : f; }]));
+  const LANE = 92;
+  // ① 小貨車：機車從右邊慢慢騎進路口；左邊兩道車燈衝進來；往前開走，煞車燈沒有亮
+  const TRUCK26 = CLIP3.cuts({
+    "01:52:08": q => { const z = lerp(236, 158, q.k); return { room: XR, view: TRUCKCAM, opt: { ...NT, bike: { x: 205, z, ry: 90, lit: 1, lamp: 1 } }, who: { junC: rider(205, z) } }; },
+    "01:52:12": q => { const z = lerp(158, 124, q.k); return { room: XR, view: TRUCKCAM, opt: { ...NT, bike: { x: 205, z, ry: 90, lit: 1, lamp: 1 }, suv: suvAt(lerp(-250, 118, q.k ** 1.15), LANE) }, who: { junC: rider(205, z) } }; },
+    "01:52:13": q => { const hit = q.k > .24, x = lerp(118, 214, q.k); return { room: XR, view: TRUCKCAM, flash: [.24], opt: { ...NT, bike: hit ? DOWN : { x: 205, z: 122, ry: 90, lit: 1, lamp: 1 }, box: hit ? LOST : null, suv: suvAt(x, LANE, { hit }) }, who: hit ? {} : { junC: rider(205, 122) } }; },
+    "01:52:14": q => ({ room: XR, view: TRUCKCAM, opt: { ...NT, bike: DOWN, box: LOST, suv: suvAt(lerp(214, 740, q.k ** 1.1), LANE, { hit: 1 }) }, who: {} })
+  }, {});
+  // ② 林記門口：一小角馬路；右邊一道白光；引擎聲越來越遠
+  const LIN26 = CLIP3.cuts({
+    "01:52:12": () => ({ room: XR, view: LINCAM, opt: NT, who: {} }), "01:52:13": () => ({ room: XR, view: LINCAM, opt: NT, flash: [.42], who: {} }),
+    "01:52:14": q => ({ room: XR, view: LINCAM, opt: { ...NT, suv: suvAt(lerp(250, 760, q.k), LANE, { hit: 1 }) }, who: {} })
+  }, { over: (g, w, h, q) => { const u = now(q) === "01:52:13" ? fade(q.k, 0, 1.4) : now(q) === "01:52:12" ? within(q.k, .7, 1) * .35 : 0; if (u > 0){ const G = g.createRadialGradient(w, h * .5, 0, w, h * .5, w * .62); G.addColorStop(0, `rgba(255,252,236,${.95 * u})`); G.addColorStop(1, "rgba(255,252,236,0)"); g.fillStyle = G; g.fillRect(0, 0, w, h); } } });
+  // ③ 計程車：停在海港街，前面是綠燈
+  const TAXI26 = CLIP3.cuts({
+    "01:52:00": q => { const u = q.k, x = lerp(236, 208, soft(u)), z = lerp(244, 134, u); return { room: XR, view: TAXICAM, opt: { ...NT, bike: { x, z, ry: 96, lit: 1, lamp: 1 } }, who: { junC: rider(x, z) } }; },
+    "01:52:11": q => { const z = lerp(132, 126, q.k); return { room: XR, view: TAXICAM, opt: { ...NT, bike: { x: 206, z, ry: 90, lit: 1, lamp: 1 }, suv: suvAt(lerp(-300, 118, q.k), LANE) }, who: { junC: rider(206, z) } }; },
+    "01:52:12": q => ({ room: XR, view: TAXICAM, opt: { ...NT, bike: { x: 206, z: 125, ry: 90, lit: 1, lamp: 1 }, suv: suvAt(lerp(118, 148, soft(q.k)), LANE) }, who: { junC: rider(206, 125) } })
+  }, { over: (g, w, h, q) => { hood(g, w, h, "#d8a62c"); if (now(q) === "01:52:12") plateCard(g, w, h, within(q.k, .3, .42)); } });
+  // ④ 簡依婷：開在那台車後面
+  const chase = (q, x0, v, gap, z, more) => { const x = x0 + v * q.k; return { room: LONG, view: pov(x, 27, 118, -90, 5.4, 37, 62), opt: { ...NT, ...more, suv: suvAt(x + gap, z, more && more.suv) }, who: {} }; }, sway = (q, a, b) => { const u = soft(q.k); return { z: lerp(a, b, u), ry: -Math.sin(Math.PI * Math.min(1, q.k)) * (b - a) * .16 }; };
+  const NURSE26 = CLIP3.cuts({
+    "01:49:30": q => { const s = sway(q, 86, 130); return chase(q, 60, 700, 170, s.z, { suv: { ry: s.ry } }); }, "01:49:40": q => { const s = sway(q, 130, 88); return chase(q, 760, 520, 170, s.z, { suv: { ry: s.ry } }); },
+    "01:50:10": q => { const k = .5 + .9 * Math.max(0, Math.sin(q.k * Math.PI * 3)) ** 2, c = chase(q, 300, 560, 128, 112, { lampk: k }); return { ...c, split: [{ room: LONG, who: [], view: c.view, opt: c.opt, rect: [0, 0, 1, 1] }, ...(q.k > .22 ? [{ room: LONG, who: [], opt: c.opt, view: pov(300 + 560 * q.k, 27, 118, -85, .4, 10.4, 62, 1.42), rect: [.57, .1, .41, .52], name: "放大" }] : [])] }; },
+    "01:51:58": q => chase(q, 200, 420, 150 + 1100 * q.k ** 1.7, 112, {})
+  }, { over: (g, w, h, q) => hood(g, w, h, "#7fb8c4") });
+  // ⑤ 聯結車、相機：匝道口
+  const climb = x => x > 210 ? { y: (x - 210) * Math.tan(5 * D), rz: 5 } : {}, gone = x => suvAt(x, 100, { hit: 1, mir: "gone", ...climb(x) }), hang = x => suvAt(x, 100, { hit: 1, mir: "hang", ...climb(x) });
+  const CABCAM = pov(128, 50, 246, -2, 6, 38, 62), HECAM = pov(244, 37, 226, 41, 6, 38, 62);
+  const shaky = q => { const t = q.k * (q.beat.d || 3) + (now(q) === "01:52:21" ? 3 : now(q) === "01:52:23" ? 6.5 : 0); return { ...HECAM, up: HECAM.up + Math.sin(t * 5.1) * .5 + Math.sin(t * 2.3) * .7, yaw: HECAM.yaw + Math.sin(t * 3.7) * .5, roll: Math.sin(t * 1.9) * .7 }; };
+  const RAMP26 = CLIP3.cuts({
+    "01:52:30": q => ({ room: RAMP, view: CABCAM, opt: { ...NT, truck: 1, suv: gone(lerp(-210, 100, q.k)) }, who: {} }),
+    "01:52:31": q => { const opt = { ...NT, truck: 1, suv: gone(lerp(100, 132, q.k)) }; return { room: RAMP, view: CABCAM, opt, split: [{ room: RAMP, who: [], view: CABCAM, opt, rect: [0, 0, 1, 1] }, ...(q.k > .2 ? [{ room: RAMP, who: [], opt, view: pov(128, 50, 246, (128 - lerp(100, 132, q.k)) * .35, 10.8, 12.6, 62, 1.5), rect: [.6, .08, .385, .46], name: "放大" }] : [])], who: {} }; },
+    "01:52:33": q => ({ room: RAMP, view: CABCAM, opt: { ...NT, truck: 1, suv: gone(lerp(132, 560, q.k ** 1.2)) }, who: {} })
+  }, { over: (g, w, h) => hood(g, w, h, "#4f6a9a") });
+  const HE26 = CLIP3.cuts({
+    "01:52:20": q => ({ room: RAMP, view: shaky(q), opt: { ...NT, suv: hang(lerp(-260, 70, q.k)) }, who: {} }),
+    "01:52:21": q => { const x = lerp(70, 116, q.k), opt = { ...NT, suv: hang(x) }; return { room: RAMP, view: shaky(q), opt, split: [{ room: RAMP, who: [], view: shaky(q), opt, rect: [0, 0, 1, 1] }, ...(q.k > .3 ? [{ room: RAMP, who: [], opt, view: pov(244, 37, 226, lerp(50, 43, q.k), 6.4, 13.5, 62, 1.5), rect: [.6, .08, .385, .46], name: "放大" }] : [])], who: {} }; },
+    "01:52:23": q => ({ room: RAMP, view: shaky(q), opt: { ...NT, suv: hang(lerp(116, 560, q.k ** 1.2)) }, who: {} })
+  }, {});
+  // ⑥ 酒吧老闆的車：停在對面，正對著紅線上那台休旅車
+  const PARK = more => ({ x: 164, z: 58, y: 0, ry: 180, ...more }), ATDOOR = [177, 82, 0], INSIDE = [168, 64, 3];
+  const BAR26 = CLIP3.cuts({
+    "01:35:50": q => ({ room: STREET, view: OWNERCAM, opt: { ...NT, suv: PARK() }, door: within(q.k, .02, .14) - within(q.k, .4, .55), who: { zijieC: q.k < .06 ? null : { at: [[230, -14, 1.6], [230, 18, 1.6], [224, 54, 0], [212, 84, 0]], u: within(q.k, .1, .98), pose: "stand+keyswing26" } } }),
+    "01:36:05": q => ({ room: STREET, view: OWNERCAM, opt: { ...NT, suv: PARK() }, who: { zijieC: { at: [[212, 84, 0], ATDOOR], u: within(q.k, 0, .3), pose: q.k < .3 ? "stand+keyswing26" : "stand+leanon26", head: q.k < .3 ? undefined : 200, turn: 0 } } }),
+    "01:36:12": q => { const u = q.k, on = within(u, .42, .74); return { room: STREET, view: OWNERCAM, opt: { ...NT, suv: PARK({ open: within(u, .06, .3) - within(u, .8, .98), driver: u > .76 }) }, who: { zijieC: u > .76 ? null : { at: [ATDOOR, [176, 74, 0], INSIDE], u: on, pose: on < .7 ? "stand+reach" : "sit+none", head: on < .1 ? 190 : -90 } } }; },
+    "01:36:40": q => ({ room: STREET, view: OWNERCAM, opt: { ...NT, suv: PARK({ x: lerp(164, -240, soft(within(q.k, .34, 1)) ** 1.3), lamp: q.k > .12, driver: 1 }) }, who: {} })
+  }, {});
+  // ⑦ 鄰居的車：停在坡道上，看得到王家的大門
+  const drive = x => ({ x, z: 168, y: upHill(x), ry: 0, rz: x < 100 ? 4 : 0, lamp: 1, hit: 1, mir: "hang", driver: 1 }), BAY1 = more => ({ x: 52, z: 42, y: 0, ry: 90, hit: 1, mir: "hang", ...more }), TOHOUSE = [[22, 52, 0], [22, 90, 0], [92, 92, 0], [150, 84, 0], [236, 34, 0], [252, 10, 0], [252, -12, 0]];
+  const HILL26 = CLIP3.cuts({
+    "02:16:40": q => ({ room: HILL, view: DOORCAM26, opt: { ...NT, gate: within(q.k, .2, .7), suv: drive(lerp(-130, 48, q.k)) }, who: {} }),
+    "02:16:52": q => { const u = soft(q.k), a = u * 90 * D; return { room: HILL, view: DOORCAM26, opt: { ...NT, suv: { ...drive(0), y: 0, rz: 0, x: 48 + Math.sin(a) * 60, z: 168 - (1 - Math.cos(a)) * 60 - within(q.k, .6, 1) * 22, ry: u * 90 } }, who: {} }; },
+    "02:17:30": q => { const u = q.k, out = within(u, .24, .42); return { room: HILL, view: DOORCAM26, opt: { ...NT, suv: BAY1({ open: within(u, .04, .2), driver: u < .24 }) }, who: { zijieC: u < .24 ? null : { at: [[44, 46, 3], [28, 50, 0], [22, 52, 0]], u: out, pose: out < .4 ? "sit+none" : out < 1 ? "stand+none" : u < .9 ? "stand+leanon26" : "tipsy", head: out < 1 ? -90 : 80, turn: 0 } } }; },
+    "02:17:40": q => ({ room: HILL, view: DOORCAM26, opt: { ...NT, suv: BAY1({ open: 1 - within(q.k, 0, .12) }) }, door: within(q.k, .74, .86), who: { zijieC: q.k > .97 ? null : { at: TOHOUSE, u: q.k, pose: "stand+tipsy" } } })
+  }, {});
+
+  /* ---------- 真相重現 ---------- */
+  const CAM26 = { "林記 門口": LIN26, "DASHCAM 計程車": TAXI26, "DASHCAM 簡依婷": NURSE26, "DASHCAM 聯結車": RAMP26, "CAMERA 何沛恩": HE26 }, BYCAM = (def, all) => choose(q => CAM26[q.A.cam] || def, [def, ...all]);
+  CLIP3.stage("junction:c26_cross", BYCAM(TRUCK26, [LIN26])); CLIP3.stage("junction:c26_pov", BYCAM(TAXI26, [NURSE26, RAMP26, HE26])); CLIP3.stage("junction:c26_street", BAR26); CLIP3.stage("junction:c26_hill", HILL26);
 })();
