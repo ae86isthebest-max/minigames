@@ -1,5 +1,5 @@
 /* =========================================================
-   澄港市的老地方（第 5 集起一直用）：刑大辦公室、鑑識中心。每一集只換公布欄、桌上的東西
+   澄港市的老地方（第 5 集起一直用）：刑大辦公室、鑑識中心、法醫室。每一集只換公布欄、桌上的東西
    CG3.desk(k, 第幾天, o)：窗邊是你的桌子，中間兩張同事的桌子，右邊是鐵櫃、茶水角
      o.meet＝那扇門通往哪個房間（false＝這一集沒有會議室，門關著）、o.sign 門上的牌子
      o.board＝公布欄多釘的紙 [[x, y 離地, 寬, 高, 畫法, 斜幾度]…]；o.screen＝你桌上螢幕的畫面
@@ -7,10 +7,13 @@
    CG3.lab(k, 第幾天, o)：左邊採證工作台，右邊小吳的 L 型桌、三台螢幕
      o.map＝牆上那張地圖的選項（ART2D.chengang）；o.screens＝三台螢幕的畫面
      o.bench(k)、o.desk(k)、o.props(k)＝工作台、小吳桌上、其他地方多放的東西（bench 不寫就是指紋粉和刷子）；o.seat＝小吳的椅子 [x, z, 面向幾度]
+   CG3.morgue(k, 第幾天, o)：後面冰櫃、看片燈箱、水槽，中間解剖台（白布蓋著），右邊推車，前面是老錢的桌子
+     o.films＝燈箱上的片子（不寫就是兩張頭部 X 光）；o.tray(k)＝推車上的東西（原點＝推車檯面中央，34×22）
+     o.desk(k)＝老錢桌上的東西（房間座標，桌面高 Y1，x 40～114、z 52～72）；o.props(k)＝其他；o.body:0＝解剖台上沒有人
    回傳值直接給房間用（視野、燈光）
    ========================================================= */
 const CG3 = (() => {
-  const { sh } = K, { R, RR, T, O, L } = ART2D, LINES = ART2D.lines, Y1 = 17.5, ceil = (k, x, z, q, c) => k.light(x, 60, z, { s: 0, k: q || 1, dz: 0, c });
+  const { sh } = K, F = FURN, { R, RR, T, O, L } = ART2D, LINES = ART2D.lines, Y1 = 17.5, ceil = (k, x, z, q, c) => k.light(x, 60, z, { s: 0, k: q || 1, dz: 0, c });
   // 用圖釘釘在板子上的紙：(x, y)＝左下角
   const pin = (k, z, [x, y, w, h, draw, rz]) => k.tilt(x + w / 2, y, z, 0, 0, rz || 0, () => { k.use("plain"); k.box(0, 0, 0, w, h, .3, "#fffdf6", { r: .08, seg: 1 }); if (draw) k.pic(0, .4, .2, w - .8, h - .8, draw); k.ball(0, h - 1, .4, .6, .6, .5, k.c("#e0503f"), { a: 9, b: 7 }); });
   const memo = (c, n) => (g, w, h) => { R(g, 0, 0, w, h, c); for (let i = 0; i < n; i++) R(g, w * .1, h * (.16 + i * .72 / n), w * (i % 3 === 2 ? .5 : .8), Math.max(.3, h * .05), i ? "#9aa3b4" : "#3f5a8a"); };
@@ -47,5 +50,20 @@ const CG3 = (() => {
   const scr = i => (g, w, h) => { const bg = ["#17344e", "#143c30", "#2a2450"][i], c = ["#7fd4ff", "#7ff0b0", "#c8a8ff"][i]; R(g, 0, 0, w, h, bg); if (i === 0){ [.2, .36, .52, .68].forEach((u, j) => R(g, w * .08, h * u, w * (.8 - j % 2 * .3), h * .07, j ? "#4f86ac" : c)); } else if (i === 1){ const p = []; for (let j = 0; j <= 24; j++) p.push([w * (.06 + j * .037), h * (.55 - Math.sin(j * .9) * .16 * (1 + Math.sin(j * .37)))]); L(g, p, c, h * .035); [.3, .55, .8].forEach(u => R(g, w * .06, h * u, w * .88, h * .01, "#2f6a54")); } else { [[.2, .3], [.42, .56], [.66, .36], [.8, .66]].forEach(([a, b], j, q) => { if (j) L(g, [[w * q[j - 1][0], h * q[j - 1][1]], [w * a, h * b]], "#7a68b0", h * .02); O(g, w * a, h * b, h * .07, c); }); } };
   // 指紋粉（黑、銀、黃、藍）、刷子、放大鏡、證物袋
   const powders = k => { ["#33363f", "#c9ced6", "#f0c23a", "#4a56b0"].forEach((c, i) => { const x = 38 + i * 9; k.use("plain"); k.turn(x, 18, 33, [[0, 0], [2.9, 0], [3, .4], [3, 4.6], [0, 4.6]], k.c(c), { seg: 18 }); k.turn(x, 22.4, 33, [[0, 0], [3.2, 0], [3.2, 1.4], [0, 1.5]], "#f4f6f8", { seg: 18 }); }); k.at(80, 18.6, 36, 24, () => { k.use("wood"); k.rod([-7, 0, 0], [2, 0, 0], .6, k.c("#c98a4a")); k.use("fabric"); k.ball(5, .5, 0, 3.6, 1.3, 2, "#2b2f3a", { a: 14, b: 9 }); }); k.put("evidenceBag", 96, 35, { y: 18, item: q => FURN.key(q, { a: 40 }) }).put("gloves", 60, 42, { y: 18 }).put("deskLamp", 104, 29, { y: 18, c: "#5f94c8" }); };
-  return { desk, lab, pin, memo, powders };
+  // 頭部 X 光：i 0 正面、1 側面
+  const skull = i => (g, w, h) => { R(g, 0, 0, w, h, "#1f3a4c"); g.save(); g.translate(w / 2, h * .46); const u = Math.min(w, h) * .46; O(g, 0, 0, u, "#7fa9bd", u * 1.02); O(g, 0, -u * .04, u * .84, "#a9cfdd", u * .86); if (i){ O(g, u * .5, u * .12, u * .22, "#23445a", u * .2); R(g, -u * .1, u * .72, u * .8, u * .5, "#8fb8ca"); for (let j = 0; j < 4; j++) R(g, u * (.12 + j * .14), u * .9, u * .04, u * .24, "#23445a"); } else { [-1, 1].forEach(e => O(g, e * u * .4, u * .06, u * .24, "#23445a", u * .2)); O(g, 0, u * .44, u * .1, "#23445a", u * .14); R(g, -u * .42, u * .74, u * .84, u * .46, "#8fb8ca"); for (let j = -2; j < 3; j++) R(g, j * u * .16 - u * .02, u * .82, u * .04, u * .28, "#23445a"); } g.restore(); };
+  function morgue(k, ph, o){ o = o || {}; const FR = { toy: "=#5b8f94", paper: "=#66999d", _: "#48767b" }, ST = "#c6d1d8";
+    k.room({ h: 62, wall: { c: "#d9ecea", pat: "tile", pc: "#eaf5f3", base: FR, crown: "#b4d0cf" }, floor: { kind: "tile", c: "#bfd2d4", c2: "#b3c7ca", size: 21 }, gap: [[111, 145]], lip: FR });
+    // 四格冰櫃
+    k.blob(34, 5, 66, 18); k.use("metal"); k.box(34, 0, 4.4, 60, 50, 8.4, sh(k.c(ST), -.1), { r: k.v(1.4, .5) }); [0, 1].forEach(r => [0, 1].forEach(c => { const x = 19.6 + c * 28.8, y = 3 + r * 23.4; k.box(x, y, 9, 26.6, 21.4, 1.6, ST, { r: k.v(1.2, .5) }); k.box(x + 9.4, y + 6, 10.6, 2, 9, 1.4, "#7f8c98", { r: .6 }); k.pic(x - 6, y + 14.6, 9.9, 9, 4, LINES("#fffdf4", [["No. " + (r * 2 + c + 1), 1, "#3a4a5a"]]), { k: 18 }); })); k.pic(34, 50.6, 4, 16, 5, LINES("#16303a", [["4 °C", 1, "#7ff0c0"]]), { lit: 1, k: 16 });
+    // 看片燈箱、人體圖、時鐘；水槽、架子
+    k.put("lightbox", 119, .2, { y: 28, w: 50, h: 27, films: o.films || [skull(0), skull(1)] }); k.put("wallClock", 81, 1.2, { y: 44, r: 5.6, c: FR }); k.put("poster", 168, 1.2, { y: 24, w: 21, h: 32, draw: (g, w, h) => { R(g, 0, 0, w, h, "#fffaf0"); R(g, 0, 0, w, h * .12, "#4a8f94"); [.3, .7].forEach((u, i) => { const c = i ? "#e8b8a0" : "#d98f80"; O(g, w * u, h * .25, w * .08, c); RR(g, w * (u - .11), h * .33, w * .22, h * .28, w * .05, c); [-.075, .035].forEach(e => RR(g, w * (u + e), h * .58, w * .06, h * .32, w * .02, c)); [-.17, .12].forEach(e => RR(g, w * (u + e), h * .34, w * .05, h * .26, w * .02, c)); }); } });
+    k.blob(219, 6, 54, 18); k.use("metal"); [198, 240].forEach(x => k.box(x, 0, 5.4, 3, 17, 7, sh(k.c(ST), -.18), { r: .5 })); k.box(219, 14, 5.4, 49, 7, 10.4, ST, { r: k.v(1.4, .5) }); k.box(219, 20.4, 5.8, 43, .8, 7.4, "#8fa9b4", { r: .6, seg: 1 }); k.box(219, 20.8, .8, 49, 10, 1.4, sh(k.c(ST), .1), { r: .4 }); k.tube([[219, 29, 1.6], [219, 36, 1.8], [219, 37, 5], [219, 33.6, 6.6]], .8, "#9fb0bc"); [-5, 5].forEach(s => k.ball(219 + s, 29, 2.4, 1.4, 1, 1.2, "#9fb0bc", { a: 12, b: 8 })); k.box(219, 42, 4, 46, 1.4, 7, "#dfe8ea", { r: .4 }); k.put("reagents", 208, 4, { y: 43.4, s: .8 }).put("gloves", 232, 4, { y: 43.4 });
+    // 解剖台：白布蓋著；地上的排水孔
+    k.put("steelbed", 115, 19, { w: 96, d: 33, h: 18.6 }); if (o.body !== 0) k.at(115, 19.4, 19, 0, () => F.drape(k, { w: 92, d: 34, c: "#f7fafb", base: (x, z) => { const e = Math.abs(z) / 17; return e > .9 ? -5 : .7; }, up: [[-32, 8.4, 0, 7, 6], [-25, 4.6, 0, 6, 4], [-9, 7.4, 0, 17, 9], [12, 6, -3.4, 21, 4.6], [12, 6, 3.4, 21, 4.6], [33, 8, -3, 4, 3], [33, 8, 3, 4, 3]] })); k.use("metal"); k.box(130, .05, 48, 9, .5, 9, "#7f9298", { r: .3, seg: 1 }); [-2.4, 0, 2.4].forEach(e => k.box(130 + e, .5, 48, 1, .16, 7, "#3f5258", { r: 0, seg: 1 }));
+    // 推車、老錢的桌子
+    k.put("traycart", 195, 27, { w: 36, d: 24, h: 19, cloth: "#8fcdc4", items: o.tray || (() => {}) }); k.put("desk", 77, 62, { w: 76, d: 23, h: Y1, c: { toy: "=#9a6a48", paper: "=#a07353", _: "#7b5438" }, l: "drawers", r: "legs" }); if (o.desk) o.desk(k); k.put("office", 77, 82, { c: "#33485a", c2: "#5b8f94", ry: 176 }); k.put("stool", 176, 60, { h: 13, c: "#5b8f94" }).put("biobin", 246, 54, {}); k.zone("L", () => k.put("coats", -30, 1, { y: 30, w: 30, list: ["#f4f8fa", "#f4f8fa"] })); if (o.props) o.props(k);
+    ceil(k, 70, 46, .9, "#eefaff"); ceil(k, 190, 46, .9, "#eefaff");
+    return { ...SKY3.lit(ph, "cool"), view: 240 }; }
+  return { desk, lab, morgue, skull, pin, memo, powders };
 })();
