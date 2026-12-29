@@ -77,15 +77,16 @@
   const SHIRT = [[0, -1.6], [4.7, -1.6], [5.3, -.9], [5.3, 1], [5.2, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   const DRESS = [[0, -5.2], [7.4, -5.2], [7.9, -4.7], [7.2, -2], [6, 1.2], [5.3, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   function person(P, L){
-    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), cut = L.coat && L.cut, long = !!L.coat && !cut, main = L.coat || L.top, prof = L.skirt && !L.gown ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
+    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), rain = !!L.coat && L.cut === "rain", cut = !rain && L.coat && L.cut, long = !!L.coat && !cut, main = L.coat || L.top, prof = L.skirt && !L.gown ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
     P.put("head", S => { headShape(S, skin); });
     P.put("neck", S => S.cyl(0, -1.4, 0, 2.3, 2.3, 3, skin, { mat: "skin" }));
-    if (!L.back) face(P, L, skin);      // 看不到臉的人：只有一個影子
+    if (!WEAR.noface(L)) face(P, L, skin);      // 看不到臉的人：只有一個影子
     P.put("head", S => { S.push(0, HY, 0); (HAIR[L.hairStyle] || HAIR.short)(S, L.hair, !!hat || !!L.hood); if (hat) hat(S, L.hatColor || "#8a5a34"); S.pop(); });
     P.put("torso", S => {
       S.lathe(0, 0, 0, prof, main, { seg: 44, sx, sz, mat: L.bare ? "skin" : undefined }); if (L.skirt && !long && !L.raincoat && !L.floral && L.bottom && L.bottom !== main) S.lathe(0, 0, 0, [[0, -5.3], [7.5, -5.3], [8.05, -4.7], [7.34, -2], [6.16, 1.1], [5.9, 1.6], [0, 1.6]], L.bottom, { seg: 44, sx, sz });      // 裙子跟上衣不同色
       const dk = mix(main, "#000000", .22);
-      if (long || cut === "suit"){                                      // 外套：裡面的襯衫、領帶、領子、扣子、腰帶
+      if (rain) WEAR.slicker(S, surf, L, patch, y => y, dk);
+      else if (long || cut === "suit"){                                 // 外套：裡面的襯衫、領帶、領子、扣子、腰帶
         patch(S, surf, [[9.7, -30, 30], [8, -21, 21], [5.4, -10, 10], [3.4, -1.5, 1.5]], L.top, { t: .16, lift: .12 });
         if (L.tie) patch(S, surf, [[9.2, -6, 6], [8.5, -8, 8], [7.8, -4.5, 4.5], [5.6, -7.5, 7.5], [4, -1, 1]], L.tie, { t: .4, lift: .3 });
         [-1, 1].forEach(s => { const m = (a, b) => s < 0 ? [a * -1, b * -1] : [b, a]; const q = rows => rows.map(([y, a, b]) => s < 0 ? [y, -b, -a] : [y, a, b]);

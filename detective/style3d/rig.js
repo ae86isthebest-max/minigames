@@ -68,7 +68,7 @@ const RIG = (() => {
       const A = ACTS[this.act] || ACTS.idle, n = A.k.length, u = this.u !== undefined ? this.u : this.t / A.t, w = Math.floor(u), i = A.once ? Math.min(w, n - 1) : w % n, j = A.once ? Math.min(w + 1, n - 1) : (w + 1) % n, f = ease(u - w), a = { ...STAND, ...(this.look.gait || {}), ...A.k[i] }, b = { ...STAND, ...(this.look.gait || {}), ...A.k[j] }, q = {};
       for (const k in STAND) q[k] = a[k] + (b[k] - a[k]) * f; return Object.assign(q, both); }
     // 換表情：第一次用到才畫，之後只是開關。看不到臉的人（look.back）沒有表情
-    mood(name, tear, sweat){ const st = this.st, m = MOOD[name] ? name : "", M = MOOD[m] || CALM, F = this.faces || (this.faces = {}), dr = this.drops || (this.drops = {}); if (this.look.back || !st.express) return;
+    mood(name, tear, sweat){ const st = this.st, m = MOOD[name] ? name : "", M = MOOD[m] || CALM, F = this.faces || (this.faces = {}), dr = this.drops || (this.drops = {}); if (this.look.back || this.look.shade || !st.express) return;
       if (this.md !== m){ if (!F[m]) F[m] = st.express(this, this.look, M); for (const k in F) F[k].forEach(g => { g.visible = k === m; }); this.md = m; this.eyeK = M.eye || 1; }
       [["tear", tear || M.tear], ["sweat", sweat || M.sweat]].forEach(([k, on]) => { if (on && !dr[k]) dr[k] = WEAR.drop(this, k); if (dr[k]) dr[k].visible = !!on; }); }
     // 遊戲裡用：位置、方向、走了多遠、動作都由外面給（u＝動作做到第幾格，不給就自己計時）

@@ -108,6 +108,10 @@ const WEAR = (() => {
     put(S, surf, [[Y(9.9), -30, 30], [Y(8), -20, 20], [Y(5), -15, 15], [Y(-1.3), -14, 14]], L.top, { t: .14, lift: .08, ink: .04 }); [Y(7), Y(4.6), Y(2.2)].forEach(y => S.ball(...surf(0, y, .24), .3, .3, .16, mix(L.top, "#4a3a50", .35), { a: 10, b: 6 }));
     [-1, 1].forEach(s => { put(S, surf, M(s)([[Y(10.2), 32, 92], [Y(9), 26, 58], [Y(7.4), 20, 32], [Y(5), 15, 23], [Y(-1.3), 14, 21]]), lt, { t: .34, lift: .2 }); put(S, surf, M(s)([[Y(3.4), 34, 66], [Y(.8), 34, 66]]), lt, { t: .26, lift: .14, ink: .06 }); }); }
 
+  // 雨衣（look.cut:"rain"）：長到膝蓋，前面一條擋雨的蓋片、四顆按扣，兩個斜斜的口袋蓋
+  function slicker(S, surf, L, put, Y, dk){ const lt = mix(L.coat, "#ffffff", .15); put(S, surf, [[Y(9.4), -9, 7], [Y(-1.1), -9, 7]], lt, { t: .22, lift: .16, nu: 5, ink: .05 }); [7.9, 5.4, 2.9, .4].forEach(y => S.ball(...surf(-1, Y(y), .6), .5, .5, .28, "#dfe7f0", { a: 12, b: 8 }));
+    [-1, 1].forEach(s => put(S, surf, [[Y(2.7), Math.min(s * 26, s * 54), Math.max(s * 26, s * 54)], [Y(1.2), Math.min(s * 30, s * 56), Math.max(s * 30, s * 56)]], lt, { t: .2, lift: .16, nu: 5, ink: .03 })); }
+
   /* ---------- 背後印的字（look.print）：at(u, v)＝背上的一點，u 從左到右、v 從上到下，0～1 ---------- */
   const BAND = "#f4f1d4", inks = new Map(), under = (L, u = .8) => /^(moto|helmet)/.test(L.hat3 || "") ? u : 0;      // 安全帽會蓋住背的上半截：字印低一點
   function ink(t){ if (inks.has(t)) return inks.get(t); const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 512; cv.height = 150; ART2D.T(g, t, 256, 78, Math.min(138, 486 / t.length), "#f4f8fa", { b: 900 }); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; inks.set(t, x); return x; }
@@ -119,12 +123,12 @@ const WEAR = (() => {
       if (kind === "tear") [-1, 1].forEach(s => { S.cap(G.hs(s * G.eye, G.lip + 9, .15), G.hs(s * (G.eye + 3), G.lip - 7, .4), .2 * k + .05, .8 * k + .1, c, { seg: 10 }); });
       else { S.cap(G.hs(56, 44, 1.6 * k), G.hs(60, 30, 2 * k), .14, 1.15 * k, c, { seg: 10 }); S.cap(G.hs(-60, 34, 1.6 * k), G.hs(-63, 24, 1.9 * k), .1, .8 * k, c, { seg: 10 }); } S.pop(); }); }
 
-  // 看不到臉的人（look.back）：整張臉只有一片影子，耳朵、後腦照樣是膚色
-  const SHADE = "#3a3550";
+  // 看不到臉的人（look.back 只看得到背面、look.shade 帽子拉得很低）：整張臉只有一片影子，耳朵、後腦照樣是膚色
+  const noface = L => !!(L.back || L.shade), SHADE = "#3a3550";
   function shade(P, G){ const top = ramp(P.look.hood ? [[0, 62], [40, 52], [84, 20]] : [[0, 38], [40, 30], [84, 6]]), bot = ramp([[0, -76], [50, -66], [84, -40]]); P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.shade || G.m.cloth); sheet(S, (u, v, h) => { const a = (u * 2 - 1) * 84, t = top(a); return G.hs(a, t + (bot(a) - t) * v, h ? .3 + .5 * G.k : -.1); }, SHADE, { nu: 34, nv: 14 }); S.pop(); }); }
 
-  const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.hoodDown) cowl(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
+  const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.hoodDown) cowl(P, L, G); if (noface(L)) shade(P, G); head(P, L, G); body(P, L, G); };
   // 這隻手的袖子捲起來了嗎（look.rolled ＝ "F" 右手、"B" 左手、"both"）
   const rolled = (L, k) => L.rolled === "both" || L.rolled === k;
-  return { HAT, under, round, drop, ramp, print, rolled, flip, suit, jacket, SHADE, BAND };
+  return { HAT, under, round, drop, ramp, print, rolled, flip, suit, jacket, slicker, noface, SHADE, BAND };
 })();

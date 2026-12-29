@@ -8,11 +8,12 @@
    - gala:1 夥伴去喝喜酒：顏色照舊，許知夏、陳葵換成同色的洋裝，小吳換成白西裝；gown:1 新娘禮服的長裙、veil 頭紗（顏色）、corsage 胸花（花的顏色，或 [花, 緞帶]）、bow 領結（顏色）、cuff 右手袖口沾到的一塊（顏色）、hat3:"chef" 廚師帽
    - belly:1 懷孕的肚子；ring:1 右手戴一隻粗的金方戒；hat3:"motofull" 全罩式安全帽（面罩放下來，看不到臉）、"motochip" 面罩缺了一角
    - 光著上身：top 跟 skin 寫同一個顏色（bare 會自動補上，沒寫 shoes 就光腳）；towel＝腰上圍一條毛巾（顏色）
+   - shade:1 帽子拉得很低，臉整個在影子裡（跟 back 不一樣，他還是會轉過來）；cut:"rain" 雨衣：長到膝蓋、按扣、配 hood
    - cut 外套的剪裁（像素版一律畫成大衣）：不寫就自動判斷，見 cutOf；猜錯的在 caseN_3d.js 用 LOOK3.tailor 指定
    - 某個畫風還沒有畫到的髮型或帽子，先用最接近的代替（LOOK3.miss 會列出來，選定畫風以後要補到沒有）
    ========================================================= */
 const LOOK3 = (() => {
-  const T = K.T, hsl = c => { const o = {}; K.C(c); new T.Color(c).getHSL(o, T.SRGBColorSpace); return o; }, out = (h, s, l) => "#" + new T.Color().setHSL(h, K.clamp(s, 0, 1), K.clamp(l, 0, 1), T.SRGBColorSpace).getHexString();
+  const T = K.T, hsl = c0 => { const c = c0[0] === "=" ? c0.slice(1) : c0, o = {}; K.C(c); new T.Color(c).getHSL(o, T.SRGBColorSpace); return o; }, out = (h, s, l) => "#" + new T.Color().setHSL(h, K.clamp(s, 0, 1), K.clamp(l, 0, 1), T.SRGBColorSpace).getHexString();
   // 衣服：灰的還是灰，有顏色的更鮮；太暗的提亮，才看得到衣服的形狀
   const cloth = c => { if (!c || typeof c !== "string") return c; if (c[0] === "=") return c.slice(1); const { h, s, l } = hsl(c); return s < .1 ? out(h, s, .13 + l * .87) : out(h, Math.min(.86, s * 1.35 + .1), l < .5 ? .15 + l * .84 : .57 + (l - .5) * .84); };
   const skin = c => { if (c[0] === "=") return c.slice(1); const { h, s, l } = hsl(c); return out(h + .004, Math.min(1, s * 1.5 + .12), Math.min(.87, l * .72 + .27)); };
@@ -35,7 +36,7 @@ const LOOK3 = (() => {
   const FEM = /[\u{1F469}\u{1F475}\u{1F467}\u{1F470}\u{1F930}]|♀/u;
   const woman = (L, q) => L.gender === "f" || (L.gender ? false : FEM.test(q.av || "") || /^(bob|pony|bun|long)$/.test(L.hairStyle || "") || !!L.skirt);
 
-  // 外套的剪裁（look.cut）："suit" 西裝、"open" 沒扣的短外套、"zip" 拉鍊外套、"long" 長大衣。沒寫的：打領帶、或者跟褲子（裙子）同色＝西裝，其他＝長大衣；醫生袍一直是長的
+  // 外套的剪裁（look.cut）："suit" 西裝、"open" 沒扣的短外套、"zip" 拉鍊外套、"long" 長大衣、"rain" 雨衣。沒寫的：打領帶、或者跟褲子（裙子）同色＝西裝，其他＝長大衣；醫生袍一直是長的
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), near = (a, b) => /^#\w{6}$/.test(a || "") && /^#\w{6}$/.test(b || "") && Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 40;
   const cutOf = L => L.cut === "long" ? undefined : L.cut || (L.tie || near(L.coat, L.bottom) ? "suit" : undefined);
 
