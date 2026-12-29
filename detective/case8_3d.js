@@ -135,7 +135,7 @@
     // 角落的小洗手台：排水口的濾網上卡著一根黑色的纖維
     k.at(159, 2, 9, 0, () => F.basin(k, { ped: 1 })); k.use("noline"); if (!CUT) k.tube([[157.6, 24.1, 10.4], [159.2, 24.2, 9.8], [160.8, 24.1, 10.8]], .2, "=#15131a"); k.mark("o8_sink", 159, 26, 11); k.put("mirror", 159, .4, { y: 33, w: 17, h: 20, c: "#8a97a8" }); k.put("towel", 174.6, 1.4, { y: 26, c: "#8fc0e8", s: .7 });
     // 貼著「電源・危險」的大鐵櫃（那件事以後門開著，看得到拉桿和背板後面的洞）
-    k.put("powercab", 220, 12.4, { open: (t, o) => CLIP || CUT ? o.cab || 0 : open ? 1 : 0, pull: (t, o) => o.pull || 0, light: { on: o => (CLIP || CUT ? (o.cab || 0) > .3 : open) } }); k.mark("ev_lever", 205, open ? 38 : 30, open ? 6 : 24); k.mark("ev_passage", 226, 13, open ? 8 : 24);
+    k.put("powercab", 220, 12.4, { open: (t, o) => CLIP || CUT ? o.cab || 0 : open ? 1 : 0, pull: (t, o) => o.pull || 0, light: { on: o => (CLIP || CUT ? (o.cab || 0) > .3 : open) } }); k.mark("ev_lever", 205, open ? 40 : 30, open ? 15 : 24); k.mark("ev_passage", 226, 13, open ? 8 : 24);
     if (!CLIP && !CUT && ph === 1) k.mark("ev_geshoes", 74, 4, 52); else k.mark("ev_geshoes", 80, 4, 52);
     k.put("bin", 244, 74, { c: "#4f5a6c", h: 13 }).put("carton", 222, 73, { w: 17, d: 12, h: 9, ry: 8, tag: 1 }).put("carton", 221, 73, { y: 9, w: 13, d: 10, h: 7, ry: -10 }); k.put("keybox", 188, .6, { y: 33, w: 13, h: 17 });
     ceil(k, 62, 48, .72, "#eef4ff"); ceil(k, 196, 46, .85, "#eef4ff");

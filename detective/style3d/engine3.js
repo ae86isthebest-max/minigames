@@ -42,19 +42,20 @@ const E3 = (() => {
   /* ---------- 房間：第一次走進去才建，記住最近幾間 ---------- */
   const get = (cur, rid) => getRoom(idOf(cur, rid), roomDef(cur, rid), cur.hooks.opt ? cur.hooks.opt() : {});
   function getRoom(id, RR, o){ const d = reg[id], key = id + "|" + (d.key ? d.key(o) : ""); let b = built.get(key); if (b){ built.delete(key); built.set(key, b); return b; }
-    b = d.build(st, o, RR); b.id = id; b.R = RR; b.anchor = new Map(); b.hits = []; b.group.traverse(q => { if (q.isMesh && !/^(outline|glow|glass|blob|noline|shine|sheen)$/.test(q.name)) b.hits.push(q); });
+    b = d.build(st, o, RR); b.id = id; b.R = RR; b.anchor = new Map(); b.hits = []; b.group.traverse(q => { if (q.isMesh && !/^(outline|glow|glass|blob|noline|shine|sheen)$/.test(q.name)) b.hits.push(q); }); const up = new Set(); if (b.tall) b.tall.traverse(q => up.add(q)); b.walk = b.hits.filter(q => !up.has(q));
     b.group.updateMatrixWorld(true); b.blocked = blocked(b); world(b.art); built.set(key, b); while (built.size > KEEP){ const [k, v] = built.entries().next().value; if (v === W.b) break; built.delete(k); free(v); } return b; }
   /* ---------- 走得到哪裡：直接看家具真正佔了哪些地方（離地 5～40 之間有東西就走不過去），不用另外寫一份 ----------
      回傳 (x, y) => 舊座標這一點是不是被擋住；吊著的東西、前面的矮牆、玻璃光暈不算。
      看起來沒有東西、可是不能走的地方（海、水溝、躺在地上的人）：房間回傳 block:[[x0, z0, x1, z1]…] */
   const LOW = 5, HIGH = 40, CS = 2, BODY = [6, 4.5];
   function blocked(b, gone){ const wall = b.R.wall || 0, gw = Math.ceil(b.R.w / CS), gh = Math.ceil((b.R.h - wall) / CS), hit = new Uint8Array(gw * gh), P = [v0(), v0(), v0()];
-    const dot = (x, y, z) => { if (y < LOW || y > HIGH) return; const i = Math.floor(x / CS), j = Math.floor(z / CS); if (i >= 0 && j >= 0 && i < gw && j < gh) hit[j * gw + i] = 1; };
+    // 站在台階上的地方，高度從台階那一面算起
+    const mark = (x, z) => { const i = Math.floor(x / CS), j = Math.floor(z / CS); if (i >= 0 && j >= 0 && i < gw && j < gh) hit[j * gw + i] = 1; }, step = (x, z) => b.ground ? Math.max(0, b.ground(x, z)) : 0, TOP = HIGH + (b.ground ? 24 : 0), dot = (x, y, z) => { y -= step(x, z); if (y >= LOW && y <= HIGH) mark(x, z); };
     const skip = new Set(); [b.near, ...(b.over || []), gone].forEach(g => g && g.traverse(q => skip.add(q)));
-    b.hits.forEach(m => { if (skip.has(m) || m.name === "pic") return; const p = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : p.count; for (let i = 0; i < n; i += 3){ for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(p, I ? I.getX(i + k) : i + k).applyMatrix4(m.matrixWorld);
-      const [a, c, d] = P; if (Math.max(a.y, c.y, d.y) < LOW || Math.min(a.y, c.y, d.y) > HIGH) continue; const N = Math.ceil(Math.max(a.distanceTo(c), c.distanceTo(d), d.distanceTo(a)) / 1.6); if (N <= 1){ dot(a.x, a.y, a.z); dot(c.x, c.y, c.z); dot(d.x, d.y, d.z); continue; }
+    b.walk.forEach(m => { if (skip.has(m) || m.name === "pic") return; const p = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : p.count; for (let i = 0; i < n; i += 3){ for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(p, I ? I.getX(i + k) : i + k).applyMatrix4(m.matrixWorld);
+      const [a, c, d] = P; if (Math.max(a.y, c.y, d.y) < LOW || Math.min(a.y, c.y, d.y) > TOP) continue; const N = Math.ceil(Math.max(a.distanceTo(c), c.distanceTo(d), d.distanceTo(a)) / 1.6); if (N <= 1){ dot(a.x, a.y, a.z); dot(c.x, c.y, c.z); dot(d.x, d.y, d.z); continue; }
       for (let r = 0; r <= N; r++) for (let t = 0; t <= N - r; t++){ const e = r / N, f = t / N, g = 1 - e - f; dot(a.x * g + c.x * e + d.x * f, a.y * g + c.y * e + d.y * f, a.z * g + c.z * e + d.z * f); } } });
-    (b.block || []).forEach(([x0, z0, x1, z1]) => { for (let x = x0; x <= x1; x += CS) for (let z = z0; z <= z1; z += CS) dot(x, LOW, z); });
+    (b.block || []).forEach(([x0, z0, x1, z1]) => { for (let x = x0; x <= x1; x += CS) for (let z = z0; z <= z1; z += CS) mark(x, z); });
     const rx = Math.ceil(BODY[0] / CS), rz = Math.ceil(BODY[1] / CS), out = new Uint8Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) if (hit[j * gw + i]) for (let q = -rz; q <= rz; q++) for (let k = -rx; k <= rx; k++){ const x = i + k, y = j + q; if (x >= 0 && y >= 0 && x < gw && y < gh && (k * CS / BODY[0]) ** 2 + (q * CS / BODY[1]) ** 2 <= 1.15) out[y * gw + x] = 1; }
     const f = (x, y) => { const i = Math.floor(x / CS), j = Math.floor((y - wall) / CS); return i < 0 || j < 0 || i >= gw || j >= gh ? false : !!out[j * gw + i]; }; f.raw = (x, y) => { const i = Math.floor(x / CS), j = Math.floor((y - wall) / CS); return i >= 0 && j >= 0 && i < gw && j < gh && !!hit[j * gw + i]; }; return f; }
   const v0 = () => new T.Vector3();
@@ -164,7 +165,7 @@ const E3 = (() => {
   const moved = (cur, q) => { const m = markOf(cur, q); if (!m) return false; const [x, y, w, h] = q.r, X = m[0], Y = (get(cur).R.wall || 0) + m[2] - m[1]; return Math.hypot(Math.max(x - X, 0, X - x - w), Math.max(y - Y, 0, Y - y - h)) > 16; };
   // 舊畫面的一點 (x, y) 是房間裡哪一件東西：沿著舊畫面看出去的方向（45 度向下）射一條線，碰到什麼就是什麼
   const spot = (cur, x, y, rid) => spotIn(get(cur, rid), x, y);
-  function spotIn(b, x, y){ const key = Math.round(x) + "," + Math.round(y); let a = b.anchor.get(key); if (a) return a; const wall = b.R.wall || 0; ray.set(v.set(x, 300, y - wall + 300).clone(), new T.Vector3(0, -Math.SQRT1_2, -Math.SQRT1_2)); ray.near = 0; ray.far = 1e4; const h = ray.intersectObjects(b.hits, false)[0];
+  function spotIn(b, x, y){ const key = Math.round(x) + "," + Math.round(y); let a = b.anchor.get(key); if (a) return a; const wall = b.R.wall || 0; ray.set(v.set(x, 300, y - wall + 300).clone(), new T.Vector3(0, -Math.SQRT1_2, -Math.SQRT1_2)); ray.near = 0; ray.far = 1e4; const h = ray.intersectObjects(b.walk, false)[0];
     a = h ? [h.point.x, Math.max(0, h.point.y), h.point.z] : y < wall ? [x, wall - y, 1] : [x, 0, y - wall]; b.anchor.set(key, a); return a; }
   const spotAt = (cur, x, y) => scr(...spot(cur, x, y)), markAt = (cur, q) => { const m = markOf(cur, q); return m && scr(...m); };
   // 人真正畫在哪裡：坐到椅子上、躺在床上的人跟舊座標不一樣。[腳邊, 頭頂]（帽子也算進去，每個人只量一次）
@@ -198,7 +199,7 @@ const E3 = (() => {
     const seen = best > .5 && closest(spots, 9 * u); if (seen) return seen; if (who) return who;      // 看過的東西旁邊有人：正好點在東西上、又不是點在那個人正中間，就算點到東西
     // 手指離位置夠近也算
     const near = closest(fresh, 25 * u) || closest(spots, 18 * u); if (near) return near;
-    ray.setFromCamera(v.set(px / r.width * 2 - 1, 1 - py / r.height * 2, 0), cam); ray.near = 0; ray.far = 1e4; const h = ray.intersectObjects(b.hits, false)[0]; let P; if (h) P = h.point; else { const o = ray.ray, t = -o.origin.y / o.direction.y; P = t > 0 ? new T.Vector3().copy(o.origin).addScaledVector(o.direction, t) : new T.Vector3(RR.w / 2, 0, RR.h / 2); }
+    ray.setFromCamera(v.set(px / r.width * 2 - 1, 1 - py / r.height * 2, 0), cam); ray.near = 0; ray.far = 1e4; const h = ray.intersectObjects(b.walk, false)[0]; let P; if (h) P = h.point; else { const o = ray.ray, t = -o.origin.y / o.direction.y; P = t > 0 ? new T.Vector3().copy(o.origin).addScaledVector(o.direction, t) : new T.Vector3(RR.w / 2, 0, RR.h / 2); }
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 

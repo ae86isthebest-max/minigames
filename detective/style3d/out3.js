@@ -7,10 +7,10 @@
   const lump = s => v => { const f = 1 + Math.sin(v.x * 7 + s) * .05 + Math.sin(v.y * 8 + s * 2) * .05 + Math.sin(v.z * 7.5 + s * 3) * .05; v.multiplyScalar(f); };
   const puff = (k, x, y, z, r, c, s, q) => k.ball(x, y, z, r, r * (q || .92), r, c, { a: r > 6 ? 18 : 14, b: r > 6 ? 12 : 9, ry: s * 40, fn: k.film ? lump(s) : null, mat: k.film ? "grass" : undefined });
   // 沒有葉子的樹：一枝分兩三枝，越分越細（a 朝哪邊、el 歪多少度）
-  function branch(k, x, y, z, a, el, L, r, c, R, lv){
+  function branch(k, x, y, z, a, el, L, r, c, R, lv, tip){
     const e = [x + Math.sin(a * D) * Math.sin(el * D) * L, y + Math.cos(el * D) * L, z + Math.cos(a * D) * Math.sin(el * D) * L * .6];
-    k.rod([x, y, z], e, r, c, { r1: r * .62 }); if (lv === 3) return;
-    const n = lv ? 2 : 3; for (let i = 0; i < n; i++) branch(k, ...e, a + 90 + i * 360 / n + R() * 50, 24 + R() * 22 + lv * 6, L * (.62 + R() * .16), r * .6, c, R, lv + 1);
+    k.use("wood"); k.rod([x, y, z], e, r, c, { r1: r * .62 }); if (tip && lv > 1) tip(...e); if (lv === 3) return;
+    const n = lv ? 2 : 3; for (let i = 0; i < n; i++) branch(k, ...e, a + 90 + i * 360 / n + R() * 50, 24 + R() * 22 + lv * 6, L * (.62 + R() * .16), r * .6, c, R, lv + 1, tip);
   }
   // 汽車共同的零件：四個輪子；頭燈、尾燈、保險桿、車牌的底板（off＝燈沒有開）
   const S2 = [-1, 1];
@@ -38,7 +38,7 @@
       if (kind === "palm"){ k.tube([[0, 0, 0], [2.4, h * .4, 0], [1, h * .8, 0]], 2.2, t); k.use("plain"); fronds(k, 1, h * .8, 0, 11, r * 1.3, c, R); [-1, 1, 0].forEach((a, i) => k.ball(1 + a * 2.4, h * .78, i ? 1.6 : -1.6, 2, 2, 2, "brown", { a: 10, b: 8 })); return; }
       // 木麻黃：瘦瘦高高，一束一束細細的枝條往下垂
       if (kind === "casuarina"){ const g = k.c(o.c || "#5d8a62"); k.tube([[0, 0, 0], [1.4, h * .3, 0], [-.8, h * .66, 0], [.6, h * .96, 0]], h * .02 + .9, t); for (let i = 0; i < 14; i++){ const u = i / 14, a = i * 137.5 * D, e = r * (1 - u * .72) * (.5 + R() * .4), y = h * (.44 + u * .55), x = Math.cos(a) * e, z = Math.sin(a) * e * .8, w = r * .22; k.use("wood"); k.rod([0, y - r * .26, 0], [x * .8, y, z * .8], .7, t, { r1: .35 }); k.use("grass"); puff(k, x, y - w * .2, z, w * 1.14, sh(g, (R() - .5) * .16), i + 2, 1.1); k.use(k.comic ? "noline" : "grass"); for (let j = 0; j < 13; j++){ const b = j * 47 * D, e = w * (.5 + R() * .6); k.rod([x + Math.cos(b) * e, y + w * .3, z + Math.sin(b) * e], [x + Math.cos(b) * e * 1.7, y - r * (.45 + R() * .6), z + Math.sin(b) * e * 1.6], .8, sh(g, (R() - .6) * .3), { r1: .2, seg: 5 }); } } return; }
-      if (kind === "bare"){ branch(k, 0, 0, 0, 0, 2, h * .4, h * .036 + .9, t, R, 0); return; }
+      if (kind === "bare"){ branch(k, 0, 0, 0, 0, 2, h * .4, h * .036 + .9, t, R, 0, o.tip); return; }
       const top = h - r * 1.1; k.tube([[0, 0, 0], [.8, h * .24, 0], [-.4, top * .8, 0], [.3, top + 3, 0]], h * .036 + .7, t); [0, 90, 180, 270].forEach(a => k.rod([Math.sin(a * D) * 1.4, 2.4, Math.cos(a * D) * 1.4], [Math.sin(a * D) * 4.6, .3, Math.cos(a * D) * 4], 1.3, t, { r1: .6 })); [[-1, .62], [1, .72]].forEach(([s, u]) => k.rod([0, h * u * .8, 0], [s * r * .5, h * u, 1.4], 1.5, t, { r1: .8 })); 
       k.use("grass"); [[0, .1, 0, 1], [-.62, -.16, .1, .72], [.62, -.12, .14, .74], [-.3, .42, -.1, .68], [.34, .36, -.06, .7], [.02, -.24, .5, .7], [0, .1, .46, .62]].forEach(([x, y, z, q], i) => puff(k, x * r, top + (y + .42) * r, z * r, r * q * .8, sh(c, [0, -.08, -.04, .09, .05, .02, .12][i]), i + 2, .94)); if (kind === "blossom"){ k.use("plain"); for (let i = 0; i < 12; i++) k.ball((R() - .5) * r * 1.9, top + r * (.1 + R() * .9), r * (.4 + R() * .4), 1.1, 1.1, .8, "#fff2f6", { a: 8, b: 6 }); } },
     // 花圃：木框、泥土、一排排花

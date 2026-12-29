@@ -5,7 +5,7 @@
    - got(證物 id)：這樣證物看過了沒有（房間的樣子會因此改變時，要寫進多的 key）
    - ceil 看不到燈具的天花板燈 · C3(軟膠, 紙雕, 其他, 漫畫) 每種畫風自己的顏色（漫畫風的灰色會偏紫，要米色、灰綠就另外給一個）· sheet 平放的紙 · pinned 釘在牆上的紙 · sticky 便條
    - setroom(案件 id)(名字, 寬, 高, 牆高, build(k), key)：只有監視器片段、真相重現才看得到的場景（遊戲裡走不進去），回傳的東西直接放進 CLIP3 的 room
-   - rows 左邊對齊的幾行字 · scrib 看不清楚的幾行小字 · doormat 地墊 · woodsign 木頭招牌 · lightsign 會亮的招牌 · tag 證物牌 · handlamp 跟著主角走的手電筒光
+   - rows 左邊對齊的幾行字 · scrib 看不清楚的幾行小字 · doormat 地墊 · woodsign 木頭招牌 · lightsign 會亮的招牌 · tag 證物牌 · handlamp 跟著主角走的手電筒光 · stairwell 後牆洞裡往樓下的樓梯
    ========================================================= */
 const NOTE3 = (() => {
   const { R, RR, T } = ART2D, F = FURN;
@@ -27,5 +27,12 @@ const NOTE3 = (() => {
   const handlamp = (k, o) => { const { at = [k.w / 2, k.d / 2], k: pow = .5, c = "#fff0cc", r = 34, ahead = 26, beam = 1, on = () => 1 } = o || {}; k.light(at[0], 26, at[1], { s: 0, k: pow, dz: 0, c, on }); const L = k.lamps[k.lamps.length - 1], rad = Math.PI / 180;
     const pool = k.part(at[0], .34, at[1], () => k.pic(0, 0, 0, r * 2, r * 1.5, (g, w, h) => { g.clearRect(0, 0, w, h); g.save(); g.scale(1, h / w); const q = g.createRadialGradient(w / 2, w / 2, 1, w / 2, w / 2, w / 2); [[0, .46], [.45, .34], [.72, .14], [1, 0]].forEach(([u, a]) => q.addColorStop(u, `rgba(255,244,208,${a})`)); g.fillStyle = q; g.fillRect(0, 0, w, w); g.restore(); }, { lay: 1, cut: 1, air: 1, lit: 1, k: 2 })), B = beam ? k.beam({ from: [at[0], 22, at[1]], to: [at[0], 1, at[1] + 1], r0: 1, r1: r * .46, c, a: .4 }) : null; let p = null;
     k.tick((t, q) => { const u = !!on(q), m = q.me, a = m ? m.head * rad : 0; let y = 1; if (m){ const X = m.x + Math.sin(a) * ahead, Z = m.z + Math.cos(a) * ahead, far = !p || Math.hypot(p[0] - X, p[1] - Z) > 90; p = far ? [X, Z] : [p[0] + (X - p[0]) * .16, p[1] + (Z - p[1]) * .16]; } else p = null; const z = p ? Math.max(3, p[1]) : at[1], x = p ? p[0] : at[0]; if (p && p[1] < 3) y = Math.min(24, 1 + (3 - p[1]) * 1.1); L.x = x; L.z = z; L.y = 24 + y * .3; pool.position.set(x, .34, z); pool.visible = u; if (B){ B.a(u && m ? 1 : 0); if (m) B.set([m.x + Math.sin(a - .7) * 6.5, 21, m.z + Math.cos(a - .7) * 6.5], [x, y, z]); } }); };
-  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag, handlamp };
+  /* 往樓下的樓梯：開在後牆的洞裡（x0～x1），一階一階往下，看得到下面轉彎的平台。
+     牆頂跟著鏡頭往後斜下去，平常才不會從前面那道牆的上面露出來；過場畫面的鏡頭低，再補上面那一截 */
+  const stairwell = (k, x0, x1, { wall, step, riser, land, edge, rail, steel, n = 6, dz = 8, dy = 4.4 }) => { const w = x1 - x0, m = (x0 + x1) / 2, end = k.c(wall, -.12), flat = { r: 0, seg: 1 }, sides = f => [x0 - 1, x1 + 1].forEach((x, i) => f(x, k.c(wall, i ? -.05 : -.13)));
+    k.use("floorB"); k.box(m, -1, -4, w, 1.4, 9, k.c(land), flat); for (let i = 0; i < n; i++){ const y = -(i + 1) * dy, z = -8 - (i + .5) * dz; k.box(m, y - 6, z, w, 6, dz, k.c(step), flat); k.box(m, y + .1, z + dz / 2 - .9, w, .3, 1.4, k.c(edge, -.2), flat); k.box(m, y - 2, z - dz / 2 + .2, w, 2.2, .4, k.c(riser), flat); }
+    k.box(m, -n * dy - 7, -8 - n * dz - 10, w, 6, 22, k.c(land, -.06), flat);
+    k.use("wall"); sides((x, q) => k.at(x, 0, 0, 90, () => k.plate(0, 0, -1, [[0, -40], [73, -40], [73, 4], [10, 45], [0, 45]], 2, q, { bev: 0 }))); k.box(m, -40, -74, w + 4, 44, 2, end, flat); k.tall(() => { k.use("wall"); sides((x, q) => k.box(x, 3, -40, 2, 47, 66, q, flat)); k.box(m, 3, -74, w + 4, 47, 2, end, flat); });
+    k.use(steel ? "metal" : "wood"); k.rod([x1 - 2.6, 17, -6], [x1 - 2.6, 17 - n * dy, -8 - n * dz], 1.2, k.c(rail)); };
+  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag, handlamp, stairwell };
 })();

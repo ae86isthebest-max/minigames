@@ -28,7 +28,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "branch3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -145,12 +145,12 @@ async function walk({ style, ep, loc, ph, rooms }, b){
         // 站過去，看星星在不在畫面裡、前面有沒有東西
         T3.stand(cur, id, sX, sY); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
         const [sx, sy] = E3.scr(...m); if (sx < .02 || sx > .98 || sy < .02 || sy > .97) say(id, s, "星星在畫面外", sx.toFixed(2), sy.toFixed(2));
-        const eye = E3._.cam.position.clone(), v = new THREE.Vector3(...m).sub(eye), D = v.length(), hit = new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).find(h => h.object.name !== "pic" || h.distance < D - 12);
+        const eye = E3._.cam.position.clone(), v = new THREE.Vector3(...m).sub(eye), D = v.length(), hit = new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.walk, false).find(h => h.object.name !== "pic" || h.distance < D - 12);
         if (hit) say(id, s, "被擋住：", hit.object.name || hit.object.material.name || "?", hit.point.toArray().map(Math.round), "前面", Math.round(D - hit.distance)); else seen++; } }
     // 站著的人腳下不能有家具，也不能被前面的東西擋掉大半
     S.ev = {}; cur.hooks.people().forEach(q => { if (!list.includes(q.room)) return; const R = top.rooms[q.room], pose = () => (E3._.W.b.poses || []).find(o => o.at && Math.hypot(o.at[0] - q.x, o.at[1] - q.y) < 4 && (!o.act || o.act === q.act)) || {}; T3.stand(cur, q.room, q.x, Math.min(R.h - 8, q.y + 34)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.05); }
       const B = E3._.W.b, eye = E3._.cam.position, wall = R.wall || 0, po = pose(), low = /^sit|^type$|lie|sleep|dead|slump/.test(po.as || q.act || ""), x = po.x ?? q.x, z = po.z ?? q.y - wall;      // 房間自己指定的位置（櫃檯後面……）和動作
-      const open = [8, 16, 24, 32, 38].filter(y => { const v = new THREE.Vector3(x, y, z).sub(eye), D = v.length(); return !new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.hits, false).some(h => h.object.name !== "pic" && h.object.material.name !== "glass"); });
+      const open = [8, 16, 24, 32, 38].filter(y => { const v = new THREE.Vector3(x, y, z).sub(eye), D = v.length(); return !new THREE.Raycaster(eye, v.normalize(), 0, D - 5).intersectObjects(B.walk, false).some(h => h.object.name !== "pic" && h.object.material.name !== "glass"); });
       if (!low && (open.length < 3 || !open.includes(38))) say(q.room, "人被擋住：", q.id, q.x, q.y, q.act, "只看得到", open); if (low) return;
       let n = 0; for (let dx = -4; dx <= 4; dx += 2) for (let dy = -3; dy <= 3; dy += 2) if (B.blocked.raw(x + dx, z + wall + dy)) n++; if (n) say(q.room, "人站在家具裡：", q.id, q.x, q.y, q.act); });
     return { lines, bad: lines.length > 0, sum: `${seen}/${spots} 顆星看得到，走得到 ${JSON.stringify(area)}` }; }, [style, ep, loc, ph, rooms]);
