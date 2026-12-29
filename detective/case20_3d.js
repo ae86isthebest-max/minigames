@@ -6,9 +6,8 @@
 (() => {
   const EP20 = typeof CASES !== "undefined" && CASES.find(c => c.id === "nightmarket");
   if (!EP20 || !EP20.world || !EP20.world.nightmkt || !EP20.world.nightmkt.top || typeof E3 === "undefined") return;
-  const { sh, mix } = K, { R, RR, T, O, L, P, V: grad, bust } = ART2D, LINES = ART2D.lines, F = FURN, S2 = [-1, 1], D = Math.PI / 180;
-  const { ceil, C3, sheet, sticky, rows, scrib, got, tag } = NOTE3, room = NOTE3.room("nightmarket");
-  const T20 = TOPEP("nightmarket"), has = id => T20.has(id);
+  const { sh, mix } = K, { R, RR, T, O, L, P, V: grad, bust } = ART2D, LINES = ART2D.lines, F = FURN, S2 = [-1, 1];
+  const { ceil, C3, sheet, rows, scrib, got } = NOTE3, room = NOTE3.room("nightmarket");
   const lookOf = id => EP20.suspects.find(q => q.id === id).look, W = EP20.looks;
 
   /* ---------- 人物：郭明德的外套換成灰褐色的短外套（長的咖啡色大衣只有主角穿）；記者胸前掛著相機；林志翔穿橘色（黃色是陳葵的） ---------- */
@@ -306,6 +305,7 @@
   const pail = ice => ({ way: "hang", c: "", two: [4.4, 4.4, 4.2], f(k, c, two){ k.at(0, two ? -8 : -11, 0, 0, () => F.bucket(k, { y: 1, c: "#3f7fdc", r: 4, h: 7.6, ice, hd: two ? 0 : 1 })); } }), upItem = (f, s, y = -4) => ({ way: "up", c: "", two: [2.6, 4, 2], f: k => k.at(0, y, 0, 0, () => f(k), s) });
   const GREENJ = { toy: "=#6fbe4a", paper: "=#7fbf5e", _: "#57a636" };
   Object.assign(CLIP3.ITEM, { pail20: pail(0), icepail20: pail(1), syrup20: upItem(k => F.syrupbottle(k, {}), 1.12), roach20: upItem(k => F.roachbottle(k, { sticky: 0 }), .9), agro20: upItem(k => F.agrobottle(k, { h: 12, r: 3.6, t: "巴拉刈", sub: "24% 液劑", dust: 1, cap: "=#ffffff" }), .9, -5), mug20: upItem(k => F.flowermug(k, { fill: GREENJ }), 1.1, -3),
+    seal20: { way: "flat", c: "", two: [5.4, 0, 3], f(k){ k.use("paper"); k.box(0, 0, 0, 13, .3, 9, "=#ffffff", { r: .1, seg: 1 }); k.pic(0, .36, 0, 12.6, 8.6, SEALED, { lay: 1, k: 18 }); } },
     gloves20: { way: "hang", c: "", f(k){ const c = "=#ffe79a"; k.use("plain"); S2.forEach((s, j) => k.at(s * 1.5, -9.4, s * .5, s * 24, () => { k.pad(0, 4.6, 0, 4, 5.4, 1.6, c, { e1: .5, e2: .5 }); [-1.4, -.5, .4, 1.3].forEach((x, i) => k.rod([x, 5, 0], [x * 1.3, 1 + (i % 2) * .7 + j * .4, 0], .56, c)); })); } } });
   // 倒進架子上的瓶子（手舉得比較高）、倒進左手的杯子裡；按開關；整個人趴到桌上
   const high = () => ({ toy: 34, block: 30, paper: 14 })[E3.style] || 26;
@@ -359,4 +359,38 @@
   }, { over: (g, w, h, q, scr) => { if (now(q) !== "12/05 20:50") return; const u = q.k; SAY(g, w, h, scr(136, 47, 53), "今天的好苦。", fade(u, .34, .64), -.02, .05); SAY(g, w, h, scr(84, 47, 31), "菠菜比較老。", fade(u, .66, 1.1), .02, .05); } });
   CLIPS.c20_alley = either(LIVE20, RP20); CLIPS.c20_tofu = CLIPS.c20_gshop = CLIPS.c20_kitchen = CLIPS.c20_er = RP20;
   for (const id in CLIPS) CLIP3.stage("nightmarket:" + id, CLIPS[id]);
+
+  /* =========================================================
+     過場圖：揭開真相的會議室、何沛恩的租屋處
+     ========================================================= */
+  // 白板推到桌子後面的正中央：兩個名字、中間一條線；阿財和郭明德一人坐一邊，阿琴姨坐在門口
+  const MEET = { time: "dusk", now: 17 * 60 + 20, open: 0,
+    seats: { _you: p => ({ seat: "left", act: p.act }), akai: { seat: 0, act: "sitHands", head: 24 }, caifu: { seat: 1, act: "sitHands", mood: "sad", head: 14, nod: 14 }, guo: p => ({ seat: 5, mood: "worried", head: -16, nod: 10, ...(/^(point|cry|clasp)/.test(p.act || "") ? {} : CLIP3.pose("sit+wrist", p.L)) }), aqin: p => ({ seat: "end", mood: "sad", nod: 12, ...CLIP3.pose("sit+hold@seal20", p.L) }), ye: { seat: [196, 11], act: "cross", head: -8 } },
+    more: [{ id: "ye", L: lookOf("ye") }],
+    props(k, y){
+      k.at(127, 0, 9, 0, () => { k.use("metal"); S2.forEach(s => { k.box(s * 28, 1.4, 0, 1.8, 58, 1.8, "steel", { r: .4 }); k.box(s * 28, 1, 0, 2.2, 1.6, 14, "steel", { r: .4 }); [-6, 6].forEach(z => k.ball(s * 28, 1, z, 1, 1, 1, "=#3a4256", { a: 10, b: 8 })); }); k.at(0, 29, .6, 0, () => { F.board(k, { w: 56, h: 30, kind: "white", c: "steel" }); k.pic(0, 1.6, 1.9, 52.6, 26.6, TWONAMES, { k: 11 }); }); });
+      k.put("folder", 70, 51, { y, ry: -8, c: "#e8c98a" }).put("folder", 176, 50, { y, ry: 7, c: "#9fc0d8" }); k.at(108, y, 52, -6, () => { k.use("paper"); k.box(0, 0, 0, 13, .9, 9.6, "=#fff8ec", { r: .1, seg: 1 }); k.pic(0, .96, 0, 12.4, 9, REPORT, { lay: 1, k: 16 }); });
+    } };
+  STAGE3.stage("meet20", (k, o) => CG3.meeting(k, o, MEET)); const MEETROOM = { id3: "stage:meet20", id: "meet20", name: "刑大會議室", w: 252, h: 204, wall: 74, props: [], floor(){} }; EP20.topStages = { ...EP20.topStages, police: o => E3.sceneOn(MEETROOM) && (o.people || o.cast || []).length > 4 ? { room: MEETROOM } : null };
+
+  // 被翻亂的小套房（晚上）：抽屜全被拉出來、書桌空了（筆電不見了，只剩一條充電線）、翻倒的相機包、滿地的紙、撕掉一半的剪報
+  const CLIPNEWS = i => (g, w, h) => { R(g, 0, 0, w, h, ["#f4efdf", "#efe6cc", "#f6f3e8"][i % 3]); scrib(g, w * .1, h * .1, w * .8, 1, h * .1, "#4a4640"); R(g, w * .1, h * .22, w * .8, h * .05, "#4a4640"); if (i % 2) R(g, w * .1, h * .34, w * .42, h * .3, "#a8a294"); scrib(g, i % 2 ? w * .56 : w * .1, h * .36, i % 2 ? w * .34 : w * .8, 5, h * .11, "#8e887a"); };
+  STAGE3.stage("messyFlat", k => {
+    const PLAS = C3("#e2d8c6", "#e4dbcb", "#cabda6", "#ead9b6"), WD = C3("#a8744c", "#ab7a56", "#85583a", "#a0683e"), q = K.rng(20);
+    k.room({ h: 60, wall: { c: PLAS, base: "#8a6a54", crown: "#cdbfa6" }, floor: { kind: "plank", c: C3("#c69c72", "#c8a27c", "#a67c54", "#d0a068") }, win: [{ x: 172, y: 24, w: 44, h: 30, view: SKY3.win("night", "street"), frame: "#c8ccd2", nx: 2 }], ways: [{ side: "L", at: [44, 72], H: 46, kind: "panel", c: WD, frame: "#7a5a40" }] }); ceil(k, 128, 46, 1, "#fff0d2");
+    // 抽屜全被拉出來的斗櫃，有一個整個丟在地上
+    k.put("openchest", 34, 10, { w: 40, h: 36, d: 16 }); k.at(58, 0, 34, 28, () => { const c = k.c(WD); k.blob(0, 0, 40, 20); k.use("wood"); k.box(0, 0, 0, 32, .9, 13, sh(c, -.2), { r: .1, seg: 1 }); S2.forEach(s => { k.box(s * 15.6, 0, 0, .9, 6, 13, c, { r: .2 }); k.box(0, 0, s * 6.2, 32, 6, .9, c, { r: .2 }); }); k.use("fabric"); k.pad(-6, .8, 1, 15, 6.4, 9, "=#6f8fc0", { e1: .7, e2: .7 }); k.pad(8, .8, -1, 12, 5, 9, "=#e8e4dc", { e1: .7, e2: .7 }); });
+    // 書桌：四四方方一塊沒有灰的地方、一條充電線；牆上的剪報被撕掉一半
+    k.put("desk", 108, 11, { w: 54, d: 18, h: 17.5, l: "legs", r: "drawers", c: WD }); k.use("noline"); k.box(102, 17.7, 12, 18, .16, 11, sh(k.c(WD), .16), { r: 0, seg: 1 }); k.use("thin"); k.tube([[121, 17.9, 6], [117, 18, 9], [119, 18, 13], [113, 18, 16], [114, 17.8, 19.6], [116, 8, 21], [119, .5, 24], [112, .5, 30]], .42, "=#2b303c", { seg: 6 }); k.at(128, 17.5, 11, 0, () => k.tilt(0, 1.8, 0, 30, 0, 90, () => F.pens(k, {})));
+    [[78, 40, -5], [93, 42, 3], [108, 39, -2], [123, 42, 5], [84, 25, 4], [101, 23, -4], [118, 24, 2]].forEach(([x, y, a], i) => { if (i === 2 || i === 5){ k.at(x, y + 7, .5, 0, () => k.tilt(0, 0, 0, 0, 0, a, () => { k.use("paper"); k.plate(0, 0, 0, [[-5.6, 6.4], [5.6, 6.4], [5.6, 1.4], [3.2, 2.6], [1.2, .2], [-1.6, 1.8], [-3.6, -.6], [-5.6, .8]], .3, "=#f2ecda", { bev: 0 }); k.ball(0, 5.6, .6, .7, .7, .5, "=#e0483e", { a: 9, b: 7 }); })); return; } NOTE3.pinned(k, x, y, 12, 14, CLIPNEWS(i), a); });
+    // 翻倒的椅子、翻倒的相機包
+    k.at(153, 6.4, 34, 34, () => k.tilt(0, 0, 0, 0, 0, 90, () => F.chair(k, { c: WD }))); k.put("tippedcambag", 204, 74, { ry: 200 });
+    // 單人床：床墊歪了，棉被掉了一半
+    k.put("bed", 222, 34, { w: 46, d: 62, n: 1, messy: 1, c: WD, cover: C3("#7f9ac0", "#879fc2", "#637fa8", "#8a9ac0"), sheet: "#f6f2ea" });
+    // 滿地的紙、書
+    for (let i = 0; i < 30; i++){ const x = 24 + q() * 178, z = 28 + q() * 54, a = q() * 180, j = i % 4; k.at(x, .2 + i * .012, z, a, () => { k.use("paper"); k.box(0, 0, 0, 8.6, .16, 11.6, j ? "=#fbf9f2" : "=#efe6cc", { r: 0, seg: 1 }); if (j) k.pic(0, .2, 0, 7.6, 10.6, cut((g, w, h) => scrib(g, w * .08, h * .1, w * .84, 5 + i % 3, h * .12, "#a5a6ae")), { cut: 1, lay: 1, k: 8 }); }); }
+    [[150, 70, 20, "=#c8584a"], [72, 78, -34, "=#4f86b8"], [188, 46, 60, "=#5a9a72"]].forEach(([x, z, a, c]) => k.at(x, .3, z, a, () => { k.use("paper"); k.box(0, 0, 0, 10, 1.6, 13, c, { r: .2 }); k.box(.4, .3, 0, 9.6, 1.1, 12.4, "=#fbf6e8", { r: .1, seg: 1 }); }));
+    const AT = { he: p => { const L = { ...p.L, d3: null, neckcam: null, handMark: { hand: "right", c: "#fff0d8" } }; return { x: 84, y: 58 + 60, face: 1, head: 30, ...CLIP3.pose("floor+none", L), L }; }, wu: () => ({ x: 124, y: 58 + 54, face: -1, head: -48 }), li: () => ({ x: 176, y: 58 + 56, face: -1, head: -64 }) };
+    return { ...SKY3.lit("night", "warm"), row: [70, 190, 58 + 54], dress: p => AT[p.id] ? AT[p.id](p) : null, shot: ppl => STAGE3.lens(ppl, 58, { min: 204, pad: 108, z: 44, zb: 88 }) };
+  });
 })();
