@@ -2,7 +2,7 @@
    手上拿的東西（五種畫風共用，用到才做）＋ 3D 專用的動作調整
    - 名字跟 sprite2.js 的 hand 一樣：camera box paper phone2 cup cig cigM broom mop tray cloth bottle bottleT tongs slip；另外有 tumbler（威士忌杯）、bucket（冰桶）、
      plush（小企鵝玩偶）、pup（抱著的小狗）、shirt（小孩的衣服）、snap（照片）、news（報紙）、walkie（無線電）、cuffs（手銬）、
-     coat（抱在懷裡的外套）、lotus（紙蓮花）、hardhat（脫下來的安全帽）、dryer（吹風機和小攝影機）、knap（抱在胸前的背包）、pouch（撕開的小包飲料）、sticks（夾著麵的筷子）
+     coat（抱在懷裡的外套）、lotus（紙蓮花）、hardhat（脫下來的安全帽）、dryer（吹風機和小攝影機）、knap（抱在胸前的背包）、pouch（撕開的小包飲料）、sticks（夾著麵的筷子）、ringbox（戒指盒）、shears＋stems（花剪和花）、puffbrush＋compact（粉刷和蜜粉盒）
    - 雙手拿的（箱子、文件、托盤、相機、手機）掛在上身前面，手用「伸到指定位置」去扶，身材不同也一定扶得到
    ========================================================= */
 const HAND3 = (() => {
@@ -72,6 +72,14 @@ const HAND3 = (() => {
     dryer(P){ const { k, zf, d } = F(P), f = P.st.flat, y = d.sy - 2, c = "#f58ab4"; grip(P, "blow", 3.1 * k, y - 1, zf * .9); P.prop("dryer", "torso", S => { S.push(0, y, zf * (f ? 1.25 : .98), f ? -90 : 0, 0, 0, k); S.cap([-3.1, -2.4, 0], [-2.8, 1.4, 0], .9, .95, sh(c, -.1), { seg: 12 }); S.lathe(-4.8, 2.4, 0, [[0, 0], [1.6, 0], [1.9, .5], [1.95, 2], [1.35, 4.4], [1.5, 4.6], [1.5, 5.2], [0, 5]], c, { rz: -90, seg: 22 }); S.box(3.4, .2, 0, 3, 2.3, 1.7, "#2b3140", { r: .35 }); S.lathe(3.7, 1.4, .8, [[0, 0], [.85, 0], [.85, .6], [0, .6]], "#151922", { rx: 90, seg: 16 }); S.ball(3.7, 1.4, 1.45, .5, .5, .16, "#7fc4e8", { a: 10, b: 6 }); S.pop(); }); },
     // 筷子夾著幾條麵
     sticks(P){ const { k } = F(P); P.prop("sticks", "haF", S => { S.push(0, -1.6, 1, 0, 62, 0, k); [-.34, .34].forEach(x => S.cap([x, 2.2, 0], [x * .6, -7.4, 0], .26, .2, "#b8743a", { seg: 7 })); [-.7, 0, .7].forEach((z, i) => S.cap([0, -6.8, z * .5], [.2, -7.4, 3 + i * .7], .3, .22, "#ffd97a", { seg: 6 })); S.pop(); }); },
+    // 打開的小絨布盒，裡面一枚戒指：兩手捧在胸前
+    ringbox(P){ const { k, zf, d } = F(P), y = d.sy - 2.4, c = "#a8324a"; grip(P, "ringbox", 1.3 * k, y - .9, zf * .9); P.prop("ringbox", "torso", S => { S.push(0, y, zf, P.st.flat ? 60 : 0, 10, 0, k * 1.2); S.box(0, -1.4, 0, 3.6, 1.7, 3.2, c, { r: .4 }); S.box(0, .2, 0, 3, .3, 2.6, "#fff6ea", { r: .1, seg: 1 }); S.push(0, .3, -1.5, 0, -22, 0, 1); S.box(0, 0, 0, 3.6, 3.2, .8, c, { r: .35 }); S.box(0, .4, .42, 2.8, 2.4, .1, "#fff6ea", { r: .05, seg: 1 }); S.pop(); S.ring(0, 1.1, .2, .85, .22, "#f2c04a", { a: 18, b: 6 }); S.ball(0, 2.2, .2, .55, .55, .55, "#d8f1ff", { a: 8, b: 6 }); S.pop(); }); },
+    // 花剪、一小把剛剪好的花（右手剪、左手拿）
+    shears(P){ const { k } = F(P), f = P.st.flat; P.prop("shears", "haF", S => { S.push(0, -2.2, f ? 2.4 : 1.2, 0, f ? 0 : 66, f ? -118 : 0, f ? k * 1.2 : k); [-1, 1].forEach(s => { S.push(0, 0, 0, 0, 0, s * 13); S.cap([0, 0, 0], [0, 4.4, 0], .36, .16, "#cfd8e2", { seg: 8 }); S.cap([0, 0, 0], [s * .5, -1.6, 0], .34, .34, "#d8453a", { seg: 8 }); S.pop(); S.ring(s * 1.05, -2.5, 0, .85, .3, "#d8453a", { a: 16, b: 6 }); }); S.pop(); }); },
+    stems(P){ const { k } = F(P), f = P.st.flat; P.prop("stems", "haB", S => { S.push(0, -1.5, 1, 0, f ? 0 : 58, f ? -92 : -10, f ? k * 1.35 : k); [[-1.3, 5.2, .3, "#fffdf2"], [0, 6.4, -.3, "#fff3b8"], [1.3, 5.4, .3, "#fffdf2"]].forEach(([x, y, z, c]) => { S.cap([x * .2, -3.4, 0], [x, y, z], .24, .22, "#4f9a5c", { seg: 7 }); S.ball(x, y + .7, z, 1.35, 1.1, 1.35, c, { a: 14, b: 10 }); S.ball(x, y + 1.5, z, .6, .5, .6, "#f6c84a", { a: 10, b: 7 }); }); [[-1.5, 1.6, 34], [1.5, 2.4, -34]].forEach(([x, y, a]) => S.ball(x, y, 0, .6, 1.3, .3, "#58b06a", { rz: a, a: 10, b: 7 })); S.pop(); }); },
+    // 蜜粉盒（左手）、大粉刷（右手）
+    compact(P){ const { k } = F(P), f = P.st.flat; P.prop("compact", "haB", S => { S.push(0, -2.2, 1.5, f ? 90 : 0, 30, 0, k); S.lathe(0, -.5, 0, [[0, 0], [2.3, 0], [2.5, .25], [2.5, 1], [0, 1]], "#f2b8c8", { seg: 24 }); S.lathe(0, .52, 0, [[1.95, 0], [0, .1]], "#fff8f0", { seg: 22 }); S.push(0, .4, -2.4, 0, -72, 0, 1); S.lathe(0, 0, 0, [[0, 0], [2.3, 0], [2.5, .2], [2.5, .6], [0, .6]], "#f2b8c8", { seg: 24 }); S.lathe(0, .62, 0, [[2, 0], [0, .05]], "#cfeaf6", { seg: 22 }); S.pop(); S.pop(); }); },
+    puffbrush(P){ const { k } = F(P), f = P.st.flat; P.prop("puffbrush", "haF", S => { S.push(0, -2, f ? 2.2 : 1.3, 0, f ? 0 : 100, f ? 100 : 0, k); S.cap([0, -1.2, 0], [0, 2.4, 0], .42, .5, "#8a5a3c", { seg: 10 }); S.cyl(0, 2.2, 0, .7, .7, 1, "#f2c04a", { r: .1 }); S.ball(0, 4.4, 0, 1.6, 1.9, 1.6, "#f8d8cc", { a: 18, b: 12 }); S.pop(); }); },
     // 撕開一角的小包（解酒液）
     // 手電筒（光從指尖那一頭出去）
     flash(P){ const { k } = F(P); P.prop("flash", "haF", S => { S.push(0, -2, .8, 0, 8, 0, k); S.cap([0, 2.6, 0], [0, -2.4, 0], .95, .95, "#2f3546", { seg: 14 }); S.lathe(0, -2.6, 0, [[0, -2.2], [1.75, -2.2], [1.75, -1.4], [1, .3], [0, .3]], "#ffd23a", { seg: 18 }); S.ball(0, -4.7, 0, 1.4, .5, 1.4, "#fff6cf", { a: 14, b: 8, mat: "glow" }); S.box(0, .2, 1, .6, 1, .4, "#e8453a", { r: .15, seg: 1 }); S.pop(); }); },
@@ -116,6 +124,10 @@ const HAND3 = (() => {
     rosary: { t: 1.4, hand: "rosary", k: [{ sF: 26, eF: 66, tF: 34, sB: 20, eB: 62, tB: 48 }, { sF: 26, eF: 70, tF: 30, sB: 20, eB: 64, tB: 48, bob: -.25, hx: 3 }] },
     // 坐在桌子後面，頭往前垂，兩隻手攤在桌上（不會動）
     sitlow: { t: 4, k: [{ ...SIT, sF: 58, eF: 4, oF: 9, sB: 58, eB: 4, oB: 9, lean: 7, hx: 20, es: 1 }] },
+    // 捧著戒指盒；剪花；一手蜜粉盒、一手粉刷
+    ringbox: both("ringbox", { t: 1.7, hand: "ringbox", k: [{ iF: 1, iB: 1, lean: 4, hx: 14 }, { iF: 1, iB: 1, lean: 5, hx: 18, bob: -.25 }] }),
+    trim: { t: .45, hand: "shears", also: "stems", k: [{ sF: 36, eF: 62, tF: 34, sB: 36, eB: 62, tB: 34, lean: 5, hx: 16 }, { sF: 42, eF: 60, tF: 38, sB: 36, eB: 64, tB: 34, lean: 6, hx: 18, hz: 3 }] },
+    powder: { t: .5, hand: "puffbrush", also: "compact", k: [{ sF: 34, eF: 68, tF: 40, sB: 34, eB: 62, tB: 36, lean: 3, hx: 13 }, { sF: 44, eF: 56, tF: 36, sB: 34, eB: 62, tB: 36, lean: 4, hx: 16, tw: 2 }] },
     // 坐著：抱著玩偶、摺小孩的衣服、看照片、看報紙、上著手銬低著頭
     sitPack: both("knap", { t: 1.8, hand: "knap", k: [{ ...SIT, iF: 1, iB: 1, lean: 6, hx: 14, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 8, hx: 18, hz: -3, es: 1, bob: -.3 }] }),
     sitPlush: both("plush", { t: 1.4, hand: "plush", k: [{ ...SIT, iF: 1, iB: 1, lean: 7, hx: 20, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 9, hx: 24, hz: 4, es: 1, bob: -.3 }] }),

@@ -77,7 +77,7 @@
   const SHIRT = [[0, -1.6], [4.7, -1.6], [5.3, -.9], [5.3, 1], [5.2, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   const DRESS = [[0, -5.2], [7.4, -5.2], [7.9, -4.7], [7.2, -2], [6, 1.2], [5.3, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   function person(P, L){
-    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), cut = L.coat && L.cut, long = !!L.coat && !cut, main = L.coat || L.top, prof = L.skirt ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
+    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), cut = L.coat && L.cut, long = !!L.coat && !cut, main = L.coat || L.top, prof = L.skirt && !L.gown ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
     P.put("head", S => { headShape(S, skin); });
     P.put("neck", S => S.cyl(0, -1.4, 0, 2.3, 2.3, 3, skin, { mat: "skin" }));
     if (!L.back) face(P, L, skin);      // 看不到臉的人：只有一個影子
