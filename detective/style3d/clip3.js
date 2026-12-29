@@ -123,6 +123,7 @@ const CLIP3 = (() => {
     cup: { way: "up", c: "white", two: [2.4, 2, 1.6], f(k, c){ k.at(0, -1.9, 0, -90, () => F().cup(k, { c })); } },
     glass: { way: "up", c: "", two: [2.4, 2, 1.6], f(k){ k.at(0, -2.4, 0, 0, () => F().glass(k, { fill: "#d8923a", h: 5 })); } },
     bottle: { way: "up", c: "#3f7a4a", two: [2.2, 4, 1.6], f(k, c){ k.at(0, -4, 0, 0, () => F().bottle(k, { c, h: 11 })); } },
+    tokkuri: { way: "up", c: "", two: [2.2, 4, 1.6], f(k){ k.at(0, -3.6, 0, 0, () => F().tokkuri(k, {}), .92); } },
     vial: { way: "up", c: "#7a4a2a", f(k, c){ k.at(0, -2.2, 0, 0, () => F().pills(k, { c, h: 5 })); } },
     can: { way: "up", c: "#d8b23a", f(k, c){ k.use("metal"); k.turn(0, -2.2, 0, [[0, 0], [1.3, 0], [1.6, .4], [1.6, 3.9], [1.3, 4.4], [0, 4.4]], c, { seg: 18 }); } },
     pot: { way: "up", c: "red", two: [5.4, 3.4, 5], f(k, c){ k.at(0, -3.4, 0, 0, () => F().pot(k, { c, r: 5 })); } },
@@ -163,7 +164,8 @@ const CLIP3 = (() => {
     remote: { way: "flat", c: "dark", f(k, c){ k.use("plain"); k.box(0, -.2, 2.6, 1.8, .8, 5, c, { r: .3 }); k.flat(0, .6, 4.2, .7, .7, "red"); } },
     phone: { way: "flat", c: "dark", two: [1.8, 0, 1.6], f(k, c){ k.use("plain"); k.box(0, 0, 2.6, 2.9, .55, 5.2, c, { r: .3 }); k.box(0, .5, 2.6, 2.4, .12, 4.4, "#9ad8ff", { r: .05, seg: 1, mat: "glow" }); } },
     tape: { way: "flat", c: "dark", f(k, c){ k.use("plain"); k.ring(0, .5, 2.2, 1.5, .7, c, { rx: 90, a: 20, b: 6 }); } },
-    cloth: { way: "hang", c: "ivory", two: [2.6, 1, 1.8], f(k, c){ k.use("fabric"); k.pad(0, -4, .4, 4.6, 4.4, 2.6, c, { e1: .7, e2: .7 }); k.pad(1.2, -5, .8, 2.6, 4, 2, sh(k.c(c), .06), { e1: .7, e2: .7 }); } }
+    cloth: { way: "hang", c: "ivory", two: [2.6, 1, 1.8], f(k, c){ k.use("fabric"); k.pad(0, -4, .4, 4.6, 4.4, 2.6, c, { e1: .7, e2: .7 }); k.pad(1.2, -5, .8, 2.6, 4, 2, sh(k.c(c), .06), { e1: .7, e2: .7 }); } },
+    towel: { way: "hang", c: "#8fd0ea", two: [3.4, 1, 2], f(k, c){ k.use("fabric"); k.pad(0, -10.4, .2, 7, 11.4, 3, c, { e1: .5, e2: .5 }); [-8.6, -6.6].forEach(y => k.box(0, y, .2, 7.1, .9, 3.1, "#ffffff", { r: .3, seg: 1 })); } }
   };
   // 推著走、拖著走的東西：放在人前面的地上
   const GROUND = {
