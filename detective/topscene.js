@@ -489,7 +489,7 @@ const TOPSCENE = (() => {
     if (!T || typeof SP === "undefined" || !isTop()) return false;
     const st = resolve(name, opt || {}); if (!st) return false;
     const R = st.room, cast = (opt.people || opt.cast || []).map(c => ({ ...c, L:c.L || c.look, talking:c.talking || c.mark }));
-    const on3 = three(R), fits = on3 && roomy(R, { ...(opt || {}), phase:(opt && opt.phase) || 0 }), ppl = !st.custom ? on3 ? crowd(R, layout(st, cast.filter(c => c.L), 30, fits), fits) : layout(st, cast.filter(c => c.L)) : on3 ? cast.filter(c => c.L).slice(0, 2).map((c, i) => ({ ...c, x:st.SEAT[i], y:120, act:"sit", view:"back" })) : cast;
+    const on3 = three(R), at3 = { ...(opt || {}), phase:(opt && opt.phase) || 0 }, fits = on3 && roomy(R, at3), row3 = on3 && !st.custom && E3.rowOf(R, at3), ppl = !st.custom ? on3 ? crowd(R, layout(row3 ? { ...st, row:row3 } : st, cast.filter(c => c.L), 30, fits), fits) : layout(st, cast.filter(c => c.L)) : on3 ? cast.filter(c => c.L).slice(0, 2).map((c, i) => ({ ...c, x:st.SEAT[i], y:120, act:"sit", view:"back" })) : cast;
     cv.width = VW; cv.height = VH;
     const g = cv.getContext("2d"), p = PX.prim, o = { ...(opt || {}), phase:(opt && opt.phase) || 0 };
     if (on3) return draw3(cv, R, ppl, o);

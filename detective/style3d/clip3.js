@@ -24,7 +24,7 @@
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
          car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam, o }),  車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈（或者 [離車子中心多遠, 多長, 多寬]）；o＝F.car 的整套選項（要有自己的名字 o.id）；make:k => …＝不是汽車，自己畫（機車；一樣要有 o.id）
          cars:q => ({ id:{ x, c } }),       片段資料裡沒有寫、但是應該停在那裡的車
-         split:q => [{ room, who:[…], view, opt, rect:[左, 上, 寬, 高], name }] })   一個畫面裡有兩支以上的監視器：每一格拍哪一間、有哪些人（座標用那一間的）、放在畫面哪裡（0～1）、角落寫什麼字；room 照樣要寫（隨便其中一間）
+         split:q => [{ room, who:[…], view, opt, rect:[左, 上, 寬, 高], name }] })   一個畫面裡有兩支以上的監視器：每一格拍哪一間、有哪些人（座標用那一間的）、放在畫面哪裡（0～1；後面的疊在前面的上面）、角落寫什麼字；cam:1＝這一格是監視器的畫面（泛綠、掃描線、紅點）；room 照樣要寫（隨便其中一間）
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
    - 某一集自己的東西：手上拿的加在 CLIP3.ITEM，推著走的（餐車、推車）加在 CLIP3.GROUND（原點＝推的人腳下，往 +z 畫）
@@ -91,6 +91,8 @@ const CLIP3 = (() => {
     // 一隻手拿著東西，另一隻手拿放大鏡看
     lens: { t: 1.4, dir: 1, front: 1, hand: "lens", k: [{ sF: 60, eF: 42, tF: 24, sB: 42, eB: 72, tB: 26, lean: 6, hx: 12 }, { sF: 62, eF: 40, tF: 27, sB: 42, eB: 72, tB: 26, lean: 7, hx: 14 }] },
     // 雙手往前伸，把東西放進前面的箱子裡
+    // 左手拿著舊手機講電話，右手夾著菸
+    cigcall: { t: 1, hand: "cig", also: "oldphone", ik: { B: "ear" }, k: [{ iB: 1, sF: 18, eF: 46, oF: 8, tF: 8, hz: 4 }, { iB: 1, sF: 20, eF: 50, oF: 8, tF: 8, hz: 4, hy: 7, mo: 1 }, { iB: 1, sF: 18, eF: 46, oF: 8, tF: 8, hz: 5, hx: 4 }, { iB: 1, sF: 21, eF: 52, oF: 8, tF: 8, hz: 4, hy: -5, mo: 1 }] },
     ride: { t: .5, dir: 1, k: [{ sF: 60, eF: 18, sB: 60, eB: 18, lean: 7, hx: 2 }, { sF: 60, eF: 18, sB: 60, eB: 18, lean: 7, hx: 2, bob: .2 }] },      // 騎機車："sit+ride"
     put: { t: 1, dir: 1, front: 1, k: [{ sF: 82, eF: 16, tF: 8, sB: 74, eB: 22, tB: 8, lean: 10, hx: 16 }, { sF: 78, eF: 14, tF: 8, sB: 70, eB: 20, tB: 8, lean: 14, hx: 18 }] },
     polish: { t: .35, two: 1, k: [{ sF: 40, eF: 60, tF: 16, sB: 44, eB: 60, tB: 20, hx: 12 }, { sF: 40, eF: 60, tF: 16, sB: 50, eB: 50, tB: 8, hx: 12 }] }
@@ -107,7 +109,7 @@ const CLIP3 = (() => {
   const armOf = n => { n = SAME[n] || n; if (!ARM[n] && LIKE[n]){ ARM[n] = copy(LIKE[n]); if (SIDE.test(n)) ARM[n].dir = 1; } return ARM[n] || ARM.none; };
   // 腿＋手 → 一個動作（用到才做，之後 RIG 直接認得它的名字）
   function actOf(legs, arm, left){ if (/^walk/.test(arm) || arm === "stand") arm = "none"; const n = `~${legs}+${arm}${left ? ":L" : ""}`; if (RIG.ACTS[n]) return n; const L = LEG[legs] || {}, A = armOf(arm), ik = A.ik2 ? { F: A.ik2, B: A.ik2 } : typeof A.ik === "string" ? { [left ? "B" : "F"]: A.ik } : A.ik;
-    RIG.ACTS[n] = { t: A.t, hand: A.hand, hands: A.hands, ik, arms: arm !== "none", k: A.k.map(f => { const q = { ...L, ...(left ? swap(f) : f) }; q.lean = (L.lean || 0) + (f.lean || 0); return q; }) }; return n; }
+    RIG.ACTS[n] = { t: A.t, hand: A.hand, hands: A.hands, also: A.also, ik, arms: arm !== "none", k: A.k.map(f => { const q = { ...L, ...(left ? swap(f) : f) }; q.lean = (L.lean || 0) + (f.lean || 0); return q; }) }; return n; }
 
   /* ---------- 手上的東西：用傢俬庫的方法畫，所以跟房間裡的東西同一種畫風 ----------
      way：hang 永遠向下掛著、up 永遠直立、rod 順著前臂伸出去、flat 一張紙那樣平放在手上
@@ -220,7 +222,7 @@ const CLIP3 = (() => {
     if (def.set) def.set(q); const v = typeof def.view === "function" ? def.view(q) : def.view, base = { now: minutes(q.hud.clock), ...(def.opt ? def.opt(q) : {}), clip: q.scene }, cells = def.split && def.split(q), parts = cells && cells.map(p => ({ R: roomOf(p, q), list: list.filter(a => p.who.includes(a.id)), view: p.view, o: { ...base, ...p.opt }, rect: p.rect }));
     E3.scene({ cv, R, list, extra, parts, view: v, asp: 16 / 9, t: q.sec, dt, snap, door: def.door && ((to, near) => def.door(to, near, q)), o: base, over: (g, w, h, scr) => { if (cells) frames(g, w, h, cells); if (def.over){ g.save(); def.over(g, w, h, q, scr); g.restore(); } hud(g, w, h, q); } }); if (def.set) def.set(null); }
   // 分割畫面：格與格中間的黑線、每一格左下角的名字
-  function frames(g, w, h, cells){ const u = w / 192; g.save(); g.textBaseline = "middle"; g.textAlign = "left"; g.font = `600 ${5 * u}px ui-monospace, Menlo, Consolas, monospace`; cells.forEach(({ rect: [x, y, a, b], name }) => { const X = x * w, Y = y * h, A = a * w, B = b * h; g.strokeStyle = "#0b0f16"; g.lineWidth = 1.6 * u; g.strokeRect(X, Y, A, B); if (!name) return; const t = g.measureText(name).width + 4.4 * u; g.fillStyle = "rgba(6,10,18,.62)"; g.fillRect(X + 1.6 * u, Y + B - 9.4 * u, t, 7.8 * u); g.fillStyle = "#f2f8f4"; g.fillText(name, X + 3.8 * u, Y + B - 5.3 * u); }); g.restore(); }
+  function frames(g, w, h, cells){ const u = w / 192; g.save(); g.textBaseline = "middle"; g.textAlign = "left"; g.font = `600 ${5 * u}px ui-monospace, Menlo, Consolas, monospace`; cells.forEach(({ rect: [x, y, a, b], name, cam }) => { const X = x * w, Y = y * h, A = a * w, B = b * h; if (cam){ g.fillStyle = "rgba(20,58,52,.22)"; g.fillRect(X, Y, A, B); g.fillStyle = scan(g, Math.max(1, Math.round(u * .5))); g.fillRect(X, Y, A, B); g.fillStyle = "#ff5a48"; g.beginPath(); g.arc(X + A - 4.4 * u, Y + 4.4 * u, 1.7 * u, 0, 7); g.fill(); } g.strokeStyle = "#0b0f16"; g.lineWidth = 1.6 * u; g.strokeRect(X, Y, A, B); if (!name) return; const t = g.measureText(name).width + 4.4 * u; g.fillStyle = "rgba(6,10,18,.62)"; g.fillRect(X + 1.6 * u, Y + B - 9.4 * u, t, 7.8 * u); g.fillStyle = "#f2f8f4"; g.fillText(name, X + 3.8 * u, Y + B - 5.3 * u); }); g.restore(); }
   function carOf(c, at){ const key = [E3.style, c, at.kind || "", at.W || "", at.beam ? 1 : 0, at.o ? at.o.id : ""].join("|"); if (cars.has(key)) return cars.get(key); const k = new FORM.Kit(STYLES[E3.style], {}, {}), [bx, bw, bd] = Array.isArray(at.beam) ? at.beam : [82, 90, 58]; if (at.make) at.make(k); else FURN.car(k, { c: at.kind ? 0 : c, kind: at.kind, W: at.W, siren: at.siren, ...at.o });
     if (at.beam) k.pic(bx, .5, 0, bw, bd, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
     const g = k.done().group; cars.set(key, g); return g; }
@@ -228,12 +230,12 @@ const CLIP3 = (() => {
   /* ---------- 剪接的片段（真相重現）：一張表寫完每一個鏡頭 ----------
      CLIP3.stage("lasttrain:cut10", CLIP3.cuts({ "22:04:20": q => ({ room, view, opt, door, place, flash, split, who }) … }, { wear:{ 人:造型 }, over, … }))
      - 座標都用 3D 的：X、Z（後牆＝0，往鏡頭是正的）、離地
-     - view { x, z, w, pitch, up, yaw, fov, roll }；who { 人:{ at:[[X, Z, 離地]…], u 走了幾成, pose, head, turn, nod, mood, look, still } }，沒有寫的人不在場
+     - view { x, z, w, pitch, up, yaw, fov, roll }；who { 人:{ at:[[X, Z, 離地]…], u 走了幾成, pose, head, turn, nod, mood, look, still, rear } }，沒有寫的人不在場
      - door 一個數字（全部的門）或者 去哪裡 => 0～1；place 左上角的地點；flash [k…]＝那一刻閃白、晃一下；split 跟上面的一樣，只是 view 用 z */
   const cuts = (table, common) => { const first = Object.keys(table)[0], start = { k: 0, beat: { t: first } }, memo = new WeakMap(), of = q => { let c = memo.get(q); if (!c) memo.set(q, c = (table[q.beat.t] || table[first])(q)); return c; }, wall = r => roomOf({ room: r }).wall || 0, see = ({ z, ...v }, r) => ({ ...v, y: z + wall(r) }), act = n => (id, p, q) => ((of(q).who || {})[id] || {})[n], { wear = {}, over, ...rest } = common || {};
     const hit = q => (of(q).flash || []).reduce((m, f) => { const u = (q.k - f) * (q.beat.d || 3) / .26; return u >= 0 && u < 1 ? Math.max(m, (1 - u) ** 2) : m; }, 0);
     return { room: q => of(q || start).room, view: q => { const c = of(q || start), v = see(c.view, c.room), s = q ? hit(q) : 0; return s ? { ...v, x: v.x + s * v.w * .012, roll: (v.roll || 0) + s * 1.8 } : v; }, opt: q => ({ set: "cut", ...of(q).opt }), door: (to, near, q) => { const d = of(q).door; return typeof d === "function" ? d(to) : d || 0; },
-      split: q => { const c = of(q).split; return c && c.map(p => ({ ...p, view: see(p.view, p.room) })); }, head: act("head"), turn: act("turn"), nod: act("nod"), mood: act("mood"), look: (id, L, q) => { const p = (of(q).who || {})[id]; return p ? { ...L, ...wear[id], ...p.look } : null; },
+      split: q => { const c = of(q).split; return c && c.map(p => ({ ...p, view: see(p.view, p.room) })); }, head: act("head"), rear: act("rear"), turn: act("turn"), nod: act("nod"), mood: act("mood"), look: (id, L, q) => { const p = (of(q).who || {})[id]; return p ? { ...L, ...wear[id], ...p.look } : null; },
       more: q => { const c = of(q); return Object.fromEntries(Object.entries(c.who || {}).filter(([, p]) => p).map(([id, p]) => { const cell = c.split && c.split.find(a => a.who.includes(id)), w = wall(cell ? cell.room : c.room); return [id, { line: p.at.map(([x, z, y]) => [x, z + w, y || 0]), k: p.u ?? 1, pose: p.pose || "stand", still: p.still, facing: 1 }]; })); },
       over: (g, w, h, q, scr) => { const s = hit(q), c = of(q); if (s){ g.fillStyle = `rgba(255,255,255,${s * .92})`; g.fillRect(0, 0, w, h); } if (over) over(g, w, h, q, scr); if (c.place) chip(g, w, h, c.place, w * .018, h * .118); }, ...rest }; };
   // 畫面上的小字牌（地點、說明）；a＝0 靠左、.5 置中、1 靠右
