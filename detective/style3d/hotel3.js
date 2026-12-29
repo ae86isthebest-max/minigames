@@ -8,7 +8,7 @@
 (() => {
   const { sh, mix } = K, D = Math.PI / 180, F = FURN, { R, RR, O, P, L, T, V } = ART2D;
   const FOUR = [[-1, -1], [1, -1], [-1, 1], [1, 1]], GLASS = { r: 0, seg: 1, mat: "glass" };
-  const wheel = (k, x, z, r) => { k.use("plain"); k.turn(x, r, z, [[0, -.8], [r, -.8], [r, .8], [0, .8]], "dark", { rz: 90, seg: 18 }); k.use("metal"); k.box(x, r, z, 1, r + .6, 1.6, "steel", { r: .2, seg: 1 }); };
+  const wheel = (k, x, z, r) => { k.use("plain"); k.turn(x, r, z, [[0, -.8], [r, -.8], [r, .8], [0, .8]], "dark", { rz: 90, seg: 18, round: 1 }); k.use("metal"); k.box(x, r, z, 1, r + .6, 1.6, "steel", { r: .2, seg: 1 }); };
 
   /* ---------- 平面圖畫 ---------- */
   // 監視器畫面：走廊、電梯、大廳、廚房、樓梯、泳池、卸貨區、機房
