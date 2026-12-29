@@ -341,7 +341,7 @@ const WK = (() => {
     tests().filter(t => S.labq[t.id] !== undefined && S.labq[t.id] + t.days === i).forEach(t => { say("wu", `化驗結果出來了：${t.title}`); chunks(t.text).forEach(c => say("wu", c)); });
     // 最後一句提示：phases[n].tip = "字" 換成自己的話；tip:false 不說（例如這一段只能待在一個地方）
     if (p.tip !== undefined){ if (p.tip) chunks(p.tip).forEach(c => say("wu", c)); }
-    else if (travel()) say("wu", p.clock ? `${PW.now} ${p.clock.start} 到 ${p.clock.end} 可以調查。開車要花時間，越遠越久。要去別的地方，就點左上角的「地圖」。` : `${PW.now}有 ${p.actions} 個行動點。要去別的地方，就點左上角的「地圖」。`);
+    else if (travel()) say("wu", p.clock ? `${PW.now} ${p.clock.start} 到 ${p.clock.end} 可以調查。${C.goWord ? "去別的地方" : "開車"}要花時間，越遠越久。要去別的地方，就點左上角的「地圖」。` : `${PW.now}有 ${p.actions} 個行動點。要去別的地方，就點左上角的「地圖」。`);
     return steps;
   }
   function arrive(def){
