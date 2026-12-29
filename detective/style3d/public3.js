@@ -5,7 +5,7 @@
    辦公室、店裡：傳真機、立式白板、玻璃會議桌、收銀機、鐵柵、霓虹燈、手錶玻璃櫃、天平
    ========================================================= */
 (() => {
-  const { sh, mix } = K, D = Math.PI / 180, F = FURN, { R, RR, O, P, L, T } = ART2D;
+  const { sh, mix } = K, D = Math.PI / 180, F = FURN, { R, RR, O, P, L, T, V } = ART2D;
 
   Object.assign(F, {
     /* ---------- 醫院 ---------- */
@@ -23,6 +23,28 @@
     numlamp(k, o){ k.use("plain"); k.box(0, 0, 1, 11, 15, 2.2, "#2b3444", { r: k.v(1.2, .5) }); k.pic(0, .9, 2.2, 9.4, 13.2, (g, w, h) => { R(g, 0, 0, w, h, "#1c2430"); T(g, "診", w / 2, h * .2, h * .22, "#ffffff", { b: 700 }); T(g, String(o.n || "47"), w / 2, h * .62, h * .46, "#ff6a4a", { b: 900 }); }, { lit: 1 }); },
     // 連在一起的候診椅：n 張
     waitseats(k, o){ const n = o.n || 5, u = o.u || 14, w = n * u, c = k.c(o.c || "#3f8fc8"); k.blob(0, 0, w + 8, 20); k.use("metal"); k.box(0, 8, 0, w - 4, 1.6, 2.4, "greyD", { r: .4 }); [-1, 1].forEach(s => { k.rod([s * (w / 2 - 8), 8.4, 0], [s * (w / 2 - 8), 1, 0], .9, "greyD"); k.box(s * (w / 2 - 8), 0, 0, 2.2, 1.4, 13, "greyD", { r: .5 }); }); k.use("plain"); for (let i = 0; i < n; i++){ const x = (i - (n - 1) / 2) * u; k.pad(x, 9.2, .8, u - 1.4, 2.8, 12, c, { e1: .5, e2: .4 }); k.tilt(x, 10.6, -4.8, 0, -9, 0, () => k.pad(0, 0, 0, u - 1.6, 13, 2.8, sh(c, .06), { e1: .4, e2: .4 })); } },
+    // 自動販賣機：rows＝由上到下每一排 { hot 熱飲, sold 賣完了, c:[罐子顏色…] }；t 上面燈箱的字；cup＝左下角多一個現泡咖啡的出杯口（裡面放著一杯）；off＝沒插電
+    drinkvend(k, o){
+      const { w = 30, d = 20, h = 52 } = o, c = k.c(o.c || "#e4574e"), z = d / 2 - 2.6, y0 = 20, y1 = h - 8.6, xl = -w / 2 + 2.2, xr = w / 2 - 7.4, W = xr - xl, xm = (xl + xr) / 2, RED = "#e8483c", BLUE = "#3f8fe0", lit = o.off ? 0 : 1;
+      const rows = o.rows || [{ c: ["#4f9ad8", "#f2c43a", "#f4f0e6", "#5fb87a", "#e8705a"] }, { c: ["#f4f0e6", "#5fb87a", "#4f9ad8", "#f08ab0", "#f2c43a"] }, { hot: 1, c: ["#6b4a34", "#6b4a34", "#c98a4a", "#f2d9a0", "#c98a4a"] }], rh = (y1 - y0) / rows.length;
+      k.blob(0, 0, w + 9, d + 9); k.use("plain"); k.box(0, .8, -1.3, w, h - .8, d - 2.6, c, { r: k.v(2.2, .9) });
+      // 門板：上、下、左、右四塊，中間空出來的地方就是玻璃窗
+      [[0, 1.4, w - .8, y0 - 1.4], [0, y1, w - .8, h - y1 - .7], [xl / 2 - w / 4 + .1, y0 - .4, xl + w / 2 - .4, y1 - y0 + .8], [(xr + w / 2 - .4) / 2, y0 - .4, w / 2 - .4 - xr, y1 - y0 + .8]].forEach(([x, y, a, b]) => k.box(x, y, z + 1.2, a, b, 2.6, c, { r: Math.min(k.v(.9, .4), a / 3) }));
+      k.pic(xm, y0, z + .06, W, y1 - y0, (g, a, b) => { V(g, 0, 0, a, b, o.off ? ["#5a6474", "#4a5362"] : ["#ffffff", "#dff0fa"]); }, { lit });
+      rows.forEach((r, i) => { const y = y1 - (i + 1) * rh, n = r.c.length, u = W / n; k.use("plain"); k.box(xm, y, z + 1.3, W, .8, 2.4, "#eef2f5", { r: .1, seg: 1 });
+        r.c.forEach((q, j) => { const x = xl + (j + .5) * u, e = Math.min(1.45, u * .4), t = rh - 3; k.turn(x, y + .8, z + 1.3, [[0, 0], [e, 0], [e, t * .84], [e * .74, t], [0, t]], k.c(q), { seg: 12 }); k.turn(x, y + .8 + t * .24, z + 1.3, [[e + .06, 0], [e + .06, t * .3]], sh(k.c(q), .3), { seg: 12 }); });
+        k.pic(xm, y - 1.5, z + 2.56, W, 1.7, (g, a, b) => { R(g, 0, 0, a, b, r.hot ? RED : BLUE); r.c.forEach((q, j) => { const x = (j + .5) * a / n; ART2D.RR(g, x - a / n * .34, b * .2, a / n * .68, b * .6, b * .2, r.sold ? "#2b3444" : "#ffffff"); T(g, r.sold ? "售完" : "25", x, b * .53, b * .5, r.sold ? "#ff6a4a" : "#3a4256", { b: 800 }); }); }, { k: 18, lit }); });
+      k.box(xm, y0, z + 2.6, W, y1 - y0, .2, "glass", { r: .05, seg: 1, mat: "glass" });
+      // 右邊：小螢幕、投幣口、紙鈔口、退幣鈕、找零的小盒子
+      const X = (xr + w / 2 - .4) / 2; k.pic(X, y1 - 5.6, z + 2.56, 5, 3.6, (g, a, b) => { R(g, 0, 0, a, b, "#16281f"); T(g, o.off ? "" : "請投幣", a / 2, b * .54, b * .4, "#7fe89a", { b: 700 }); }, { lit });
+      k.use("metal"); k.box(X, y1 - 10.6, z + 2.7, 4.6, 3.4, .5, "steel", { r: .3 }); k.use("plain"); k.box(X, y1 - 9.6, z + 3, .5, 1.6, .3, "dark", { r: .1, seg: 1 }); k.box(X, y1 - 15, z + 2.7, 4.8, 2.6, .5, "#2f3b4e", { r: .3 }); k.box(X, y1 - 14, z + 3, 3.4, .4, .3, o.off ? "#4a5a50" : "#7fe89a", { r: .1, seg: 1, mat: o.off ? "plain" : "glow" }); k.turn(X, y0 + 4.4, z + 2.5, [[1, 0], [1, .8], [0, 1]], "#f2c43a", { rx: 90, seg: 14 }); k.box(X, 13.6, z + 2.7, 4.6, 3.6, .5, "#2f3b4e", { r: .4 });
+      // 下面：取物口（往裡面推的黑色蓋子）、可以加一個現泡咖啡的出杯口
+      const wide = o.cup ? W * .5 : W * .86, gx = o.cup ? xm + W * .24 : xm; k.box(gx, 4.6, z + 2.5, wide + 1.8, 7.6, .6, "steel", { r: .5, mat: "metal" }); k.box(gx, 5.4, z + 2.9, wide, 6, .4, "#2b3444", { r: .4 }); k.box(gx, 5.4, z + 3.1, wide * .5, .8, .5, "#5a6678", { r: .2, seg: 1 });
+      if (o.cup){ const cx = xm - W * .27; k.box(cx, 4.2, z + 2.5, W * .42, 12.6, .7, sh(c, -.3), { r: .6 }); k.pic(cx, 5, z + 2.9, W * .36, 11, (g, a, b) => { V(g, 0, 0, a, b, ["#4a2f22", "#2b1c18"]); T(g, "現泡咖啡", a / 2, b * .13, a * .2, "#ffe2b0", { b: 800 }); }, { lit }); k.box(cx, 4.4, z + 3.7, W * .42, 1, 2.6, "steel", { r: .3, mat: "metal" }); k.at(cx, 5.4, z + 4, 0, () => F.papercup(k, {})); }
+      k.pic(0, y1 + 1.1, z + 2.56, w - 3, h - y1 - 2.6, (g, a, b) => { V(g, 0, 0, a, b, o.off ? ["#6a7484", "#5a6474"] : [o.a || "#fff3d0", o.b || "#ffd98a"]); T(g, o.t || "冷熱飲品", a / 2, b * .54, b * .7, o.off ? "#aab4c2" : o.tc || "#c8382e", { b: 900 }); }, { lit });
+    },
+    // 裝熱咖啡的紙杯：中間一圈隔熱紙套（c＝紙套顏色）
+    papercup(k, o){ const q = k.c(o.c || "#c98f58"); k.use("plain"); if (k.id === "block"){ k.box(0, 0, 0, 3.2, 4.9, 3.2, "#fff6e8", { r: .3 }); k.box(0, 1.2, 0, 3.6, 2.3, 3.6, q, { r: .3 }); k.box(0, 4.7, 0, 2.3, .4, 2.3, "#7a4a2a", { r: .1 }); return; } k.turn(0, 0, 0, [[0, 0], [1.25, 0], [1.8, 4.5], [1.95, 4.5], [1.95, 4.9], [1.55, 4.9], [1.5, 4.3]], "#fff6e8", { seg: 18 }); k.turn(0, 1.2, 0, [[1.45, 0], [1.76, 2.3]], q, { seg: 18 }); k.turn(0, 4.3, 0, [[1.52, 0], [0, .06]], "#7a4a2a", { seg: 18 }); },
     // 輪椅
     wheelchair(k, o){ const c = k.c(o.c || "#3f6fa8"); k.blob(0, 0, 24, 24); k.use("metal"); [-1, 1].forEach(s => { k.at(s * 8.6, 7.4, -1, 90, () => { k.ring(0, 0, 0, 7, .8, "dark", { a: 30, b: 7 }); k.ring(0, 0, s * .9, 5.8, .3, "steel", { a: 26, b: 5 }); for (let i = 0; i < 6; i++) k.tilt(0, 0, 0, 0, 0, i * 30, () => k.rod([-6.4, 0, 0], [6.4, 0, 0], .16, "steel", { seg: 5 })); }); k.ball(s * 6.4, 1.8, 7, .8, 1.8, 1.8, "dark", { a: 10, b: 8 }); k.rod([s * 6.8, 3, 7], [s * 6.8, 14.6, 5], .5, "steel"); k.rod([s * 6.8, 14.6, 5], [s * 6.8, 14.6, -5], .7, "dark"); k.tube([[s * 6.8, 8, -5.4], [s * 6.8, 23, -6.4], [s * 6.8, 24.4, -9.6]], .6, "steel"); k.rod([s * 3, 3, 9], [s * 6, 8.4, 6], .5, "steel"); k.box(s * 3.4, 2.4, 10, 5, .8, 4, "dark", { r: .3 }); }); k.use("fabric"); k.box(0, 9, 0, 13.6, 2, 12, c, { r: .8 }); k.tilt(0, 10, -5.6, 0, -5, 0, () => k.box(0, 0, 0, 13.4, 13, 1.6, c, { r: .7 })); },
     // 一排置物櫃：n 個；open 第幾個門開著（裡面空空的）、note 那個門上貼的紙條；skip 第幾個不畫門（門自己另外做，才能打開）

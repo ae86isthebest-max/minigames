@@ -14,7 +14,7 @@
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
      clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
-     scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--cols=3，--2d 像素版
+     scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--lines 每一句都畫，--cols=3，--2d 像素版
      people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
      names  有沒有同名的家具、圖畫、動作（後面的檔案會把前面的蓋掉，舊房間就變了樣）。不用寫哪裡
@@ -274,11 +274,11 @@ async function clips({ style, ep }, b){
 /* ---------- scenes：劇情畫面（章節、事件、幕間、揭開真相），跟遊戲裡用同一個函式畫 ---------- */
 async function scenes({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 3);
-  const r = await p.evaluate(async ([style, ep, only, cols, wide]) => {
+  const r = await p.evaluate(async ([style, ep, only, cols, wide, every]) => {
     localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const old = style === "2d"; if (!old) E3.use(style); const shots = [], seen = new Set();
-    const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o], (n, v) => n === "mark" ? undefined : v); if (!scene || seen.has(k) || only && !name.includes(only)) return; seen.add(k); shots.push({ name, phase, scene, o }); };
+    const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o], (n, v) => n === "mark" || n === "line" && !every ? undefined : v); if (!scene || seen.has(k) || only && !name.includes(only)) return; seen.add(k); shots.push({ name, phase, scene, o }); };
     // 一段場面：每一句輪到誰、什麼姿勢、有沒有換場（跟 arc.js 的 vInter 一樣）
-    const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand", mark: me }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast, title: s.title || "" }); }); };
+    const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand", mark: me }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast, title: s.title || "", line: i }); }); };
     const last = (C.phases || [0]).length - 1; if (C.before && C.before.lines) play("開場", 0, C.before);
     (C.phases || []).forEach((q, i) => add("第 " + (i + 1) + " 段", i, q.scene, { phase: i, ...q.sceneOpt }));
     (C.events || []).filter(e => e.scene).forEach(e => play(e.id, e.phase || 0, e.scene));
@@ -293,7 +293,7 @@ async function scenes({ style, ep }, b){
       const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, q.name + "　" + q.scene]); }
     if (!pics.length) return { lines, n: 0 }; const h = Math.round(w * 9 / 16), out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 13px sans-serif";
     pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
-  }, [style, ep, opt.only, cols, WIDE]);
+  }, [style, ep, opt.only, cols, WIDE, !!opt.lines]);
   if (r.url) r.lines.push(save(`scenes_ep${ep}_${style}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 張", errs: p.errs }; }
 
 /* ---------- people：這一集的人物造型 ---------- */

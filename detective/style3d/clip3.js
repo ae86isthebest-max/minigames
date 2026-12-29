@@ -63,6 +63,7 @@ const CLIP3 = (() => {
     broom: { t: .4, hand: "broom", k: [{ lean: 10, sF: 30, eF: 30, sB: 20, eB: 40 }, { lean: 12, sF: 14, eF: 30, sB: 6, eB: 44 }, { lean: 10, sF: 30, eF: 30, sB: 20, eB: 40 }, { lean: 8, sF: 44, eF: 26, sB: 34, eB: 36 }] },
     aim: { t: 1, dir: 1, item: "gun", k: [{ sF: 90, eF: 0, sB: 74, eB: 28, tB: 34, hF: 10, hB: -10 }] },
     give: { t: .9, dir: 1, k: [{ sF: 72, eF: 14, lean: 4 }, { sF: 76, eF: 10, lean: 5 }] },
+    handover: { t: 1.3, dir: 1, k: [{ sF: 88, eF: 4, lean: 5, hx: 4 }, { sF: 92, eF: 2, lean: 7, hx: 6 }] },      // 把一杯東西穩穩遞過去
     reach: { t: .8, dir: 1, k: [{ sF: 64, eF: 10, lean: 9, hx: 6 }, { sF: 70, eF: 6, lean: 12, hx: 8 }] },
     strike: { t: .5, dir: 1, way: "rod", k: [{ sF: 60, eF: 4, lean: 15, tw: 10, hF: 16, hB: -12 }] },
     pour: { t: .7, dir: 1, tip: 112, k: [{ sF: 80, eF: 12, hx: 10, lean: 3 }, { sF: 82, eF: 10, hx: 11, lean: 4 }] },
@@ -124,6 +125,7 @@ const CLIP3 = (() => {
     thing: { way: "up", c: "ivory", two: [4.2, 1.6, 3.4], f(k, c){ k.use("plain"); k.box(0, -1.4, 0, 8, 3.2, 5.4, c, { r: .6 }); } },
     coat: { way: "hang", c: "#5a4a3a", two: [3.6, 2, 2.6], f(k, c){ k.use("fabric"); k.pad(0, -11, 0, 6.4, 11.4, 3, c, { e1: .6, e2: .7 }); k.pad(1.6, -9.4, 1, 3.4, 8.6, 2.4, sh(c, .1), { e1: .7, e2: .7 }); } },
     cup: { way: "up", c: "white", two: [2.4, 2, 1.6], f(k, c){ k.at(0, -1.9, 0, -90, () => F().cup(k, { c })); } },
+    papercup: { way: "up", c: "#c98f58", two: [2.2, 2.6, 1.9], f(k, c){ k.at(0, -2.6, 0, 0, () => F().papercup(k, { c })); } },
     glass: { way: "up", c: "", two: [2.4, 2, 1.6], f(k){ k.at(0, -2.4, 0, 0, () => F().glass(k, { fill: "#d8923a", h: 5 })); } },
     bottle: { way: "up", c: "#3f7a4a", two: [2.2, 4, 1.6], f(k, c){ k.at(0, -4, 0, 0, () => F().bottle(k, { c, h: 11 })); } },
     tokkuri: { way: "up", c: "", two: [2.2, 4, 1.6], f(k){ k.at(0, -3.6, 0, 0, () => F().tokkuri(k, {}), .92); } },

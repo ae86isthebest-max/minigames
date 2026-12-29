@@ -270,5 +270,39 @@ const STAGE3 = (() => {
     q.at(-12, 0, -2, 0, () => F.thermos(q, { c: "#3f7fb4" })); q.at(-4.6, 0, 1, 0, () => F.cup(q, { c: "#fffaf0", hd: 0, fill: "#b9823f" })); q.at(9, 0, 0, -7, () => { ["#e8d3a0", "#cfe0ea", "#e8d3a0"].forEach((c, i) => { q.use("plain"); q.box(i * .5 - .4, i * 1.3, i % 2 * .5, 15, 1.2, 11, q.c(c), { r: .3 }); }); q.pic(.6, 3.96, 0, 10, 6, LINES("#fffaf0", [["卷宗", 1, "#3a4a5a"]]), { lay: 1, k: 18 }); });
   } }), shot: ppl => lens(ppl, 60, { min: 196, pad: 104, z: 62, zb: 100, mid: 144, lo: 0, hi: 288 }) }));
 
+  /* =========================================================
+     醫院走廊：加護病房門口。左邊自動販賣機，中間候診椅，右邊病房、護理站；地上兩條導引線
+     - o.line＝說到第幾句：去買咖啡（0、1）→ 遞過去（2）→ 雙手捧著（3 以後）
+     ========================================================= */
+  const VISIT = (g, w, h) => { R(g, 0, 0, w, h, "#ffffff"); R(g, 0, 0, w, h * .2, "#2f8a78"); T(g, "探病時間", w / 2, h * .105, h * .12, "#ffffff", { b: 900 }); [["上午", "11:00－11:30"], ["晚上", "18:30－19:00"]].forEach(([a, b], i) => { const y = h * (.34 + i * .19); T(g, a, w / 2, y, h * .09, "#5a6b7a", { b: 700 }); T(g, b, w / 2, y + h * .095, h * .1, "#22384a", { b: 800 }); }); RR(g, w * .08, h * .72, w * .84, h * .2, h * .03, "#fbe3e0"); T(g, "每床限兩人", w / 2, h * .825, h * .1, "#c8382e", { b: 800 }); };
+  const WASH = (g, w, h) => { V(g, 0, 0, w, h, ["#d9f1fb", "#a9ddf0"]); T(g, "洗手五步驟", w / 2, h * .13, h * .13, "#1f6a92", { b: 900 }); ["濕", "搓", "沖", "捧", "擦"].forEach((t, i) => { const x = w * (.18 + (i % 3) * .32 + (i > 2 ? .16 : 0)), y = h * (i > 2 ? .76 : .43); O(g, x, y, h * .13, "#ffffff"); O(g, x, y, h * .11, ["#6fc3e8", "#7fd0b0", "#5fb0e0", "#f2c46a", "#f0a08a"][i]); T(g, t, x, y + h * .008, h * .12, "#ffffff", { b: 900 }); }); };
+  const BEDS = (g, w, h) => { R(g, 0, 0, w, h, "#fbfdfe"); R(g, 0, 0, w, h * .16, "#2f8a78"); T(g, "床位表", w / 2, h * .085, h * .1, "#ffffff", { b: 800 }); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++){ const x = w * (.05 + j * .31), y = h * (.22 + i * .19); RR(g, x, y, w * .28, h * .15, h * .02, (i * 3 + j) % 5 === 2 ? "#fbe3b0" : "#e4f1ec"); T(g, String(i * 3 + j + 1), x + w * .06, y + h * .08, h * .09, "#2f6a5a", { b: 800 }); R(g, x + w * .12, y + h * .06, w * .13, h * .03, "#9ab0ba"); } };
+  stage("hospHall", (k, o) => {
+    const ph = o.phase || 0, DG = "#3f8272", MINT = C3("#93cdb8", "#9fcfbd", "#7dbda6"), IRON = k.c("#c3ced8"), S = 44;
+    k.room({ h: 64, wall: { c: C3("#f1f7f3", "#f0f6f2", "#e6f0ea"), dado: { h: 22, c: { ...C3("#d3e9df", "#d6eae1", "#c3dfd3"), block: "=#cbe6da" }, kind: "paint", rail: MINT }, base: DG, crown: "#ffffff" }, floor: { kind: "lino", c: { ...C3("#dce8e1", "#dde8e2", "#cddcd4"), block: "=#d9e6df" }, size: 32 }, holes: [[56, 108, 0, 50], [206, 234, 0, 50]] });
+    // 加護病房：兩片自動門，上半是霧玻璃，門上一塊亮著的牌子
+    k.doorway(56, 108, 50, { kind: "none", frame: "#8fb8ab", beyond: "#e6f4ee", deep: 10 });
+    [-1, 1].forEach(s => { const x = 82 + s * 12.8; k.use("metal"); k.box(x, .4, -2.4, 25.2, 48.6, 2.2, k.c("#dfe8ec"), { r: k.v(.9, .3) }); k.box(x, .8, -1.2, 22.4, 8.6, .5, IRON, { r: .3, seg: 1 }); k.box(x - s * 1.4, 20, -1.2, 15.4, 24, .7, k.c("#9fb4bf"), { r: .6 }); k.pic(x - s * 1.4, 21, -.8, 13.4, 22, (g, w, h) => { V(g, 0, 0, w, h, ["#f4fbff", "#c9e6ee"]); R(g, 0, h * .44, w, h * .1, "#7fc3b0"); R(g, 0, h * .57, w, h * .03, "#7fc3b0"); }, { lit: 1 }); k.box(x - s * 11, 16, -1, 1.6, 12, 1.2, "steel", { r: .4 }); });
+    k.use("plain"); k.box(82, 53.6, 1.2, 46, 9, 2.4, DG, { r: k.v(1.3, .5) }); k.pic(82, 54.2, 2.46, 44.4, 7.8, (g, w, h) => { V(g, 0, 0, w, h, ["#2f9a84", "#237a68"]); T(g, "加護病房　ICU", w / 2, h * .54, h * .66, "#ffffff", { b: 900 }); }, { lit: 1 });
+    // 門邊：探病時間、對講機、乾洗手
+    k.put("poster", 121, 0, { y: 28, w: 17, h: 23, draw: VISIT }); k.put("intercom", 116, 0, { y: 17 }); k.at(127, 16, 0, 0, () => { k.use("plain"); k.box(0, 0, 2, 6, 9.4, 4, "#fbfdff", { r: k.v(1.2, .6) }); k.box(0, -1.4, 2.6, 2, 1.8, 2, "#7fc8e0", { r: .5 }); k.pic(0, 3, 4.06, 5.2, 4.6, (g, w, h) => { R(g, 0, 0, w, h, "#3f93d8"); T(g, "乾洗手", w / 2, h * .54, h * .36, "#ffffff", { b: 800 }); }); });
+    // 自動販賣機；候診椅上面是指示牌、海報、時鐘
+    k.put("drinkvend", 28, 10.6, { cup: 1, c: C3("#f0605a", "#e8645a", "#dc4a42"), t: "冷熱飲品" }); k.put("waitseats", 167, 11.4, { n: 4, u: 14, c: C3("#4a9cd8", "#5aa2d4", "#3f86c0") }); k.put("magazine", 188, 13, { y: 12, ry: 12, s: .8 }); k.put("bin", 133, 10, { h: 13, r: 4.6, c: "#e4efe8", lid: 1 });
+    k.use("plain"); k.box(162, 50, 1, 48, 10.4, 2, DG, { r: k.v(1.6, .6) }); k.pic(162, 50.6, 2.1, 46, 9.2, (g, w, h) => { R(g, 0, 0, w, h, DG); T(g, "◀ 加護病房", w * .27, h * .54, h * .46, "#ffffff", { b: 800 }); T(g, "護理站 ▶", w * .77, h * .54, h * .46, "#ffe9a8", { b: 800 }); }); k.put("poster", 154, 0, { y: 26, w: 26, h: 19, draw: WASH }); k.put("wallClock", 184, 0, { y: 36, r: 6, c: DG });
+    // 一般病房的門；護理站：櫃台、螢幕、床位表、病歷車
+    k.doorway(206, 234, 50, { kind: "slide", c: "#cfe2ea", frame: "#8fb8ab", beyond: "#fff2d6", pane: 1, lit: "#fff0cc", sign: "705", signC: DG, signW: 15 });
+    k.put("counter", 264, 32, { w: 58, d: 18, h: 22, cab: "#e4efe9", c: MINT, faces: 3, bar: 1 }); k.at(264, 6, 42.4, 0, () => F.plaque(k, { w: 32, h: 9, t: "護理站", c: DG })); k.put("monitor", 250, 29, { y: 22, w: 19, h: 12.4, ry: 26, draw: ART2D.table({ title: "病房管理", c: DG, r: 6, n: 4 }) }).put("office", 262, 12, { c: DG, c2: DG, ry: 8 }).put("pens", 272, 33, { y: 22, c: DG }).put("vase", 285, 28, { y: 22, f: ["#f7a6c0", "#ffffff"], c: "#ffffff", s: .8 }); k.at(276, 22, 35, 6, () => { F.folder(k, { c: "#f2a8b8", w: 12, d: 9, tag: 0 }); });
+    k.use("plain"); k.box(262, 27, .8, 40, 27, 1.6, "#dfe6ea", { r: .6 }); k.pic(262, 28.2, 1.7, 37.6, 24.6, BEDS);
+    // 牆上的扶手、地上的導引線
+    k.use("wood"); [[136, 200]].forEach(([a, b]) => { k.rod([a, 23.4, 3.2], [b, 23.4, 3.2], 1.2, "#e0b478"); for (let x = a + 4; x < b; x += 19) k.rod([x, 23.4, 0], [x, 23.4, 3.2], .7, "steel", { mat: "metal" }); });
+    [[56, "#3f93d8"], [62, "#f0c23f"]].forEach(([z, c]) => k.flat(144, .02, z, 300, 3, k.c(c))); [[82, "加護病房"], [226, "護理站"]].forEach(([x, t]) => k.pic(x, .2, 77, 34, 15, (g, w, h) => { RR(g, 0, 0, w, h, h * .2, x < 200 ? "#3f93d8" : "#f0c23f"); T(g, x < 200 ? "← " + t : t + " →", w / 2, h * .54, h * .44, x < 200 ? "#ffffff" : "#5a4a2a", { b: 800 }); }, { lay: 1, cut: 1 }));
+    k.put("tube", 82, 5, { y: 66, w: 52, light: { k: .2, s: 26 } }); [40, 150, 250].forEach(x => k.light(x, 60, 40, { s: 0, k: 1, dz: 0, c: "#f4fbff" }));
+    // 主角也在：先去買咖啡，再走回來遞給葉晴
+    const at = q => q.line ?? 2, YE = 118, has = (p, s) => CLIP3.pose(s, p.L);
+    return { ...SKY3.lit(ph, "cool"), row: [92, 216, S + 60], shot: ppl => lens(ppl, 60, { min: 190, pad: 104, z: 50, zb: 96, mid: 106, lo: -2, hi: 290 }),
+      dress: (p, q) => p.id !== "ye" ? null : { x: YE, face: -1, head: at(q) < 2 ? -30 : -58, mood: "sad", ...has(p, at(q) > 2 ? "stand+hold@papercup" : "stand") },
+      people: q => { const L = looksFor("_you"); return q.clip ? [] : at(q) < 2 ? [{ id: "_you", L, x: 38, y: S - 4 + 60, act: "reach", head: 196, dir: "up", face: 1 }] : [{ id: "_you", L, x: YE - 30, y: S + 60, dir: "side", face: 1, head: 58, mood: "plain", ...CLIP3.pose(at(q) === 2 ? "stand+handover@papercup" : "stand+cup@papercup", L) }]; } };
+  });
+
   return { cafe, cafeOf, stage, lens };
 })();
