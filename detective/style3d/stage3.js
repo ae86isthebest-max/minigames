@@ -304,5 +304,43 @@ const STAGE3 = (() => {
       people: q => { const L = looksFor("_you"); return q.clip ? [] : at(q) < 2 ? [{ id: "_you", L, x: 38, y: S - 4 + 60, act: "reach", head: 196, dir: "up", face: 1 }] : [{ id: "_you", L, x: YE - 30, y: S + 60, dir: "side", face: 1, head: 58, mood: "plain", ...CLIP3.pose(at(q) === 2 ? "stand+handover@papercup" : "stand+cup@papercup", L) }]; } };
   });
 
+  /* =========================================================
+     告別式會場外：入口的黑白布幔、「追思」的看板、花架、簽到桌；右邊一排樹、陰天
+     - 第 14 集：豆花趴在沈岳腳邊；o.line＝說到第幾句，最後一句沈岳低頭看一本黑色的小本子
+     - 第 32 集（標題有「黑貓」）：看板前面多一張小桌子和照片；最後一句阿月姨把一包東西放上去
+     ========================================================= */
+  // 翻開的黑色小本子：封面朝外，內頁朝自己
+  CLIP3.ITEM.blackbook = { way: "flat", c: "#2a2c36", two: [0, 1.2, 1.6], f(k, c){ k.tilt(0, 0, 0, 0, -34, 0, () => [-1, 1].forEach(s => k.tilt(0, 0, 0, 0, 0, s * 10, () => { k.use("leather"); k.box(s * 2.7, 0, 0, 5.4, .5, 7.4, "=" + c, { r: .3, seg: 1 }); k.use("plain"); k.box(s * 2.6, .5, 0, 4.8, .5, 6.8, "=#f8f1dc", { r: .1, seg: 1 }); }))); } };
+  const HALLIN = (g, w, h) => { V(g, 0, 0, w, h, ["#8f8a86", "#d8d0c0"]); O(g, w / 2, h * .38, w * .4, "rgba(255,246,220,.5)"); R(g, w * .425, h * .27, w * .15, h * .34, "#2b2c34"); R(g, w * .438, h * .29, w * .124, h * .3, "#dfe3e4"); g.save(); g.beginPath(); g.rect(w * .438, h * .29, w * .124, h * .3); g.clip(); O(g, w / 2, h * .62, w * .052, "#7f8796"); O(g, w / 2, h * .43, w * .027, "#d9c6b4"); g.restore(); L(g, [[w * .425, h * .33], [w * .5, h * .25], [w * .575, h * .33]], "#22232b", h * .03); const q = K.rng(8); for (let i = 0; i < 190; i++) O(g, q() * w, h * (.6 + q() * .4), w * (.014 + q() * .012), ["#ffffff", "#fff6d8", "#f4dc7a", "#8fae7a"][q() * 4 | 0]); [.3, .7].forEach(x => { R(g, w * x - w * .006, h * .4, w * .012, h * .2, "#fbf6ea"); O(g, w * x, h * .385, w * .012, "#ffcf6a"); }); };
+  const MEMO = name => (g, w, h) => { R(g, 0, 0, w, h, "#24252d"); R(g, w * .035, h * .05, w * .93, h * .9, "#fbfaf6"); R(g, w * .06, h * .085, w * .88, h * .012, "#8a8b92"); R(g, w * .06, h * .9, w * .88, h * .012, "#8a8b92"); T(g, "追 思", w * .47, h * .36, h * .3, "#24252d", { b: 900 }); T(g, name, w * .47, h * .7, h * .15, "#4a4b55", { b: 700 }); };
+  stage("funeralOut", (k, o) => {
+    const kd = "cloudy", CAT = /黑貓/.test(o.title || ""), WL = C3("#d9d8d0", "#dddbd2", "#c3c2ba", "#cfcabc"), PV = C3("#b7b1a6", "#bcb6ab", "#98928a", "#a9a294"), INK = "=#2b2c34", SILK = k.v("=#fdfcf8", "=#f8f6ef", "=#f6f3e8"), at = q => q.line ?? 4;
+    k.pic(144, -60, -160, 940, 240, SKY3.far(kd, "hills"), { far: true, k: 2.4 }); k.floor({ kind: "paving", c: PV, c2: C3("#aca69a", "#b1ab9f", "#8d877f", "#9e9788"), size: 24, x0: -100, x1: 400, z0: 0, z1: 180 });
+    // 會館：門口裡面看得到花和燭光；布幔往兩邊收起來，上面一排白布
+    const X0 = 86, X1 = 158, XC = 122; k.wallRun({ a: -100, b: 190, h: 82, c: WL, base: "#77746c", crown: "#8f8b80", open: [[X0, X1, 0, 56]] }); k.use("wall"); k.box(190, 0, -14, 9, 82, 30, sh(k.c(WL), -.1), { r: k.v(1, .3) }); k.use("rough"); k.box(46, 81, -8, 302, 4, 26, "#8f8b80", { r: 1 });
+    k.pic(XC, 0, -26, 96, 60, HALLIN, { lit: 1, k: 7 }); [X0 - 1, X1 + 1].forEach(x => k.box(x, 0, -16, 3, 57, 20, sh(k.c(WL), -.2), { r: .3, seg: 1 })); k.use("wood"); k.box(XC, 55, 1, 80, 4, 4, INK, { r: .8 }); [X0 - 2, X1 + 2].forEach(x => k.box(x, 0, 1, 4, 57, 4, INK, { r: .8 }));
+    k.use("fabric"); [-1, 1].forEach(s => { for (let i = 0; i < 6; i++){ const e = s < 0 ? X0 : X1, x = e - s * (3 + i * 4.4), m = e - s * (3 + i * 1.7), b = e - s * (3 + i * 2.6); k.tube([[x, 55, 1 + i % 2], [(x + m) / 2 + s, 40, 1.6 + i % 2], [m, 27, 2.2], [b, 12, 2 + i % 2], [b, 1, 2 + i % 2]], 2.4, i % 2 ? INK : SILK); } k.rod([(s < 0 ? X0 : X1) - s * 1, 27, 4.4], [(s < 0 ? X0 : X1) - s * 13, 26, 4.6], 1.3, INK); });
+    for (let i = 0; i < 5; i++) k.ball(X0 + 7.2 + i * 14.4, 54, 3.6, 7.6, 7.4, 1.8, i % 2 ? sh(k.c(SILK), -.05) : SILK, { a: 20, b: 10 }); k.box(XC, 54, 3.8, 73, 5, 3.6, INK, { r: .8 }); [0, 1, 2, 3, 4, 5].forEach(i => k.ball(X0 + i * 14.4, 54, 5, 2.2, 2.6, 1.6, SILK, { a: 14, b: 9 }));
+    // 白色的雨棚
+    k.at(XC, 73, .6, 0, () => F.canopy(k, { w: 118, d: 26, a: 13, c: "#fbfaf5", c2: "#e4e5e4" }));
+    // 「追思」的看板，左上角一把白花
+    k.at(37, 0, 10, 5, () => { k.blob(0, 0, 60, 12); k.use("wood"); [-25, 25].forEach(x => { k.box(x, 0, 0, 2.6, 57, 2.6, INK, { r: .5 }); k.box(x, 0, 0, 3, 1.6, 13, INK, { r: .5 }); }); k.box(0, 19, 0, 54, 37, 2, INK, { r: .8 }); k.pic(0, 20, 1.1, 51, 35, MEMO(CAT ? "范永福　先生" : "鄭國華　先生"), { k: 12 }); const q = K.rng(6); k.use("leaf"); [[-26, 50, 40], [-20, 55, 96], [-28, 46, -10]].forEach(([x, y, r]) => k.at(x, y, 1.6, 0, () => k.tilt(0, 0, 0, 0, 0, r, () => k.pad(0, 0, 0, 3, 9, 1, "#5f8f64", { e1: .9, e2: .8, a: 10, b: 8 })))); k.use("fabric"); for (let i = 0; i < 9; i++) k.ball(-25 + (q() - .4) * 11, 53 + (q() - .6) * 9, 2.4 + q(), 2.5, 2.4, 1.7, ["=#fffdf6", "=#fff3c4", "=#f7e08a"][i % 3], { a: 10, b: 8 }); });
+    // 花架、簽到桌：白布、簽名簿、筆、面紙、一盤白色的胸花
+    [[79, 13, 50, 3], [168, 13, 50, 9], [206, 9, 46, 5], [244, 10, 46, 12]].forEach(([x, z, h, seed]) => k.put("wreathstand", x, z, { h, r: 12.6, seed }));
+    k.put("table", 226, 31, { w: 62, d: 24, h: 18, cloth: "#fbfaf4" }); k.at(212, 18.4, 32, -4, () => F.book(k, { open: 1, c: "#3a3b46" })); k.at(227, 18.4, 33, 14, () => { k.use("paint"); k.rod([-4, .6, 0], [4, .6, 0], .5, INK, { seg: 8 }); }); k.at(243, 18.4, 27, -8, () => F.tissuebox(k, { c: "#dfe6ea" })); k.at(223, 18.4, 25, 0, () => F.tentcard(k, { w: 17, h: 7.6, t: "簽到處", tc: "#2b2c34" }));
+    k.at(243, 18.4, 36, 0, () => { k.use("plain"); k.box(0, 0, 0, 17, 1.6, 9, INK, { r: .5 }); k.use("fabric"); for (let i = 0; i < 6; i++) k.ball(-5.4 + (i % 3) * 5.4, 2.4, i < 3 ? -2 : 2.2, 1.9, 1.2, 1.7, i % 2 ? "=#fff3c4" : "=#fffdf6", { a: 10, b: 7 }); });
+    // 右邊：矮樹籬、樹
+    k.put("hedge", 250, 2, { w: 110, h: 17 }).put("hedge", 362, 2, { w: 110, h: 17 }); [[222, -34, 74, 24, 3], [272, -40, 82, 27, 8], [326, -36, 72, 24, 5]].forEach(([x, z, h, r, seed]) => k.put("tree", x, z, { h, r, seed, c: C3("#79b089", "#82b38f", "#5f9a72") }));
+    // 照片：黑框、兩支白蠟燭、一盤橘子；最後一句才放上去的那包東西
+    let bag = null; if (CAT){ k.put("table", 80, 36, { w: 40, d: 20, h: 19, cloth: "#fbfaf4" }); k.tilt(80, 19.2, 31, 0, -9, 0, () => { k.use("wood"); k.box(0, 0, 0, 17, 21, 1.6, INK, { r: .6 }); k.pic(0, 1.6, .9, 14, 17.8, (g, w, h) => { V(g, 0, 0, w, h, ["#c9d3da", "#aebbc4"]); ART2D.bust(g, w / 2, h * .62, h * .3, { skin: "#d0b29a", hair: "#2a2a2a", top: "#2a2a30", coat: "#4a4a52", laugh: 1 }); }, { k: 14 }); k.use("fabric"); [-1, 1].forEach(s => k.rod([0, 23.4, .6], [s * 9, 19, .8], 1, INK)); });
+      [64, 96].forEach(x => k.at(x, 19.2, 35, 0, () => F.candle(k, { lit: 1 }))); k.use("plain"); k.turn(90, 19.2, 42, [[0, 0], [2.4, 0], [4.6, 1.6], [4.2, 1.7], [0, .8]], "#ffffff", { seg: 22 }); [[-1.6, 0], [1.6, .4], [0, -1.4]].forEach(([x, z]) => k.ball(90 + x, 22, 42 + z, 1.7, 1.6, 1.7, "#f29a3c", { a: 12, b: 9 })); bag = k.part(74, 19.2, 42, () => { k.use("fabric"); k.pad(0, 0, 0, 7, 5.4, 5.4, "=#d8463c", { e1: .7, e2: .6 }); k.rod([-1, 5, 0], [1, 7.4, 0], .8, "=#d8463c"); }); k.tick((t, q) => { bag.visible = !q.clip && q.line >= 4; }); }
+    k.at(CAT ? 186 : 58, 0, CAT ? 76 : 76, 0, () => F.dog(k, { pose: "lie", vest: "豆花", vestC: "#3a5a8a", collar: "#d8342a" }));
+    const ZH = 62 + 60, YOU = 88, lookAt = (x, z) => (px, pz) => Math.atan2(x - px, z - pz) / D;
+    return { ...SKY3.light(kd), row: [86, 262, ZH], shot: ppl => ({ ...lens(ppl, 60, { min: 218, pad: 92, z: 48, zb: 104, mid: 122 }), x: CAT ? 128 : 115 }),
+      dress: (p, q) => { const n = at(q), has = s => CLIP3.pose(s, p.L); if (CAT) return p.id !== "ayue" ? { head: n >= 4 ? -104 : -52, mood: "sad" } : n >= 4 ? { x: 96, head: 206, ...has("stand+put"), mood: "sad" } : { head: 46, mood: "sad" };
+        return p.id === "wu" ? { mood: n === 3 ? "shock" : n > 3 ? "smile" : "plain", head: n < 2 ? -58 : 62, ...has(n === 1 ? "stand+point" : "stand") } : p.id === "xu" ? { head: n < 2 ? -70 : -56, mood: n < 2 ? "plain" : "smile", ...has(n < 2 ? "stand" : "stand+cross") } : null; },
+      people: q => q.clip || CAT ? [] : [{ id: "_you", L: looksFor("_you"), x: YOU, y: ZH, dir: "side", face: 1, head: at(q) < 4 ? 40 : 18, mood: at(q) < 4 ? "smile" : "plain", nod: at(q) > 3 ? 7 : 0, ...CLIP3.pose(at(q) > 3 ? "stand+read@blackbook" : "stand", looksFor("_you")) }] };
+  }, o => /黑貓/.test(o.title || "") ? "cat" : "");
+
   return { cafe, cafeOf, stage, lens };
 })();

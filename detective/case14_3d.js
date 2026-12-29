@@ -33,7 +33,10 @@
   // 牆上的水痕：runs＝每一段的左右兩端（門口要空出來）；左右兩邊的牆在 k.zone 裡面用
   const flood = (k, y, runs) => runs.forEach(([a, b], i) => k.pic((a + b) / 2, 1.6, .22, b - a, y + 2, ART2D.flood(y, i * 3 + Math.round(a) % 7 + 1), { cut: 1, k: 5 }));
   // 地下室的殼：淡綠色的牆、灰色磨石子地、天花板一根水管
-  const b1 = (k, y, runs, o) => { k.room({ h: 60, wall: { c: B1, base: B1D, crown: sh(k.c(B1), .1) }, floor: { kind: "terrazzo", c: B1F, size: 48 }, lip: B1D, ...o }); flood(k, y, runs); const [p0, p1] = o && o.pipe || [0, k.w]; k.hang(() => { k.use("metal"); k.rod([p0, 58, 2.4], [p1, 58, 2.4], 1.2, k.c("#8b98a4")); for (let x = p0 + 26; x < p1; x += 62) k.box(x, 56.4, 1.2, 2, 3.6, 2.6, k.c("#75828e"), { r: .3, seg: 1 }); }); };
+  const b1 = (k, y, runs, o) => { k.room({ h: 60, wall: { c: B1, base: B1D, crown: sh(k.c(B1), .1) }, floor: { kind: "terrazzo", c: B1F, size: 48 }, lip: B1D, ...o }); flood(k, y, runs); const [p0, p1] = o && o.pipe || [0, k.w]; k.hang(() => { k.use("metal"); k.rod([p0, 58, 2.4], [p1, 58, 2.4], 1.2, k.c("#8b98a4")); for (let x = p0 + 26; x < p1; x += 62) k.box(x, 56.4, 1.2, 2, 3.6, 2.6, k.c("#75828e"), { r: .3, seg: 1 }); });
+    // 天花板底下的通風管、紅色的消防水管（只有過場看得到這麼高；o.bare＝鏡頭貼著天花板的時候拿掉）
+    k.tall(() => { const up = k.part(0, 0, 0, () => { const DU = k.c(C3("#c3cdd4", "#c9d1d7", "#a3afb9", "#b4c0c4")), lo = sh(DU, -.16); k.use("metal"); k.box(k.w / 2, 66, 7, k.w, 9.4, 11, DU, { r: .9 }); for (let x = 22; x < k.w; x += 44) k.box(x, 65.6, 7, 1.8, 10.2, 11.8, lo, { r: .3, seg: 1 }); for (let x = 44; x < k.w; x += 88) k.at(x, 67.4, 12.5, 0, () => { k.box(0, 0, 0, 24, 6.6, .8, sh(DU, .12), { r: .4, seg: 1 }); for (let i = 0; i < 4; i++) k.box(0, .9 + i * 1.4, .5, 21, .7, .5, "=#5d6b78", { r: .1, seg: 1 }); });
+      k.rod([0, 62.6, 5], [k.w, 62.6, 5], 1.1, "=#d8483c"); for (let x = 66; x < k.w; x += 88){ k.rod([x, 62.6, 5], [x, 58.6, 5], .7, "=#d8483c"); k.turn(x, 57.4, 5, [[0, 0], [1.7, .2], [1.7, .8], [.6, 1.6], [0, 1.6]], "=#e8c24a", { seg: 14 }); } }); k.tick((t, o) => { up.visible = !o.bare; }); }); };
   // 天花板的日光燈
   const tubes = (k, list) => list.forEach(([x, z, q]) => ceil(k, x, z, q ?? .9, "#f2fbff"));
   // 往上的樓梯（嵌在後面的牆裡）：左邊一支扶手
@@ -63,7 +66,7 @@
     k.tilt(105, Y + .2, 35, -4, 24, 0, () => { k.use("plain"); k.box(0, 0, -6, 21, 1.2, 15, "=#2b3448", { r: .8 }); k.pic(0, 1.24, -6, 19, 13, DUTYLOG, { lay: 1, lit: 1, k: 14 }); }); k.mark("doc_duty", 105, 27, 31);
     const cup = k.part(127, Y, 34, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [4.6, 0], [4.6, .5], [0, .5]], "=#b98a5a", { seg: 24 }); k.ring(.9, .56, .4, 2.9, .34, "=#7a4f2a", { rx: 90, a: 26, b: 5 }); F.cup(k, { c: "#f4f6f0", fill: "#8a5a2a" }); }); k.tick((t, o) => { const a = o.shake || 0; cup.rotation.z = Math.sin(t * 34) * .1 * a; cup.position.x = Math.sin(t * 41) * .6 * a; }); k.mark("o14_cup", 127, 32, 34);
     k.put("phone", 146, 31, { y: Y, c: "#2f3a52" }); k.put("paper", 163, 32, { y: Y, w: 10, d: 13, ry: -6, n: 3, draw: ART2D.doc({ n: 5 }) }); k.put("pen", 156, 37, { y: Y, ry: 30, c: "blue" });
-    if (!CLIP) k.at(ph ? 98 : 148, 0, 9, 0, () => F.office(k, { c: "#33415c", c2: "#5a74a0", ry: 0 }));
+    if (!CLIP) k.at(ph ? 98 : 76, 0, 9, 0, () => F.office(k, { c: "#33415c", c2: "#5a74a0", ry: 0 }));
     // 往地下室的樓梯：欄杆、牌子（下面貼著一張便條）
     downstairs(k, HOLE1, [HOLE1[0] - 1.6]); k.put("standsign", 225, 41, { w: 28, h: 18, y: 9, c: "#3f6fb0", draw: (g, w, h) => { R(g, 0, 0, w, h, "#2f62b8"); T(g, "↓ B1", w / 2, h * .2, h * .25, "#ffffff", { b: 900 }); T(g, "證物室・營繕工作室", w / 2, h * .5, h * .145, "#ffffff", { b: 800 }); T(g, "非請勿入", w / 2, h * .78, h * .2, "#ffe27a", { b: 900 }); } }); sticky(k, 226, 2.2, 42.6, 13, 7.4, ["鄭哥", "滷蛋放冰箱"], "#fff2a0", -3); k.mark("o14_stairsign", 226, 25, 43);
     // 藍色的長椅、飲水機、大門邊的盆栽
@@ -416,7 +419,7 @@
     // 下排的螺栓斷了，鐵架往前一傾
     "01:57:40": q => { const f = .17 * within(q.k, .46, 1) ** 1.7; return { room: EV, place: "B1 證物室", view: q.k < .42 ? vw(122.6, 5, 24, 24, 18, -56) : LADDERCAM, opt: { tall: 1, side: 1, ladder: 1, top: 14, pull: 1, creak: 1, snap: within(q.k, .16, .3), fall: q.k < .42 ? 0 : f }, who: q.k < .42 ? {} : { zhengW: { at: [perch(f)], still: 1, pose: q.k < .56 ? "stand+cam" : "stand+clingfall", head: q.k < .56 ? 150 : 162, mood: "shock" } } }; },
     // 上排的固定片整排從牆裡拔出來，鐵架倒下去（只看到鐵架，畫面一閃）
-    "01:57:42": q => { const pull = q.k < .4, f = pull ? .17 + .1 * within(q.k, .1, .4) : .27 + .73 * within(q.k, .4, .6) ** 2; return q.k < .6 ? { room: EV, place: "B1 證物室", view: pull ? pov(98, 68, 8, -76, 22, 48) : vw(150, 38, 160, 11, 30, 66), opt: { tall: 1, side: pull ? 2 : 1, ladder: 1, top: 14, pull: 1, snap: 1, loose: q.k > .12, fall: f }, who: {} } : { room: EV, place: "B1 證物室", view: vw(152, 36, 178, 17, 20, -10), flash: [.6], opt: { set: "", tall: 1, body: false, outline: false }, who: {} }; },
+    "01:57:42": q => { const pull = q.k < .4, f = pull ? .17 + .1 * within(q.k, .1, .4) : .27 + .73 * within(q.k, .4, .6) ** 2; return q.k < .6 ? { room: EV, place: "B1 證物室", view: pull ? pov(98, 68, 8, -76, 22, 48) : vw(150, 38, 160, 11, 30, 66), opt: { tall: 1, bare: pull, side: pull ? 2 : 1, ladder: 1, top: 14, pull: 1, snap: 1, loose: q.k > .12, fall: f }, who: {} } : { room: EV, place: "B1 證物室", view: vw(152, 36, 178, 17, 20, -10), flash: [.6], opt: { set: "", tall: 1, body: false, outline: false }, who: {} }; },
     // 一樓的茶杯晃了一下；地下室只剩下手機的相機還開著
     "01:58:00": q => q.k < .46 ? { room: "police/lobby", place: "1 樓值班台", view: vw(126, 34, 46, 22, 26, -22), opt: { phase: 0, set: "", tall: 1, shake: Math.max(0, 1 - Math.abs(q.k - .2) / .18) }, who: {} } : { room: EV, place: "B1 證物室", view: glide(vw(98, 74, 70, 38, 2, 8), vw(98, 75, 40, 48, 1, 4), within(q.k, .46, .96)), opt: { set: "", tall: 1, body: false, outline: false }, who: {} },
     // 總卡打開走廊的門
