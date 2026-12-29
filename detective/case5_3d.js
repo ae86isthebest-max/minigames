@@ -8,6 +8,8 @@
 (() => {
   const EP5 = typeof CASES !== "undefined" && CASES.find(c => c.id === "ransom");
   if (!EP5 || !EP5.world || !EP5.world.chenhome || !EP5.world.chenhome.top || typeof E3 === "undefined") return;
+  LOOK3.tailor(EP5, { uncle: "suit" });
+  [["zhou", "zhou"], ["yeq", "ye"]].forEach(([id, arc]) => { const s = EP5.suspects.find(q => q.id === id); if (s && typeof ARC !== "undefined" && ARC.look(arc)) s.look = { ...s.look, ...ARC.look(arc) }; });      // 第 6 集以後一直會出現的人：從這一集開始就穿一樣的
   const { sh } = K, { R, RR, T, O, L, P, V: grad } = ART2D, LINES = ART2D.lines, F = FURN, Y1 = 17.5;
   const room = (id, build, loc) => E3.room(`ransom:${loc}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : "") + (o.set || ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done(build(k, o.phase || 0) || {}); } });
   const ceil = (k, x, z, q, c) => k.light(x, 60, z, { s: 0, k: q || 1, dz: 0, c });      // 天花板上的燈：看不到燈具，只有光

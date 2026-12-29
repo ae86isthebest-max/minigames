@@ -86,7 +86,8 @@ const E3 = (() => {
     const m = moodOf(s, {}), day = dailyOf(s).doing || "", hit = !m.mood && FEEL.find(([r]) => r.test(day)); return { mood: m.mood || (hit ? hit[1] : byAct(act) || "plain"), sweat: m.sweat, tear: m.tear || tear }; }
 
   /* ---------- 人：同一個人同一套造型只做一次 ---------- */
-  const whoIs = (cur, q) => { if (q.kind === "you") return { id: "_you" }; const s = typeof C !== "undefined" && C && (C.suspects || []).find(o => o.id === q.id); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : "", av: s && s.av }; };
+  // 片段裡的 xuL、wuC（同一個人在監視器裡的造型）也認得出是誰，夥伴的衣服才會一樣
+  const whoIs = (cur, q) => { if (q.kind === "you") return { id: "_you" }; const all = typeof C !== "undefined" && C && C.suspects || [], s = all.find(o => o.id === q.id) || /^[a-z]+[A-Z_]/.test(q.id || "") && all.find(o => o.id === q.id.match(/^[a-z]+/)[0]); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : "", av: s && s.av }; };
   function person(cur, q, tag){ const L3 = LOOK3.of(q.L, whoIs(cur, q)), key = (tag || "") + (q.id || "?") + L3.key; let p = pool.get(key); if (!p){ p = new RIG.Person(st, { id: q.id, ...LOOK3.forStyle(L3, st.id) }); p.fresh = true; pool.set(key, p); if (pool.size > 40){ const k = pool.keys().next().value; if (k !== key){ const o = pool.get(k); W.S.remove(o.g); pool.delete(k); } } } return p; }
   // 房間可以指定：站在舊座標某一點做某件事的人，在 3D 裡的位置和姿勢（坐在椅子上、躺在床上）
   // b.poses = [{ at:[x, y], act 只有這個動作才算, x, z, up 離地, head 面向幾度, as 換成哪個動作 }]
@@ -188,5 +189,5 @@ const E3 = (() => {
     if (P.x < 3 || P.x > RR.w - 3) return hit(K.clamp(P.x, 2, RR.w - 2), K.clamp(P.z + wall, wall + 2, RR.h - 2));        // 左右牆：看它在地上的哪一段
     return hit(K.clamp(P.x, 0, RR.w), K.clamp(wall + P.z - P.y, 0, RR.h)); }
 
-  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot } };
+  return { room, use, on, sceneOn, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, personAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
 })();

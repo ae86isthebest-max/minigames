@@ -14,6 +14,7 @@
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
      clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
+     people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
    共同的選項：--style=toy,film,comic,block,paper（預設 toy；all＝五種），--out=資料夾（預設 /tmp/art3d），
      --size=1180x820（畫面大小），--width=1500（圖片多闊），--jobs=4（同時開幾個瀏覽器），--ends（每個地點只看第一天和最後一天），
@@ -253,6 +254,21 @@ async function clips({ style, ep }, b){
   }, [style, ep, opt.only, opt.beats && opt.beats.split(",").map(Number), (opt.at || ".35,.9").split(",").map(Number), cols, WIDE]);
   if (r.url) r.lines.push(save(`clips_ep${ep}_${style}${opt.only ? "_" + opt.only.replace(/,/g, "-") : ""}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 格", errs: p.errs }; }
 
+/* ---------- people：這一集的人物造型 ---------- */
+async function people({ style, ep }, b){
+  const p = await open(b, { w: WIDE, h: 900 });
+  const r = await p.evaluate(async ([style, ep, only, cols, act, wide]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); E3.use(style);
+    const all = new Map(), add = (id, t, L) => { if (!L || L.kind === "dog" || only && !only.split(",").includes(id)) return; const k = id + LOOK3.of(L, E3._.who(id)).key; if (!all.has(k)) all.set(k, { id, t, L }); };
+    add("_you", "_you", looksFor("_you")); (C.phases || [0]).forEach((_, d) => { S.phase = d; C.suspects.forEach(s => add(s.id, s.id + (d ? " " + d : ""), looksFor(s.id))); }); Object.keys(C.looks || {}).forEach(k => add(k, k, C.looks[k]));
+    const list = [...all.values()], CW = 36, CD = 112, w = cols * CW, d = Math.ceil(list.length / cols) * CD, R = { id3: "people:floor", w, h: d, wall: 0, exits: [] }, pitch = 24, tall = d * Math.sin(pitch * Math.PI / 180) + 44, cv = document.createElement("canvas"); cv.style.cssText = `width:${wide}px;display:block`; document.body.appendChild(cv);
+    E3.room(R.id3, { build(st, o, R3){ const k = new FORM.Kit(st, R3, o); k.box(w / 2, -4, d / 2, w + 200, 4, d + 200, k.c("#f0dcb8"), { r: 0, seg: 1 }); return k.done({ edge: 1e4 }); } });
+    list.forEach((q, i) => Object.assign(q, { x: (i % cols + .5) * CW, y: (Math.floor(i / cols) + .62) * CD, act, head: 14 }));
+    for (let i = 0; i < 3; i++) E3.scene({ cv, R, list: list.map(q => ({ ...q })), o: { phase: 0 }, t: 2 + i * .4, dt: .4, snap: true, asp: w / tall, view: { x: w / 2, y: d / 2, w, pitch, up: 18, fov: 10 }, over: i < 2 ? null : (g, W, H, scr) => { g.font = "600 13px sans-serif"; g.textAlign = "center"; list.forEach(q => { const a = scr(q.x, 0, q.y + 8); T3.label(g, q.t, a[0] * W, a[1] * H + 8); }); } });
+    return { n: list.length, url: cv.toDataURL("image/jpeg", .9) };
+  }, [style, ep, opt.only, +(opt.cols || 12), opt.act || "idle", WIDE]);
+  await p.close(); return { lines: [save(`people_ep${ep}_${style}`, r.url)], bad: p.errs.length > 0, sum: r.n + " 個造型", errs: p.errs }; }
+
 /* ---------- props：家具近看 ---------- */
 async function props({ style, list }, b){
   const p = await open(b, { page: "props.html", w: WIDE, h: 800 });
@@ -263,10 +279,10 @@ async function props({ style, list }, b){
 
 /* ---------- 開始 ---------- */
 (async () => {
-  const RUN = { see, walk, tap, save: saves, rooms: shoot, plan, clips, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
+  const RUN = { see, walk, tap, save: saves, rooms: shoot, plan, clips, people, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
   fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => server.listen(0, r)); const by = f => (what === "plan" ? [""] : what === "clips" && opt["2d"] ? ["2d"] : styles).flatMap(f); let jobs;
   if (what === "props") jobs = by(style => ({ style, list: words, at: "家具" }));
-  else if (what === "clips") jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));
+  else if (what === "clips" || what === "people") jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));
   else { const b = await chromium.launch(), p = await open(b, {}), places = [];
     for (const w of words){ const [ep, loc, ph, rooms] = w.split(":"), days = ph && ph.split(",").map(Number); (await p.evaluate(ep => T3.list(ep), +ep)).forEach(([l, d]) => { if ((!loc || loc === l) && (!days || days.includes(d))) places.push({ ep: +ep, loc: l, ph: d, rooms }); }); }
     if (opt.ends) places.splice(0, places.length, ...places.filter((q, i) => [i - 1, i + 1].some(k => !places[k] || places[k].loc !== q.loc || places[k].ep !== q.ep)));

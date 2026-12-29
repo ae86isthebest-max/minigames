@@ -7,6 +7,7 @@
 (() => {
   const EP2 = typeof CASES !== "undefined" && CASES.find(c => c.id === "tea");
   if (!EP2 || !EP2.world || !EP2.world.farm || !EP2.world.farm.top || typeof E3 === "undefined") return;
+  LOOK3.tailor(EP2, { de: "open", zong: "open", zong_b: "open" }); LOOK3.tailor(EP2, { de: { 3: "suit" } });
   const { sh, mix } = K, { R, T, O, L, P } = ART2D, V = ART2D.view;
   // ph＝第幾天（0 起算）；監視器片段（o.clip）裡是當晚的樣子，另外建一份；證物照片（o.shot＝哪一張）會多擺幾塊號碼牌 marks:[[號碼, x, z, 轉幾度]]
   const room = (id, build, loc) => E3.room(`tea:${loc || "farm"}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : "") + (o.shot ? "/" + o.shot : ""), build(st, o, RR){ const k = new FORM.Kit(st, RR, o), out = build(k, o.phase || 0) || {}; (o.marks || []).forEach(([n, x, z, ry]) => k.put("marker", x, z, { n, ry, s: .78 })); return k.done(out); } });

@@ -8,6 +8,8 @@
 (() => {
   const EP3 = typeof CASES !== "undefined" && CASES.find(c => c.id === "fingers");
   if (!EP3 || !EP3.world || !EP3.world.warehouse || !EP3.world.warehouse.top || typeof E3 === "undefined") return;
+  LOOK3.tailor(EP3, { capman: "zip", capman_bag: "zip", liu: "open", luo: "open", lin: { 3: "open" } });
+  EP3.suspects.filter(q => q.id === "luo").forEach(q => { q.look.hatColor = "#22232c"; });      // 徵信社的黑帽子：跟主角的咖啡色帽子分得開
   const { sh, mix } = K, { R, RR, T, O, L, P } = ART2D, V = ART2D.view, LINES = ART2D.lines;
   // ph＝第幾天（0 起算）；監視器片段（o.clip）裡是當晚的樣子，另外建一份
   const room = (id, build, loc) => E3.room(`fingers:${loc}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done(build(k, o.phase || 0) || {}); } });

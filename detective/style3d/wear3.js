@@ -3,7 +3,7 @@
    - 圓頭的三種畫風（公仔、動畫、漫畫）共用這一份：畫風給 G（頭多大、頭和身體的表面在哪裡），配件照著貼上去
    - 積木、紙雕的形狀完全不同，寫在各自的畫風檔
    G = { R 頭的半徑, HY 頭中心, hs(az, el, lift) 頭的表面, surf(az, y, lift) 上身的表面, sx, sz 上身壓扁多少,
-         hand 手背離手中心多遠, skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, leg:[褲腳的半徑, 往前多少], print:[背後的字佔背部幾成闊, 多高], k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
+         hand 手背離手中心多遠, foot:[腳多寬, 多長, 鞋底多高, 往前多少], skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, leg:[褲腳的半徑, 往前多少], print:[背後的字佔背部幾成闊, 多高], k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
    ========================================================= */
 const WEAR = (() => {
   const { mix, sh } = K, D = Math.PI / 180, { patch, sheet, hairCap } = RIG;
@@ -62,8 +62,23 @@ const WEAR = (() => {
     if (L.tattoo && !L.gloves){ const s = L.tattoo === "left" ? 1 : -1, x = v => s * (G.hand + .1 - Math.abs(v) * .12), c = "#22355e", p = pts => pts.map(([z, y]) => [x(z), y, z]); P.put(s > 0 ? "haB" : "haF", S => { S.use("plain"); S.tube(p([[0, -.55], [.3, -.3], [0, -.05], [-.3, -.3], [0, -.55]]), .13, c, { seg: 6 }); S.tube(p([[0, -.55], [0, -2.35]]), .17, c, { seg: 6 }); S.tube(p([[-.62, -.95], [.62, -.95]]), .15, c, { seg: 6 }); S.tube(p([[-.98, -1.5], [-.66, -2.12], [0, -2.4], [.66, -2.12], [.98, -1.5]]), .17, c, { seg: 6 }); }); }
     // 反光條（look.band＝"arm" 袖口｜"both" 袖口和褲腳）
     if (L.band) [["F", -1], ["B", 1]].forEach(([k]) => { P.put("el" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.fa + 1.9, 0, G.arm + .24, G.arm + .24, 1.25, BAND, { r: .18 }); }); if (L.band === "both") P.put("kn" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.sh + 1.75, G.leg[1], G.leg[0] + .22, G.leg[0] + .22, 1.35, BAND, { r: .18 }); }); });
+    // 褲腳、鞋子沾滿泥巴（look.mud＝泥巴的顏色）
+    if (L.mud) ["F", "B"].forEach((k, i) => { const c = L.mud, r = G.leg[0] + .3, [w, l, y, z] = G.foot; P.put("kn" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.sh + 1, G.leg[1], r - .1, r, 1.7, c, { r: .3 }); [[10, 2.1, 1.1], [62, 2.7, .8], [-48, 2.3, 1], [120, 2, .9], [-110, 2.7, .8], [175, 2.2, 1], [34, 4.3, .6], [-24, 5, .5], [80, 5.4, .4]].forEach(([a, h, q]) => { const A = (a + i * 40) * D, e = r - q * .78; S.ball(Math.sin(A) * e, -P.d.sh + h, G.leg[1] + Math.cos(A) * e, q, q * 1.3, q, c, { a: 10, b: 8 }); }); }); P.put("ft" + k, S => { S.use("plain"); S.pad(0, y - .1, z, w + .5, 1.3, l + .5, c, { e1: .5, e2: .8 }); [[-.36, .3, .9], [.34, .36, .8], [.1, .46, .7], [-.4, -.24, .8], [.42, -.2, .7]].forEach(([a, b, q]) => S.ball(w * a, y + 1.3, z + l * b, q, .6, q, c, { a: 10, b: 6 })); }); });
     if (L.print) print(P, L.print, (u, v) => surf(180 + Math.asin((u * 2 - 1) * G.print[0]) * 180 / Math.PI, Y(8) - v * G.print[1], .16));
     if (L.wet) on(S => { S.use(m.wet || "plain"); [[-50, 8.6], [38, 7.4], [-20, 4.4], [64, 3.4], [160, 7], [-140, 4.6]].forEach(([a, y]) => S.ball(...surf(a, Y(y), .25), .42, .62, .35, "#a9e2ff", { a: 10, b: 8 })); }); }
+
+  // 夾在腳上的拖鞋（look.flip＝帶子的顏色）：光腳、白色鞋底、寬寬的帶子。w × l＝腳多大，y＝鞋底，z＝往前多少
+  function flip(S, c, skin, [w, l, y, z]){ S.pad(0, y - .1, z, w * 1.1, .7, l * 1.08, c, { e1: .5, e2: .7 }); S.pad(0, y + .3, z, w * 1.04, .7, l * 1.04, "#f7fbff", { e1: .5, e2: .7 }); S.pad(0, y + .8, z - .1, w * .84, 1.9, l * .92, skin, { e1: .85, e2: .8, mat: "skin" }); [-.3, -.1, .1, .3].forEach((u, i) => S.ball(w * u, y + 1.35, z + l * (.44 - Math.abs(u + .1) * .12), w * .12, .55, w * .13, skin, { a: 10, b: 8, mat: "skin" })); S.pad(0, y + .9, z + l * .12, w * 1.08, 2.3, l * .4, c, { e1: .9, e2: .5 }); }
+
+  /* ---------- 短外套（look.cut）：put＝貼一塊布的方法（漫畫會多畫一圈線） ---------- */
+  // 西裝的鈕扣、胸前的口袋巾；中間扣起來，下面往兩邊分開
+  function suit(S, surf, L, put, Y, dk){ put(S, surf, [[Y(3.2), -1.6, .4], [Y(1.4), -1.6, .4]], dk, { t: .1, lift: .06, nu: 2, ink: .02 }); put(S, surf, [[Y(1.2), -2, 1], [Y(-.2), -6, 5], [Y(-1.4), -10, 9]], L.tie ? dk : L.bottom, { t: .1, lift: .05, nu: 4, ink: .02 }); [2.9, 1.3].forEach(y => S.ball(...surf(-3, Y(y), .3), .42, .42, .22, mix(dk, "#ffffff", .3), { a: 12, b: 8 }));
+    put(S, surf, [[Y(6.9), 26, 46], [Y(6.2), 26, 46]], "#fffaf0", { t: .3, lift: .24, nu: 4, ink: .08 }); [-1, 1].forEach(s => put(S, surf, [[Y(2), Math.min(s * 30, s * 58), Math.max(s * 30, s * 58)], [Y(1.4), Math.min(s * 30, s * 58), Math.max(s * 30, s * 58)]], dk, { t: .16, lift: .14, nu: 4, ink: .02 })); }
+  // 沒扣的短外套（中間看得到裡面的衣服）、拉鍊外套（立領、一條拉鍊、下襬一圈鬆緊帶）
+  function jacket(S, surf, L, put, Y, dk, G){ const c = L.coat, lt = mix(c, "#ffffff", .16), M = s => rows => rows.map(([y, a, b]) => s < 0 ? [y, -b, -a] : [y, a, b]);
+    if (L.cut === "zip"){ S.ring(0, Y(9.9), -.1, 2.7 * G.neck, 1.15, lt, { rx: 82, sy: .92 }); put(S, surf, [[Y(9.4), -1.8, 1.8], [Y(-1.2), -1.8, 1.8]], "#dfe5ec", { t: .16, lift: .12, nu: 2, ink: .04 }); const q = surf(0, Y(8.6), .5); S.box(q[0], q[1] - 1.2, q[2], .8, 1.5, .4, "#ffcf5a", { r: .15 }); [-1, 1].forEach(s => put(S, surf, M(s)([[Y(4), 30, 38], [Y(1), 42, 50]]), dk, { t: .14, lift: .12, nu: 3, ink: .02 })); put(S, surf, [[Y(.2), -180, 180], [Y(-1.3), -180, 180]], dk, { t: .3, lift: .12, nu: 44, ink: .05 }); return; }
+    put(S, surf, [[Y(9.9), -30, 30], [Y(8), -20, 20], [Y(5), -15, 15], [Y(-1.3), -14, 14]], L.top, { t: .14, lift: .08, ink: .04 }); [Y(7), Y(4.6), Y(2.2)].forEach(y => S.ball(...surf(0, y, .24), .3, .3, .16, mix(L.top, "#4a3a50", .35), { a: 10, b: 6 }));
+    [-1, 1].forEach(s => { put(S, surf, M(s)([[Y(10.2), 32, 92], [Y(9), 26, 58], [Y(7.4), 20, 32], [Y(5), 15, 23], [Y(-1.3), 14, 21]]), lt, { t: .34, lift: .2 }); put(S, surf, M(s)([[Y(3.4), 34, 66], [Y(.8), 34, 66]]), lt, { t: .26, lift: .14, ink: .06 }); }); }
 
   /* ---------- 背後印的字（look.print）：at(u, v)＝背上的一點，u 從左到右、v 從上到下，0～1 ---------- */
   const BAND = "#f4f1d4", inks = new Map();
@@ -83,5 +98,5 @@ const WEAR = (() => {
   const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
   // 這隻手的袖子捲起來了嗎（look.rolled ＝ "F" 右手、"B" 左手、"both"）
   const rolled = (L, k) => L.rolled === "both" || L.rolled === k;
-  return { HAT, round, drop, ramp, print, rolled, SHADE, BAND };
+  return { HAT, round, drop, ramp, print, rolled, flip, suit, jacket, SHADE, BAND };
 })();

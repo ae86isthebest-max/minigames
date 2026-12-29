@@ -9,6 +9,7 @@
 (() => {
   const EP9 = typeof CASES !== "undefined" && CASES.find(c => c.id === "fog");
   if (!EP9 || !EP9.world || !EP9.world.inn || !EP9.world.inn.top || typeof E3 === "undefined") return;
+  LOOK3.tailor(EP9, { zhiming: "open", zmL: "open" });
   const { sh, mix } = K, { R, RR, T, O, L, P, V: grad } = ART2D, LINES = ART2D.lines, F = FURN, Y1 = 17.5;
   const room = (id, build, loc) => E3.room(`fog:${loc || "inn"}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : "") + (o.set || ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done(build(k, o.phase || 0) || {}); } });
   const FOGW = ph => ART2D.view[ph ? "fog" : "fognight"];      // 窗外：白天一片白、晚上灰藍色
@@ -70,21 +71,24 @@
   const PLANK = "#c0915c", MUDC = C3("#7d5231", "#8a5c3a", "#6d4629");
   const MUDP = [[300, 21, -90], [289, 14, -92], [279, 21, -90], [268, 14, -91], [258, 21, -90], [247, 14, -92], [237, 20, -96], [227, 13, -112], [219, 14, -150]];
   room("icorr", (k, ph) => {
-    k.room({ h: 66, wall: { c: "#f3ecd8", base: "#6a4a34", crown: "#6a4a34", dado: { h: 20, c: "#d2a468", kind: "board", rail: "#6a4a34" } }, floor: { kind: "plank", c: PLANK, c2: "#b28450" }, win: [{ x: 156, y: 26, w: 42, h: 27, nx: 2, frame: "#6a4a34", view: FOGW(ph) }], lip: "#6a4a34", doorH: 48,
+    const CLIP = k.o.clip, CUT = k.o.set || "", TV = CLIP && !CUT;
+    k.room({ h: 66, wall: { c: "#f3ecd8", base: "#6a4a34", crown: "#6a4a34", dado: { h: 20, c: "#d2a468", kind: "board", rail: "#6a4a34" } }, floor: { kind: "plank", c: PLANK, c2: "#b28450" }, win: [{ x: 156, y: 26, w: 42, h: 27, nx: 2, frame: "#6a4a34", view: FOGW(ph) }], lip: TV ? 0 : "#6a4a34", doorH: 48,
       doors: { ilobby: { kind: "none", frame: "#6a4a34", beyond: "#e6b878" }, izhu: { kind: "slide", c: "#c08d58", frame: "#6a4a34", beyond: "#8fa08c" }, isong: { kind: "slide", c: "#c08d58", frame: "#6a4a34", beyond: "#dfc08a" }, iback: { kind: "metal", c: "#7f8d8a", frame: "#565f5e", beyond: ph ? "#e9eef0" : "#56657e" }, istore: {} } });
     k.use("wood"); [70, 122, 190, 242].forEach(x => k.box(x, 0, .8, 3.4, 63, 2.6, k.c("#6a4a34"), { r: k.v(.8, .4) }));
     // 兩道布簾：綠色的「竹」、深藍色的「松」
-    k.put("noren", 95, 5, { y: 52, w: 33, h: 21, c: "#3f7f55", t: "竹" }); k.put("noren", 215, 5, { y: 52, w: 33, h: 21, c: "#2f4a86", t: "松" });
+    k.put("noren", 95, 5, { y: 52, w: 33, h: 21, c: "#3f7f55", t: "竹", push: o => o.push ? o.push[0] : 0 }); k.put("noren", 215, 5, { y: 52, w: 33, h: 21, c: "#2f4a86", t: "松", push: o => o.push ? o.push[1] : 0 });
     // 窗：外面全是霧，窗台上積著水，一條剛擰過的抹布
     k.at(150, 26.2, 5.6, 0, () => F.puddle(k, { w: 20, d: 4.4, c: "#a9cbd8" })); k.at(161, 26.2, 5.8, 0, () => F.puddle(k, { w: 9, d: 3.4, c: "#a9cbd8" })); k.use("fabric"); k.pad(170, 25.8, 5.6, 8, 1.8, 4.4, k.c("#f0b9c4"), { e1: .7, e2: .5 }); k.use("plain"); [[143, 21], [151, 18.6], [158, 22]].forEach(([x, y]) => k.ball(x, y, 1.4, .5, .8, .4, "#bfe0ea", { a: 9, b: 7, mat: "water" })); k.mark("o_corrwin", 158, 32, 7);
     // 拖鞋架：第二層少了一雙
     k.put("sliprack", 34, 8.4, { w: 48, h: 35, d: 14, miss: "1,2", names: ["國榮", "志明", "陳芸", "阿蘭", "小林", "阿吉", "志明", "美雲", "客", "客", "客", "客"], c: "#a8683f" }); k.mark("d9_slip", 40, 25, 17);
     k.put("frame", 275, .4, { y: 27, w: 24, h: 18, c: "#8a5f3c", draw: ART2D.inkland }); k.use("wood"); woodsign(k, 156, 55.6, 0, 60, 7.4, "◀ 大廳　　後門 ▶", { edge: 0, c: "#7a5238" }); k.put("extinguisher", 252, 6, {}); [64, 128, 184, 262].forEach(x => k.put("wallLamp", x, .4, { y: 38, light: { k: 0, s: 34 } }));
-    // 後門地墊、從後門走到「松」門口的泥巴拖鞋腳印（越來越淡）
-    doormat(k, 306, 28, 12, 30, "#7a6a58"); slipPrints(k, MUDP.map(([x, z, a], i) => [x, z, a, i * k.v(.085, .085, .06)]), k.comic ? "#4a2f1c" : MUDC, PLANK); k.mark("o_backmud", 262, 3, 24);
-    k.use("metal"); k.rod([10, 52, 50], [10, 92, 50], .8, "#cfd6de"); k.at(10, 51, 50, 118, () => F.cam(k, { c: "#e4e8ee", turn: 0 }));
+    // 後門地墊、從後門走到「松」門口的泥巴拖鞋腳印（越來越淡）；片段裡人走到哪裡（o.mudx），腳印就印到哪裡
+    doormat(k, 306, 28, 12, 30, "#7a6a58"); MUDP.forEach(([x, z, a], i) => { const g = k.part(0, 0, 0, () => slipPrints(k, [[x, z, a, i * k.v(.085, .085, .06)]], k.comic ? "#4a2f1c" : MUDC, PLANK), { cast: false }); if (CLIP) k.tick((t, o) => { g.visible = x > (o.mudx ?? 1e4) + 4; }); }); k.mark("o_backmud", 262, 3, 24);
+    if (!CLIP){ k.use("metal"); k.rod([10, 52, 50], [10, 92, 50], .8, "#cfd6de"); k.at(10, 51, 50, 118, () => F.cam(k, { c: "#e4e8ee", turn: 0 })); }
+    // 前面的牆（監視器從角落往裡面拍，看得到倉庫的門）
+    if (TV) k.at(160, 0, k.d, 180, () => { k.wallRun({ a: -170, b: 164, h: 66, t: 6, c: "#f3ecd8", base: "#6a4a34", crown: "#6a4a34", dado: { h: 20, c: "#d2a468", kind: "board", rail: "#6a4a34" }, open: [[-12, 20, 0, 46]] }); k.doorway(-12, 20, 46, { kind: "panel", c: "#8a5a36", frame: "#5a3f2c", beyond: "#5b5346" }, "istore"); [-94, 58].forEach(x => k.put("wallLamp", x, .4, { y: 38, light: { k: 0, s: 34 } })); k.put("frame", -56, .4, { y: 26, w: 30, h: 20, c: "#8a5f3c", draw: ART2D.inkland }); });
     ceil(k, 60, 34, .8, "#ffecc6"); ceil(k, 160, 34, .85, "#ffecc6"); ceil(k, 262, 34, .8, "#ffecc6");
-    return { ...SKY3.lit(ph, "warm"), view: 252, stand: { d9_slip: [48, 92], o_corrwin: [158, 82], o_backmud: [250, 102] }, poses: [{ at: [180, 90], x: 196, z: 30, head: -36 }] };
+    return { ...SKY3.lit(ph, "warm"), view: 252, stand: { d9_slip: [48, 92], o_corrwin: [158, 82], o_backmud: [250, 102] }, poses: CLIP ? [] : [{ at: [180, 90], x: 196, z: 30, head: -36 }], ...(TV ? { edge: 1e4 } : {}) };
   });
 
   /* ---------- 湯屋「松」：檜木浴池；木窗被撬開一條縫，霧一直飄進來 ---------- */
@@ -283,4 +287,43 @@
     ceil(k, 70, 42, .9); ceil(k, 190, 42, .9);
     return { ...LIGHT(ph), view: 250, stand: { d9_map: [56, 90], o_inspect: [130, 116] }, poses: [{ at: [176, 96], x: 178, z: 44, head: 24 }] };
   }, "post");
+
+  /* =========================================================
+     監視器片段、真相重現（clip3.js）
+     ========================================================= */
+  if (typeof CLIP3 !== "undefined"){
+    const at = q => q ? q.beat.t : "", within = (u, a, b) => K.clamp((u - a) / (b - a), 0, 1), soft = u => { u = K.clamp(u, 0, 1); return u * u * (3 - 2 * u); }, mix = (a, b, u) => a + (b - a) * u, span = (a, b, u) => mix(a, b, soft(u));
+    const pov = (x, y, z, yaw, pitch, fov, wall) => { const d = 40, u = Math.PI / 180, c = Math.cos(pitch * u) * d; return { x: x - Math.sin(yaw * u) * c, y: z - Math.cos(yaw * u) * c + wall, up: y - Math.sin(pitch * u) * d, yaw, pitch, fov, w: 2 * d * Math.tan(fov / 2 * u) * 16 / 9 }; };      // 眼睛在 (x, y, z)；yaw 90＝往左邊看、-90＝往右邊看
+    const CLIPS = {};
+    // 走位表：{ 幾點幾分:{ 人: q => ({ line 走哪條路, k 走了幾成, pose, head, nod, turn, mood, still, look }) } }；沒有寫在表裡的人＝那一段不在場
+    const cast = (tab, def) => { const who = (id, q) => { const f = (tab[at(q)] || {})[id]; return f ? f(q) : null; }, get = n => (id, p, q) => (who(id, q) || {})[n];
+      return { more: q => Object.fromEntries(Object.keys(tab[at(q)] || {}).map(id => [id, who(id, q)]).filter(([, p]) => p).map(([id, p]) => [id, { line: p.line, k: p.k ?? 1, pose: p.pose || "stand", still: p.still, facing: 1 }])), look: (id, L, q) => { const p = who(id, q); return p ? { ...L, ...p.look } : null; }, head: get("head"), turn: get("turn"), mood: get("mood"), nod: (id, p, q) => (who(id, q) || {}).nod || 0, ...def }; };
+    // 這一集的姿勢：一隻手扶著右邊的牆、身體歪歪的；一隻手按著額頭；兩隻手摀著嘴；蹲著
+    CLIP3.ARM.wall = { t: .8, k: [{ sF: 46, eF: 10, oF: 62, sB: 8, eB: 16, lean: 14, hx: 16, hz: 10, roll: 5 }, { sF: 38, eF: 18, oF: 58, sB: 16, eB: 22, lean: 8, hx: 18, hz: -8, roll: -4 }] };
+    CLIP3.ARM.dizzy = { t: .9, k: [{ sF: 116, eF: 116, oF: -4, tF: 26, sB: 12, eB: 20, lean: 12, hx: 14, hz: 9, roll: 6 }, { sF: 112, eF: 120, oF: -4, tF: 28, sB: 20, eB: 24, lean: 6, hx: 18, hz: -7, roll: -5 }] };
+    CLIP3.ARM.cover = { t: 1.1, ik2: "mouth", k: [{ iF: 1, iB: 1, lean: 8, hx: 12 }, { iF: 1, iB: 1, lean: 11, hx: 15, bob: -.3 }] };
+    CLIP3.LEG.squat = { hF: 118, kF: 134, hB: 108, kB: 126, lean: 14 };
+    const RUN = { flip: "#2b6fd6" }, DIRTY = { ...RUN, mud: MUDC._ }, PACK = { pack: "#e07a2e", prop: null };
+
+    /* ---------- 湯屋走廊：監視器在大廳那一頭的角落，往後門那邊拍 ---------- */
+    const Z = (x, z) => [x, z + 62], ZHU = 95, SONG = 215, IN = x => [Z(x, 24), Z(x, 10), Z(x, -18)], OUT = x => IN(x).reverse(), BACK = Z(336, 28);
+    CLIPS.i_corr = cast({
+      "19:58:20": { keL: q => ({ line: [Z(46, 35), Z(82, 34), ...IN(ZHU)], k: within(q.k, 0, .82), look: PACK }) },
+      "20:41:10": { keL: q => ({ line: [Z(ZHU, -18), Z(94, 9), Z(70, 9), Z(54, 25), Z(24, 28)], k: within(q.k, .04, 1), pose: q.k < .12 ? "stand" : q.k < .62 ? "wall" : "dizzy", look: PACK, mood: "tired" }) },
+      "20:58:30": { luoL: q => ({ line: [Z(104, 34), Z(196, 33), ...IN(SONG)], k: within(q.k, 0, .8), pose: "carry:R@bottle/#e8e4d8&cloth/#f4f4f0", look: { prop: null } }) },
+      "22:06:10": { duL: q => ({ line: [Z(112, 34), Z(196, 32), Z(211, 14)], k: within(q.k, 0, .96), mood: "worried" }) },
+      "22:06:30": { duL: q => ({ line: [Z(211, 14)], pose: q.k > .3 && q.k < .46 ? "stand" : "knock:L", head: 180, mood: "worried" }) },
+      "22:08:00": { yunL: q => ({ line: [Z(96, 35), Z(192, 34), Z(212, 15)], k: within(q.k, 0, .86), pose: q.k > .88 ? "door@key" : "carry:R@key/#c8a040", head: 172, mood: "worried" }), duL: q => ({ line: [Z(211, 14), Z(246, 20)], k: within(q.k, .1, .42), pose: q.k > .46 ? "cross" : "stand", head: -96, mood: "worried" }) },
+      "22:10:05": { yunL: q => { const u = q.k; return u < .14 ? { line: [Z(212, 15)], pose: "door@key", head: 172, mood: "worried" } : u < .42 ? { line: [Z(212, 15), Z(214, -18)], k: within(u, .14, .34), mood: "worried" } : { line: [Z(214, -18), Z(213, 14), Z(186, 13)], k: within(u, .44, .74), pose: u > .76 ? "squat+cover" : u > .52 ? "stand+cover" : "stand", head: -34, mood: "shock" }; }, duL: q => ({ line: [Z(246, 20)], pose: q.k > .5 ? "cry" : "stand", head: q.k > .5 ? -40 : -110, mood: q.k > .5 ? "cry" : "scared" }) },
+      "22:12:00": { zmL: q => ({ line: [Z(92, 37), Z(196, 37), ...IN(SONG)], k: within(q.k, 0, .94), look: RUN, mood: "shock" }), yunL: () => ({ line: [Z(186, 13)], pose: "squat+cover", head: -34, mood: "shock" }), duL: () => ({ line: [Z(246, 14)], pose: "cry", head: -40 }) },
+      "22:15:20": { zmL: q => ({ line: [...OUT(SONG), Z(258, 40), Z(300, 28), BACK], k: within(q.k, .04, .96), look: RUN, mood: "worried" }), yunL: () => ({ line: [Z(186, 13)], pose: "squat+cover", head: -34, mood: "sad" }), duL: () => ({ line: [Z(246, 14)], pose: "cry", head: -40 }) },
+      "22:33:10": { zmL: q => ({ line: [BACK, Z(300, 28), Z(256, 38), Z(216, 30)], k: within(q.k, .04, .9), look: DIRTY, head: -58, mood: "worried" }), yunL: () => ({ line: [Z(230, 12)], pose: "stand", head: 40, mood: "sad" }), duL: () => ({ line: [Z(250, 13)], pose: "cry", head: -40 }) }
+    }, { room: "inn/icorr", gone: (x, y) => y < 52 || x > 328,
+      opt: q => ({ phase: 0, mudx: at(q) === "22:33:10" && q.at("zmL") ? q.at("zmL")[0] : undefined,
+        push: [ZHU, SONG].map(X => Object.keys(q.st).reduce((m, id) => { const p = q.at(id), a = p && Math.abs(p[0] - X) < 14 ? soft(1 - Math.abs(p[1] - 63) / 17) : 0; return a > .02 ? a * (Math.abs(p.dir || 0) > 90 ? 66 : -66) : m; }, 0)) }),
+      door: (to, close, q) => { const t = at(q), u = q.k; if (to === "izhu") return t === "19:58:20" ? within(u, .34, .5) - within(u, .84, .96) : t === "20:41:10" ? 1 - within(u, .34, .5) : 0; if (to === "isong") return t === "20:58:30" ? within(u, .5, .62) - within(u, .84, .97) : t === "22:10:05" ? within(u, .04, .14) : t > "22:11" ? 1 : 0; if (to === "iback") return t === "22:15:20" ? within(u, .62, .76) - within(u, .94, 1) : t === "22:33:10" ? 1 - within(u, .3, .46) : 0; return 0; },
+      view: q => { const u = q ? q.k : 0, [yaw, fov, pitch] = { "19:58:20": [-59, 40, 17], "20:41:10": [span(-59, -52, u), 42, 18], "20:58:30": [span(-70, -77, u * 1.3), span(34, 26, u * 1.3), 12], "21:30:00": [-70, 36, 15], "22:06:10": [-76, 26, 11], "22:06:30": [-76, 24, 11], "22:08:00": [-77, 26, 11], "22:10:05": [-77, 24, 11], "22:12:00": [span(-74, -77, u), 27, 11], "22:15:20": [span(-77, -82, u), 25, 11], "22:33:10": [span(-83, -79, u), 22, 10] }[at(q)] || [-70, 36, 15]; return pov(12, 52, 48, yaw, pitch, fov, 62); } });
+
+    for (const id in CLIPS) CLIP3.stage("fog:" + id, CLIPS[id]);
+  }
 })();

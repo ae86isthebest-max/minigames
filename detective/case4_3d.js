@@ -8,6 +8,7 @@
 (() => {
   const EP4 = typeof CASES !== "undefined" && CASES.find(c => c.id === "auction");
   if (!EP4 || !EP4.world || !EP4.world.hotel || !EP4.world.hotel.top || typeof E3 === "undefined") return;
+  LOOK3.tailor(EP4, { su: "suit", suC: "suit", fang: { 1: "open", 2: "suit" } });
   const { sh } = K, { R, RR, T, O, L, P, V: grad } = ART2D, VIEW = ART2D.view, LINES = ART2D.lines, F = FURN, Y1 = 17.5;
   const evOn = id => typeof S !== "undefined" && !!S && !!S.ev && S.ev[id] !== undefined;      // 這件事發生了沒有
   const room = (id, build, loc) => E3.room(`auction:${loc}:${id}`, { key: o => (o.phase || 0) + (o.clip ? "c" : "") + (o.set || "") + (evOn("e_ho_safe") ? "s" : ""), build(st, o, RR3){ const k = new FORM.Kit(st, RR3, o); return k.done(build(k, o.phase || 0) || {}); } });

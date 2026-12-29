@@ -8,6 +8,7 @@
 (() => {
   const EP1 = typeof CASES !== "undefined" && CASES.find(c => c.id === "villa");
   if (!EP1 || !EP1.world || !EP1.world._.top || typeof E3 === "undefined") return;
+  LOOK3.tailor(EP1, { chen: "suit", masked: "long", chowb: "long" });
   const TOP = EP1.world._.top, FX = TOP.FX, { sh } = K, V = ART2D.view, D = Math.PI / 180, NIGHT = () => true;
   // 監視器片段（o.clip）裡的房間是當晚的樣子：封鎖線、泥鞋印這些後來才有的東西不要出現，所以另外建一份
   const room = (id, build) => E3.room("villa:_:" + id, { key: o => o.clip ? "clip" : "", build(st, o, R){ const k = new FORM.Kit(st, R, o); return k.done(build(k, R)); } });

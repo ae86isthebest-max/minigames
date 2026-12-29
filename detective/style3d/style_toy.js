@@ -77,7 +77,7 @@
   const SHIRT = [[0, -1.6], [4.7, -1.6], [5.3, -.9], [5.3, 1], [5.2, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   const DRESS = [[0, -5.2], [7.4, -5.2], [7.9, -4.7], [7.2, -2], [6, 1.2], [5.3, 4], [4.9, 6.4], [4.2, 8.6], [2.9, 10], [1.8, 10.6], [0, 10.7]];
   function person(P, L){
-    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), long = !!L.coat, main = L.coat || L.top, prof = L.skirt ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
+    const skin = L.skin || "#ffcfa6", hat = L.hat && (HATS[L.hat] || ((S, c) => WEAR.HAT[L.hat](S, c, 1))), cut = L.coat && L.cut, long = !!L.coat && !cut, main = L.coat || L.top, prof = L.skirt ? DRESS : long ? COAT : SHIRT, sx = L.wide || 1, sz = .86 * (L.wide || 1), surf = bodySurf(prof, sx, sz);
     P.put("head", S => { headShape(S, skin); });
     P.put("neck", S => S.cyl(0, -1.4, 0, 2.3, 2.3, 3, skin, { mat: "skin" }));
     if (!L.back) face(P, L, skin);      // 看不到臉的人：只有一個影子
@@ -85,16 +85,17 @@
     P.put("torso", S => {
       S.lathe(0, 0, 0, prof, main, { seg: 44, sx, sz }); if (L.skirt && !long && !L.raincoat && !L.floral && L.bottom && L.bottom !== main) S.lathe(0, 0, 0, [[0, -5.3], [7.5, -5.3], [8.05, -4.7], [7.34, -2], [6.16, 1.1], [5.9, 1.6], [0, 1.6]], L.bottom, { seg: 44, sx, sz });      // 裙子跟上衣不同色
       const dk = mix(main, "#000000", .22);
-      if (long){                                                        // 外套：裡面的襯衫、領帶、領子、扣子、腰帶
+      if (long || cut === "suit"){                                      // 外套：裡面的襯衫、領帶、領子、扣子、腰帶
         patch(S, surf, [[9.7, -30, 30], [8, -21, 21], [5.4, -10, 10], [3.4, -1.5, 1.5]], L.top, { t: .16, lift: .12 });
         if (L.tie) patch(S, surf, [[9.2, -6, 6], [8.5, -8, 8], [7.8, -4.5, 4.5], [5.6, -7.5, 7.5], [4, -1, 1]], L.tie, { t: .4, lift: .3 });
         [-1, 1].forEach(s => { const m = (a, b) => s < 0 ? [a * -1, b * -1] : [b, a]; const q = rows => rows.map(([y, a, b]) => s < 0 ? [y, -b, -a] : [y, a, b]);
           patch(S, surf, q([[9.9, 28, 60], [8.4, 19, 52], [6.6, 14, 44], [5.2, 9, 20], [4.2, 3, 8]]), L.lapel || mix(main, "#ffffff", .12), { t: .55, lift: .25 }); });
-        patch(S, surf, [[3.5, -1.2, .3], [-4, -1.2, .3]], dk, { t: .12, lift: .06, nu: 2 });
-        if (L.belt !== false && !L.lab){ S.lathe(0, 0, 0, [[surf(90, 1.2)[0] / sx + .05, .4], [surf(90, 1.2)[0] / sx + .5, .7], [surf(90, 2.4)[0] / sx + .55, 2.2], [surf(90, 2.4)[0] / sx + .05, 2.5]], dk, { seg: 44, sx, sz }); const b = surf(0, 1.4, .6); S.box(b[0], b[1] - 1.05, b[2], 2.6, 2.1, .7, "#ffcf5a", { r: .35, mat: "gold" }); }
+        if (cut) WEAR.suit(S, surf, L, patch, y => y, dk); else patch(S, surf, [[3.5, -1.2, .3], [-4, -1.2, .3]], dk, { t: .12, lift: .06, nu: 2 });
+        if (long && L.belt !== false && !L.lab){ S.lathe(0, 0, 0, [[surf(90, 1.2)[0] / sx + .05, .4], [surf(90, 1.2)[0] / sx + .5, .7], [surf(90, 2.4)[0] / sx + .55, 2.2], [surf(90, 2.4)[0] / sx + .05, 2.5]], dk, { seg: 44, sx, sz }); const b = surf(0, 1.4, .6); S.box(b[0], b[1] - 1.05, b[2], 2.6, 2.1, .7, "#ffcf5a", { r: .35, mat: "gold" }); }
         if (L.lab){ [[-26, -2], [26, -2]].forEach(([az, y]) => patch(S, surf, [[y + 1.6, az - 14, az + 14], [y - 1.4, az - 13, az + 13]], mix(main, "#7fb4e0", .22), { t: .25 })); patch(S, surf, [[7, 24, 44], [4.8, 24, 44]], mix(main, "#7fb4e0", .22), { t: .25 }); const p = surf(36, 7.2, .5); S.cap([p[0], p[1] - .4, p[2]], [p[0], p[1] + 1.2, p[2]], .32, .32, "#2f8fe8"); }
-        [[-1.6], [-3.4]].concat(L.lab ? [[1.6]] : []).forEach(([y]) => { const b = surf(-5, y, .35); S.ball(...b, .5, .5, .3, L.lab ? "#9ec6e6" : dk); });
-      } else if (L.uniform){
+        if (long) [[-1.6], [-3.4]].concat(L.lab ? [[1.6]] : []).forEach(([y]) => { const b = surf(-5, y, .35); S.ball(...b, .5, .5, .3, L.lab ? "#9ec6e6" : dk); });
+      } else if (cut) WEAR.jacket(S, surf, L, patch, y => y, dk, { neck: 1.1 });
+      else if (L.uniform){
         [-1, 1].forEach(s => { const q = rows => rows.map(([y, a, b]) => s < 0 ? [y, -b, -a] : [y, a, b]); patch(S, surf, q([[10, 6, 44], [8.4, 4, 34], [7.4, 3, 12]]), mix(main, "#ffffff", .16), { t: .45, lift: .2 });
           patch(S, surf, q([[7, 18, 42], [4.8, 18, 42]]), mix(main, "#ffffff", .12), { t: .3 }); S.box(s * 4.6, 9, 0, 3, .7, 2.6, "#ffc83a", { r: .3, mat: "gold" }); });
         patch(S, surf, [[9.4, -5, 5], [8.6, -7, 7], [7.8, -4, 4], [4.6, -6.5, 6.5], [3, -1, 1]], "#1f2b4d", { t: .4, lift: .28 });
@@ -114,15 +115,16 @@
     });
     if (!long && !L.skirt && !L.raincoat) P.put("hips", S => S.pad(0, -2.4, 0, 9.6, 4.2, 8, L.bottom, { e1: .8, e2: .9 }));
     // 手、腳
+    const FOOT = [4.6, 6.6, -1.8, .9];
     [["F", -1], ["B", 1]].forEach(([k, s]) => {
       const sl = L.coat || L.sleeve || L.top, hand = L.gloves || skin, hm = L.gloves ? "plain" : "skin";
-      P.put("sh" + k, S => S.cap([0, .2, 0], [0, -P.d.ua, 0], 2.25, 2.0, sl)); P.put("el" + k, S => { if (WEAR.rolled(L, k)){ S.cap([0, 0, 0], [0, -P.d.fa + .7, 0], 1.7, 1.55, skin, { mat: "skin" }); [-.3, -1.3].forEach((y, i) => S.ring(0, y, 0, 1.62, .72, mix(sl, "#ffffff", .12 + i * .12), { rx: 90 })); return; } S.cap([0, 0, 0], [0, -P.d.fa + .9, 0], 2.0, 1.95, sl); S.ring(0, -P.d.fa + .3, 0, 1.55, .55, long || L.uniform ? mix(sl, "#000000", .16) : mix(sl, "#ffffff", .3), { rx: 90 }); });
+      P.put("sh" + k, S => S.cap([0, .2, 0], [0, -P.d.ua, 0], 2.25, 2.0, sl)); P.put("el" + k, S => { if (WEAR.rolled(L, k)){ S.cap([0, 0, 0], [0, -P.d.fa + .7, 0], 1.7, 1.55, skin, { mat: "skin" }); [-.3, -1.3].forEach((y, i) => S.ring(0, y, 0, 1.62, .72, mix(sl, "#ffffff", .12 + i * .12), { rx: 90 })); return; } S.cap([0, 0, 0], [0, -P.d.fa + .9, 0], 2.0, 1.95, sl); S.ring(0, -P.d.fa + .3, 0, 1.55, .55, cut === "suit" ? "#fffaf0" : long || L.uniform ? mix(sl, "#000000", .16) : mix(sl, "#ffffff", .3), { rx: 90 }); });
       P.put("ha" + k, S => { S.ball(0, -1.1, 0, 1.75, 1.85, 1.65, hand, { mat: hm }); S.ball(-s * 1.15, -.7, .95, .72, .95, .72, hand, { mat: hm }); });
       const pant = L.skirt || L.raincoat ? (L.legs || skin) : L.bottom, pm = pant === skin ? "skin" : "plain";
       P.put("hp" + k, S => S.cap([0, 0, 0], [0, -P.d.th, 0], 2.55, 2.3, pant, { mat: pm })); P.put("kn" + k, S => S.cap([0, 0, 0], [0, -P.d.sh + .4, 0], 2.3, 2.2, pant, { mat: pm }));
-      P.put("ft" + k, S => { const c = L.shoes || "#5a3524"; if (L.raincoat){ S.cyl(0, -.3, 0, 2.7, 2.75, 3, c, { r: .5 }); } S.pad(0, -1.8, .9, 4.6, 2.9, 6.6, c, { e1: .8, e2: .85 }); S.pad(0, -1.85, .9, 4.9, 1.0, 6.9, mix(c, "#ffffff", .72), { e1: .5, e2: .85 }); });
+      P.put("ft" + k, S => { if (L.flip) return WEAR.flip(S, L.flip, skin, FOOT); const c = L.shoes || "#5a3524"; if (L.raincoat){ S.cyl(0, -.3, 0, 2.7, 2.75, 3, c, { r: .5 }); } S.pad(0, -1.8, .9, 4.6, 2.9, 6.6, c, { e1: .8, e2: .85 }); S.pad(0, -1.85, .9, 4.9, 1.0, 6.9, mix(c, "#ffffff", .72), { e1: .5, e2: .85 }); });
     });
-    WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, hand: 1.66, neck: 1, arm: 1.95, leg: [2.25, 0], print: [.8, 4], over: long ? .95 : .45, lip: -24, eye: 26, brow: [47, 15], nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
+    WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, hand: 1.66, foot: FOOT, neck: 1, arm: 1.95, leg: [2.25, 0], print: [.8, 4], over: long ? .95 : .45, lip: -24, eye: 26, brow: [47, 15], nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
     // 道具
     P.prop("lens", "haF", S => { S.push(0, -1.6, .8, 0, 62); S.cap([0, -1.5, 0], [0, 2.8, 0], .58, .5, "#8a4b2c"); S.ring(0, 5.9, 0, 3, .55, "#ffcf5a", { mat: "gold" }); S.push(0, 5.9, 0, 0, 0, 0, [2.8, 2.8, .3]); S.add(K.sphere(24, 10), "#cdeeff", { mat: "glass" }); S.pop(); S.pop(); });
     P.handset(S => { S.box(0, -3.6, 0, 1, 7, 3.2, "#3d4f86", { r: .45 }); S.box(.12, -3.95, 0, .7, 7.7, 3.9, "#d5deee", { r: .35 }); S.ball(-.5, 2, .5, .35, .42, .42, "#dfe8ff"); }, { x: -.4, y: -.6, z: 3 });
