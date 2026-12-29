@@ -17,7 +17,7 @@ const E3 = (() => {
   const on = (cur, rid) => !!(st && !bad && cur && reg[idOf(cur, rid)]);
   function use(id){ if (st && st.id === id) return; drop(); pool.clear(); W = null; st = id ? STYLES[id] : null; }
   function drop(){ built.forEach(b => free(b)); built.clear(); }
-  const free = b => { if (b.group.parent) b.group.parent.remove(b.group); b.group.traverse(q => { if (!q.isMesh) return; q.geometry.dispose(); (q.userData.own || []).forEach(o => o.dispose()); }); };
+  const free = b => { if (b.group.parent) b.group.parent.remove(b.group); b.group.traverse(q => { if (!q.isMesh) return; q.geometry.dispose(); (q.userData.own || []).forEach(o => o.dispose()); }); (b.halos || []).forEach(m => m.material.dispose()); };
 
   /* ---------- 3D 畫布（只開一個，跟著遊戲畫面搬來搬去） ---------- */
   function boot(){ if (R || bad) return !bad; cv = document.createElement("canvas"); cv.className = "w3d"; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none";
@@ -60,8 +60,9 @@ const E3 = (() => {
   const solid = (cur, rid) => on(cur, rid) && boot() ? get(cur, rid).blocked : null;
   // 光暈是一張正對鏡頭的圖，鏡頭往下看，上半張會插進牆裡被切掉：深度算近一點（畫面上的位置不變）
   const halo = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("gl_Position = projectionMatrix * mvPosition;", "gl_Position = projectionMatrix * mvPosition; vec4 nearer = projectionMatrix * ( mvPosition + vec4( 0., 0., 18., 0. ) ); gl_Position.z = nearer.z / nearer.w * gl_Position.w;"); }; m.customProgramCacheKey = () => "halo"; return m; };
+  const sprite = q => { const m = new T.Sprite(halo(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; return m; };
   function show(b){ if (W.b === b) return; if (W.b) W.S.remove(W.b.group); W.glow.forEach(g => W.S.remove(g)); W.b = b; W.S.add(b.group); W.snap = true; R.shadowMap.needsUpdate = true;
-    W.glow = (b.glow || []).map(q => { const m = new T.Sprite(halo(new T.SpriteMaterial({ map: K.glowTex(), color: q.c || "#ffe0a0", opacity: q.a ?? .3, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))); m.position.set(q.x, q.y, q.z); m.scale.setScalar(q.s || 60); m.userData = q; W.S.add(m); return m; }); }
+    W.glow = b.halos || (b.halos = (b.glow || []).map(sprite)); W.glow.forEach(g => W.S.add(g)); }
 
   // 房間物件 → 登記的名字（C.world 每個地點的 top.rooms；過場自己的場景用 R.id3）
   const ids = new WeakMap();
@@ -132,17 +133,19 @@ const E3 = (() => {
   const hide = () => { if (cv && cv.parentNode) cv.remove(); walkAt = -1e9; };
 
   /* ---------- 過場、真相重現、人物大頭：同一個房間、同一班人，畫到任何一張 2D 畫布 ----------
-     q = { cv 2D 畫布, R 房間物件, list 人 [{ id, L, x, y, up 離地, act, dir, face, head 面向幾度（aim＝走路、躺著的時候也照這個方向）, toward 橫著走的時候臉往鏡頭轉幾度, turn 只有頭往鏡頭轉幾度, u, moving, items 手上的東西 }], extra 另外加進來的東西（車）, door (去哪裡, 有人在旁邊) => 開多少（不寫＝自動）, snap 時間跳了（門直接到位）, view { x, y 看哪裡（舊座標）, w 看多闊, pitch }, asp 長寬比, t, dt, o, over(g, w, h) 畫完再疊上去的字和箭頭 }
+     q = { cv 2D 畫布, R 房間物件, list 人 [{ id, L, x, y, up 離地, act, dir, face, head 面向幾度（aim＝走路、躺著的時候也照這個方向）, toward 橫著走的時候臉往鏡頭轉幾度, turn 只有頭往鏡頭轉幾度, u, moving, items 手上的東西 }], extra 另外加進來的東西（車）, door (去哪裡, 有人在旁邊) => 開多少（不寫＝自動）, snap 時間跳了（門直接到位）, view { x, y 看哪裡（舊座標）, w 看多闊, pitch }, asp 長寬比, t, dt, o, over(g, w, h) 畫完再疊上去的字和箭頭,
+         parts 分割畫面：[{ R, list, view, o, door, extra, rect:[左, 上, 寬, 高]（0～1） }]，一格一格畫到同一張畫布上 }
      走動畫面同時在畫的話先排隊，等它畫之前才一齊畫（兩邊共用同一個 3D 畫布，才不會互相蓋掉） */
   const queue = new Map(); let walkAt = -1e9, uid = 0;
   function scene(q){ if (!boot()) return false; q.tag = q.cv.dataset.e3 || (q.cv.dataset.e3 = "s" + ++uid + ":"); if (performance.now() - walkAt < 250) queue.set(q.cv, q); else paint(q); return true; }
-  function paint(q){ const c = q.cv, asp = q.asp || 16 / 9, px = Math.min(2, window.devicePixelRatio || 1), full = Math.max(320, Math.round((c.clientWidth || 640) * px)), alive = performance.now() - walkAt < 250; let pw = full, ph = Math.round(full / asp);
+  function paint(q){ if (q.parts){ q.parts.forEach((p, i) => paint({ ...q, ...p, parts: null, over: i === q.parts.length - 1 && q.over })); return true; }
+    const c = q.cv, whole = q.asp || 16 / 9, [rx, ry, rw, rh] = q.rect || [0, 0, 1, 1], asp = whole * rw / rh, px = Math.min(2, window.devicePixelRatio || 1), full = Math.max(320, Math.round((c.clientWidth || 640) * px)), tall = Math.round(full / whole), alive = performance.now() - walkAt < 250; let pw = Math.round(full * rw), ph = Math.round(tall * rh);
     if (cv.width < pw || cv.height < ph){ if (alive){ const k = Math.min(cv.width / pw, cv.height / ph); pw = Math.floor(pw * k); ph = Math.floor(ph * k); } else { R.setPixelRatio(1); R.setSize(Math.max(cv.width, pw), Math.max(cv.height, ph), false); if (W) W.w = 0; } }
-    const o = timed(q.o || {}), b = getRoom(idOfRoom(q.R), q.R, o); show(b); if (st.dot) st.dot.value = 3.4 * pw / (c.clientWidth || 640); light(b, o); if (b.people) q.list = q.list.concat(b.people(o)); W.yaw = (q.view && q.view.yaw) || 0; sync(null, q.list, q.dt, b, q.tag); doors(b, q); if (b.tick) b.tick(q.t, o); W.glow.forEach(g => { const u = g.userData; g.visible = !u.on || u.on(o); g.scale.setScalar((u.s || 60) * (W.isNight ? 1.5 : 1)); });
+    const o = timed(q.o || {}), b = getRoom(idOfRoom(q.R), q.R, o); show(b); if (st.dot) st.dot.value = 3.4 * pw / rw / (c.clientWidth || 640); light(b, o); if (b.people) q.list = q.list.concat(b.people(o)); W.yaw = (q.view && q.view.yaw) || 0; sync(null, q.list, q.dt, b, q.tag); doors(b, q); if (b.tick) b.tick(q.t, o); W.glow.forEach(g => { const u = g.userData; g.visible = !u.on || u.on(o); g.scale.setScalar((u.s || 60) * (W.isNight ? 1.5 : 1)); });
     const wall = q.R.wall || 0, rd = q.R.h - wall, v = q.view || {}, vw = v.w || 220, x = v.x ?? q.R.w / 2, z = (v.y ?? q.R.h / 2) - wall; const go = zz => aim(x, zz, v.up ?? 18, vw / asp, asp, v.pitch ?? 30, v.fov || 27, v.yaw, v.roll); go(z); const low = floorAt(0, -1), over = low - (b.edge ?? rd + 9); if (over > 0) go(z - over);      // 畫面下緣不要超過房間前面的牆
-    if (b.near) b.near.visible = !q.list.some(k => k.p3 && k.p3.z < rd - 12); sun(x, z, rd); W.snap = true;
+    if (b.near) b.near.visible = !(o.clip && !q.list.length) && !q.list.some(k => k.p3 && k.p3.z < rd - 12); sun(x, z, rd); W.snap = true;
     const pr = R.getPixelRatio(); R.setScissorTest(true); R.setViewport(0, 0, pw / pr, ph / pr); R.setScissor(0, 0, pw / pr, ph / pr); (q.extra || []).forEach(g => W.S.add(g)); R.shadowMap.needsUpdate = true; R.render(W.S, cam); (q.extra || []).forEach(g => W.S.remove(g)); R.setScissorTest(false); R.setViewport(0, 0, cv.width / pr, cv.height / pr);
-    if (c.width !== full || c.height !== Math.round(full / asp)){ c.width = full; c.height = Math.round(full / asp); c.style.imageRendering = "auto"; } const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(cv, 0, cv.height - ph, pw, ph, 0, 0, c.width, c.height); if (q.over) q.over(g, c.width, c.height, scr); return true; }
+    if (c.width !== full || c.height !== tall){ c.width = full; c.height = tall; c.style.imageRendering = "auto"; } const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(cv, 0, cv.height - ph, pw, ph, full * rx, tall * ry, full * rw, tall * rh); if (q.over) q.over(g, c.width, c.height, scr); return true; }
 
   /* ---------- 3D 位置 → 畫布上的比例（0～1）；舊座標 → 3D 位置 ---------- */
   const v = new T.Vector3(), ray = new T.Raycaster();
