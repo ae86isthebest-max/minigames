@@ -73,6 +73,10 @@ const HAND3 = (() => {
     // 筷子夾著幾條麵
     sticks(P){ const { k } = F(P); P.prop("sticks", "haF", S => { S.push(0, -1.6, 1, 0, 62, 0, k); [-.34, .34].forEach(x => S.cap([x, 2.2, 0], [x * .6, -7.4, 0], .26, .2, "#b8743a", { seg: 7 })); [-.7, 0, .7].forEach((z, i) => S.cap([0, -6.8, z * .5], [.2, -7.4, 3 + i * .7], .3, .22, "#ffd97a", { seg: 6 })); S.pop(); }); },
     // 撕開一角的小包（解酒液）
+    // 手電筒（光從指尖那一頭出去）
+    flash(P){ const { k } = F(P); P.prop("flash", "haF", S => { S.push(0, -2, .8, 0, 8, 0, k); S.cap([0, 2.6, 0], [0, -2.4, 0], .95, .95, "#2f3546", { seg: 14 }); S.lathe(0, -2.6, 0, [[0, -2.2], [1.75, -2.2], [1.75, -1.4], [1, .3], [0, .3]], "#ffd23a", { seg: 18 }); S.ball(0, -4.7, 0, 1.4, .5, 1.4, "#fff6cf", { a: 14, b: 8, mat: "glow" }); S.box(0, .2, 1, .6, 1, .4, "#e8453a", { r: .15, seg: 1 }); S.pop(); }); },
+    // 捏著一串佛珠（垂下來一圈，尾巴一束紅色的穗）
+    rosary(P){ const { k } = F(P); P.prop("rosary", "haF", S => { S.push(0, -2.4, 1.2, P.st.flat ? 90 : 20, 0, 0, k); for (let i = 0; i < 16; i++){ const a = i / 16 * 6.283; S.ball(Math.sin(a) * 1.7, -2.9 + Math.cos(a) * 2.9, 0, .62, .62, .62, i % 4 ? "#7a4628" : "#e8b04a", { a: 9, b: 7 }); } S.ball(0, -6.4, 0, .8, .8, .8, "#e8b04a", { a: 9, b: 7 }); S.cap([0, -7, 0], [0, -9.4, 0], .3, .55, "#d8342a", { seg: 8 }); S.pop(); }); },
     pouch(P){ const { k } = F(P), f = P.st.flat; P.prop("pouch", "haF", S => { S.push(0, -1.8, 1.4, 0, 84, 0, k); S.push(0, 0, 0, f ? 90 : 0, 0, 0, 1); S.pad(0, -2.8, 0, 3.7, 5.2, 1.5, "#f0903a", { e1: .6, e2: .5 }); S.box(0, -1.2, 0, 3.4, 1.7, 1.62, "#fff3d8", { r: .5 }); S.box(0, 2.1, 0, 3.3, .7, .5, "#d8742a", { r: .2, seg: 1 }); S.box(.8, 2.7, 0, 1.2, 1.1, .5, "#f0903a", { r: .2, seg: 1 }); S.pop(); S.pop(); }); }
   };
   // 走路的時候也一直捧著的東西 → 兩手扶在哪裡
@@ -106,6 +110,12 @@ const HAND3 = (() => {
     type: { t: .2, k: [{ ...SIT, lean: 6, sF: 52, eF: 36, tF: 10, sB: 48, eB: 40, tB: 10, hx: 8 }, { ...SIT, lean: 6, sF: 48, eF: 42, tF: 10, sB: 53, eB: 34, tB: 10, hx: 8 }] },
     give: { t: .35, once: true, hand: "slip", k: [{ sF: 40, eF: 40 }, { sF: 74, eF: 10, lean: 3 }, { sF: 80, eF: 6, lean: 4 }] },
     rummage: { t: .4, k: [{ lean: 30, hF: 40, kF: 50, hB: 20, kB: 50, sF: 40, eF: 10, sB: 50, eB: 10, hx: 12 }, { lean: 32, hF: 40, kF: 50, hB: 20, kB: 50, sF: 56, eF: 4, sB: 34, eB: 20, hx: 14, tw: 6 }, { lean: 30, hF: 40, kF: 50, hB: 20, kB: 50, sF: 34, eF: 20, sB: 58, eB: 6, hx: 12, tw: -6 }] },
+    // 蹲在地上，手電筒貼著地面斜斜地照
+    kneelflash: { t: 1.6, hand: "flash", k: [{ lean: 22, hF: 84, kF: 84, hB: -8, kB: 98, sF: 66, eF: 8, sB: 14, eB: 40, hx: 18 }, { lean: 25, hF: 84, kF: 84, hB: -8, kB: 98, sF: 60, eF: 6, sB: 14, eB: 40, hx: 20, hz: 5 }] },
+    // 站著，手上慢慢撥一串佛珠
+    rosary: { t: 1.4, hand: "rosary", k: [{ sF: 26, eF: 66, tF: 34, sB: 20, eB: 62, tB: 48 }, { sF: 26, eF: 70, tF: 30, sB: 20, eB: 64, tB: 48, bob: -.25, hx: 3 }] },
+    // 坐在桌子後面，頭往前垂，兩隻手攤在桌上（不會動）
+    sitlow: { t: 4, k: [{ ...SIT, sF: 58, eF: 4, oF: 9, sB: 58, eB: 4, oB: 9, lean: 7, hx: 20, es: 1 }] },
     // 坐著：抱著玩偶、摺小孩的衣服、看照片、看報紙、上著手銬低著頭
     sitPack: both("knap", { t: 1.8, hand: "knap", k: [{ ...SIT, iF: 1, iB: 1, lean: 6, hx: 14, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 8, hx: 18, hz: -3, es: 1, bob: -.3 }] }),
     sitPlush: both("plush", { t: 1.4, hand: "plush", k: [{ ...SIT, iF: 1, iB: 1, lean: 7, hx: 20, es: 1 }, { ...SIT, iF: 1, iB: 1, lean: 9, hx: 24, hz: 4, es: 1, bob: -.3 }] }),
