@@ -633,13 +633,13 @@
 
   /* ---------- 末班車的連結處 ---------- */
   CLIP3.ARM.tuck = { t: 1.3, ik: "chest", k: [{ iF: 1, sB: 14, eB: 40, hx: 16 }, { iF: 1, sB: 16, eB: 44, hx: 20, bob: -.2 }] };
-  const VZ = x => [x, 62 + 32];
+  const VZ = x => [x, 62 + 32], SHEET = () => E3.style === "paper" ? "@leaf" : "@paper";      // 紙雕風的紙要立起來才看得到
   CLIPS.tr_vest = cast({
     "23:51:10": { suL: q => ({ line: [VZ(-20), VZ(60)], k: within(q.k, 0, .74), head: q.k > .76 ? 14 : undefined }) },
     "23:51:40": { suL: () => ({ line: [VZ(60)], head: 14 }), kangT: q => ({ line: [VZ(178), VZ(98)], k: within(q.k, 0, .8), head: q.k > .82 ? -16 : undefined }) },
-    "23:52:20": { suL: q => ({ line: [VZ(60), VZ(64)], k: within(q.k, .3, .42), pose: q.k < .36 ? "pocket" : q.k < .84 ? "give:R" + (q.k < .72 ? "@paper" : "") : "stand", head: q.k < .36 ? 14 : 66, turn: q.k < .36 ? 0 : -44 }), kangT: q => ({ line: [VZ(98), VZ(94)], k: within(q.k, .4, .52), pose: q.k < .5 ? "stand" : "reach" + (q.k > .72 ? "@paper" : ""), head: q.k < .44 ? -16 : -66, turn: q.k < .44 ? 0 : 44 }) },
-    "23:53:00": { suL: () => ({ line: [VZ(60)], head: -20 }), kangT: () => ({ line: [VZ(98)], pose: "read@paper", head: -18, mood: "shock" }) },
-    "23:53:40": { suL: () => ({ line: [VZ(60)], head: -20 }), kangT: q => ({ line: [VZ(98)], pose: "tuck" + (q.k < .6 ? "@paper" : ""), head: -14, mood: "sad" }) },
+    "23:52:20": { suL: q => ({ line: [VZ(60), VZ(64)], k: within(q.k, .3, .42), pose: q.k < .36 ? "pocket" : q.k < .84 ? "give:R" + (q.k < .72 ? SHEET() : "") : "stand", head: q.k < .36 ? 14 : 66, turn: q.k < .36 ? 0 : -44 }), kangT: q => ({ line: [VZ(98), VZ(94)], k: within(q.k, .4, .52), pose: q.k < .5 ? "stand" : "reach" + (q.k > .72 ? SHEET() : ""), head: q.k < .44 ? -16 : -66, turn: q.k < .44 ? 0 : 44 }) },
+    "23:53:00": { suL: () => ({ line: [VZ(60)], head: -20 }), kangT: () => ({ line: [VZ(98)], pose: E3.style === "paper" ? "tear@leaf" : "read@paper", head: -18, mood: "shock" }) },
+    "23:53:40": { suL: () => ({ line: [VZ(60)], head: -20 }), kangT: q => ({ line: [VZ(98)], pose: "tuck" + (q.k < .6 ? SHEET() : ""), head: -14, mood: "sad" }) },
     "23:54:30": { suL: q => ({ line: [VZ(60), VZ(-20)], k: within(q.k, .06, .92) }), kangT: q => ({ line: [VZ(98), VZ(178)], k: within(q.k, .06, .92) }) }
   }, { room: () => VEST, door: (to, close, q) => Object.keys(q.st).some(id => { const p = q.at(id); return p && Math.abs(p[0] - (to === "car5" ? 0 : 156)) < 34; }) ? 1 : 0,
     view: q => { const t = q ? q.sec : 0; return { x: 78 + Math.sin(t * 7.3) * .22, y: 62 + 22, w: 152, pitch: 15, up: 29 + Math.sin(t * 11) * .16, yaw: 6, roll: Math.sin(t * 5.1) * .16 }; } });
@@ -720,6 +720,7 @@
   Object.assign(EP10.looks, { youL: mine("you"), xuzyL: mine("xuzy"), b1: { skin: "#eec6a4", hair: "#2a1f1c", hairStyle: "short", top: "#3f8ad0", bottom: "#3a3a4a" }, b2: { female: true, skin: "#f2cfb4", hair: "#7a4a34", hairStyle: "bob", top: "#f0c04a", bottom: "#4a4a6a" }, b3: { skin: "#dcae88", hair: "#1f1a1a", hairStyle: "spiky", top: "#5fae6a", bottom: "#3a3a3a", glasses: true } });
   CLIP3.ITEM.mic = { way: "rod", c: "#e0506a", f(k, c){ k.use("plain"); k.rod([0, 0, -2], [0, 0, 5], .9, "#2b2a35", { r1: 1.1 }); k.ball(0, 0, 6.6, 1.9, 1.9, 2, c, { a: 16, b: 12 }); } };
   CLIP3.ARM.tear = { t: 1.2, item: "leaf37", k: [{ sF: 47, eF: 66, oF: 46, tF: -14, sB: 24, eB: 30, tB: 10, hx: 8 }, { sF: 48, eF: 67, oF: 46, tF: -14, sB: 24, eB: 30, tB: 10, hx: 9, bob: -.2 }] };
+  CLIP3.ITEM.leaf = { way: "up", c: "#ffe4a4", f(k, c){ k.use("thin"); k.box(0, -.6, 1.2, 7.4, 9.6, .4, c, { r: .1, seg: 1 }); } };
   CLIP3.ITEM.leaf37 = { way: "up", c: "#fbf1da", f(k, c){ k.use("thin"); k.box(0, -.6, 1.2, 7.8, 10.8, .4, c, { r: .1, seg: 1 }); k.pic(0, -.5, 1.46, 7.6, 10.6, PAGE37, { k: 22 }); } };
   CLIP3.ITEM.bundle = { way: "hang", c: "#2a5ab8", two: [3.4, 5.4, 3.4], f(k, c){ const q = k.c(c); k.use("fabric"); k.turn(0, -9.4, 0, [[0, 0], [2.6, .2], [3.7, 1.8], [3.5, 4.2], [2, 6.4], [.9, 7.6], [1.1, 8.2], [2.3, 10], [1.2, 9.6], [0, 9]], q, { seg: 20 }); [[-2.3, .2, 24], [2.1, .5, -30]].forEach(([x, y, a]) => k.at(x, y - .6, .3, 0, () => k.pad(0, 0, 0, 2.2, 1.9, 1.1, sh(q, .12), { e1: .5, e2: .5 }))); k.use("thin"); k.pic(0, -6.6, 3.62, 3.4, 1.7, (g, a, b) => { g.clearRect(0, 0, a, b); T(g, "遠興", a / 2, b * .54, b * .86, "#dbe6fb", { b: 900 }); }, { cut: 1, k: 30 }); } };
   CLIP3.ARM.sing = { t: .5, ik: "mouth", k: [{ iF: .82, sF: 50, eF: 100, sB: 30, eB: 40, oB: 30, hx: -6, mo: 1 }, { iF: .82, sF: 50, eF: 100, sB: 44, eB: 36, oB: 34, hx: -2, bob: .5, mo: 1 }] };

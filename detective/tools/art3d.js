@@ -14,6 +14,7 @@
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
      clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
+     scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--cols=3，--2d 像素版
      people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
    共同的選項：--style=toy,film,comic,block,paper（預設 toy；all＝五種），--out=資料夾（預設 /tmp/art3d），
@@ -254,6 +255,28 @@ async function clips({ style, ep }, b){
   }, [style, ep, opt.only, opt.beats && opt.beats.split(",").map(Number), (opt.at || ".35,.9").split(",").map(Number), cols, WIDE]);
   if (r.url) r.lines.push(save(`clips_ep${ep}_${style}${opt.only ? "_" + opt.only.replace(/,/g, "-") : ""}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 格", errs: p.errs }; }
 
+/* ---------- scenes：劇情畫面（章節、事件、幕間、揭開真相），跟遊戲裡用同一個函式畫 ---------- */
+async function scenes({ style, ep }, b){
+  const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 3);
+  const r = await p.evaluate(async ([style, ep, only, cols, wide]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const old = style === "2d"; if (!old) E3.use(style); const shots = [], seen = new Set();
+    const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o]); if (!scene || seen.has(k) || only && !name.includes(only)) return; seen.add(k); shots.push({ name, phase, scene, o }); };
+    // 一段場面：每一句輪到誰、什麼姿勢、有沒有換場（跟 arc.js 的 vInter 一樣）
+    const play = (name, phase, L) => { let s = L; (L.lines || []).forEach((l, i) => { if (l.cut) s = { ...L, ...l.cut }; const st = l.say && !l.text ? l.say : l, cast = (s.cast || []).map(c => { const me = c.id === st.who || c.id === "_you" && st.who === "you"; return { y: 100, facing: 1, ...c, pose: me && st.pose ? /^sit/.test(c.pose || "") && !/\+|^sit/.test(st.pose) ? "sit+" + st.pose : st.pose : c.pose || "stand" }; }); add(name + " " + (i + 1), phase, s.scene, { ...(s.opt || {}), phase, cast }); }); };
+    const last = (C.phases || [0]).length - 1; if (C.before && C.before.lines) play("開場", 0, C.before);
+    (C.phases || []).forEach((q, i) => add("第 " + (i + 1) + " 段", i, q.scene, q.sceneOpt || { phase: i }));
+    (C.events || []).filter(e => e.scene).forEach(e => play(e.id, e.phase || 0, e.scene));
+    const K = C.court || {}, ids = ((typeof K.who === "function" ? K.who(last) : K.who) || C.suspects.filter(q => !q.witness).map(q => q.id)), n = ids.length, cast = (f, pose) => [{ id: "_you", x: 16, y: 100, pose: f ? "stand" : "point", facing: 1 }, ...ids.map((id, j) => ({ id, x: 44 + (n === 1 ? 70 : j * 134 / (n - 1)), y: 96 + j % 2 * 4, pose: f === id ? pose : "stand", facing: -1, mark: f === id }))];
+    if (K.scene) [[null], [ids[0], "cry"], [ids[n - 1], "point"]].forEach(([f, q], i) => add("揭開真相 " + (i + 1), last, K.scene, { ...(K.opt || {}), phase: last, cast: cast(f, q) })); if (C.after && C.after.lines) play("收工之後", last, C.after);
+    const w = Math.floor(wide / cols), pics = [], lines = [];
+    for (const q of shots){ S.phase = q.phase; document.body.innerHTML = `<div style="width:${w}px">${sceneHTML(q.scene, q.o)}</div>`; const cv = document.querySelector("canvas"), o = { ...q.o, people: q.o.cast ? q.o.cast.map(c => ({ ...c, L: c.look || looksFor(c.id) })).filter(c => c.L) : (q.o.who || []).map(looksFor).filter(Boolean) };
+      if (old) PX.draw(cv, q.scene, o); else { if (!TOPSCENE.draw(cv, q.scene, o)) lines.push(q.name + " 沒有 3D 場景：" + q.scene); for (let i = 0; i < 4; i++) await new Promise(r => setTimeout(() => requestAnimationFrame(r), 60)); }
+      const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, q.name + "　" + q.scene]); }
+    if (!pics.length) return { lines, n: 0 }; const h = Math.round(w * 9 / 16), out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 13px sans-serif";
+    pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
+  }, [style, ep, opt.only, cols, WIDE]);
+  if (r.url) r.lines.push(save(`scenes_ep${ep}_${style}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 張", errs: p.errs }; }
+
 /* ---------- people：這一集的人物造型 ---------- */
 async function people({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 });
@@ -279,10 +302,10 @@ async function props({ style, list }, b){
 
 /* ---------- 開始 ---------- */
 (async () => {
-  const RUN = { see, walk, tap, save: saves, rooms: shoot, plan, clips, people, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
-  fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => server.listen(0, r)); const by = f => (what === "plan" ? [""] : what === "clips" && opt["2d"] ? ["2d"] : styles).flatMap(f); let jobs;
+  const RUN = { see, walk, tap, save: saves, rooms: shoot, plan, clips, scenes, people, props }, run = RUN[what]; if (!run || !words.length){ console.log(fs.readFileSync(__filename, "utf8").split("*/")[0]); process.exit(2); }
+  fs.mkdirSync(OUT, { recursive: true }); await new Promise(r => server.listen(0, r)); const by = f => (what === "plan" ? [""] : /^(clips|scenes)$/.test(what) && opt["2d"] ? ["2d"] : styles).flatMap(f); let jobs;
   if (what === "props") jobs = by(style => ({ style, list: words, at: "家具" }));
-  else if (what === "clips" || what === "people") jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));
+  else if (/^(clips|scenes|people)$/.test(what)) jobs = by(style => words.map(w => ({ style, ep: +w.split(":")[0] })));
   else { const b = await chromium.launch(), p = await open(b, {}), places = [];
     for (const w of words){ const [ep, loc, ph, rooms] = w.split(":"), days = ph && ph.split(",").map(Number); (await p.evaluate(ep => T3.list(ep), +ep)).forEach(([l, d]) => { if ((!loc || loc === l) && (!days || days.includes(d))) places.push({ ep: +ep, loc: l, ph: d, rooms }); }); }
     if (opt.ends) places.splice(0, places.length, ...places.filter((q, i) => [i - 1, i + 1].some(k => !places[k] || places[k].loc !== q.loc || places[k].ep !== q.ep)));
