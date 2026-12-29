@@ -31,9 +31,6 @@
      濱海路：彎道、避車彎、堤防
      ========================================================= */
   const ASPH = ph => SKY3.wet(ph) ? "#4c5464" : "#6d7482", YEL = "#f0c23f", WHITE = "#eef1f5";
-  // 海：水面、一道一道慢慢漂的浪花；y＝水面多高
-  const sea = (k, ph, o) => { const { x0 = -100, x1 = k.w + 100, z0, z1, y = -14, n = 16, seed = 5 } = o, c = SKY3.dark(ph) ? "#2f5f8a" : { toy: "=#4fa8d8", paper: "=#5fadd2", _: "#4196c4" }, Q = K.rng(seed); k.use("water"); k.box((x0 + x1) / 2, y - 3, (z0 + z1) / 2, x1 - x0, 3, z1 - z0, k.c(c), { r: .1, seg: 1, mat: "water" });
-    [0, 1, 2].forEach(j => { const g = k.part(0, 0, 0, () => { k.use("noline"); for (let i = 0; i < n; i++) k.box(x0 + Q() * (x1 - x0), y + .06, z0 + 2 + Q() * (z1 - z0 - 4), 5 + Q() * 12, .16, .8, j === 1 ? "#ffffff" : k.c(c, .3), { r: .3, seg: 1, mat: "flat" }); }, { cast: false }); k.tick(t => { g.position.x = Math.sin(t * .5 + j * 2.1) * 5; g.position.y = Math.sin(t * .9 + j * 2) * .12; }); }); };
   // 沿著彎道畫線：f(x)＝線在哪裡（z）
   const line = (k, x0, x1, f, w, c, dash) => { k.use("noline"); const u = 8; for (let x = x0, i = 0; x < x1; x += u, i++) if (!dash || i % 4 < 2){ const a = f(x), b = f(x + u); k.at(x + u / 2, .12, (a + b) / 2, -Math.atan2(b - a, u) * 180 / Math.PI, () => k.flat(0, 0, 0, u + .5, w, k.c(c))); } };
   const guard = (k, a, b, z) => k.at((a + b) / 2, 0, z, 0, () => F.fence(k, { kind: "rail", w: b - a }));
@@ -44,7 +41,7 @@
 
   room("rcurve", (k, ph) => {
     const n = ph === 0, CUT = k.o.set === "cut", bend = x => 46 + Math.sin((x - 60) / 140) * 8, HOLE = [8, 88, 38, 130];
-    k.outdoor({ h: 62, z0: -38, far: SKY3.far(ph, "sea"), fy: -14, fh: 62, out: 110 }); sea(k, ph, { z0: -38, z1: -5 });
+    k.outdoor({ h: 62, z0: -38, far: SKY3.far(ph, "sea"), fy: -14, fh: 62, out: 110 }); k.sea(ph, { z0: -38, z1: -5 });
     [[-34, -20, 20], [4, -15, 160], [38, -24, 70], [66, -16, 210], [100, -25, 300], [226, -16, 40], [262, -24, 120], [292, -15, 250], [330, -22, 10], [368, -16, 90]].forEach(([x, z, a], i) => k.put("tetrapod", x, z, { y: -16, s: .84, turn: a, rx: i % 3 * 24, rz: i % 2 * 30 }));
     k.use("rough"); k.box(176, -26, -4, 600, 25.6, 4.6, k.c("#a19e94"), { r: .3, seg: 1 }); k.floor({ kind: "asphalt", c: ASPH(ph), x0: -100, x1: 452, z0: -2, z1: 84, slab: 0 }); k.floor({ kind: "grass", c: n ? "#4f7a4a" : "#6fa850", x0: -100, x1: 452, z0: 86, z1: 176, slab: 0, holes: [HOLE] }); k.use("rough"); k.box(176, -1.2, 85, 552, 2.2, 3, k.c("#b5b1a4"), { r: .4, seg: 1 });
     line(k, -100, 452, x => bend(x) - 1.7, 1.3, YEL); line(k, -100, 452, x => bend(x) + 1.7, 1.3, YEL); line(k, -100, 452, x => 8 + Math.sin((x - 60) / 140) * 4, 1.2, WHITE); line(k, -100, 452, () => 79, 1.2, WHITE);
@@ -75,7 +72,7 @@
 
   room("rturn", (k, ph) => {
     const n = ph === 0, CUT = k.o.set === "cut", MUD = n ? "#6d5a44" : { toy: "=#b9976a", paper: "=#bf9f74", _: "#a08058" }, wetC = "#454d5c";
-    k.outdoor({ h: 62, z0: -38, far: SKY3.far(ph, "sea"), fy: -14, fh: 62, out: 110 }); sea(k, ph, { z0: -38, z1: -5, seed: 8 });
+    k.outdoor({ h: 62, z0: -38, far: SKY3.far(ph, "sea"), fy: -14, fh: 62, out: 110 }); k.sea(ph, { z0: -38, z1: -5, seed: 8 });
     [[-20, -16, 60], [30, -24, 10], [72, -15, 200], [122, -23, 140], [168, -16, 300], [214, -24, 30], [252, -15, 100], [300, -23, 220], [340, -16, 70]].forEach(([x, z, a], i) => k.put("tetrapod", x, z, { y: -16, s: .84, turn: a, rx: i % 2 * 26, rz: i % 3 * 20 }));
     k.use("rough"); k.box(160, -26, -4, 560, 25.6, 4.6, k.c("#a19e94"), { r: .3, seg: 1 }); k.floor({ kind: "asphalt", c: ASPH(ph), x0: -100, x1: 420, z0: -2, z1: 39, slab: 0 }); guard(k, -100, 420, -1); if (n) flash(k, [[-100, 420]], -1);
     line(k, -100, 420, () => 19, 1.3, YEL); line(k, -100, 420, () => 22.4, 1.3, YEL); line(k, -100, 420, () => 6, 1.1, WHITE); line(k, -100, 420, () => 38, 1.1, WHITE, 1);
@@ -111,7 +108,7 @@
     k.use("rough"); k.box(39, -1.6, 5.4, 40, 2.4, 16, k.c(CON, .06), { r: .4, seg: 1 });
     k.use("metal"); for (let i = 0; i < 7; i++) k.rod([127, -8, i * 1.9], [127, .6, i * 1.9], .5, "steel"); k.rod([127, .8, -.6], [127, .8, 12], .8, "steel"); if (!LENS){ k.put("leafclump", 118, 5.4, { y: -3.2, r: 9, n: 40 }); k.tilt(121, -3.2, 5, 24, 0, 16, () => F.actioncam(k, { clip: 1 })); k.put("leafclump", 119, 6.4, { y: -1.4, r: 5, n: 9, seed: 6 }); } k.mark("ev_ditch", 120, 7, 6);
     // 堤頂、消波塊、海
-    k.floor({ kind: "tile", mat: "rough", c: CON, size: 40, vary: .05, x0: -100, x1: 420, z0: 13.6, z1: 60, slab: 0 }); k.box(160, -22, 61, 520, 21.4, 3, k.c(CON, -.2), { r: .3, seg: 1 }); sea(k, ph, { z0: 62, z1: 190, y: -16, n: 26, seed: 11 }); const TP = K.rng(7); for (let i = 0; i < 16; i++) k.put("tetrapod", -36 + i * 24 + TP() * 6, 70 + (i % 2) * 9, { y: -13.4 - (i % 2) * 2, s: .92, turn: TP() * 360, rx: TP() * 40 - 20, rz: TP() * 40 - 20 }); for (let i = 0; i < 9; i++) k.put("tetrapod", 0 + i * 32 + TP() * 8, 92, { y: -19, s: .84, turn: TP() * 360, rx: TP() * 30, rz: TP() * 30 });
+    k.floor({ kind: "tile", mat: "rough", c: CON, size: 40, vary: .05, x0: -100, x1: 420, z0: 13.6, z1: 60, slab: 0 }); k.box(160, -22, 61, 520, 21.4, 3, k.c(CON, -.2), { r: .3, seg: 1 }); k.sea(ph, { z0: 62, z1: 190, y: -16, n: 26, seed: 11 }); const TP = K.rng(7); for (let i = 0; i < 16; i++) k.put("tetrapod", -36 + i * 24 + TP() * 6, 70 + (i % 2) * 9, { y: -13.4 - (i % 2) * 2, s: .92, turn: TP() * 360, rx: TP() * 40 - 20, rz: TP() * 40 - 20 }); for (let i = 0; i < 9; i++) k.put("tetrapod", 0 + i * 32 + TP() * 8, 92, { y: -19, s: .84, turn: TP() * 360, rx: TP() * 30, rz: TP() * 30 });
     k.at(118, 0, 80, 0, () => k.put("crab", 0, 0, { y: -2.6, s: 1.15, go: 9 })); k.mark("d6_crab", 118, 4, 78);
     // 老人家的水桶、釣竿、一盞營燈（水溝裡那台攝影機拍的時候沒有照到）
     if (!LENS){ k.at(203, 0, 46, 0, () => { F.bucket(k, { c: "#3f74d8", r: 6, h: 11, fill: "#a8cfe0" }); k.use("metal"); [[-1.6, -14], [1.8, 12]].forEach(([x, a], i) => k.tilt(x, 7.4, i, a * 4, 0, 74 - i * 150, () => k.pad(0, 0, 0, 2, 12.4, 1, "#e8eef4", { e1: .7, e2: .8 }))); }); k.mark("o6_bucket", 203, 17, 47); k.put("fishrod", 216, 54, { turn: -34, len: 64, a: 36, drop: 50 }); k.use("plain"); k.box(192, 0, 36, 13, 7, 9, k.c("#e8763a"), { r: 1 }); k.box(192, 6.6, 36, 13.6, 2, 9.6, "#f4efe4", { r: .7 }); k.box(192, 8.4, 36, 5, .9, 1.4, "dark", { r: .3, seg: 1 }); }

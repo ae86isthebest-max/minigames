@@ -4,7 +4,7 @@
    - kind：day 晴 · cloudy 陰 · rain 下雨 · dusk 黃昏 · night 晚上 · storm 晚上下大雨
    - SKY3.far(第幾天, 景)＝室外的大遠景；SKY3.win(第幾天, 景)＝窗外看到什麼
      景：hills 山 · tea 茶園 · city 市區 · street 對面的房子 · sea 海 · garden 樹；也可以自己寫 (g, w, h, C, kind) => …
-   - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；SKY3.lit(第幾天, "warm"|"cool")＝晚上也開著大燈的室內；k.weather(第幾天)＝下雨（房間外面、院子才用）
+   - SKY3.light(第幾天)＝室外房間要回傳的燈光；SKY3.inside(第幾天)＝室內的；SKY3.lit(第幾天, "warm"|"cool")＝晚上也開著大燈的室內；k.weather(第幾天)＝下雨（房間外面、院子才用）；k.sea(第幾天, { z0, z1, y })＝海面
    - 「第幾天」也可以直接寫 kind 的名字（"night"、"dusk"……）：監視器片段拍的是前一晚，跟哪一天的天氣無關
    ========================================================= */
 const SKY3 = (() => {
@@ -46,6 +46,10 @@ const SKY3 = (() => {
     const G = new T.BufferGeometry(); G.setAttribute("position", new T.Float32BufferAttribute(P, 3)); G.setIndex(X); const m = new T.Mesh(G, new T.MeshBasicMaterial({ color: "#e4f1ff", transparent: true, opacity: k.v(.62, .5, .78), depthWrite: false, toneMapped: false })); m.name = "sheen"; m.frustumCulled = false; k.G.add(m);
     const c = hard ? 44 : 20, spl = new T.InstancedMesh(new T.RingGeometry(.62, 1, k.id === "block" ? 4 : 18).rotateX(-Math.PI / 2), m.material, c); spl.name = "sheen"; spl.frustumCulled = false; const S = Array.from({ length: c }, () => [0, 0, R0(), .8 + R0() * .7, -1]), M = new T.Matrix4(); k.G.add(spl);
     k.tick(t => { const u = (t * (hard ? 230 : 150)) % h; m.position.set(-u * Math.tan(tilt), y - u, 0); S.forEach((s, i) => { const q = t * s[3] * 1.5 + s[2], e = Math.floor(q), a = q - e; if (e !== s[4]){ s[4] = e; s[0] = x0 + R0() * (x1 - x0); s[1] = Math.max(0, z0) + R0() * (z1 - Math.max(0, z0)); } const r = a < .55 ? .6 + a * 6 : 0; spl.setMatrixAt(i, M.makeScale(r, 1, r * .8).setPosition(s[0], y + .35, s[1])); }); spl.instanceMatrix.needsUpdate = true; }); return k; };
+  /* ---------- 海：水面、一道一道慢慢漂的浪花 ----------
+     o＝{ x0, x1, z0, z1 範圍, y 水面多高, n 浪花幾道, seed, c 水的顏色 } */
+  FORM.Kit.prototype.sea = function (ph, o){ const k = this, { x0 = -100, x1 = k.w + 100, z0, z1, y = -14, n = 16, seed = 5 } = o, c = o.c || (dark(kind(ph)) ? "#2f5f8a" : { toy: "=#4fa8d8", paper: "=#5fadd2", _: "#4196c4" }), Q = K.rng(seed); k.use("water"); k.box((x0 + x1) / 2, y - 3, (z0 + z1) / 2, x1 - x0, 3, z1 - z0, k.c(c), { r: .1, seg: 1, mat: "water" });
+    [0, 1, 2].forEach(j => { const g = k.part(0, 0, 0, () => { k.use("noline"); for (let i = 0; i < n; i++) k.box(x0 + Q() * (x1 - x0), y + .06, z0 + 2 + Q() * (z1 - z0 - 4), 5 + Q() * 12, .16, .8, j === 1 ? "#ffffff" : k.c(c, .3), { r: .3, seg: 1, mat: "flat" }); }, { cast: false }); k.tick(t => { g.position.x = Math.sin(t * .5 + j * 2.1) * 5; g.position.y = Math.sin(t * .9 + j * 2) * .12; }); }); return k; };
   FORM.Kit.prototype.weather = function (ph, o){ return this.rain(rain(ph), o); };
 
   return { kind, rain, tone, far, win, light, inside, lit, LAND, SKY, dark: ph => dark(kind(ph)), wet: ph => rain(ph) > 0 };

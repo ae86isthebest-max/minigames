@@ -27,7 +27,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -126,9 +126,8 @@ async function walk({ style, ep, loc, ph, rooms }, b){
       doors.forEach(([f, x, y]) => { if (off(x, y) > 6) say(id, "從", f, "進來的位置被擋住", x, y, "差", off(x, y)); });
       (R.exits || []).forEach(e => { const d = off(e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2); if (d > 12) say(id, "走不到出口", e.to, "差", d); });
       (R.use || []).forEach((u, i) => { if (u.when && !u.when({ phase: ph })) return; const walkTo = u.walk !== undefined, d = walkTo ? off(u.walk, u.wy ?? u.r[1] + u.r[3] + 6) : off(u.r[0] + u.r[2] / 2, u.r[1] + u.r[3] + 6); if (d > (walkTo ? 7 : 26)) say(id, "互動", i, String(typeof u.say === "function" ? u.say() : u.say || "").slice(0, 14), "差", d); });
-      for (const s in all){ const q = all[s], [sX, sY] = (B.stand || {})[s] || [q[4], q[5]]; if (q[6] !== id || !T3.today(s)) continue; spots++;
+      for (const s in all){ const q = all[s], [sX, sY] = (B.stand || {})[s] || [q[4], q[5]]; if (q[6] !== id || !T3.today(s)) continue; spots++; const need = ((allItems().find(i => i.id === s) || {}).requires || []).filter(n => !S.ev[n]); if (need.length){ need.forEach(n => { S.ev[n] = ph; }); __step(1); B = E3._.W.b; B.hits.forEach(m => m.updateWorldMatrix(true, false)); }      // 要先看過別的東西才會出現的（門可能因此打開）
         if (off(sX, sY) > 10) say(id, s, "站不到", sX, sY, "差", off(sX, sY)); let m = B.marks[s];
-        if (!m){ const ev = (allItems().find(i => i.id === s) || {}).requires || []; (C.events || []).filter(e => ev.includes(e.id)).forEach(e => { S.ev[e.id] = ph; }); __step(.1); B = E3._.W.b; m = B.marks[s]; }      // 要等某件事發生才出現的東西
         if (!m){ say(id, s, "沒有 k.mark"); continue; }
         const far = Math.hypot(m[0] - sX, m[2] + wall - sY); if (far > 78) say(id, s, "星星離站的地方太遠", Math.round(far));
         // 站過去，看星星在不在畫面裡、前面有沒有東西
