@@ -52,7 +52,7 @@
     // 等候的沙發、盆栽、歡迎的地墊、價目表
     k.put("tuftsofa", 37, 66, { w: 56, d: 26, h: 25, c: C3("#c8405e", "#c4566e", "#9a2f46"), glow: "#ffd27a" }); k.put("plant", 276, 76, { size: .95, kind: "palm", pot: "#c9a24a" }); doormat(k, 150, 86, 42, 15, "#8a3a5a"); k.pic(150, .9, 86, 36, 9, LINES("rgba(0,0,0,0)", [["歡 迎 光 臨", 1, "#ffe0a0"]]), { lay: 1, cut: 1, k: 6 });
     k.zone("R", () => k.at(34, 16, .4, 0, () => { k.use("plain"); k.box(0, 0, .8, 34, 32, 1.6, "=#2c2148", { r: .8 }); k.pic(0, 1.6, 1.66, 31, 28.8, LINES("#2c2148", [["歡唱價目", 1.1, "#ffe28a"], ["平日 $99 起", .9, "#ffffff"], ["包廂八折", .9, "#ff9ad0"]]), { lit: 1 }); }));
-    return { ...LIT, stand: { o13_booking: [76, 82], cctv_door: [73, 122], cctv_counter: [91, 122], doc_lock: [122, 122], o13_pw: [140, 122], doc_song: [160, 122], doc_order: [177, 122], o13_tip: [192, 122], o13_photo: [32, 80] } };
+    return { ...LIT, stand: { o13_booking: [76, 82], cctv_door: [73, 122], cctv_counter: [91, 122], doc_lock: [122, 122], o13_pw: [140, 122], doc_song: [160, 122], doc_order: [177, 122], o13_tip: [192, 122], o13_photo: [32, 80] }, poses: [{ at: [96, 126], x: 86, z: 62 }, { at: [118, 136], x: 126, z: 78 }] };
   });
 
   /* ---------- 包廂走廊：801 到 808 一排門、門上的小燈；808 旁邊是倉庫 ---------- */
@@ -141,8 +141,11 @@
     // 牆角的摺疊床：枕頭上還有睡過的印子
     k.put("campbed", 196, 60, { w: 74, d: 25, h: 11, c: "#5a8a5a", blanket: "#7a9ac0" }); k.use("fabric"); k.ball(164, 14.4, 60, 3.4, .6, 5, "=#e2ddd2", { a: 16, b: 8 }); k.mark("d13_cot", 176, 16, 62); k.put("slippers", 226, 78, {});
     ceil(k, 120, 40, .5);
-    return { night: () => true, nightL: { key: "#fff4de", k: .8, sky: "#fff0d8", land: "#a89a84", h: .95, env: .5 }, stand: { o13_dad: [28, 80], o13_vendor: [146, 78], o13_safe: [198, 96], d13_cot: [180, 136], o13_iou: [113, 121], o13_notebook: [84, 112] }, poses: [{ at: [50, 96], x: 48, z: 38 + sitz(k), head: 58 }] };
+    return { night: () => true, nightL: { key: "#fff4de", k: .8, sky: "#fff0d8", land: "#a89a84", h: .95, env: .5 }, stand: { o13_dad: [28, 80], o13_rent: [66, 114], o13_vendor: [146, 78], o13_safe: [198, 96], d13_cot: [180, 136], o13_iou: [113, 121], o13_notebook: [84, 112] }, poses: [{ at: [50, 96], x: 48, z: 38 + sitz(k), head: 58 }] };
   });
+
+  // 水溝：一塊一塊的水泥蓋板，xs 那幾格是鐵的水溝蓋
+  const ditch = (k, z, xs) => { xs.forEach(x => k.put("grate", x, z, { w: 42, d: 9 })); k.use("rough"); for (let i = 0; i * 26 < k.w - 2; i++){ const a = i * 26, b = Math.min(k.w, a + 25); if (!xs.some(x => b > x - 22 && a < x + 22)) k.box((a + b) / 2, -.5, z, b - a, .9, 11, k.c(C3("#c4c0b6", "#c8c4bb", "#96938a"), (i % 3 - 1) * .02), { r: .3, seg: 1 }); } };
 
   /* ---------- 後門＋後巷：鐵門、垃圾桶、裝菸蒂的鐵罐、睡在紙箱上的橘貓 ---------- */
   const GRAF = (g, w, h) => { g.clearRect(0, 0, w, h); g.save(); g.translate(w * .5, h * .55); g.rotate(-.04); g.lineJoin = "round"; g.font = `900 ${h * .56}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = h * .14; g.strokeStyle = "#fff0a0"; g.strokeText("凱哥罩的", 0, 0); g.fillStyle = "#e0382e"; g.fillText("凱哥罩的", 0, 0); g.restore(); [[.1, .5, .2], [.24, .42, .22], [.4, .56, .17], [.18, .7, .2]].forEach(([x, y, r]) => { g.globalAlpha = .9; g.fillStyle = "#cfc4ae"; g.beginPath(); g.ellipse(w * x, h * y, w * r * .8, h * r * 1.5, .2, 0, 7); g.fill(); }); g.globalAlpha = 1; };
@@ -157,7 +160,7 @@
     // 紙箱上睡覺的橘貓、一碗貓飼料
     k.at(212, 0, 31, -5, () => { k.use("rough"); k.box(0, 0, 0, 34, 8, 20, k.c("#d2a46a"), { r: .5 }); k.box(0, 7.8, 0, 30, .8, 16.6, k.c("#b98a50"), { r: .2, seg: 1 }); [-1, 1].forEach(s => k.tilt(s * 17, 8, 0, 0, 0, s * -38, () => k.box(0, 0, 0, 1, 7, 18, k.c("#dcb27a"), { r: .3, seg: 1 }))); k.pic(-6, 2, 10.2, 15, 5, LINES("#d2a46a", [["啤 酒", 1, "#8a5a2a"]])); k.at(0, 8.6, 0, 8, () => F.cat(k, { sleep: 1, c: "#f09a3e" })); }); k.mark("o13_alleycat", 212, 15, 32); k.at(238, 0, 40, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [3.4, 0], [4.4, 2.2], [3.8, 2.2], [0, 1]], k.c("#5ab0e0"), { seg: 20 }); k.ball(0, 1.4, 0, 3, .9, 3, k.c("#b07a4a"), { a: 14, b: 7 }); });
     // 水溝
-    for (let x = 24; x < 300; x += 50) k.put("grate", x, 80, { w: 46, d: 9 }); k.put("puddle", 166, 66, { w: 30, d: 11 }); k.put("crate", 280, 26, { n: 3, c: "#d8a030", empty: 1 }); k.put("trashbag", 52, 30, { r: 8 });
+    ditch(k, 80, [48, 252]); k.put("puddle", 166, 66, { w: 30, d: 11 }); k.put("crate", 280, 26, { n: 3, c: "#d8a030", empty: 1 }); k.put("trashbag", 52, 30, { r: 8 });
     return { ...SKY3.lit(ph, "warm"), stand: { cctv_back: [64, 100], o13_bin: [88, 116], o13_butts: [124, 112], o13_alleycat: [212, 116] }, poses: [{ at: [136, 98], act: "smoke", x: 154, z: 34 }] };
   });
 
@@ -182,7 +185,7 @@
     // 照片和地圖上的紅圈用紅線連起來
     k.use("noline"); [[132.6, 34.4, 158.4, 32.2], [146, 34.6, 168.4, 31.8], [184, 36, 161.4, 23.6]].forEach(([a, b, c, d]) => k.rod([a, b, 4.5], [c, d, 4.3], .2, "#e0302c", { seg: 5 }));
     k.mark("o13_board", 140, 27, 5); k.mark("d13_board", 184, 27, 5);
-    return { ...back, stand: { o13_frames: [80, 108] }, poses: [{ at: [40, 146], x: 40, z: 82 + sitz(k), up: k.v(4.4, 2.4), head: 16 }, { at: [66, 146], x: 69, z: 82 + sitz(k), up: k.v(4.4, 2.4), head: -14 }, { at: [262, 106], x: 264, z: 44 + sitz(k), up: k.v(4.4, 2.4), head: -30 }, { at: [96, 110], x: 105, z: 57 }] };
+    return { ...back, stand: { o13_frames: [80, 108] }, poses: [{ at: [40, 146], x: 40, z: 82 + sitz(k), up: k.v(4.4, 2.4), head: 16 }, { at: [66, 146], x: 69, z: 82 + sitz(k), up: k.v(4.4, 2.4), head: -14 }, { at: [262, 106], x: 264, z: 44 + sitz(k), up: k.v(4.4, 2.4), head: -30 }, { at: [96, 110], x: 105, z: 57 }, { at: [120, 146], x: 236, z: 78 }] };
   });
 
   room("lab", "lab", (k, ph) => {
@@ -191,7 +194,7 @@
     const SEAL = i => (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); R(g, w * .06, h * .07, w * .88, h * .7, i ? "#dfe8ee" : "#e6eef2"); if (i){ R(g, w * .06, h * .3, w * .88, h * .05, "#9fb3c0"); R(g, w * .06, h * .42, w * .88, h * .05, "#9fb3c0"); g.fillStyle = "#b9c9d4"; g.beginPath(); g.ellipse(w * .62, h * .385, w * .17, h * .13, 0, 0, 7); g.fill(); g.strokeStyle = "#7f95a4"; g.lineWidth = h * .014; [.13, .09, .05].forEach(e => { g.beginPath(); g.ellipse(w * .62, h * .385, w * e, h * e * .76, 0, 0, 7); g.stroke(); }); } else { R(g, w * .06, h * .26, w * .88, h * .22, "#4f8fe0"); for (let j = 0; j < 22; j++) R(g, w * (.08 + j * .04), h * .27, w * .012, h * .2, "#a8ccf6"); } T(g, i ? "夾鏈袋" : "藍線小袋", w * .5, h * .88, h * .14, i ? "#5a6680" : "#2a5ab0", { b: 900 }); };
     const back = CG3.lab(k, ph, { bench: q => { ["#33363f", "#c9ced6", "#f0c23a"].forEach((c, i) => { const x = 36 + i * 8.4; q.use("plain"); q.turn(x, 18, 28.6, [[0, 0], [2.7, 0], [2.8, .4], [2.8, 4.4], [0, 4.4]], q.c(c), { seg: 18 }); q.turn(x, 22.2, 28.6, [[0, 0], [3, 0], [3, 1.3], [0, 1.4]], "#f4f6f8", { seg: 18 }); }); sheet(q, 45, 18, 37.4, 4, 16, 13, SEAL(0)); sheet(q, 62.4, 18, 37, -4, 16, 13, SEAL(1)); q.mark("o13_bagsealer", 54, 21, 37); q.put("microscope", 77, 32, { y: 18, s: .9 });
         q.put("uvlamp", 97, 33, { y: 18 }); sticky(q, 97, 18.4, 43.2, 13, 7.6, ["用完關掉", "不要照小吳的襯衫"], "#ffe14a", 0, 0); q.mark("d13_uv", 97, 30, 34); },
-      props: q => { q.put("desk", 148, 33, { w: 50, d: 22, h: Y1, c: "#fbfcfd", l: "side", r: "drawers" }); NAMES.forEach(([n, t], i) => sheet(q, 130.4 + (i % 4) * 11.8, Y1, i < 4 ? 28.4 : 38.4, [2, -2, 1, -1][i % 4], 10.8, 8.4, ART2D.printcard(n, t, i === 7))); q.mark("o13_printcards", 148, 20, 33); q.put("office", 170, 58, { c: "#f0f3f6", c2: "#7fa8c8", ry: 160 });
+      props: q => { q.put("desk", 148, 33, { w: 50, d: 22, h: Y1, c: "#fbfcfd", l: "side", r: "drawers" }); NAMES.forEach(([n, t], i) => sheet(q, 130.4 + (i % 4) * 11.8, Y1, i < 4 ? 28.4 : 38.4, [2, -2, 1, -1][i % 4], 10.8, 8.4, ART2D.printcard(n, t, i === 7))); q.mark("o13_printcards", 148, 20, 33); q.put("office", 162, 66, { c: "#f0f3f6", c2: "#7fa8c8", ry: 160 });
         q.use("plain"); q.box(175.6, .05, 46, 2.6, .16, 62, q.c("#ffd23a"), { r: 0, seg: 1 }); q.at(175.6, .2, 68, 0, () => { q.box(0, 0, 0, 15, .2, 8.4, "#fffdf0", { r: .1, seg: 1 }); q.pic(0, .24, 0, 14.4, 7.8, LINES("#fffdf0", [["國界", 1, "#d8302a"]]), { lay: 1, k: 14 }); }); } });
     return { ...back, stand: { ...back.stand, o13_printcards: [150, 110], o13_bagsealer: [50, 114], d13_uv: [96, 114] }, poses: [{ at: [74, 120], x: 119, z: 60, head: -14 }] };
   });
@@ -207,7 +210,110 @@
         // 冰櫃的把手上綁著三張這個月的名牌
         [[19.6, 26.4, "21 歲", 4], [48.4, 26.4, "22 歲", -5], [19.6, 3, "29 歲", 3]].forEach(([x, y, t, a]) => q.tilt(x + 9.2, y + 7.6, 12.2, 0, 0, a, () => { q.use("noline"); q.tube([[0, 0, 0], [-2.4, -1.4, .3], [-5, -1.6, 0]], .18, "#8a6a4a", { seg: 5 }); q.use("plain"); q.box(-9.4, -5.6, -.2, 11.4, 8, .4, q.c("#f2d9a4"), { r: .5, seg: 1 }); q.pic(-9.4, -5.4, .24, 10.8, 7.6, (g, w, h) => { R(g, 0, 0, w, h, "#f6e2b4"); T(g, "9 月", w * .28, h * .24, h * .26, "#8a5a2a", { b: 800 }); scrib(g, w * .5, h * .16, w * .42, 1, h * .1, "#7a6a54"); T(g, t, w * .5, h * .66, h * .4, "#2b3350", { b: 900 }); }, { k: 18 }); })); q.mark("o13_coldroom", 34, 27, 13); } });
     k.mark("o13_effects", 196, 22, 27); k.mark("d13_radio", 186, 36, 9);
-    return { ...back, stand: { ...back.stand, d13_radio: [186, 80] }, poses: [{ at: [150, 102], x: 152, z: 47 }] };
+    return { ...back, stand: { ...back.stand, d13_radio: [172, 108] }, poses: [{ at: [150, 102], x: 144, z: 47 }] };
+  });
+
+  /* =========================================================
+     港口夜市（白天沒開）：鹽酥雞攤、後面的小巷
+     ========================================================= */
+  const SHOPS = [[C3("#e6d8bf", "#e6dac4", "#cbbd9f"), "#d8392f", "阿珠麵線", "#fff6e0"], [C3("#c9d8e3", "#cddae4", "#a9bbcb"), "#2f62c8", "青草茶", "#ffffff"], [C3("#ecdaa8", "#ecddb2", "#d2bd86"), "#efb62e", "五金百貨", "#6a3a10"], [C3("#d2e2cb", "#d5e3cf", "#b3c7a9"), "#3a8f5c", "水果冰", "#fff6d8"]];
+  // 從巷口看出去的夜市：拉下來的鐵門、紅色的椅子
+  const PEEK = (g, w, h) => { R(g, 0, 0, w, h, "#d9cdb8"); [["#d8392f", "#e6d8bf"], ["#efb62e", "#c9d8e3"]].forEach(([a, b], i) => { const x = w * (i * .5); R(g, x, 0, w * .48, h * .72, b); R(g, x, h * .06, w * .48, h * .14, a); R(g, x + w * .05, h * .26, w * .38, h * .46, "#a4abb4"); for (let j = 0; j < 7; j++) R(g, x + w * .05, h * (.3 + j * .06), w * .38, h * .012, "#878f9a"); }); R(g, 0, h * .72, w, h * .28, "#b3ab9c"); [.3, .62].forEach(x => { RR(g, w * x, h * .6, w * .14, h * .05, 1, "#e0403a"); R(g, w * (x + .01), h * .64, w * .02, h * .16, "#b8302c"); R(g, w * (x + .11), h * .64, w * .02, h * .16, "#b8302c"); }); };
+  room("nightmkt", "nstall", (k, ph) => {
+    const PAVE = C3("#c9c2b4", "#cdc7ba", "#a19a8d"), PAV2 = C3("#bcb4a5", "#c0b9ab", "#938c80"), BR = C3("#c99a80", "#cba088", "#a87c66");
+    k.outdoor({ h: 58, z0: -8, far: SKY3.far(ph, "city"), fz: -44, fy: 34, fh: 92, out: 90 }); k.floor({ kind: "paving", c: PAVE, c2: PAV2, size: 15, x0: -90, x1: 380, z0: 0, z1: 160, slab: 0 });
+    // 一整排還沒開的店：鐵門、招牌、收起來的遮陽棚
+    [-1, 0, 1, 2, 3].forEach(i => { const [c, a, t, tc] = SHOPS[(i + 4) % 4], x = i * 72 + 36; k.wallRun({ a: x - 36, b: x + 36, h: 58, c, base: "#8a8276", crown: "#efe7d8" }); k.at(x, 0, 1.2, 0, () => F.shutter(k, { w: 58, h: 35, down: 1, c: ["#aeb6bf", "#a3b0bc", "#b6b2ac", "#a7b4ae"][(i + 4) % 4] })); k.use("plain"); k.box(x, 44, 1.6, 64, 11.6, 3.2, a, { r: k.v(1.2, .5) }); k.pic(x, 44.8, 3.3, 61, 10, (g, w, h) => { R(g, 0, 0, w, h, a); g.strokeStyle = tc; g.lineWidth = h * .05; g.strokeRect(h * .1, h * .12, w - h * .2, h * .76); T(g, t, w / 2, h * .53, h * .62, tc, { b: 900 }); }, { k: 8 }); if (i % 2 === 0) k.put("awning", x, 1.4, { y: 43.4, w: 63, d: 7.4, a: 34, c: a, c2: "#fffaf0" }); k.use("metal"); k.box(x + 36, 0, .8, 2.6, 58, 2.2, k.c("#a39b8e"), { r: .5, seg: 1 }); });
+    // 右邊：磚牆，中間是進後巷的路口
+    k.at(288, 0, 0, -90, () => { const lane = { a: 0, b: 160, h: 58, c: BR, pat: "brick", base: "#6f665c", crown: "#d8c8b4", open: [[24, 70, 0, 46]] }; k.wallRun(lane); k.doorway(24, 70, 46, { kind: "none", frame: "#8a8276", beyond: "#8f897f", deep: 26, view: (g, w, h) => { R(g, 0, 0, w, h, "#b9ad98"); for (let j = 0; j < 9; j++) R(g, 0, h * j * .08, w, h * .008, "#9d917d"); R(g, 0, h * .74, w, h * .26, "#7d7b76"); R(g, w * .42, 0, w * .08, h * .82, "#a49c90"); [[.4, .34, "#fff6b8"], [.43, .46, "#ffffff"], [.4, .58, "#d8f0ff"]].forEach(([x, y, c]) => R(g, w * x, h * y, w * .1, h * .08, c)); } }, "nlane"); });
+    // 鹽酥雞攤車：油鍋蓋著鐵板；旁邊是瓦斯桶、點單本
+    k.put("frycart", 86, 34, {}); k.mark("d13_oil", 58, 27, 38); k.put("lpg", 22, 42, {}); k.mark("d13_gas", 22, 20, 47); k.use("plain"); k.tube([[24.6, 25.4, 42], [29, 22, 43], [31, 6, 42], [36, 3, 40], [40, 7, 37]], .55, "#f08a3a", { seg: 8 });
+    k.at(121, 20, 44, -8, () => { k.use("plain"); k.box(0, 0, 0, 9.4, 1.5, 11.4, "#fffdf6", { r: .2, seg: 1 }); k.box(0, .1, -5.2, 9.8, 1.8, 1.6, "#d8362c", { r: .3, seg: 1 }); k.pic(0, 1.54, .8, 9, 9.4, (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); T(g, "點單 9/19", w / 2, h * .13, h * .16, "#c8302a", { b: 900 }); scrib(g, w * .08, h * .3, w * .84, 4, h * .16, "#3a4a7a"); }, { lay: 1, k: 18 }); k.rod([5.8, .5, -3], [6.6, .5, 4.6], .42, "#2f5aa8", { seg: 7 }); }); k.mark("o13_stallreceipt", 121, 23, 45);
+    // 疊起來的紅色塑膠椅、蓋不緊的垃圾桶、隔壁的烤玉米攤
+    k.put("chairpile", 158, 56, { t: "鹽" }); k.mark("d13_stools", 158, 24, 61); k.put("wheelie", 185, 63, { c: "#3f9a5a", h: 21, t: "垃圾" }); k.at(185, 21, 64, 0, () => { k.use("plain"); [[-4, 26], [-1.4, -14], [2.6, 18]].forEach(([x, a]) => k.tilt(x, -.6, 4, 0, 24, a, () => k.rod([0, 0, 0], [0, 7, 0], .32, "#e2b878", { seg: 6 }))); k.tilt(4.4, -.4, 4.4, 20, 12, -10, () => k.box(0, 0, 0, 5, 5.6, 1.4, "#fff2dc", { r: .5, seg: 1 })); F.flies(k, {}); }); k.mark("d13_bin", 185, 21, 73);
+    k.put("cornstall", 229, 26, {});
+    // 收攤之後：靠著牆的摺疊桌、水桶和掃把、地上洗過的水
+    k.put("bucket", 146, 10, { c: "#4a9fd8" }).put("broom", 158, 6, {}).put("puddle", 64, 74, { w: 24, d: 8, c: "#a4c4d4" }); [36, 244].forEach(x => k.put("grate", x, 88, { w: 40, d: 7 }));
+    return { ...SKY3.light(ph), view: 252, stand: { o13_stallreceipt: [118, 114] }, poses: [{ at: [80, 68], x: 76, z: 12 }] };
+  });
+
+  room("nightmkt", "nlane", (k, ph) => {
+    const CLIP = k.o.clip, sky = CLIP ? "night" : ph, n = SKY3.dark(sky), BR = C3("#e0d3ba", "#e1d6c0", "#bdb096"), VP = { kind: "none", H: 46, frame: "#8a8276", beyond: "#d9cdb8", deep: 24, view: CLIP ? null : PEEK };
+    k.room({ h: 60, right: 0, lip: 0, wall: { c: BR, pat: "brick", pc: C3("#d2c3a6", "#d3c6ad", "#aa9c80"), base: "#6a6156", crown: "#cfc1a8" }, floor: { kind: "asphalt", c: C3("#a5a29c", "#aaa7a1", "#75736c") }, doors: { nstall: VP }, holes: [[56, 80, 0, 42]] });
+    // 店家的後門、抽油煙機的風扇、水管
+    k.doorway(56, 80, 42, { kind: "metal", c: "#7f9a8c", frame: "#5f6f68" }); k.at(134, 34, 0, 0, () => F.exhaustfan(k, { w: 18 })); k.pic(134, 18, .5, 15, 16, (g, w, h) => { g.clearRect(0, 0, w, h); grad(g, w * .1, 0, w * .8, h, ["rgba(70,56,40,.5)", "rgba(70,56,40,0)"]); }, { cut: 1, k: 6 });
+    k.use("metal"); k.rod([154, 0, 2.4], [154, 61, 2.4], 1.6, k.c("#a59c8c")); [14, 36, 54].forEach(y => k.box(154, y, 2, 5, 1.6, 3.8, k.c("#857c6e"), { r: .3, seg: 1 }));
+    // 冷氣室外機：滴水管一路接到地上，牆角一條深色的水痕
+    k.at(187, 28, 7, 0, () => { F.acOut(k, {}); k.use("metal"); [-10, 10].forEach(a => k.box(a, -1.6, -1, 1.4, 1.6, 12, "greyD", { r: .2, seg: 1 })); }); k.use("plain"); k.tube([[198, 31, 4], [201, 27, 2.4], [201, 3, 2.4], [202, 1, 5]], .75, "#eef2f4", { seg: 9 }); k.pic(203, .4, .4, 19, 26, (g, w, h) => { g.clearRect(0, 0, w, h); grad(g, w * .2, h * .1, w * .6, h * .9, ["rgba(70,66,56,0)", "rgba(70,66,56,.62)"]); }, { cut: 1, k: 6 }); k.put("puddle", 206, 9, { w: 21, d: 9, c: "#a4c4d4" }); k.mark("d13_ac", 190, 38, 13);
+    // 夜市管委會的監視器
+    k.put("cam", 246, 0, { y: 47, turn: -26, s: 1.15 }); k.use("plain"); k.box(264, 45, .7, 20, 9, .8, "#fffaf0", { r: .5, seg: 1 }); k.pic(264, 45.4, 1.16, 19, 8.2, LINES("#fffaf0", [["錄影中", 1.1, "#c8302a"], ["夜市管委會", .8, "#3a4a6a"]])); k.mark("cctv_market", 246, 45, 7);
+    // 貼滿小廣告的電線桿（上面有一盞路燈）、桿子下面一小堆只抽一半的菸蒂
+    k.put("flyerpole", 100, 40, {}); k.use("metal"); k.tube([[100, 68, 40], [104, 71, 42], [111, 71, 45]], .8, "greyD", { seg: 9 }); k.box(113, 69, 46, 9, 2.4, 5, "greyD", { r: .8 }); k.box(113, 68.2, 46, 7, 1, 3.6, n ? "#fff2c0" : "#dfe4e0", { r: .4, seg: 1, mat: n ? "glow" : "plain" }); if (n) k.light(112, 62, 48, { c: "#ffd88a", k: 1.5, gc: "#ffe2a0", s: 46, a: .4 }); k.mark("o13_lanepost", 100, 26, 45);
+    F.cigbutts(k, { pts: [[93, 49, 20, "half"], [97, 51.6, -36, "half"], [101, 49.4, 64, "half"], [104.6, 51.8, 8, "half"], [98.6, 54.4, 100, "half"], [108, 49, -62, "half"], [92, 53.6, -8, "half"], [103.6, 55.4, 40, "half"]] }); k.mark("o13_lanebutts", 100, 2, 53);
+    // 等清潔車的垃圾袋、地上一小灘機油、卡著竹籤和一元硬幣的水溝蓋
+    [[20, 14, 8.6], [36, 12, 7.6], [30, 24, 7.4]].forEach(([x, z, r], i) => k.put("trashbag", x, z, { r, c: i === 1 ? "#3f4656" : "#2f3440" })); k.mark("d13_bags", 29, 14, 30);
+    k.use("noline"); [[158, 51, 21, 9, "#4b4a50"], [152, 53.6, 9, 5, "#4b4a50"], [167, 49, 7, 4, "#4b4a50"], [158, 50.4, 10, 3.6, "#7d72a4"], [156.6, 50.2, 5, 1.8, "#6f9cae"]].forEach(([x, z, w, d, c], i) => k.turn(x, .06 + i * .03, z, [[w / 2, 0], [0, .05]], k.c(c), { seg: 26, sz: d / w })); k.mark("d13_moto", 158, 2, 51);
+    ditch(k, 70, [235]); k.use("plain"); [[228, 67.6, 34], [241, 71.4, -22], [246, 68.6, 12]].forEach(([x, z, a]) => k.tilt(x, .8, z, a, 0, 12, () => k.rod([-4, 0, 0], [4, 0, 0], .34, "#e2b878", { seg: 6 }))); k.use("gold"); k.turn(234.6, .9, 70.6, [[1.6, 0], [1.6, .5], [0, .55]], "=#e6b04a", { seg: 18 }); k.mark("d13_drain", 236, 2, 70);
+    k.put("crate", 276, 13, { n: 2, c: "#d8483e", empty: 1 });
+    return { ...(CLIP ? SKY3.light(sky) : SKY3.lit(sky, "warm")), view: 250, stand: { o13_lanebutts: [122, 114], o13_lanepost: [88, 118] } };
+  });
+
+  /* =========================================================
+     金龍遊藝場：推幣機一排、柴犬娃娃機、兌幣機；白天也是暗暗的、滿滿的霓虹燈
+     ========================================================= */
+  const NIGHTB = { ...C3("#4a468c", "#524e92", "#383872"), block: "#4c4a8a" }, NIGHT2 = { ...C3("#5c57a4", "#635ea8", "#474788"), block: "#5e5ca0" };
+  room("arcade", "aroom", (k, ph) => {
+    k.room({ h: 60, wall: { c: NIGHTB, pat: "dot", pc: NIGHT2, pw: 13, base: C3("#2c2960", "#37346a", "#14142c"), crown: "#ff7ac8", dado: { h: 13, c: C3("#37337a", "#403c80", "#1c1c40"), kind: "panel", rail: CYAN } }, floor: { kind: "check", c: { ...C3("#5a5690", "#625e96", "#484878"), block: "#57568a" }, c2: { ...C3("#4a4680", "#524e86", "#383864"), block: "#474678" }, size: 15 }, gap: [[128, 172]], lip: C3("#2c2960", "#37346a", "#14142c") });
+    k.hang(() => { k.use("plain"); [[150, 57.6, PINK], [150, 55, CYAN]].forEach(([x, y, c]) => k.box(x, y, .8, 300, .8, .8, c, { r: .3, seg: 1, mat: "glow" })); });
+    // 直的招牌：一圈燈泡輪流亮
+    k.use("plain"); k.box(193.6, 6, 1.6, 19, 50, 3.4, "=#6a2a9a", { r: k.v(2, 1) }); k.pic(193.6, 8.4, 3.4, 12.6, 45.4, (g, w, h) => { R(g, 0, 0, w, h, "#4a1a7a"); [..."金龍遊藝場"].forEach((c, i) => T(g, c, w / 2, h * (.11 + i * .195), w * .78, "#ffe14a", { b: 900 })); }, { lit: 1, k: 10 }); k.light(193.6, 34, 10, { c: "#ffb0e8", k: .5, s: 60, a: .16 }); const lamps = [0, 1].map(j => k.part(193.6, 0, 3.2, () => { k.use("noline"); for (let i = 0; i < 24; i++) if (i % 2 === j){ const s = i < 12 ? -1 : 1; k.ball(s * 8, 8.4 + (i % 12) * 4.1, 0, 1, 1, .9, "#fff0a0", { a: 10, b: 7, mat: "glow" }); } }, { cast: false })); k.tick(t => lamps.forEach((g, j) => { g.scale.setScalar(Math.floor(t * 3) % 2 === j ? 1 : .001); }));
+    // 兌幣機、三台推幣機（最裡面那一台：椅子陷下去了，旁邊一桶代幣）
+    k.put("coinchanger", 27, 12, { c: "#3f74e0" }); k.mark("d13_change", 27, 30, 21); [70, 116, 162].forEach((x, i) => k.put("coinpusher", x, 20, { seed: 5 + i * 4 })); [70, 116, 162].forEach((x, i) => k.at(x, 0, 47, i * 34, () => { const h = i ? 13 : 11.4; F.stool(k, { h, c: "#e0382e", r: 6.6, leg: "steel" }); k.use("plain"); if (!i) k.turn(0, h - .3, 0, [[4.6, 0], [3, -.5], [0, -.7]].map(([a, b]) => [a, b + .74]), "=#a8241e", { seg: 22 }); [[0, 0, 24, 9.6], [1.4, 2.2, -38, 7]].forEach(([a, b, r, w]) => { if (i) k.at(a, h + .12, b, r, () => k.box(0, 0, 0, w, .3, 1.7, "=#c9ced6", { r: .1, seg: 1 })); }); })); k.mark("d13_stoolsA", 162, 15, 47);
+    // 華仔的位子旁邊有一塊小檯子：他的飲料和手機
+    k.at(52, 0, 39.4, 0, () => { k.use("metal"); k.box(0, 15.6, 0, 14, 1.4, 9, "steel", { r: .5 }); k.box(0, 10, -3.6, 2, 6, 2, "steel", { r: .4 }); k.turn(-3.8, 17, -.4, [[1.7, 0], [2.1, .5], [2.1, 5.8], [1.7, 6.4], [0, 6.4]], "=#3f8fe0", { seg: 20 }); k.box(-3.8, 19, 1.5, 2.6, 2.2, .6, "=#ffffff", { r: .3, seg: 1 }); k.at(2.8, 17, .6, 12, () => { k.use("plain"); k.box(0, 0, 0, 4.4, .8, 7.6, "#23262f", { r: .4 }); k.pic(0, .86, 0, 3.8, 6.8, (g, w, h) => { R(g, 0, 0, w, h, "#f4f7fb"); R(g, 0, 0, w, h * .16, "#3fae6a"); [.26, .48, .7].forEach((y, i) => { O(g, w * .16, h * (y + .07), w * .09, "#9fb0c4"); R(g, w * .32, h * (y + .02), w * .54, h * .05, "#2b3350"); R(g, w * .32, h * (y + .1), w * .34, h * .035, i === 1 ? "#3fae6a" : "#d8483e"); }); }, { lay: 1, lit: 1, k: 24 }); }); }); k.mark("o13_huaphone", 54, 20, 42);
+    k.put("bucket", 93, 46, { c: "#f0c23a" }); k.at(93, 8.4, 46, 0, () => F.tokenheap(k, { r: 5, n: 22 })); k.mark("o13_coins", 93, 13, 47);
+    // 兩台娃娃機：裡面全部是柴犬
+    [222, 261].forEach((x, i) => k.put("clawmachine", x, 15, { c: i ? "#ff8ab8" : "#f0709e", p: i })); k.mark("d13_claw", 222, 34, 29);
+    // 櫃台：監視器的螢幕、一桶代幣、招財貓
+    k.put("counter", 244, 66, { w: 84, d: 20, h: 20, cab: C3("#3a3670", "#434078", "#22223e"), c: C3("#6a5fc0", "#7268c2", "#45408a") }); k.use("plain"); k.box(244, 4, 76.4, 78, 1, .8, PINK, { r: .3, seg: 1, mat: "glow" }); k.put("monitor", 214, 65, { y: 20, w: 21, h: 14, ry: -24, draw: (g, w, h) => { [0, 1, 2, 3].forEach(i => { const x = (i % 2) * w / 2, y = (i >> 1) * h / 2; R(g, x, y, w / 2 - .4, h / 2 - .4, ["#3a4a5c", "#46566a", "#3f4a58", "#4a5a68"][i]); [[.3, .3], [.55, .34], [.72, .3]].slice(0, 3 - i % 2).forEach(([a, b]) => RR(g, x + w * a * .5, y + h * b * .5, w * .07, h * .2, .3, ["#c8302a", "#e8709a", "#c8302a", "#5a7ac0"][i])); }); T(g, "REC", w * .12, h * .08, h * .09, "#ff6a5a", { b: 900 }); } }); k.mark("cctv_arcade", 214, 33, 66); k.put("mouse", 230, 70, { y: 20 });
+    k.at(246, 20, 66, 0, () => { F.bucket(k, { c: "#9aa6b4" }); }, .8); k.at(246, 27, 66, 0, () => F.tokenheap(k, { r: 4.2, n: 18 })); k.put("luckycat", 270, 64, { y: 20, s: .8 });
+    ceil(k, 80, 40, .5, "#e6dcff"); ceil(k, 220, 46, .5, "#ffd9f0"); [[60, PINK], [250, CYAN]].forEach(([x, c]) => k.light(x, 48, 14, { c, k: .35, s: 0 }));
+    return { ...LIT, nightL: { ...LIT.nightL, key: "#f2eaff", sky: "#c8c4ff", land: "#6a5f9e" }, view: 254, stand: { cctv_arcade: [192, 124], o13_coins: [96, 122], o13_huaphone: [58, 122], d13_claw: [222, 102], d13_change: [28, 98], d13_stoolsA: [150, 122] }, poses: [{ at: [70, 104], x: 70, z: 47 + sitz(k), up: k.v(4.4, 2.4), head: 22 }, { at: [186, 126], x: 158, z: 74 }] };
+  });
+
+  /* =========================================================
+     黃家客廳：很擠的老公寓；電腦桌、催繳單、冰箱上的蠟筆畫、陽台的菸灰缸
+     ========================================================= */
+  // 全家福：三個人站在「金曲 KTV」的招牌下面笑
+  const FAM = (g, w, h) => { grad(g, 0, 0, w, h, ["#a8d4ec", "#e2eee0"]); R(g, 0, h * .8, w, h * .2, "#b8a890"); RR(g, w * .1, h * .05, w * .8, h * .24, h * .04, "#c8302a"); T(g, "金曲 KTV", w * .5, h * .175, h * .16, "#ffe27a", { b: 900 }); bust(g, w * .27, h * .58, h * .14, { ...lookOf("huang"), laugh: 1 }); bust(g, w * .74, h * .6, h * .135, { ...lookOf("shuzhen"), laugh: 1 }); bust(g, w * .51, h * .76, h * .115, { skin: "#f0cba6", hair: "#2a2220", top: "#5aa0e8", laugh: 1 }); };
+  // 蠟筆畫：很多窗戶的房子、「爸爸的唱歌店」、三個小人手牽手
+  const CRAYON = (g, w, h) => { R(g, 0, 0, w, h, "#fffdf4"); O(g, w * .88, h * .14, h * .08, "#ffb52a"); for (let i = 0; i < 7; i++) L(g, [[w * .88 + Math.cos(i * .9) * h * .11, h * .14 + Math.sin(i * .9) * h * .11], [w * .88 + Math.cos(i * .9) * h * .16, h * .14 + Math.sin(i * .9) * h * .16]], "#ffb52a", h * .018); P(g, [[w * .1, h * .36], [w * .36, h * .2], [w * .62, h * .36]], "#5a7ae0"); R(g, w * .13, h * .36, w * .46, h * .42, "#f0705a"); for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) R(g, w * (.165 + b * .105), h * (.4 + a * .115), w * .07, h * .075, ["#ffe27a", "#8fdcff", "#ffb8dc"][(a + b) % 3]); T(g, "爸爸的唱歌店", w * .42, h * .115, h * .115, "#3f7ad8", { b: 900 }); L(g, [[0, h * .92], [w * .5, h * .9], [w, h * .92]], "#6fc06a", h * .06); [[.68, "#2f3a5a", 1], [.79, "#ff9a3a", .76], [.9, "#e85a9a", .96]].forEach(([x, c, s]) => { const y = h * .9, u = h * .3 * s; O(g, w * x, y - u, h * .055 * s, "#f3c49c"); L(g, [[w * x, y - u * .8], [w * x, y - u * .3]], c, h * .06 * s); L(g, [[w * x, y - u * .3], [w * x - h * .03, y]], c, h * .022); L(g, [[w * x, y - u * .3], [w * x + h * .03, y]], c, h * .022); }); L(g, [[w * .68, h * .72], [w * .735, h * .76], [w * .79, h * .74], [w * .845, h * .76], [w * .9, h * .72]], "#f3c49c", h * .024); };
+  room("huanghome", "hliving", (k, ph) => {
+    const WALLC = C3("#f0e6d0", "#f0e7d5", "#dcd0b8"), WDK = C3("#8d6244", "#94694c", "#6b4a32"), WDM = C3("#b58058", "#ba8860", "#94663f"), AL = "#c3cdd2", X0 = 203, X1 = 261, M = 232;
+    k.room({ h: 60, wall: { c: WALLC, base: WDK, crown: "#fbf4e4" }, floor: { kind: "plank", c: C3("#c99a6c", "#cc9f75", "#9f7650"), size: 11 }, gap: [[10, 46]], holes: [[X0, X1, 0, 51]] });
+    // 陽台：曬著的制服和毛巾、小凳子上滿出來的菸灰缸
+    k.floor({ kind: "tile", c: "#cfc4b2", c2: "#c4b8a4", size: 9, x0: X0, x1: X1, z0: -27, z1: 0, slab: 0 }); k.pic(M, -26, -35, 84, 69, SKY3.win(ph, "city"), { lit: 1, far: 1, k: 6 }); k.use("wall"); [X0, X1].forEach(x => { k.box(x, 0, -11, 1.6, 56, 6.4, k.c("#d8cbb0"), { r: .1, seg: 1 }); k.box(x, 0, -20.6, 1.6, 47, 13, k.c("#d8cbb0"), { r: .1, seg: 1 }); });
+    k.use("metal"); [[1.4, 1.6], [20.4, 2]].forEach(([y, e]) => k.box(M, y, -27, 58, e, 2, "#8a9a94", { r: .5 })); for (let i = 0; i < 11; i++) k.rod([X0 + 3 + i * 5.2, 2, -27], [X0 + 3 + i * 5.2, 21, -27], .55, "#8a9a94", { seg: 7 }); k.rod([X0, 45, -14], [X1, 45, -14], .7, "steel"); k.use("fabric"); [[212, "#f0a8bc", 13, 9], [224, "#ffffff", 14, 10], [236, "#6fa8e8", 11, 8]].forEach(([x, c, h, w], i) => k.at(x, 43 - h, -14, 0, () => { k.box(0, 0, 0, w, h, 1.2, k.c(c), { r: .6 }); if (i) [-1, 1].forEach(s => k.tilt(s * (w / 2 - .6), h - .4, 0, 0, 0, s * 26, () => k.box(0, -6, 0, 3, 6.4, 1.1, k.c(c), { r: .5 }))); }));
+    k.at(247, 0, -11, 0, () => { F.stool(k, { h: 11, c: "#d8584a", r: 5.4 }); k.at(0, 11.6, 0, 0, () => F.fullash(k, { n: 21, out: [[4.8, 3, 40], [-4.4, 3.6, -30], [1, 5, 80]], c: "#8d98a4" })); }); k.mark("o13_balcony", 247, 17, -9);
+    k.use("metal"); k.box(M, 50, .2, X1 - X0 + 4, 2.6, 4, AL, { r: .5 }); k.box(M, -.2, .2, X1 - X0, .9, 4, AL, { r: .2, seg: 1 }); [X0 - .4, X1 + .4].forEach(x => k.box(x, 0, .2, 2.4, 51, 4, AL, { r: .5 })); [[217.4, .8], [220, -1.4]].forEach(([x, z]) => { [-13.4, 13.4].forEach(q => k.box(x + q, .6, z, 2, 49.6, 1.4, AL, { r: .4 })); [.6, 24, 48.4].forEach(y => k.box(x, y, z, 27, 1.9, 1.4, AL, { r: .4 })); k.box(x, 2, z, 26, 46, .3, "glass", { r: .1, seg: 1, mat: "glass" }); }); k.rod([198, 55, 3], [267, 55, 3], .8, "wood2"); k.use("fabric"); for (let i = 0; i < 4; i++) k.box(264.6 - i * 2.2, 1.6, 3 - (i % 2) * .9, 2.6, 53, 2.2, k.c(C3("#d9c79a", "#dccba4", "#c2af84"), i % 2 ? -.06 : 0), { r: 1 });
+    // 玄關：鞋櫃上只有三雙鞋
+    k.put("cabinet", 21, 9, { w: 32, d: 15, h: 17, c: WDK, rows: [[1, 2, "d"]] }); [["#eab2c0", 11, .84], ["#4a90e8", 21.4, .68], ["#4a342a", 31, .9]].forEach(([c, x, s], i) => k.at(x, 17, 9.4, [-4, 6, -3][i], () => F.shoes(k, { c, sole: i === 1 ? "#ffffff" : undefined }), s)); k.mark("d13_shoes", 21.4, 21, 11); k.near(() => doormat(k, 28, 84, 26, 13, "#8a6a52"));
+    // 全家福（只有這一樣擦得很乾淨）、慢十分鐘的時鐘
+    k.at(73, 28, 0, 0, () => F.frame(k, { w: 33, h: 25, c: "#d8a84a", draw: FAM })); k.mark("d13_photo", 73, 40, 3); k.put("wallClock", 104, 1, { y: 45, r: 6.4, c: "#8a5a3a", fast: -10 }); k.mark("d13_clock", 104, 45, 4);
+    k.put("sofa", 73, 17, { w: 62, n: 2, c: C3("#5b8ba0", "#6491a4", "#46697a"), cu: ["#e8c88a", null] });
+    // 冰箱上的蠟筆畫
+    k.put("fridge", 131, 11, { w: 27, d: 20, h: 50, c: "#eef1ee", magnets: [] }); k.use("plain"); k.at(130, 0, 22.6, 0, () => { k.box(0, 18.6, .1, 18, 15, .3, "#fffdf4", { r: .1, seg: 1 }); k.pic(0, 18.9, .3, 17.4, 14.4, CRAYON); [[-7, "#ff7aa8"], [7, "#ffce3a"]].forEach(([x, c]) => k.ball(x, 32.6, .6, 1, 1, .6, c, { a: 12, b: 8 })); }); k.mark("o13_drawing", 130, 27, 24);
+    // 電腦桌：舊電腦（第三天是關著的）、右邊抽屜裡的當票
+    k.put("desk", 173, 14, { w: 50, d: 22, h: Y1, c: WDK, l: "legs", r: "drawers" }); k.put("crt", 165, 11, { y: Y1, w: 19, h: 15, draw: ph === 2 ? BLACK : (g, w, h) => { R(g, 0, 0, w, h, "#f4f7fb"); R(g, 0, 0, w, h * .17, "#4a7ac0"); RR(g, w * .06, h * .045, w * .7, h * .09, h * .02, "#ffffff"); T(g, "搜尋紀錄", w * .28, h * .29, h * .12, "#2b3350", { b: 900 }); [.42, .56, .7, .84].forEach((y, i) => { R(g, w * .07, h * y, w * [.62, .5, .74, .44][i], h * .055, "#4a6fd0"); R(g, w * .07, h * (y + .065), w * .36, h * .025, "#a9b4c4"); }); } }); k.put("keyboard", 166, 21, { y: Y1 }).put("mouse", 178, 21, { y: Y1 }).put("pens", 187, 8, { y: Y1, c: "#e8a04a" }); k.mark("o13_pc", 165, 28, 19);
+    const dr = k.part(189.6, 11, 25, () => { k.use("wood"); k.box(0, 0, -6.6, 12, 4.6, 13, k.c(WDK, -.08), { r: .3 }); k.box(0, -.4, .4, 13.4, 5.6, 1.4, k.c(WDK, .1), { r: .4 }); k.use("gold"); k.ball(0, 2.4, 1.5, .9, .9, .8, "gold", { a: 12, b: 8, mat: "gold" }); k.use("plain"); k.box(0, 4.5, -6.4, 10, .3, 8.4, "#ffe9d0", { r: .1, seg: 1 }); k.pic(0, 4.84, -6.4, 9.6, 8, (g, w, h) => { R(g, 0, 0, w, h, "#ffe9d0"); T(g, "當 票", w / 2, h * .2, h * .22, "#c8302a", { b: 900 }); T(g, "32,000 元", w / 2, h * .52, h * .17, "#2b3350", { b: 800 }); scrib(g, w * .14, h * .72, w * .7, 2, h * .11); }, { lay: 1, k: 18 }); }), open = doing(k, "read", 192, 100, 16); k.tick(t => { dr.position.z = 9.4 * open(t); }); k.mark("o13_pawn", 189.6, 14, 27);
+    k.put("office", 148, 43, { ry: 64, c: "#4a4a54", c2: "#5e5e6a" });
+    // 茶几：一疊紅色的催繳單、孩子的蠟筆
+    k.put("table", 86, 54, { w: 54, d: 19, h: 13, c: WDM, shelf: 1 }); ["電費", "瓦斯費", "安親班"].forEach((t, i) => sheet(k, 72 + i * 7, 13 + i * .3, 53 + i * 1.4, [-12, 3, 14][i], 13, 10.6, (g, w, h) => { R(g, 0, 0, w, h, "#fffaf4"); R(g, 0, 0, w, h * .36, "#e0382e"); T(g, "催 繳", w / 2, h * .19, h * .25, "#ffffff", { b: 900 }); T(g, t, w / 2, h * .54, h * .19, "#2b3350", { b: 800 }); scrib(g, w * .1, h * .74, w * .8, 2, h * .1); })); k.mark("o13_bills", 80, 16, 55); k.put("crayons", 104, 52, { y: 13, s: .8, ry: 10 });
+    // 書包和攤開的聯絡簿（家長簽名那一格是空的）
+    k.put("backpack", 203, 61, { c: "#3f7ae0", ry: -14, s: .95 }); k.at(209.4, 7.6, 68, 0, () => { k.use("fabric"); k.ball(0, 0, 0, 1.7, 1.7, 1.4, "#ffffff", { a: 14, b: 10 }); [-.8, .8].forEach(e => k.ball(e, 2.4, 0, .55, 1.4, .5, "#ffd0e0", { a: 10, b: 8 })); k.use("noline"); [-.6, .6].forEach(e => k.ball(e, .2, 1.3, .26, .3, .2, "#2b2430", { a: 8, b: 6 })); }); k.at(224, 0, 69, 6, () => F.ledger(k, { w: 21, d: 14, l: (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); T(g, "聯絡簿", w / 2, h * .14, h * .15, "#3f7ad8", { b: 900 }); scrib(g, w * .12, h * .32, w * .76, 5, h * .12, "#8a93a8"); }, r: (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); scrib(g, w * .12, h * .12, w * .76, 3, h * .12, "#8a93a8"); T(g, "家長簽名", w / 2, h * .56, h * .13, "#c8302a", { b: 800 }); g.strokeStyle = "#c8302a"; g.lineWidth = h * .02; g.strokeRect(w * .16, h * .66, w * .68, h * .24); } })); k.mark("d13_bag", 213, 9, 68);
+    k.put("garmentrail", 252, 46, { ry: -10 }); k.zone("L", () => k.put("coats", -44, 1, { y: 30, w: 30, list: ["#8a9a7a", "#5aa0e8"] }));
+    ceil(k, 70, 44, .8, "#ffeccb"); ceil(k, 190, 48, .8, "#ffeccb");
+    return { ...SKY3.lit(ph, "warm"), view: 250, stand: { d13_shoes: [26, 92], d13_photo: [108, 100], d13_clock: [112, 100], o13_drawing: [128, 96], o13_pc: [168, 98], o13_pawn: [192, 100], o13_balcony: [232, 78], o13_bills: [84, 134] }, poses: [{ at: [140, 92], x: 148, z: 43 + sitz(k), up: k.v(4.4, 2.4), head: 52 }, { at: [126, 120], x: 128, z: 80 }] };
   });
 
 })();

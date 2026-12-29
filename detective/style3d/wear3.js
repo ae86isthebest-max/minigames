@@ -50,6 +50,9 @@ const WEAR = (() => {
       const rim = []; for (let a = -84; a <= 84; a += 7) rim.push(G.hs(a, el(a) - 1, 1.7 * k + .4)); S.tube(rim, .75 * k + .12, sh(c, .1), { n: 60 }); S.pop(); });
     P.put("torso", S => { S.use(G.m.cloth); S.ring(0, P.d.tH - .6, -.5, 3.5 * G.neck, 1.3 * G.neck, sh(c, .06), { rx: 84, sy: .92 }); [-1, 1].forEach(s => S.tube([G.surf(s * 13, P.d.tH * .86, .7), G.surf(s * 14, P.d.tH * .66, .5), G.surf(s * 12, P.d.tH * .52, .5)], .24, "#fff6e4", { seg: 6 })); }); }
 
+  // 放下來的帽兜：脖子一圈，後面鼓鼓的一包
+  function cowl(P, L, G){ const c = L.hoodDown, n = G.neck, H = P.d.tH; P.put("torso", S => { S.use(G.m.cloth); S.ring(0, H - .7, -.3, 3.7 * n, 1.35 * n, sh(c, .06), { rx: 82, sy: .92 }); S.ball(0, H - 1.5, -3.5 * n, 3.9 * n, 2.5 * n, 2 * n, c, { a: 22, b: 14 }); [-1, 1].forEach(s => S.tube([G.surf(s * 13, H * .86, .7), G.surf(s * 14, H * .66, .5), G.surf(s * 12, H * .52, .5)], .24, "#fff6e4", { seg: 6 })); }); }
+
   /* ---------- 身上的 ---------- */
   function body(P, L, G){ const surf = G.surf, m = G.m, Y = v => v * P.d.tH / 10.5, on = f => P.put("torso", f);
     if (L.apron){ const c = typeof L.apron === "string" ? L.apron : "#f6efe0", d = sh(c, -.16); on(S => { S.use(m.cloth); patch(S, surf, [[Y(8.1), -22, 22], [Y(7.4), -27, 27], [Y(4.6), -36, 36], [Y(1.2), -64, 64]], c, { t: .32, lift: .34, nu: 18 }); patch(S, surf, [[Y(4.4), -17, 17], [Y(2.2), -15, 15]], sh(c, .16), { t: .22, lift: .66, nu: 8 });
@@ -101,7 +104,7 @@ const WEAR = (() => {
   const SHADE = "#3a3550";
   function shade(P, G){ const top = ramp(P.look.hood ? [[0, 62], [40, 52], [84, 20]] : [[0, 38], [40, 30], [84, 6]]), bot = ramp([[0, -76], [50, -66], [84, -40]]); P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.shade || G.m.cloth); sheet(S, (u, v, h) => { const a = (u * 2 - 1) * 84, t = top(a); return G.hs(a, t + (bot(a) - t) * v, h ? .3 + .5 * G.k : -.1); }, SHADE, { nu: 34, nv: 14 }); S.pop(); }); }
 
-  const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
+  const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.hoodDown) cowl(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
   // 這隻手的袖子捲起來了嗎（look.rolled ＝ "F" 右手、"B" 左手、"both"）
   const rolled = (L, k) => L.rolled === "both" || L.rolled === k;
   return { HAT, round, drop, ramp, print, rolled, flip, suit, jacket, SHADE, BAND };

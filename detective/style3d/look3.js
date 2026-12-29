@@ -48,6 +48,7 @@ const LOOK3 = (() => {
       if (old && hsl(r.hair).l > .6) r.brow = K.mix(r.hair, "#8a7c90", .4); if (/^(cap|helmet|moto\w*)$/.test(L.hat)) r.hatColor = cloth(L.capColor || "#3a5a8a"); if (L.hat === "police"){ r.uniform = true; r.hatColor = cloth(L.hatColor || L.top); } ["apron", "gloves", "hood", "sleeve", "collar"].forEach(k => { if (typeof L[k] === "string") r[k] = cloth(L[k]); });
       if (L.skirt) r.legs = f && !old ? "#ffe3d2" : "#e9d8cc"; if (!L.coat && !L.sleeve && L.top && L.top === L.skin){ r.bare = true; r.top = r.skin; r.legs = r.skin; if (L.towel){ r.skirt = true; r.bottom = cloth(L.towel); } if (!L.shoes && !L.flip) r.flip = "-"; }
       if (L.tall) r.size = 1.06; else if (L.age === "young") r.size = .93; }
+    if (r.hood && r.hat){ r.hoodDown = r.hood; delete r.hood; }      // 戴著帽子：帽兜放下來，堆在脖子後面
     r.key = key; memo.set(key, r); return r; }
 
   /* ---------- 這個畫風畫不畫得到？畫不到先換最接近的 ---------- */
