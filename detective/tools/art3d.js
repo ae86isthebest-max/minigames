@@ -27,7 +27,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -155,23 +155,27 @@ async function tap({ style, ep, loc, ph, rooms }, b){
       cur.hooks.spots().filter(q => q.room === room).forEach(q => jobs.push([room, "星", TOPW.spotKey(q)])); cur.hooks.people().filter(q => q.room === room).forEach(q => jobs.push([room, "人", q.id]));
       (top.rooms[room].exits || []).forEach((e, i) => { if (!e.when || e.when(cur.hooks.opt ? cur.hooks.opt() : {})) jobs.push([room, "出口", i]); }); });
     return jobs; }, [style, ep, loc, ph, rooms, !!opt.all]);
-  for (const job of jobs){
-    const at = await p.evaluate(([room, kind, id]) => {
+  const aim = job => p.evaluate(([room, kind, id]) => {
       if (wBuddy || wTalk || wSay || peek){ wBuddy = false; wTalk = wSay = peek = null; render(); }
-      const cur = TOPW._cur(), R = cur.def.top.rooms[room]; __got.length = 0; T3.spy(cur); if (cur.s.use) TOPW.endUse(); T3.stand(cur, room, ...(T3.first[room] || [100, 100])); __step(.2);
+      const cur = TOPW._cur(), R = cur.def.top.rooms[room]; __got.length = 0; T3.spy(cur); if (cur.s.use) TOPW.endUse(); T3.stand(cur, room, ...(T3.first[room] || [100, 100])); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.2); }
       const spot = () => cur.hooks.spots().find(k => TOPW.spotKey(k) === id), who = () => cur.hooks.people().find(k => k.id === id), exit = () => R.exits[id];
       const look = () => { if (kind === "星"){ const o = spot(); return E3.markAt(cur, o) || E3.spotAt(cur, o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2); } if (kind === "人"){ const o = who(); return E3.personAt(cur, o.x, o.y, 26); } return E3.exitAt(cur, exit(), exit().art || exit().r); };
       let q = look(); if (q[0] < .03 || q[0] > .97 || q[1] < .05 || q[1] > .95){      // 不在畫面裡：先走近一點
         const o = kind === "星" && { ...cur.def.top.spots, ...cur.def.top.details }[id.split("+")[0]], to = o ? [o[4], o[5]] : kind === "人" ? [who().x, who().y + 24] : (() => { const r = exit().r; return [Math.max(30, Math.min(R.w - 30, r[0] + r[2] / 2)), Math.min(R.h - 10, r[1] + r[3] + 20)]; })();
         T3.stand(cur, room, ...T3.free(room, ...to)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.1); } q = look(); }
       const c = cur.canvas.getBoundingClientRect(); return [c.left + q[0] * c.width, c.top + q[1] * c.height]; }, job);
-    await p.touchscreen.tap(...at);
-    const r = await p.evaluate(() => { const s = TOPW._cur().s, tapped = s.lastTap; T3.spy(TOPW._cur());
+  // 門上剛好有星星、門前剛好站著人的時候，點門會先看到星星、先找那個人，要點門的字
+  const sign = async ([room, , i]) => { await aim([room, "出口", i]); return p.evaluate(key => { __step(.6); const c = TOPW._cur().lab[key].getBoundingClientRect(); return [c.left + c.width / 2, c.top + c.height / 2]; }, room + ":" + i); };
+  const touch = async at => { await p.touchscreen.tap(...at);
+    return p.evaluate(() => { const s = TOPW._cur().s, tapped = s.lastTap; T3.spy(TOPW._cur());
       for (let n = 0; n < 60 && (s.path.length || s.fade || s.plan.length || !__got.length && (s.use || s.after)); n++){ __step(.25); T3.spy(TOPW._cur()); } __step(.5);
       if (s.broom === s.room){ __step(.5); for (let n = 0; n < 16 && s.bmove; n++) __step(.25); const d = Math.hypot(s.bx - s.px, s.by - s.py); if (d < 20 || d > 64 || s.bmove) T3.odd.push(`${s.room} 拍檔 ${Math.round(s.bx)},${Math.round(s.by)} 主角 ${Math.round(s.px)},${Math.round(s.py)}${s.bmove ? " 停不下來" : ""}`); }      // 停下來以後，拍檔有沒有黏在主角身上、離太遠
-      return { tapped, got: __got.map(String), room: s.room }; });
-    const [room, kind, id] = job, same = g => g === id || g.split("+").includes(id) || String(id).split("+").includes(g);
-    if (kind === "出口" ? r.room !== room : r.got.some(same) || kind === "人" && r.tapped === "person") ok++; else lines.push(`${room} ${kind} ${id} 點不到，結果是 ${JSON.stringify(r)}`); }
+      return { tapped, got: __got.map(String), room: s.room }; }); };
+  for (const job of jobs){
+    const [room, kind, id] = job, same = g => g === id || g.split("+").includes(id) || String(id).split("+").includes(g), good = r => kind === "出口" ? r.room !== room : r.got.some(same) || kind === "人" && r.tapped === "person";
+    let r = await touch(await aim(job)); if (kind === "出口" && !good(r) && /^(spot|person)$/.test(r.tapped)) r = await touch(await sign(job)); if (good(r)){ ok++; continue; }
+    const at = await aim(job), top = await p.evaluate(([x, y]) => { __step(.04, true); const e = document.elementFromPoint(x, y); return !e ? "在畫面外，" : e.tagName === "CANVAS" ? "" : `上面有「${e.textContent.trim().slice(0, 12)}」，`; }, at), f = path.join(OUT, `tap_ep${ep}_${loc}_${ph}_${room}_${style}_${lines.length}.png`); await p.waitForTimeout(80); await p.screenshot({ path: f });      // 沒點對：把點下去之前的畫面存起來
+    lines.push(`${room} ${kind} ${id} 點不到（${at.map(Math.round)}），${top}結果是 ${JSON.stringify(r)}　${f}`); }
   const odd = await p.evaluate(() => [...new Set(T3.odd)]); odd.slice(0, 6).forEach(o => lines.push(o)); await p.close(); return { lines, bad: lines.length > 0 || p.errs.length > 0, sum: `${ok}/${jobs.length} 點對了`, errs: p.errs }; }
 
 /* ---------- save：什麼都看一次，3D 和像素版的存檔要一模一樣 ---------- */

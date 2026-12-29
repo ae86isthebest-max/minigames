@@ -450,8 +450,11 @@ const TOPW = (() => {
     const wrap = cur.canvas.parentNode, cw = cur.canvas.clientWidth, ch = cur.canvas.clientHeight;
     cur.lab = cur.lab || {};
     const want = new Set();
-    // 3D 房間：還沒看過的星星剛好在門上的時候，字往上（或往下）讓開，不然會點到門
-    const stars = d3() ? cur.hooks.spots().filter(q => q.fresh && here(q)).map(q => E3.markAt(cur, q)).filter(Boolean).map(([x, y]) => [x * cw, y * ch]) : [];
+    // 3D 房間：字不可以蓋住還沒看過的星星、別人的臉、別的出口的字，要讓就往上或往下讓開（busy = [x, y, 半寬, 半高]）
+    const busy = [], free = (X, Y, w, h) => !busy.some(([x, y, a, b]) => Math.abs(x - X) < w / 2 + a && Math.abs(y - Y) < h / 2 + b);
+    if (d3()){ cur.hooks.spots().filter(q => q.fresh && here(q)).map(q => E3.markAt(cur, q)).filter(Boolean).forEach(([x, y]) => busy.push([x * cw, y * ch, 14, 22]));
+      const b = cur.hooks.buddy && cur.hooks.buddy() && cur.s.broom === cur.s.room && !cur.s.bmove ? [{ x:cur.s.bx, y:cur.s.by }] : [];
+      [...cur.hooks.people().filter(here), ...b].forEach(q => { const [x, y] = E3.personAt(cur, q.x, q.y, 44), half = (E3.personAt(cur, q.x, q.y, 22)[1] - y) * ch / 2; busy.push([x * cw, y * ch + half, half * .8, half]); }); }
     (R.exits || []).forEach((e, i) => { if (e.when && !e.when(opt)) return; const key = cur.s.room + ":" + i; want.add(key);
       let el = cur.lab[key];
       if (!el){ el = cur.lab[key] = document.createElement("button"); el.className = "wnav go wexit";
@@ -462,8 +465,9 @@ const TOPW = (() => {
       // 字一律留在畫布裡面（出口在房間邊上時，字不要被切掉一半）
       const ew = el.offsetWidth || 0, eh = el.offsetHeight || 0, cl = (v, lo, hi) => hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
       const [fx, fy] = d3() ? E3.exitAt(cur, e, hr) : [(lx - cx) / VW, (ly - cy) / VH];
-      const X = cl(fx * cw, ew / 2 + 2, cw - ew / 2 - 2), gap = eh / 2 + 22; let Y = cl(fy * ch, eh / 2 + 2, ch - eh / 2 - 2);
-      stars.forEach(([x, y]) => { if (Math.abs(x - X) < ew / 2 + 14 && Math.abs(y - Y) < gap) Y = (y >= Y && y - gap > eh / 2 + 2) || y + gap > ch - eh / 2 - 2 ? y - gap : y + gap; });
+      const X = cl(fx * cw, ew / 2 + 2, cw - ew / 2 - 2); let Y = cl(fy * ch, eh / 2 + 2, ch - eh / 2 - 2);
+      if (d3() && ew){ let off = 0; for (let k = 0; k < 60 && !off && !free(X, Y, ew, eh); k++) for (const d of [-3 * k, 3 * k]) if (!off && Y + d > eh / 2 && Y + d < ch - eh / 2 && free(X, Y + d, ew, eh)) off = d;
+        el.off = el.off === undefined ? off : el.off + (off - el.off) * .3; Y += el.off; busy.push([X, Y, ew / 2, eh / 2]); }      // 慢慢讓開，不要一格一格跳
       el.style.left = X + "px"; el.style.top = Y + "px"; el.hidden = !!cur.s.script;
     });
     Object.keys(cur.lab).forEach(k => { if (!want.has(k)){ cur.lab[k].remove(); delete cur.lab[k]; } });
