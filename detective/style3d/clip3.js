@@ -95,6 +95,10 @@ const CLIP3 = (() => {
     polish: { t: .35, two: 1, k: [{ sF: 40, eF: 60, tF: 16, sB: 44, eB: 60, tB: 20, hx: 12 }, { sF: 40, eF: 60, tF: 16, sB: 50, eB: 50, tB: 8, hx: 12 }] }
   };
   ARM.mop = { ...ARM.broom, hand: "mop" };
+  // 被人從背後架著拖走：身體斜斜地離地，只有鞋跟在地上（面向的方向＝腳的那一邊）；拖的人用 drag＋rear
+  ARM.hauled = { t: 1, k: [{ rot: -68, hop: -3.4, hF: 3, kF: 4, hB: -2, kB: 3, sF: 74, eF: 40, oF: 22, sB: 70, eB: 44, oB: 22, hx: 26, hz: 8, es: 1 }] };
+  // 用爬的（在很矮的地方）：人的位置＝膝蓋後面那一點；走動的時候要寫 still:true，才不會變成站著走
+  ARM.crawl = { t: .3, k: [{ rot: 82, hop: 3.4, hF: 106, kF: 100, hB: 74, kB: 80, sF: 66, eF: 24, sB: 94, eB: 14, hx: -46 }, { rot: 82, hop: 3.9, hF: 90, kF: 104, hB: 90, kB: 76, sF: 80, eF: 34, sB: 80, eB: 18, hx: -46 }, { rot: 82, hop: 3.4, hF: 74, kF: 80, hB: 106, kB: 100, sF: 94, eF: 14, sB: 66, eB: 24, hx: -46 }, { rot: 82, hop: 3.9, hF: 90, kF: 76, hB: 90, kB: 104, sF: 80, eF: 18, sB: 80, eB: 34, hx: -46 }] };
   const LIKE = { smoke: "smoke", phone: "phone", read: "read", cross: "cross", cry: "cry", cam: "photo", text: "text", type: "type", type2: "type", write: "write", sign: "write", inspect: "look", point: "point", wave: "wave", wave2: "wave" };      // 直接用 3D 人物原本就有的動作
   const SAME = { knock2: "knock", wipe2: "wipe", brush: "wipe", brush2: "wipe", broom2: "broom", climb2: "climb", polish2: "polish" }, SIDE = /^(point|type2?|write|sign)$/;
   const swap = f => { const q = { ...f }; ["s", "e", "o", "t", "i"].forEach(z => { const a = f[z + "F"], b = f[z + "B"]; delete q[z + "F"]; delete q[z + "B"]; if (a !== undefined) q[z + "B"] = a; if (b !== undefined) q[z + "F"] = b; }); return q; };      // 左撇子
@@ -134,6 +138,8 @@ const CLIP3 = (() => {
     scissors: { way: "rod", c: "red", f(k, c){ k.use("plain"); [-1, 1].forEach(s => { k.ring(s * .9, 0, .2, .8, .26, c, { rx: 90, a: 14, b: 6 }); k.rod([s * .5, 0, 1], [s * -.35, 0, 5.4], .26, "steel", { mat: "metal" }); }); } },
     wrench: { way: "rod", c: "steel", f(k, c){ k.use("metal"); k.box(0, -.4, 2.6, 1, .8, 7.4, c, { r: .3 }); k.ring(0, 0, 7.2, 1.2, .5, c, { rx: 90, a: 14, b: 6, arc: 270, rz: 45 }); } },
     weight: { way: "rod", c: "#d9a83a", two: [2.2, 1.6, 1.8], f(k, c){ k.use("gold"); k.turn(0, 0, -.6, [[0, 0], [.9, .2], [.9, 1.2], [.6, 1.8], [2.4, 2.4], [2.6, 3], [2.6, 7], [2.3, 7.4], [0, 7.4]], c, { rx: 90, seg: 22 }); } },
+    // 機關上拆下來的大鐵塊（兩隻手才拿得動）
+    ironhead: { way: "up", c: "#2b2d36", two: [5, 4.4, 4], f(k, c){ k.use("paint"); k.box(0, -4.4, 0, 12.4, 8.4, 8.6, c, { r: k.v(1.6, .6) }); [-3.5, 2].forEach(y => k.box(0, y, 0, 13, 1.4, 9, sh(k.c(c), .16), { r: .5 })); k.use("metal"); k.box(0, 4, 0, 2.6, 3, 3, sh(k.c(c), .1), { r: .4 }); } },
     hammer: { way: "rod", c: "grey", f(k, c){ k.use("wood"); k.rod([0, 0, -1.6], [0, 0, 7.4], .55, "wood"); k.use("metal"); k.box(0, -2.6, 7.4, 1.9, 5, 1.9, c, { r: .35 }); } },
     pipe: { way: "rod", c: "steel", f(k, c){ k.use("metal"); k.rod([0, 0, -2], [0, 0, 13], .75, c); } },
     stick: { way: "rod", c: "#8a6338", f(k, c){ k.use("wood"); k.rod([0, 0, -2], [0, 0, 13], .75, c); } },

@@ -81,5 +81,7 @@ const WEAR = (() => {
   function shade(P, G){ const top = ramp(P.look.hood ? [[0, 62], [40, 52], [84, 20]] : [[0, 38], [40, 30], [84, 6]]), bot = ramp([[0, -76], [50, -66], [84, -40]]); P.put("head", S => { S.push(0, G.HY, 0); S.use(G.m.shade || G.m.cloth); sheet(S, (u, v, h) => { const a = (u * 2 - 1) * 84, t = top(a); return G.hs(a, t + (bot(a) - t) * v, h ? .3 + .5 * G.k : -.1); }, SHADE, { nu: 34, nv: 14 }); S.pop(); }); }
 
   const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
-  return { HAT, round, drop, ramp, print, SHADE, BAND };
+  // 這隻手的袖子捲起來了嗎（look.rolled ＝ "F" 右手、"B" 左手、"both"）
+  const rolled = (L, k) => L.rolled === "both" || L.rolled === k;
+  return { HAT, round, drop, ramp, print, rolled, SHADE, BAND };
 })();
