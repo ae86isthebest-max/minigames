@@ -11,8 +11,11 @@ const HAND3 = (() => {
   const F = P => { const d = P.d, L = d.ua + d.fa; return { d, L, k: K.clamp(L / 9, .86, 1.1), zf: L * .86, yc: d.sy - 1.2, x: d.sx }; };
   // 雙手扶著的左右兩點（IK 用）：在 x＝±w、高 y、前面 z
   const grip = (P, name, w, y, z) => { P.d.ik = P.d.ik || {}; P.d.ik[name] = [P.st.flat ? 0 : -w, y, z]; };
-  const receiver = (P, name, c) => P.handset(S => { if (P.hs.flat){ S.push(-P.hs.flat, 0, 0, -90); STYLES.paper.cut(S, K.shape([[-1.9, -4.4], [1.5, -4.4], [.9, -2], [.9, 2], [1.5, 4.4], [-1.9, 4.4]], .3), .4, c, { b: .3 }); S.pop(); return; }
-      S.cap([0, -3, 0], [0, 2.6, 0], .8, .8, c, { seg: 12 }); [-3.1, 2.7].forEach(y => { S.lathe(.1, y, 0, [[0, 0], [1.3, 0], [1.55, .4], [1.55, 1.2], [0, 1.3]], c, { rz: -90, seg: 20 }); S.lathe(1.3, y, 0, [[1.1, 0], [0, .1]], sh(c, -.35), { rz: -90, seg: 16 }); }); }, P.hs, name);
+  // 話筒的形狀（m＝聽筒那一面朝哪邊）；receiver＝貼著右耳，leftEar＝貼著左耳
+  const earpiece = (S, o, c, m) => { if (o.flat){ S.push(-o.flat, 0, 0, -90); STYLES.paper.cut(S, K.shape([[-1.9, -4.4], [1.5, -4.4], [.9, -2], [.9, 2], [1.5, 4.4], [-1.9, 4.4]], .3), .4, c, { b: .3 }); S.pop(); return; }
+    S.cap([0, -3, 0], [0, 2.6, 0], .8, .8, c, { seg: 12 }); [-3.1, 2.7].forEach(y => { S.lathe(m * .1, y, 0, [[0, 0], [1.3, 0], [1.55, .4], [1.55, 1.2], [0, 1.3]], c, { rz: -90 * m, seg: 20 }); S.lathe(m * 1.3, y, 0, [[1.1, 0], [0, .1]], sh(c, -.35), { rz: -90 * m, seg: 16 }); }); };
+  const receiver = (P, name, c) => P.handset(S => earpiece(S, P.hs, c, 1), P.hs, name);
+  const leftEar = (P, name, draw) => { const o = P.hs, d = P.d, e = (d.ik && d.ik.ear) || [-d.sx * .98, d.tH + (d.earY || 5), 1.2], m = o.flat ? 1 : -1; P.prop(name, "head", S => { S.push(m * (e[0] + (o.x || 0)), e[1] - d.tH - d.ny + (o.y || 0), e[2] + (o.z || 0), m * (o.ry ?? 38), o.rx ?? -22, 0); draw(S, o, m); S.pop(); }); };
   const MK = {
     camera(P){ const { k, zf, d } = F(P), y = d.sy + 1.4; grip(P, "cam", 2.5 * k, y - .4, zf); P.prop("camera", "torso", S => { S.push(0, y, zf + 1, 0, 12, 0, k); S.box(0, -2, 0, 6.8, 4.4, 2.6, "#39415a", { r: .6 }); S.box(0, 1.9, 0, 2.6, 1.2, 2, "#2b3147", { r: .3 }); S.lathe(0, .2, 1.2, [[1.9, 0], [1.9, 1.5], [1.6, 1.9], [1.2, 1.7], [0, 1.5]], "#565f7c", { rx: 90, seg: 24 }); S.ball(0, .2, 2.6, 1.15, 1.15, .4, "#8fd4ff", { mat: "gloss" }); S.box(2.2, .9, 1.2, 1.2, .8, .4, "#fff3c4", { r: .1, mat: "glow" }); S.ball(-2.4, 2.5, 0, .5, .35, .5, "#ff5a4a"); S.pop(); }); },
     box(P){ const { k, zf, d } = F(P), y = d.sy - 4.4; grip(P, "crate", 4.3 * k, y + .4, zf + .4); P.prop("box", "torso", S => { S.push(0, y - 2.6 * k, zf + 2.6 * k, 0, 0, 0, k); const c = "#d9a566"; S.box(0, 0, 0, 8.4, 5.6, 6, c, { r: .35 }); S.box(0, 4.4, 0, 8.8, 1.4, 6.4, mix(c, "#ffffff", .14), { r: .3 }); S.box(0, 0, .02, 1.5, 5.75, 6.5, "#f3ddb0", { r: .05, seg: 1 }); S.box(2.4, 1.4, 3.05, 1.8, 1.8, .1, "#ffffff", { r: .05, seg: 1 }); S.pop(); }); },
@@ -30,9 +33,9 @@ const HAND3 = (() => {
     tongs(P){ const { k } = F(P); P.prop("tongs", "haF", S => { S.push(0, -1.6, .4, 0, 30, 0, k); [-.5, .5].forEach(x => S.cap([x * .3, 0, 0], [x * 1.5, -5.6, 0], .24, .3, "#dfe6f0", { seg: 8, mat: "gold" })); S.box(0, -7.4, 0, 1.7, 1.7, 1.7, "#dff4ff", { r: .3 }); S.pop(); }); },
     // 家用電話的話筒（紅色、白色）：跟手機一樣貼著臉
     receiver(P){ receiver(P, "receiver", "#d8453a"); }, landline(P){ receiver(P, "landline", "#f6f0e2"); },
-    // 有按鍵的舊手機：貼著左耳（右手要拿別的東西的時候用，動作寫 also:"oldphone"；紙雕的人只看得到一邊，還是貼在看得到的那隻耳朵）
-    oldphone(P){ const o = P.hs, d = P.d, e = (d.ik && d.ik.ear) || [-d.sx * .98, d.tH + (d.earY || 5), 1.2], c = "#59637a", m = o.flat ? 1 : -1; P.prop("oldphone", "head", S => { S.push(m * (e[0] + (o.x || 0)), e[1] - d.tH - d.ny + (o.y || 0), e[2] + (o.z || 0), m * (o.ry ?? 38), o.rx ?? -22, 0);
-      if (o.flat){ S.push(-o.flat, 0, 0, -90); STYLES.paper.cut(S, K.shape([[-1.7, -4], [1.7, -4], [1.7, 3.2], [-.6, 3.2], [-.6, 5.6], [-1.7, 5.6]], .3), .4, c, { b: .3 }); S.pop(); } else { S.box(0, -3.6, 0, 1.7, 7, 3.4, c, { r: .5 }); S.box(-m * .95, -2.6, 0, .3, 3.2, 2.2, sh(c, -.22), { r: .1, seg: 1 }); S.cap([0, 3, -1.1], [0, 5.4, -1.1], .45, .4, sh(c, -.3), { seg: 9 }); } S.pop(); }); },
+    // 有按鍵的舊手機、轉盤電話的話筒：貼著左耳（右手要拿別的東西、或者要從左邊看的時候用，動作寫 also:"oldphone"／"leftphone"；紙雕的人只看得到一邊，還是貼在看得到的那隻耳朵）
+    oldphone(P){ const c = "#59637a"; leftEar(P, "oldphone", (S, o, m) => { if (o.flat){ S.push(-o.flat, 0, 0, -90); STYLES.paper.cut(S, K.shape([[-1.7, -4], [1.7, -4], [1.7, 3.2], [-.6, 3.2], [-.6, 5.6], [-1.7, 5.6]], .3), .4, c, { b: .3 }); S.pop(); } else { S.box(0, -3.6, 0, 1.7, 7, 3.4, c, { r: .5 }); S.box(-m * .95, -2.6, 0, .3, 3.2, 2.2, sh(c, -.22), { r: .1, seg: 1 }); S.cap([0, 3, -1.1], [0, 5.4, -1.1], .45, .4, sh(c, -.3), { seg: 9 }); } }); },
+    leftphone(P){ leftEar(P, "leftphone", (S, o, m) => earpiece(S, o, "#39425a", m)); },
     // 威士忌杯：矮矮的玻璃杯，裡面一點酒
     tumbler(P){ const { k } = F(P); P.prop("tumbler", "haF", S => { S.push(0, -1.7, 1.7, 0, 78, 0, k); S.lathe(0, -1.7, 0, [[0, 0], [1.7, 0], [1.85, .3], [1.9, 2.2], [0, 2.2]], "#e09a3c", { seg: 20 }); S.lathe(0, .4, 0, [[1.9, 0], [2, 1.7], [1.75, 1.7], [1.7, .1]], "#e6f6ff", { seg: 20, mat: "glass" }); S.ring(0, 2.05, 0, 1.88, .16, "#ffffff", { rx: 90, a: 22 }); S.pop(); }); },
     // 冰桶：兩手扶著兩邊

@@ -11,8 +11,8 @@
     const R = HR, dk = "#2b1a17";
     P.put("head", S => { S.push(0, HY, 0); S.use("skin");
       [-1, 1].forEach(s => { if (!L.earsHidden) S.ball(s * (R[0] - .1), -1, -.3, 1.1, 1.9, 1.5, skin);                                   // 耳朵
-        onHead(S, R, s * 37, -21, .02, q => q.ball(0, 0, 0, 1.75, 1.15, .28, mix(skin, "#ff5d5d", .42), { mat: "blush" })); });
-      onHead(S, R, 0, -11, -.1, q => q.ball(0, 0, 0, .8, .62, .6, mix(skin, "#e8805a", .22)));
+        onHead(S, R, s * 37, -21, .02, q => q.ball(0, 0, 0, 1.75, 1.15, .28, K.cheek(skin, "#ff5d5d", .42), { mat: "blush" })); });
+      onHead(S, R, 0, -11, -.1, q => q.ball(0, 0, 0, .8, .62, .6, K.cheek(skin, "#e8805a", .22)));
       if (L.old) [-1, 1].forEach(s => onHead(S, R, s * 27, -28, .02, q => q.tube([[0, .9, 0], [s * .35, 0, .05], [0, -.9, 0]], .13, mix(skin, "#7a3a2a", .4))));
       S.pop(); });
     // 眼睛（獨立一組，眨眼時壓扁；支點在眼睛的高度）

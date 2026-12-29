@@ -214,14 +214,8 @@ const STAGE3 = (() => {
      偵訊室：一張桌子、兩張椅子、一面單面鏡
      ========================================================= */
   stage("interrog", k => {
-    const WL = C3("#c3cfc6", "#cbd5cd", "#a9b7ae", "#b9c8b6"), LO = C3("#6f8a86", "#7b9490", "#5b7572", "#668078");
-    k.room({ h: 78, lip: 0, wall: { c: WL, base: "#4d5f60", crown: "#eef2ee", dado: { h: 18, c: LO, kind: "panel", rail: "#eef2ee" } }, floor: { kind: "lino", c: C3("#a9b3ae", "#b2bbb6", "#8f9a95", "#a0ab9c"), size: 24 }, ways: [{ side: "R", at: [18, 46], H: 50, kind: "metal", c: "#5f7488", frame: "#dfe5e4", hinge: "l" }] });
-    // 單面鏡：暗暗的，看得到房間裡的燈
-    k.use("metal"); k.box(112, 22, .8, 100, 34, 2.4, "#3c4a50", { r: k.v(1.4, .5) }); k.pic(112, 24, 2.2, 96, 30, (g, w, h) => { V(g, 0, 0, w, h, ["#33424c", "#22303a"]); g.globalAlpha = .16; P(g, [[w * .08, h], [w * .3, 0], [w * .4, 0], [w * .18, h]], "#ffffff"); P(g, [[w * .5, h], [w * .72, 0], [w * .76, 0], [w * .54, h]], "#ffffff"); g.globalAlpha = .34; RR(g, w * .43, h * .07, w * .14, h * .07, h * .03, "#fff4cc"); g.globalAlpha = .2; R(g, w * .3, h * .76, w * .4, h * .05, "#8fa3a8"); g.globalAlpha = 1; });
-    k.at(204, 60, 6, 0, () => F.cam(k, { turn: -20 })); k.put("wallClock", 24, 2, { y: 50 }); k.at(24, 25, .6, 0, () => { k.use("plain"); k.box(0, 0, 0, 24, 17, 1, "#ffffff", { r: .5 }); k.pic(0, .8, .6, 22.4, 15.4, LINES("#ffffff", [["偵訊注意事項", 1, "#2f5a8a"], ["全程錄音錄影", .8, "#2b3040"], ["得請律師在場", .8, "#2b3040"]]), { k: 14 }); });
-    // 桌椅：不鏽鋼桌面、卷宗、錄音機、紙杯、檯燈
-    k.put("table", 120, 44, { w: 58, d: 27, h: 17, c: "#aeb9bf", m: "metal", legs: "#6f7d86" }); k.put("chair", 78, 46, { ry: 78, c: "#5b6b76", seat: "#3f5a78" }).put("chair", 162, 46, { ry: -78, c: "#5b6b76", seat: "#3f5a78" }); k.put("folder", 106, 45, { y: 17, ry: 12, c: "#e8c98a" }); NOTE3.sheet(k, 121, 17.2, 47, -8, 10, 13, (g, w, h) => { R(g, 0, 0, w, h, "#ffffff"); T(g, "偵訊筆錄", w / 2, h * .12, h * .11, "#2b3040", { b: 900 }); NOTE3.scrib(g, w * .12, h * .24, w * .76, 7, h * .09); }); k.at(120, 17, 36, 0, () => { k.use("plain"); k.box(0, 0, 0, 13, 3.4, 7, "#2f3846", { r: .9 }); k.ball(4.4, 3.4, 1.4, .8, .6, .8, "#ff5a4a", { a: 10, b: 7, mat: "glow" }); [-3.4, .4].forEach(x => k.turn(x, 3.2, 0, [[0, 0], [1.5, 0], [1.5, .5], [0, .5]], "#8a97a6", { seg: 14 })); }); k.put("cup", 139, 46, { y: 17, c: "#fffaf0", hd: 0, fill: "#9fc8d8" });
-    NOTE3.ceil(k, 120, 40, 1.15, "#f2f8ff"); k.put("bin", 24, 14, { c: "#5b6b76" });
+    k.room({ h: 78, lip: 0, wall: CG3.askwall(), floor: { kind: "lino", c: C3("#a9b3ae", "#b2bbb6", "#8f9a95", "#a0ab9c"), size: 24 }, ways: [{ side: "R", at: [18, 46], H: 50, kind: "metal", c: "#5f7488", frame: "#dfe5e4", hinge: "l" }] });
+    CG3.oneway(k, 112, 22, 100, 34); k.at(204, 60, 6, 0, () => F.cam(k, { turn: -20 })); k.put("wallClock", 24, 2, { y: 50 }); CG3.asknotice(k, 24, 25); CG3.asktable(k, 120, 44); NOTE3.ceil(k, 120, 40, 1.15, "#f2f8ff"); k.put("bin", 24, 14, { c: "#5b6b76" });
     const z = sitz(k), up = seatUp(k); return { poses: [{ at: [92, 112], x: 80, z: 47 + z, up, head: 58 }, { at: [150, 112], x: 160, z: 47 + z, up, head: -52, as: "sitHands", mood: "sad" }, { at: [77, 128], x: 74, z: 58, head: 56 }], shot: ppl => ppl.length ? lens(ppl, 60, { min: 178, pad: 92, z: 46, zb: 94, lo: -4, hi: 244 }) : { x: 120, y: 60 + 44, w: 172, pitch: 19, up: 27 } };
   });
 

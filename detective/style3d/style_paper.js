@@ -58,7 +58,7 @@
     add(S => { card(S, sm(bare ? SKULL : FACE), L_("face"), skin); });
     // 正面五官（L.back：只看得到背面的人，臉不用畫）
     if (!L.back) add(S => { const f = L_("feat"); card(S, el(1.5, 2, -3.7, -1), f - .3, skin); card(S, el(.7, 1.05, -3.6, -1), f + .1, mix(skin, "#e0714f", .35), { b: 0, t: .12, side: skin });
-      card(S, el(1.55, 1.1, -.1, -3.4), f - .25, mix(skin, "#ff6a6a", .5), { b: 0, t: .14, side: skin }); card(S, el(1.1, 1.05, 6.6, -3.3), f - .25, mix(skin, "#ff6a6a", .5), { b: 0, t: .14, side: skin }); card(S, el(.75, .6, 4.1, -2.4), f - .1, mix(skin, "#e07a50", .4), { b: 0, t: .2, side: skin });
+      card(S, el(1.55, 1.1, -.1, -3.4), f - .25, K.cheek(skin, "#ff6a6a", .5), { b: 0, t: .14, side: skin }); card(S, el(1.1, 1.05, 6.6, -3.3), f - .25, K.cheek(skin, "#ff6a6a", .5), { b: 0, t: .14, side: skin }); card(S, el(.75, .6, 4.1, -2.4), f - .1, mix(skin, "#e07a50", .4), { b: 0, t: .2, side: skin });
       if (L.old) [[-.6, 0], [7, .4]].forEach(([x]) => card(S, stroke([[x, -4], [x + .3, -4.8], [x, -5.6]], .14), f - .2, mix(skin, "#8a3a22", .45), { b: 0, t: .1 })); }, P.frontG);
     P.j.eyes.position.set(0, HY - .55, 0); if (L.back) return hairOn();
     P.frontG.push(P.put("eyes", S => { const f = L_("feat"); [[1.7, 1], [5.9, .84]].forEach(([x, k]) => { card(S, el(.98 * k, 1.72, x, 0), f, INK, { b: 0, t: .2, side: INK, mat: "gloss" }); card(S, el(.36, .46, x + .28, .72), f + .22, "#ffffff", { b: 0, t: .08, mat: "glow" }); if (L.lash){ card(S, stroke([[x - 1 * k, 1.35], [x, 1.95], [x + 1.1 * k, 1.5], [x + 1.9 * k, 2.1]], .24), f + .05, INK, { b: 0, t: .14, side: INK }); } }); }));

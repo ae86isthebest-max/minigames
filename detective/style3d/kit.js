@@ -18,6 +18,8 @@ const K = (() => {
   const hx = a => "#" + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("");
   const mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return hx(p.map((v, i) => lerp(v, q[i], k))); };
   const sh = (c, k) => k < 0 ? mix(c, "#000000", -k) : mix(c, "#ffffff", k);
+  // 臉頰的紅：很暗的臉（黑影裡看不清楚的人）只剩一點點
+  const cheek = (skin, c, k) => mix(skin, c, Math.max(...rgb(skin)) < 90 ? k * .1 : k);
   // 固定的亂數（每次畫出來都一樣）
   function rng(seed){ let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -154,5 +156,5 @@ const K = (() => {
         .replace("#include <color_fragment>", "#include <color_fragment>\n{ float k = smoothstep(.55, .12, length(fwidth(vOP))); diffuseColor.rgb *= 1. + (hh(vOP) - .35) * float(" + (tint || .1) + ") * k; }")
         .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n{ float k = smoothstep(.5, .1, length(fwidth(vOP))) * float(" + amt + "); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * (gl_FrontFacing ? 1. : -1.); vec2 dh = vec2(hh(vOP + dFdx(vOP)) - hh(vOP), hh(vOP + dFdy(vOP)) - hh(vOP)) * k; vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(det) * normal - gr); }"); }; return m; };
 
-  return { Q, bumpy, T, D, V, C, clamp, lerp, mix, sh, rng, rbox, sphere, pill, Soup, shape, rrect, circle, ellipse, blobTex, glowTex, canvasTex, smoothNormals, latheGeo };
+  return { Q, bumpy, T, D, V, C, clamp, lerp, mix, sh, cheek, rng, rbox, sphere, pill, Soup, shape, rrect, circle, ellipse, blobTex, glowTex, canvasTex, smoothNormals, latheGeo };
 })();

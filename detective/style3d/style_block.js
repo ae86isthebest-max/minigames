@@ -6,7 +6,7 @@
   const b = (S, x, y, z, w, h, d, c, r, o) => S.box(x, y, z, w, h, d, c, { r: r ?? .32, seg: 2, ...(o || {}) });
   // 像素圖：rows 由上到下，每格 u；pal 字元 → 顏色（貼在 z 平面，厚 t）
   const px = (S, x, y, z, rows, u, pal, t, o) => rows.forEach((r, j) => { let i = 0; while (i < r.length){ const ch = r[i]; let n = 1; while (i + n < r.length && r[i + n] === ch) n++; if (pal[ch]) b(S, x + (i + n / 2 - r.length / 2) * u, y - (j + 1) * u, z + t / 2, n * u, u + .02, t, pal[ch], .05, { seg: 1, ...(o || {}) }); i += n; } });
-  function face(P, L, skin){ const blush = mix(skin, "#ff5a5a", .5);
+  function face(P, L, skin){ const blush = K.cheek(skin, "#ff5a5a", .5);
     P.put("head", S => { b(S, 0, 0, 0, HW, HH, HD, skin, .9, { mat: "skin" }); if (!L.hood && !/^(bob|long)$/.test(L.hairStyle)) [-1, 1].forEach(s => b(S, s * (HW / 2 + .3), 3.2, -.3, 1.4, 2.8, 2.4, skin, .3));
       [-1, 1].forEach(s => { b(S, s * 4.5, 1.9, F + .02, 2.1, 1.1, .3, blush, .1, { mat: "flat" }); });
       b(S, 0, 3.1, F + .1, 1.3, 1.1, .8, mix(skin, "#e0744a", .28), .2); if (L.old) [-1, 1].forEach(s => { b(S, s * 2.7, 1.2, F + .02, .42, 1.5, .25, mix(skin, "#8a3a22", .4), .08); }); });
