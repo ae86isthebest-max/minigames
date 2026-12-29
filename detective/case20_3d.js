@@ -300,7 +300,7 @@
   /* =========================================================
      監視器片段：鏡頭在巷口的電線桿上，往巷子裡面拍（左邊遠的是杏仁豆腐攤的後面，右邊近的是滷味攤的帆布）
      ========================================================= */
-  const { at: now, within, soft, glide, vw, pov, cast, either } = CLIP3.kit, CLIPS = {}, Y = (x, z, h) => [x, z + 50, h || 0];
+  const { at: now, within, soft, glide, vw, pov, cast, either, say: SAY, fade } = CLIP3.kit, CLIPS = {}, Y = (x, z, h) => [x, z + 50, h || 0];
   // 手上的東西：空的桶子、一桶冰、一瓶糖水、殺蟑螂的原液、翻過來的手套、農藥瓶、印小花的馬克杯
   const pail = ice => ({ way: "hang", c: "", two: [4.4, 4.4, 4.2], f(k, c, two){ k.at(0, two ? -8 : -11, 0, 0, () => F.bucket(k, { y: 1, c: "#3f7fdc", r: 4, h: 7.6, ice, hd: two ? 0 : 1 })); } }), upItem = (f, s, y = -4) => ({ way: "up", c: "", two: [2.6, 4, 2], f: k => k.at(0, y, 0, 0, () => f(k), s) });
   const GREENJ = { toy: "=#6fbe4a", paper: "=#7fbf5e", _: "#57a636" };
@@ -327,9 +327,6 @@
      真相重現
      ========================================================= */
   const ALLEY = "nightmkt/alley", TOFU = "nightmkt/tofu", SHOP = "guohome/gshop", KITCH = "guohome/gkitchen", BEDR = "guohome/gbed", R20 = { tall: 1, set: "cut" }, flat = () => E3.style === "paper";
-  // 畫面上的一句話：白底的對話框，尖角指著說話的人
-  const SAY = (g, w, h, [px, py], text, u, dx, dy) => { if (u <= 0) return; const s = h * .07, a = s * (text.length * 1.02 + 1.1), b = s * 1.9, X = Math.max(w * .02, Math.min(w * .98 - a, px * w + dx * w - a / 2)), y = Math.max(h * .11, py * h - dy * h - b), m = Math.max(X + b * .5, Math.min(X + a - b * .5, px * w)); g.save(); g.globalAlpha = soft(u); P(g, [[m - s * .5, y + b * .9], [m + s * .5, y + b * .9], [px * w, py * h - h * .015]], "#ffffff"); RR(g, X, y, a, b, b * .42, "#ffffff"); T(g, text, X + a / 2, y + b * .53, s, "#20283c", { b: 900 }); g.restore(); };
-  const fade = (u, a, b) => within(u, a, a + .06) - within(u, b - .05, b);
   const RP20 = CLIP3.cuts({
     // 提著空桶子，從塑膠簾出來，往巷口走
     "19:58:00": q => ({ room: ALLEY, view: glide(vw(92, 14, 168, 13, 25, 20), vw(116, 18, 176, 13, 25, 20), soft(q.k)), opt: R20, who: { aqC: { at: [[100, -14], [100, 13], [118, 34], [232, 40]], u: within(q.k, .06, .98), pose: "stand+carry@pail20" } } }),

@@ -270,7 +270,10 @@ const CLIP3 = (() => {
     return { more: q => Object.fromEntries(Object.keys(tab[at(q)] || {}).map(id => [id, who(id, q)]).filter(([, p]) => p).map(([id, p]) => [id, { line: p.line, k: p.k ?? 1, pose: p.pose || "stand", still: p.still, facing: 1 }])), look: (id, L, q) => { const p = who(id, q); return p ? { ...L, ...wear[id], ...p.look } : null; }, head: get("head"), turn: get("turn"), mood: get("mood"), nod: (id, p, q) => (who(id, q) || {}).nod || 0, ...def }; };
   // 同一個場景名，監視器片段和真相重現都用到：either(片段的, 重現的)，看這一段是哪一種（重現＝q.A.clean）
   const either = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(n => [n, (...p) => { const q = p.find(v => v && v.beat), f = (q && q.A && q.A.clean ? b : a)[n]; return typeof f === "function" ? f(...p) : f; }]));
-  const kit = { at, within, soft, lerp, span, vw, glide, pov, cast, either };
+  // 畫面上的一句話：白底的對話框，尖角指著說話的人（u＝出來幾成，用 fade 算）；fade(u, a, b)＝從 a 淡入，到 b 淡出
+  const say = (g, w, h, [px, py], text, u, dx, dy) => { if (u <= 0) return; const { P, RR, T } = ART2D, s = h * .07, a = s * (text.length * 1.02 + 1.1), b = s * 1.9, X = Math.max(w * .02, Math.min(w * .98 - a, px * w + dx * w - a / 2)), y = Math.max(h * .11, py * h - dy * h - b), m = Math.max(X + b * .5, Math.min(X + a - b * .5, px * w)); g.save(); g.globalAlpha = soft(u); P(g, [[m - s * .5, y + b * .9], [m + s * .5, y + b * .9], [px * w, py * h - h * .015]], "#ffffff"); RR(g, X, y, a, b, b * .42, "#ffffff"); T(g, text, X + a / 2, y + b * .53, s, "#20283c", { b: 900 }); g.restore(); };
+  const fade = (u, a, b) => within(u, a, a + .06) - within(u, b - .05, b);
+  const kit = { at, within, soft, lerp, span, vw, glide, pov, cast, either, say, fade };
 
   return { stage, cuts, chip, kit, on, draw, pose, take, level, ITEM, GROUND, ARM, LEG, _: { reg, actOf } };
 })();

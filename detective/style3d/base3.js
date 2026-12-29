@@ -5,7 +5,7 @@
      o.board＝公布欄多釘的紙 [[x, y 離地, 寬, 高, 畫法, 斜幾度]…]；o.screen＝你桌上螢幕的畫面
      o.mine(k)、o.tables(k)、o.props(k)＝你桌上、中間桌上、其他地方多放的東西（o.tidy＝左邊那張桌子不放卷宗、電話，空出來）；o.seats＝中間兩張辦公椅的 x，或 [x, z, 朝哪邊]（0＝對著鏡頭；要讓出站的位置、有人側著坐時才寫）
    CG3.lab(k, 第幾天, o)：左邊採證工作台，右邊小吳的 L 型桌、三台螢幕
-     o.map＝牆上那張地圖的選項（ART2D.chengang）；o.screens＝三台螢幕的畫面
+     o.map＝牆上那張地圖的選項（ART2D.chengang）、o.wall(k)＝那個位置換成別的東西（x 175～231、y 20～55）；o.screens＝三台螢幕的畫面
      o.bench(k)、o.desk(k)、o.props(k)＝工作台、小吳桌上、其他地方多放的東西（bench 不寫就是指紋粉和刷子）；o.seat＝小吳的椅子 [x, z, 面向幾度]
    CG3.morgue(k, 第幾天, o)：後面冰櫃、看片燈箱、水槽，中間解剖台（白布蓋著），右邊推車，前面是老錢的桌子
      o.films＝燈箱上的片子（不寫就是兩張頭部 X 光）；o.tray(k)＝推車上的東西（原點＝推車檯面中央，34×22）
@@ -45,7 +45,7 @@ const CG3 = (() => {
     k.room({ h: 60, wall: { c: "#f1f5f7", base: FR, crown: "#dce6ec", dado: { h: 10, c: "#a9c0d2", kind: "paint", rail: FR } }, floor: { kind: "tile", c: "#cdd7de", c2: "#c1cdd6", size: 19 }, gap: [[128, 160]], lip: FR });
     // 藍色鐵櫃、證物冰箱、牆上的地圖
     k.put("lockers", 62, 5.8, { n: 5, u: 21.4, h: 50, d: 10, c: BL }); k.at(141, 0, 6.6, 0, () => FURN.coldcase(k, { w: 32, d: 12, h: 50, n: 1, rows: 4, c: "#eef3f5", t: "證物", sign: "#e0483e", fill: (q, w, h, r) => { q.use("plain"); [-.3, .02, .32].forEach((u, i) => { const c = q.c(["#e8c98a", "#ffffff", "#8fc4e0", "#f0a89a"][(i + r) % 4]); q.box(u * w, 0, 0, w * .24, h * (.5 + (i + r) % 2 * .16), 4, c, { r: .3 }); q.box(u * w, h * .2, 2.05, w * .17, h * .16, .2, "#ffffff", { r: .05, seg: 1 }); }); } }));
-    k.put("frame", 203, 1, { y: 20, w: 56, h: 35, c: FR, m: .8, draw: ART2D.chengang({ cells: [[.3, .5], [.45, .6], [.5, .74], [.62, .5], [.74, .64], [.61, .84], [.7, .3]], names: 0, t: "基地台", ...(o.map || {}) }) });
+    if (o.wall) o.wall(k); else k.put("frame", 203, 1, { y: 20, w: 56, h: 35, c: FR, m: .8, draw: ART2D.chengang({ cells: [[.3, .5], [.45, .6], [.5, .74], [.62, .5], [.74, .64], [.61, .84], [.7, .3]], names: 0, t: "基地台", ...(o.map || {}) }) });
     // 採證工作台
     k.put("table", 70, 35, { w: 82, d: 20, h: 18, c: WT, shelf: 1, legs: FR }); if (o.bench) o.bench(k); else powders(k); k.put("stool", 70, 56, { h: 12, c: BL });
     // 小吳的 L 型桌
