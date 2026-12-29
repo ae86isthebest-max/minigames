@@ -28,7 +28,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -314,7 +314,7 @@ async function people({ style, ep }, b){
 /* ---------- props：家具近看 ---------- */
 async function props({ style, list }, b){
   const p = await open(b, { page: "props.html", w: WIDE, h: 800 });
-  const url = await p.evaluate(async ([style, list, scale, cols, wide]) => { E3.use(style); const items = list.map(s => { const i = s.indexOf(":"); return i < 0 ? [s, {}] : [s.slice(0, i), JSON.parse(s.slice(i + 1))]; }), rows = Math.ceil(items.length / cols), w = 150, cw = w / cols;
+  const url = await p.evaluate(async ([style, list, scale, cols, wide]) => { E3.use(style); const items = list.map(s => { const i = s.indexOf(":"); return i < 0 ? [s, {}] : [s.slice(0, i), new Function("return (" + s.slice(i + 1) + ")")()]; }), rows = Math.ceil(items.length / cols), w = 150, cw = w / cols;
     CLOSE3.add("props", { w, pitch: 34, y: 0, top: "light", draw(k){ items.forEach(([n, o], i) => k.put(n, (i % cols + .5) * cw - w / 2, (Math.floor(i / cols) - (rows - 1) / 2) * cw * .92 + cw * .2, { s: scale, ...o })); } });
     const c = document.createElement("canvas"); c.style.cssText = `width:${wide}px;display:block`; document.body.appendChild(c); CLOSE3.draw(c, "props"); await new Promise(r => setTimeout(r, 700)); return c.toDataURL("image/jpeg", .9); }, [style, list, +(opt.scale || 4), +(opt.cols || 5), WIDE]);
   await p.close(); return { lines: [save("props_" + style, url)], bad: p.errs.length > 0, errs: p.errs }; }

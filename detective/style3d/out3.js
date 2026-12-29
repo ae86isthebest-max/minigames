@@ -13,7 +13,11 @@
     const n = lv ? 2 : 3; for (let i = 0; i < n; i++) branch(k, ...e, a + 90 + i * 360 / n + R() * 50, 24 + R() * 22 + lv * 6, L * (.62 + R() * .16), r * .6, c, R, lv + 1);
   }
   // 汽車共同的零件：四個輪子；頭燈、尾燈、保險桿、車牌的底板（off＝燈沒有開）
+  const S2 = [-1, 1];
   const wheels = (k, W) => [-21, 21].forEach(x => [1, -1].forEach(s => { k.turn(x, 6.2, s * (W / 2 - 4.4), [[0, 0], [5, 0], [6.2, .8], [6.4, 1.8], [6.4, 4], [5.8, 5], [4, 5.2], [0, 5.2]].map(([a, b]) => [a, b]), "black", { rx: s * 90, seg: 26, mat: "plain" }); k.turn(x, 6.2, s * (W / 2 + .7), [[3.6, 0], [3.4, .5], [1, .8], [0, .8]], "steel", { rx: s * 90, seg: 18 }); }));
+  // 後車廂：挖空的，蓋子往上掀；o.boot(t, o)＝開多少（0～1）、o.load(k)＝裡面的東西（原點＝車廂底中央）
+  const boot = (k, W, c, o) => { const pl = (z, d, pts, col, bev) => k.plate(0, 0, z, pts, d, col, { bev, bs: 2, smooth: 0 }), side = [[-36, 4.6], [-37, 9], [-35.8, 14], [-31, 16], [-23, 16], [-23, 4.6]], inn = "=#4b5264"; k.use("paint"); pl(W / 2 - 2.4, 2.4, side, c, .7); pl(-W / 2, 2.4, side, c, .7); pl(-W / 2 + 1, W - 2, [[-36, 4.6], [-37, 9], [-36, 13], [-34.4, 13], [-34.4, 4.6]], c, .5); k.use("fabric"); k.box(-29.4, 6.2, 0, 11, .8, W - 4.6, inn, { r: .1, seg: 1 }); k.box(-24.2, 6.4, 0, .8, 9, W - 4.6, inn, { r: .1, seg: 1 }); S2.forEach(s => k.box(-29.6, 6.4, s * (W / 2 - 2.7), 11, 8.6, .5, inn, { r: .1, seg: 1 })); if (o.load) k.at(-29.6, 7, 0, 0, () => o.load(k));
+    const g = k.part(-23.8, 15.6, 0, () => { k.use("paint"); pl(-W / 2 + .5, W - 1, [[0, -.4], [0, 1.2], [-7, 1], [-12, -1.2], [-13.2, -3], [-12.2, -3.2], [-11, -1.8], [-6.6, -.4]], c, .4); }); k.tick((t, q) => { g.rotation.z = -1.75 * (typeof o.boot === "function" ? o.boot(t, q || {}) : 1); }); };
   const lamps = (k, W, dk, off) => { [-1, 1].forEach(s => { k.ball(36, 11, s * (W / 2 - 5.6), 1.5, 2.1, 3, off ? "#c9d6de" : "#fff6cf", { a: 14, b: 10, mat: off ? "plain" : "glow" }); k.box(-36.4, 9.6, s * (W / 2 - 4.6), 1.4, 3.4, 5.6, off ? "#8a2a2a" : "#ff4a40", { r: .5, seg: 1, mat: off ? "plain" : "glow" }); }); k.box(36.6, 6.4, 0, 1, 3, W * .4, dk, { r: .4 }); k.box(-36.8, 6, 0, .8, 2.6, 8, "white", { r: .3, seg: 1 }); };
   Object.assign(F, {
     /* ---------- 盆栽 ---------- */
@@ -74,9 +78,10 @@
     /* ---------- 車 ---------- */
     // 車頭向右（+x）；face:-1 向左。kind：sedan（預設）、patrol 警車、taxi、van、suv；c 車身顏色
     // plate 車牌號碼、rack 黑色車頂架、f(k, W, 車頂高)＝在車子自己的座標裡再加東西
+    // boot(t, o)＝後車廂開多少（0～1）、load(k)＝後車廂裡的東西（原點＝車廂地板中央，大約 10×25）
     car(k, o){ const kind = o.kind || "sedan", L = 74, W = o.W || 30, S = k.S, pat = kind === "patrol", c = k.c(o.c || (pat ? "#fbfcff" : kind === "taxi" ? "#ffc928" : "red")), dk = k.c("dark"), gl = "#7fb6dc", B = k.v(2.4, 1.5, 1.2); k.blob(0, 0, L + 16, W + 16); k.at(0, 0, 0, o.face === -1 ? 180 : 0, () => {
       const tall = kind === "van" ? 9 : kind === "suv" ? 3 : 0, low = [[-36, 4.6], [-37, 9], [-35.6, 14.4], [-31, 16.4], [30, 16], [35.4, 13], [37, 8.6], [36, 4.6]], cab = kind === "van" ? [[-34, 15], [-33.4, 31], [-30, 34], [12, 34], [17, 31.6], [26, 16], [26, 15]] : [[-25, 15], [-16.6, 25.4 + tall], [-13, 27.6 + tall], [7, 27.6 + tall], [11, 25.8 + tall], [21.4, 15.4], [21, 15]];
-      k.use("paint"); const plate = (pts, d, col, b) => S.plate(0, 0, -d / 2, pts, d, col, { bev: b, bs: k.toy ? 4 : 3, smooth: 0 }); plate(low, W, c, B); plate(cab, W - 4.6, c, B);
+      k.use("paint"); const plate = (pts, d, col, b) => S.plate(0, 0, -d / 2, pts, d, col, { bev: b, bs: k.toy ? 4 : 3, smooth: 0 }); if (o.boot) boot(k, W, c, o); plate(o.boot ? [[-24.4, 4.6], [-24.4, 16.2], ...low.slice(4)] : low, W, c, B); plate(cab, W - 4.6, c, B);
       // 玻璃
       const glass = pts => [1, -1].forEach(s => S.push(0, 0, s * (W / 2 - 2.24), s > 0 ? 0 : 180, 0, 0, s > 0 ? 1 : [1, 1, 1]).plate(0, 0, 0, s > 0 ? pts : pts.map(([x, y]) => [-x, y]).reverse(), .35, gl, { mat: "screen", bev: .1, bs: 1 }).pop()); const top = 24.6 + tall; if (kind === "van") glass([[2, 17.4], [2, 30], [11.4, 30], [20.6, 17.4]]); else { glass([[-21, 17], [-14.6, top], [-5.4, top], [-5.4, 17]]); glass([[-3, 17], [-3, top], [6.6, top], [14.4, 17]]); }
       const wind = (x0, y0, x1, y1) => { const a = Math.atan2(y1 - y0, x1 - x0) / D, l = Math.hypot(x1 - x0, y1 - y0); k.tilt((x0 + x1) / 2, (y0 + y1) / 2, 0, 0, 0, a, () => k.box(0, -.24, 0, l * .82, 1, W - 9, gl, { r: .4, seg: 1, mat: "screen" })); }; if (kind === "van") wind(17.4, 31, 25.8, 16.4); else { wind(11.4, 25.4 + tall, 21.2, 15.6); wind(-24.8, 15.4, -16.8, 25.2 + tall); }
