@@ -177,7 +177,7 @@ const CLIP3 = (() => {
   const metric = P => { const d = P.d, L = d.ua + d.fa; return { d, k: K.clamp(L / 9, .86, 1.1), zf: L * .86 }; };
   function make(P, key, side, it){ const I = ITEM[it.name], k = new FORM.Kit(P.st, {}, {}), g = new T.Group(), mt = metric(P), s = it.scale || mt.k; k.blob = () => k; k.light = () => k; const col = it.col || (I && I.c) || "";
     if (side === "G"){ (GROUND[it.name] || (q => { k.at(0, ITEM[it.name] ? ITEM[it.name].two ? ITEM[it.name].two[1] + 2 : 8 : 0, 13, 0, () => I && I.f(q, k.col(col || "tan"), 1)); }))(k, it.name === "cart" ? it.col && k.c(it.col) : col); (P.st.flat ? P.s : P.g).add(g); }
-    else if (side === "T"){ const [w, y, z] = I.two || [3, 1, 2], hy = mt.d.sy - (I.way === "flat" ? 1.4 : 3.6), n = "hold:" + it.name; mt.d.ik[n] = [P.st.flat ? 0 : -w * s, hy, mt.zf + (I.way === "flat" ? -.4 : .4)]; k.at(0, 0, 0, 0, () => I.f(k, k.col(col || "white"), 1)); const lift = I.way === "hang" ? 11.4 - y : 0; g.position.set(0, hy + lift * s, mt.zf + z * s); if (I.way === "flat"){ g.position.set(0, hy - 1.6 * s, mt.zf + .3); g.rotation.x = -54 * D; } if (I.way === "rod") g.rotation.x = -90 * D; P.j.torso.add(g); }
+    else if (side === "T"){ const [w, y, z] = I.two || [3, 1, 2], hy = mt.d.sy - (I.way === "flat" ? 1.4 : 3.6), n = "hold:" + it.name; mt.d.ik[n] = [P.st.flat ? 0 : -w * s, hy, mt.zf + (I.way === "flat" ? -.4 : .4)]; k.at(0, 0, 0, 0, () => I.f(k, k.col(col || "white"), 1)); const lift = I.way === "hang" ? 11.4 - y : 0; g.position.set(P.st.flat && w < 4 ? -7 : 0, hy + lift * s, mt.zf + z * s); if (I.way === "flat"){ g.position.set(0, hy - 1.6 * s, mt.zf + .3); g.rotation.x = -54 * D; } if (I.way === "rod") g.rotation.x = -90 * D; P.j.torso.add(g); }
     else if (side === "O"){ k.at(0, 0, 0, 0, () => I.f(k, k.col(col || "tan"), 1)); g.position.set(0, mt.d.ik.ear[1] + 10 + (I.way === "hang" ? 11 : I.two ? I.two[1] : 0), 1); P.j.torso.add(g); }
     else { k.at(0, 0, 0, I.way === "hang" ? 90 : 0, () => I.f(k, k.col(col || "white"))); g.userData.way = it.way || I.way; g.userData.x = P.st.flat ? side === "F" || it.front ? -8.8 : 3 : 0; P.j["ha" + side].add(g); }      // 紙雕：拿著的東西要在手臂那張紙的前面（後面那隻手＝後面；front＝捧在胸前，還是在前面）
     const r = k.done().group; r.scale.setScalar(side === "G" ? 1 : s); r.traverse(o => { if (o.isMesh && o.name !== "outline" && !/^(glow|glass|blob)$/.test(o.name)) o.castShadow = true; }); g.add(r); return P.items[key] = g; }
@@ -225,6 +225,20 @@ const CLIP3 = (() => {
     if (at.beam) k.pic(bx, .5, 0, bw, bd, (g, w, h) => { const G = g.createRadialGradient(w * .04, h / 2, h * .05, w * .3, h / 2, w * .62); [[0, .75], [.4, .34], [1, 0]].forEach(([u, a]) => G.addColorStop(u, `rgba(255,240,190,${a})`)); g.fillStyle = G; g.beginPath(); g.moveTo(0, h * .3); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .7); g.closePath(); g.fill(); }, { lay: 1, cut: 1, lit: true, k: 4 });
     const g = k.done().group; cars.set(key, g); return g; }
 
+  /* ---------- 剪接的片段（真相重現）：一張表寫完每一個鏡頭 ----------
+     CLIP3.stage("lasttrain:cut10", CLIP3.cuts({ "22:04:20": q => ({ room, view, opt, door, place, flash, split, who }) … }, { wear:{ 人:造型 }, over, … }))
+     - 座標都用 3D 的：X、Z（後牆＝0，往鏡頭是正的）、離地
+     - view { x, z, w, pitch, up, yaw, fov, roll }；who { 人:{ at:[[X, Z, 離地]…], u 走了幾成, pose, head, turn, nod, mood, look, still } }，沒有寫的人不在場
+     - door 一個數字（全部的門）或者 去哪裡 => 0～1；place 左上角的地點；flash [k…]＝那一刻閃白、晃一下；split 跟上面的一樣，只是 view 用 z */
+  const cuts = (table, common) => { const first = Object.keys(table)[0], start = { k: 0, beat: { t: first } }, memo = new WeakMap(), of = q => { let c = memo.get(q); if (!c) memo.set(q, c = (table[q.beat.t] || table[first])(q)); return c; }, wall = r => roomOf({ room: r }).wall || 0, see = ({ z, ...v }, r) => ({ ...v, y: z + wall(r) }), act = n => (id, p, q) => ((of(q).who || {})[id] || {})[n], { wear = {}, over, ...rest } = common || {};
+    const hit = q => (of(q).flash || []).reduce((m, f) => { const u = (q.k - f) * (q.beat.d || 3) / .26; return u >= 0 && u < 1 ? Math.max(m, (1 - u) ** 2) : m; }, 0);
+    return { room: q => of(q || start).room, view: q => { const c = of(q || start), v = see(c.view, c.room), s = q ? hit(q) : 0; return s ? { ...v, x: v.x + s * v.w * .012, roll: (v.roll || 0) + s * 1.8 } : v; }, opt: q => ({ set: "cut", ...of(q).opt }), door: (to, near, q) => { const d = of(q).door; return typeof d === "function" ? d(to) : d || 0; },
+      split: q => { const c = of(q).split; return c && c.map(p => ({ ...p, view: see(p.view, p.room) })); }, head: act("head"), turn: act("turn"), nod: act("nod"), mood: act("mood"), look: (id, L, q) => { const p = (of(q).who || {})[id]; return p ? { ...L, ...wear[id], ...p.look } : null; },
+      more: q => { const c = of(q); return Object.fromEntries(Object.entries(c.who || {}).filter(([, p]) => p).map(([id, p]) => { const cell = c.split && c.split.find(a => a.who.includes(id)), w = wall(cell ? cell.room : c.room); return [id, { line: p.at.map(([x, z, y]) => [x, z + w, y || 0]), k: p.u ?? 1, pose: p.pose || "stand", still: p.still, facing: 1 }]; })); },
+      over: (g, w, h, q, scr) => { const s = hit(q), c = of(q); if (s){ g.fillStyle = `rgba(255,255,255,${s * .92})`; g.fillRect(0, 0, w, h); } if (over) over(g, w, h, q, scr); if (c.place) chip(g, w, h, c.place, w * .018, h * .118); }, ...rest }; };
+  // 畫面上的小字牌（地點、說明）；a＝0 靠左、.5 置中、1 靠右
+  function chip(g, w, h, t, x, y, a){ g.save(); g.font = `700 ${Math.round(h * .046)}px "Noto Sans TC","Microsoft JhengHei",sans-serif`; const m = g.measureText(t).width + h * .05, X = x - m * (a || 0); g.fillStyle = "rgba(28,24,40,.72)"; g.beginPath(); g.roundRect(X, y, m, h * .076, h * .02); g.fill(); g.fillStyle = "#fff8e8"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(t, X + h * .025, y + h * .04); g.restore(); }
+
   /* ---------- 監視器的字、掃描線；快轉、暫停 ---------- */
   let lines = null; const scan = (g, u) => { if (!lines || lines.u !== u){ const c = document.createElement("canvas"); c.width = 4; c.height = u * 3; const q = c.getContext("2d"); q.fillStyle = "rgba(0,0,0,.13)"; q.fillRect(0, 0, 4, u); lines = { u, p: g.createPattern(c, "repeat") }; } return lines.p; };
   function hud(g, w, h, q){ const u = w / 192, tri = (x, y, s) => { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * 1.5, y); g.lineTo(x, y + s); g.closePath(); g.fill(); }; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -234,5 +248,5 @@ const CLIP3 = (() => {
     if (!q.A.clean){ g.textAlign = "right"; g.fillText("REC", w - 3.4 * u, 5 * u); if (Math.floor(q.sec * 2) % 2 === 0){ g.fillStyle = "#ff5a48"; g.beginPath(); g.arc(w - 17.5 * u, 4.7 * u, 1.9 * u, 0, 7); g.fill(); } }
     if (q.paused){ g.fillStyle = "rgba(6,10,18,.6)"; g.beginPath(); g.arc(w / 2, h / 2, 14 * u, 0, 7); g.fill(); g.fillStyle = "#ffffff"; tri(w / 2 - 4.4 * u, h / 2, 7 * u); } g.restore(); }
 
-  return { stage, on, draw, pose, take, level, ITEM, GROUND, ARM, LEG, _: { reg, actOf } };
+  return { stage, cuts, chip, on, draw, pose, take, level, ITEM, GROUND, ARM, LEG, _: { reg, actOf } };
 })();
