@@ -340,7 +340,6 @@
   /* =========================================================
      過場圖：最後的推理在刑大的偵訊室（洪國華坐在桌子的一邊、兩隻腳縮在椅子底下；林秀琴坐在門邊；周振邦靠在牆上）
      ========================================================= */
-  RIG.ACTS.sitTuck = { t: 2.6, k: [{ hF: 80, kF: 122, hB: 80, kB: 126, seat: 1, lean: 9, hx: 14, sF: 42, eF: 40, oF: -10, sB: 42, eB: 40, oB: -10 }, { hF: 80, kF: 126, hB: 80, kB: 122, seat: 1, lean: 11, hx: 18, sF: 43, eF: 42, oF: -10, sB: 43, eB: 42, oB: -10, bob: -.2 }] };
   const ASK = { now: 11 * 60 + 50, more: [{ id: "zhou", L: lookOf("zhou") }], seats: { _you: { seat: "left" }, hong: { seat: "hot", act: "sitTuck", mood: "sad" }, qin: p => ({ seat: "door", mood: "sad", ...CLIP3.pose("sit+hold@towel/#d9c3a4", p.L) }), zhou: { seat: "wall" }, xiong: { seat: [44, 26], head: 30 }, hai: { seat: [76, 24], head: 24 }, longshu: { seat: [108, 26], head: 14 }, cap: { seat: [139, 24], head: -6 } } };
   STAGE3.stage("ask16", (k, o) => CG3.interview(k, o, ASK)); const ASKROOM = { id3: "stage:ask16", id: "ask16", name: "刑大偵訊室", w: 252, h: 204, wall: 74, props: [], floor(){} };
   EP16.topStages = { ...EP16.topStages, police: o => E3.sceneOn(ASKROOM) && (o.people || o.cast || []).length > 4 ? { room: ASKROOM } : null };

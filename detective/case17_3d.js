@@ -56,7 +56,7 @@
     // 直播的三腳架（第一晚還在）
     if (ph === 0 && !CLIP && !k.o.after){ k.at(164, 0, 60, 0, () => F.livepod(k, {})); k.mark("d17_tripod", 164, 40, 62); }
     // 服務台：紅桌子、一盒平安餅、礦泉水、紙杯
-    k.at(228, 0, 24, 0, () => { F.foldtable(k, { w: 46, d: 19, h: 18, cloth: "#d8342a" }); k.pic(0, 4, 10.4, 30, 9, LINES("#d8342a", [["服　務　台", 1, "#ffe08a"]]), { cut: 1, k: 10 }); k.at(-6, 18, 0, 0, () => F.cakebox(k, { wrap: "阿爸" })); k.at(13, 18, -2, 0, () => { k.use("plain"); k.box(0, 0, 0, 13, 7, 9, "=#3f86d8", { r: .6 }); k.pic(0, 1, 4.6, 12, 5, LINES("#3f86d8", [["天后宮　平安", 1, "#ffffff"]]), { k: 16 }); [[-4, -2], [0, -2], [4, -2], [-4, 2], [0, 2], [4, 2]].forEach(([x, z]) => k.at(x, 4.6, z, 0, () => F.minibottle(k, { c: "#3f8ae0" }))); }); }); k.mark("o17_cake", 222, 28, 25);
+    k.at(228, 0, 24, 0, () => { F.foldtable(k, { w: 46, d: 19, h: 18, cloth: "#d8342a" }); k.pic(0, 4, 10.4, 30, 9, LINES("#d8342a", [["服　務　台", 1, "#ffe08a"]]), { cut: 1, k: 10 }); k.at(-9, 18, 0, 0, () => F.cakebox(k, { wrap: "阿爸" })); k.at(13, 18, -2, 0, () => { k.use("plain"); k.box(0, 0, 0, 13, 7, 9, "=#3f86d8", { r: .6 }); k.pic(0, 1, 4.6, 12, 5, LINES("#3f86d8", [["天后宮　平安", 1, "#ffffff"]]), { k: 16 }); [[-4, -2], [0, -2], [4, -2], [-4, 2], [0, 2], [4, 2]].forEach(([x, z]) => k.at(x, 4.6, z, 0, () => F.minibottle(k, { c: "#3f8ae0" }))); }); }); k.mark("o17_cake", 213, 27, 28);
     // 金爐：圓塔、拉出來的一盤灰、火鉗
     const SEEN = CLIP ? () => false : () => got("o17_ash"); k.at(285, 0, 37, 0, () => F.goldpagoda(k, { smoke: n, fire: n || k.o.burn ? 1 : 0 })); if (!CLIP){ k.at(280, 0, 63, -6, () => F.ashpan(k, { blue: SEEN })); k.at(303, 0, 58, 0, () => F.firetongs(k, { h: 26, lean: 14, ry: -30 })); } k.mark("o17_ash", 285, 15, 58);
     // 燈籠竿
@@ -66,7 +66,7 @@
     if (!messy){ k.at(50, 0, 78, 0, () => F.paperheap(k, { w: 40, d: 13, h: 8 })); if (ph === 1) k.at(206, 0, 81, 0, () => F.polestand(k, { w: 56 })); }
     if (CLIP){ k.at(0, 0, 66, 0, () => F.crackerline(k, { x0: 40, x1: 206, n: 26, burn: (t, q) => q.fuse ?? 2 })); F.fogbank(k, { a: .8, on: q => q.smoke || 0, list: [[46, 2, 78, 150, 52], [150, 0, 84, 170, 60], [252, 3, 80, 150, 50], [96, 14, 48, 170, 62], [206, 12, 50, 160, 60], [14, 10, 4, 100, 50], [298, 10, 54, 110, 46], [150, 26, 24, 220, 58]] }); F.fogbank(k, { a: .45, seed: 9, on: q => q.haze || 0, list: [[290, 44, 30, 120, 44], [262, 30, 24, 100, 40], [318, 26, 26, 90, 36]] }); }
     if (ph === 0 && !CLIP && !k.o.after){ k.at(0, 0, 0, 0, () => F.tape(k, { a: [8, 20, 3], b: [42, 20, 3] })); [8, 42].forEach(x => { k.use("metal"); k.rod([x, 0, 3], [x, 24, 3], .8, "=#e8b83a", { seg: 9 }); k.turn(x, 0, 3, [[0, 0], [3.4, 0], [3, 1], [0, 1.2]], "=#4a5066", { seg: 16 }); }); }
-    return { night: () => n, ...(n ? { nightL: { key: "#b4bff4", k: .46, sky: "#8490d8", land: "#7a6488", h: .62, env: .36 } } : { dayL: SKY3.light(ph).dayL }), wind: 1, view: 264, edge: 112, stand: { o17_flyer: [142, 84], o17_shoes: [128, 88], d17_tripod: [144, 126] }, tags: { tmain: [176, 42, 3], talley: [25, 48, 3] }, poses: CLIP ? [] : [{ at: [228, 70], x: 228, z: 7, up: 6 }] };
+    return { night: () => n, ...(n ? { nightL: { key: "#b4bff4", k: .46, sky: "#8490d8", land: "#7a6488", h: .62, env: .36 } } : { dayL: SKY3.light(ph).dayL }), wind: 1, view: 264, edge: 112, stand: { o17_flyer: [142, 84], o17_shoes: [128, 88], d17_tripod: [144, 126] }, tags: { tmain: [176, 42, 3], talley: [25, 48, 3] }, dress: (p, o) => o.after && p.id === "_you" ? { face: -1 } : null, poses: CLIP ? [] : [{ at: [228, 70], x: 231, z: 7, up: 6 }] };
   }, o => (o.after ? "a" : "") + (o.doorOpen === false ? "d" : "") + (o.shoes === false ? "s" : "") + (o.burn ? "b" : ""));
   /* ---------- 正殿：換上新袍子的媽祖、大香爐、功德箱（一支監視器對著）、芳名錄、籤筒、廟公的桌子（直播的電腦） ---------- */
   const DONOR = (g, w, h) => { R(g, 0, 0, w, h, "#d8342a"); R(g, w * .012, h * .016, w * .976, h * .968, "#f2c24a"); R(g, w * .02, h * .026, w * .96, h * .948, "#d8342a"); T(g, "丙午年遶境　芳名錄", w / 2, h * .1, h * .1, "#ffe08a", { b: 900 }); T(g, "陳金水　鞭炮兩萬響一串　壹萬貳仟元", w / 2, h * .235, Math.min(h * .085, w * .9 / 17), "#fff3c8", { b: 900 }); const Q = K.rng(17); for (let j = 0; j < 8; j++) for (let i = 0; i < 3; i++){ const x = w * (.05 + i * .32), y = h * (.31 + j * .08); R(g, x, y, w * (.07 + Q() * .03), h * .034, "#ffe8b0"); R(g, x + w * .12, y, w * (.07 + Q() * .05), h * .034, "#f6c878"); } };
@@ -278,4 +278,13 @@
     cars: q => now(q) === "20:16:00" ? { sedan: { x: 0 } } : {}, car: (x, q) => SEDAN(150, 60, q, 0) });
   CLIPS.c17_square = CLIP3.kit.either(LIVE17, RP); CLIPS.c17_office = CLIPS.c17_alley = RP;
   for (const id in CLIPS) CLIP3.stage("procession:" + id, CLIPS[id]);
+
+  /* =========================================================
+     過場圖：最後的推理在刑大的偵訊室（陳家銘坐在桌子的一邊、眼鏡放在桌上；陳美玲坐在門邊，捏著一個紅紙包的平安餅；蔡清河站在走廊撥佛珠）
+     ========================================================= */
+  CLIP3.ARM.lap = { t: 1.8, two: 1, k: [{ sF: 34, eF: 26, tF: 18, sB: 34, eB: 26, tB: 18, lean: 5, hx: 18 }, { sF: 35, eF: 27, tF: 19, sB: 35, eB: 27, tB: 19, lean: 6, hx: 21, bob: -.2 }] };      // 坐著，兩手把東西捏在腿上
+  CLIP3.ITEM.redcake = { way: "flat", c: "", two: [3, 0, 2.6], f(k){ k.use("fabric"); k.pad(0, -.8, 3, 7.4, 3, 7.4, "=#d8342a", { e1: .5, e2: .5 }); [-1, 1].forEach(s => k.tilt(s * 1.7, 1.9, 3, 0, 0, s * -40, () => k.pad(0, 0, 0, 1.6, 2.6, 2.4, "=#e8483c", { e1: .7, e2: .7, a: 9, b: 7 }))); k.use("plain"); k.box(0, 2, 3, 2.4, .3, 2.4, "=#ffd45a", { r: .1, seg: 1 }); } };      // 紅紙包起來的平安餅
+  const ASK = { now: 11 * 60 + 50, hall: 1, props: (k, y) => k.at(147, y, 67, 28, () => F.glasses(k, { c: "#2b3040" })), seats: { _you: { seat: "left" }, jiaming: p => ({ seat: "hot", act: "sitTuck", mood: "sad", L: { ...p.L, glasses: false } }), meiling: p => ({ seat: "door", mood: "sad", ...CLIP3.pose("sit+lap@redcake", p.L) }), cai: { seat: "hall", act: "rosary" }, de: { seat: [44, 26], head: 30 }, pao: { seat: [76, 24], head: 24 }, yun: { seat: [108, 26], head: 14, mood: "sad" } } };
+  STAGE3.stage("ask17", (k, o) => CG3.interview(k, o, ASK)); const ASKROOM = { id3: "stage:ask17", id: "ask17", name: "刑大偵訊室", w: 252, h: 204, wall: 74, props: [], floor(){} };
+  EP17.topStages = { ...EP17.topStages, police: o => E3.sceneOn(ASKROOM) && (o.people || o.cast || []).length > 4 ? { room: ASKROOM } : null };
 })();

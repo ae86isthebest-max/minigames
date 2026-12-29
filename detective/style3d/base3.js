@@ -199,6 +199,7 @@ const CG3 = (() => {
 
   /* 偵訊室（252×130，牆高 74）：單面鏡、鐵門、不鏽鋼桌子。q 跟 meeting 一樣；seat："left" 主角站的地方｜"hot" 被問的人（桌子右邊）｜"door" 門邊的椅子｜"wall" 靠在右邊的牆上｜"hall" 門開著（q.hall）、站在外面走廊｜[x, z] 站在別的地方 */
   RIG.ACTS.leanwall = { ...RIG.ACTS.cross, k: RIG.ACTS.cross.k.map(f => ({ ...f, lean: -7, hx: 4, hF: 12, hB: 4 })) };
+  RIG.ACTS.sitTuck = { t: 2.6, k: [{ hF: 80, kF: 122, hB: 80, kB: 126, seat: 1, lean: 9, hx: 14, sF: 42, eF: 40, oF: -10, sB: 42, eB: 40, oB: -10 }, { hF: 80, kF: 126, hB: 80, kB: 122, seat: 1, lean: 11, hx: 18, sF: 43, eF: 42, oF: -10, sB: 43, eB: 42, oB: -10, bob: -.2 }] };      // 坐著，兩隻腳縮在椅子底下，手放在腿上
   function interview(k, o, q){ const { C3 } = NOTE3, z = k.id === "paper" ? 7 : 0, up = k.v(4.4, 2.4), ASK = askwall();
     k.room({ h: 74, lip: 0, wall: ASK, floor: { kind: "lino", c: C3("#a9b3ae", "#b2bbb6", "#8f9a95", "#a7a797"), size: 24 }, holes: [[208, 238, 0, 50]] });
     oneway(k, 104, 24, 118, 32); k.at(184, 47, .6, 0, () => F.wallClock(k, { r: 6.6, c: "#4a5a72", now: q.now })); k.at(196, 62, 6, 0, () => F.cam(k, { turn: -20 })); k.zone("L", () => asknotice(k, -40, 26));
