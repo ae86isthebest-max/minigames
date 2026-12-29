@@ -40,7 +40,7 @@
   /* ---------- 房間裡常用的 ---------- */
   Object.assign(F, {
     // 一團白煙，慢慢飄；list＝[[x, y, z, 寬, 高]…]；on(o)＝什麼時候有、多濃（0～1）
-    mist(k, o){ (o.list || [[0, 0, 0, 30, 9]]).forEach(([x, y, z, w, h], i) => { const g = k.part(x, y, z, () => k.pic(0, 0, 0, w, h, ART2D.puff(k.id, 3 + i), { cut: true })); k.tick((t, q) => { const a = o.on ? o.on(q, t) : 1; g.visible = a > .02; const s = .5 + a * .5 + Math.sin(t * .9 + i * 1.7) * .05; g.scale.set(s, s, 1); g.position.x = Math.sin(t * (.32 + i * .05) + i * 2) * (o.drift ?? 5); }); }); },
+    mist(k, o){ (o.list || [[0, 0, 0, 30, 9]]).forEach(([x, y, z, w, h], i) => { const g = k.part(x, y, z, () => k.pic(0, 0, 0, w, h, ART2D.puff(k.id, 3 + i), { air: true })); k.tick((t, q) => { const a = o.on ? o.on(q, t) : 1; g.visible = a > .02; const s = .5 + a * .5 + Math.sin(t * .9 + i * 1.7) * .05; g.scale.set(s, s, 1); g.position.x = Math.sin(t * (.32 + i * .05) + i * 2) * (o.drift ?? 5); }); }); },
     // 桌上的小立牌
     tentcard(k, o){ const { w = 9, h = 6, t = "", c = "#ffffff", tc = "#2b2f3a" } = o; k.use("plain"); [-1, 1].forEach(s => k.tilt(0, 0, 0, s < 0 ? 180 : 0, -18, 0, () => { k.box(0, 0, 1.9, w, h, .4, c, { r: .15, seg: 1 }); if (s > 0) k.pic(0, .4, 2.2, w - .8, h - .8, (g, a, e) => { R(g, 0, 0, a, e, c); T(g, t, a / 2, e * .54, Math.min(e * .7, a * .9 / Math.max(1, [...t].length)), tc, { b: 800 }); }); })); },
     // 香檳杯；lip＝杯口有口紅印

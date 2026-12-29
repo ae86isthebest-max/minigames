@@ -132,6 +132,6 @@
 
     /* ================= 霧 ================= */
     // 一團一團慢慢飄的霧：list＝[[x, y（下緣）, z, 寬, 高]…]；a 多濃、c 顏色、drift 左右飄多遠、on(o)＝什麼時候有（0～1）
-    fogbank(k, o){ const { a = .7, c = "#ffffff", drift = 7 } = o; (o.list || [[0, 0, 0, 90, 26]]).forEach(([x, y, z, w, h], i) => { const g = k.part(x, y, z, () => k.pic(0, 0, 0, w, h, ART2D.fogpuff(k.id, (o.seed || 1) + i * 3, c, a), { cut: true, k: 3 }), { cast: false }); k.tick((t, q) => { const u = o.on ? o.on(q, t) : 1; g.visible = u > .02; g.position.x = Math.sin(t * (.12 + i % 3 * .03) + i * 2.1) * drift; g.scale.set(.7 + u * .3 + Math.sin(t * .3 + i) * .03, .55 + u * .45, 1); }); }); }
+    fogbank(k, o){ const { a = .7, c = "#ffffff", drift = 7 } = o; (o.list || [[0, 0, 0, 90, 26]]).forEach(([x, y, z, w, h], i) => { const g = k.part(x, y, z, () => k.pic(0, 0, 0, w, h, ART2D.fogpuff(k.id, (o.seed || 1) + i * 3, c, a), { air: true, k: 3 }), { cast: false }); k.tick((t, q) => { const u = o.on ? o.on(q, t) : 1; g.visible = u > .02; g.position.x = Math.sin(t * (.12 + i % 3 * .03) + i * 2.1) * drift; g.scale.set(.7 + u * .3 + Math.sin(t * .3 + i) * .03, .55 + u * .45, 1); }); }); }
   });
 })();
