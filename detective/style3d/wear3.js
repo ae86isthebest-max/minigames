@@ -3,7 +3,7 @@
    - 圓頭的三種畫風（公仔、動畫、漫畫）共用這一份：畫風給 G（頭多大、頭和身體的表面在哪裡），配件照著貼上去
    - 積木、紙雕的形狀完全不同，寫在各自的畫風檔
    G = { R 頭的半徑, HY 頭中心, hs(az, el, lift) 頭的表面, surf(az, y, lift) 上身的表面, sx, sz 上身壓扁多少,
-         hand 手背離手中心多遠, foot:[腳多寬, 多長, 鞋底多高, 往前多少], skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, leg:[褲腳的半徑, 往前多少], print:[背後的字佔背部幾成闊, 多高], k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
+         hand 手背離手中心多遠, foot:[腳多寬, 多長, 鞋底多高, 往前多少], skirt:{ r0, r1, len, sx, sz } 圍裙下半截的大小（跟著腳動）| null＝衣襬在上身那一塊, low 上身最低到哪裡, leg:[褲腳的半徑, 往前多少], print:[背後的字佔背部幾成闊, 多高, 戴安全帽的時候低幾行], k 帽子大小, brow:[az, el] 左邊眉尾, over 衣領有多厚, m:{ cloth, metal, wet } 用哪一種材質 }
    ========================================================= */
 const WEAR = (() => {
   const { mix, sh } = K, D = Math.PI / 180, { patch, sheet, hairCap } = RIG;
@@ -73,7 +73,7 @@ const WEAR = (() => {
     if (L.band) [["F", -1], ["B", 1]].forEach(([k]) => { P.put("el" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.fa + 1.9, 0, G.arm + .24, G.arm + .24, 1.25, BAND, { r: .18 }); }); if (L.band === "both") P.put("kn" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.sh + 1.75, G.leg[1], G.leg[0] + .22, G.leg[0] + .22, 1.35, BAND, { r: .18 }); }); });
     // 褲腳、鞋子沾滿泥巴（look.mud＝泥巴的顏色）
     if (L.mud) ["F", "B"].forEach((k, i) => { const c = L.mud, r = G.leg[0] + .3, [w, l, y, z] = G.foot; P.put("kn" + k, S => { S.use(m.cloth); S.cyl(0, -P.d.sh + 1, G.leg[1], r - .1, r, 1.7, c, { r: .3 }); [[10, 2.1, 1.1], [62, 2.7, .8], [-48, 2.3, 1], [120, 2, .9], [-110, 2.7, .8], [175, 2.2, 1], [34, 4.3, .6], [-24, 5, .5], [80, 5.4, .4]].forEach(([a, h, q]) => { const A = (a + i * 40) * D, e = r - q * .78; S.ball(Math.sin(A) * e, -P.d.sh + h, G.leg[1] + Math.cos(A) * e, q, q * 1.3, q, c, { a: 10, b: 8 }); }); }); P.put("ft" + k, S => { S.use("plain"); S.pad(0, y - .1, z, w + .5, 1.3, l + .5, c, { e1: .5, e2: .8 }); [[-.36, .3, .9], [.34, .36, .8], [.1, .46, .7], [-.4, -.24, .8], [.42, -.2, .7]].forEach(([a, b, q]) => S.ball(w * a, y + 1.3, z + l * b, q, .6, q, c, { a: 10, b: 6 })); }); });
-    if (L.print) print(P, L.print, (u, v) => surf(180 + Math.asin((u * 2 - 1) * G.print[0]) * 180 / Math.PI, Y(8) - v * G.print[1], .16));
+    if (L.print) print(P, L.print, (u, v) => surf(180 + Math.asin((u * 2 - 1) * G.print[0]) * 180 / Math.PI, Y(8) - (v + under(L, G.print[2])) * G.print[1], .16));
     if (L.wet) on(S => { S.use(m.wet || "plain"); [[-50, 8.6], [38, 7.4], [-20, 4.4], [64, 3.4], [160, 7], [-140, 4.6]].forEach(([a, y]) => S.ball(...surf(a, Y(y), .25), .42, .62, .35, "#a9e2ff", { a: 10, b: 8 })); }); }
 
   // 夾在腳上的拖鞋（look.flip＝帶子的顏色，"-"＝沒穿）：光腳、白色鞋底、寬寬的帶子。w × l＝腳多大，y＝鞋底，z＝往前多少
@@ -90,8 +90,8 @@ const WEAR = (() => {
     [-1, 1].forEach(s => { put(S, surf, M(s)([[Y(10.2), 32, 92], [Y(9), 26, 58], [Y(7.4), 20, 32], [Y(5), 15, 23], [Y(-1.3), 14, 21]]), lt, { t: .34, lift: .2 }); put(S, surf, M(s)([[Y(3.4), 34, 66], [Y(.8), 34, 66]]), lt, { t: .26, lift: .14, ink: .06 }); }); }
 
   /* ---------- 背後印的字（look.print）：at(u, v)＝背上的一點，u 從左到右、v 從上到下，0～1 ---------- */
-  const BAND = "#f4f1d4", inks = new Map();
-  function ink(t){ if (inks.has(t)) return inks.get(t); const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 512; cv.height = 150; ART2D.T(g, t, 256, 78, 486 / t.length, "#f4f8fa", { b: 900 }); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; inks.set(t, x); return x; }
+  const BAND = "#f4f1d4", inks = new Map(), under = (L, u = .8) => /^(moto|helmet)/.test(L.hat3 || "") ? u : 0;      // 安全帽會蓋住背的上半截：字印低一點
+  function ink(t){ if (inks.has(t)) return inks.get(t); const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 512; cv.height = 150; ART2D.T(g, t, 256, 78, Math.min(138, 486 / t.length), "#f4f8fa", { b: 900 }); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; inks.set(t, x); return x; }
   function print(P, t, at){ const n = 14, m = 3, p = [], uv = [], ix = [], q = new THREE.BufferGeometry(); for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++){ p.push(...at(i / n, j / m)); uv.push(i / n, 1 - j / m); if (i < n && j < m){ const a = j * (n + 1) + i, b = a + n + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } }
     q.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); q.setIndex(ix); const me = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ map: ink(t), transparent: true, depthWrite: false, toneMapped: false })); me.name = "glow"; me.renderOrder = 2; P.j.torso.add(me); return me; }
 
@@ -107,5 +107,5 @@ const WEAR = (() => {
   const round = (P, L, G) => { P.geo = G; if (L.hood) hood(P, L, G); if (L.hoodDown) cowl(P, L, G); if (L.back) shade(P, G); head(P, L, G); body(P, L, G); };
   // 這隻手的袖子捲起來了嗎（look.rolled ＝ "F" 右手、"B" 左手、"both"）
   const rolled = (L, k) => L.rolled === "both" || L.rolled === k;
-  return { HAT, round, drop, ramp, print, rolled, flip, suit, jacket, SHADE, BAND };
+  return { HAT, under, round, drop, ramp, print, rolled, flip, suit, jacket, SHADE, BAND };
 })();

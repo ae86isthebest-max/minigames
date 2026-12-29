@@ -83,7 +83,7 @@
     if (L.bandage){ P.put("elB", S => [0, 1].forEach(i => b(S, 0, -P.d.fa + .3 + i * 1.25, 0, aw + .7, 1.15, aw + 1.2, i % 2 ? "#e9e2d2" : "#ffffff", .25))); P.put("haB", S => b(S, 0, -1.5, 0, 2.9, 1.7, 3.2, "#ffffff", .3)); }
     if (L.band) [["F", -1], ["B", 1]].forEach(([k]) => { P.put("el" + k, S => b(S, 0, -P.d.fa + 1.9, 0, aw + .3, 1.1, aw + .8, WEAR.BAND, .15)); if (L.band === "both") P.put("kn" + k, S => b(S, 0, -P.d.sh + .9, 0, 4.1, 1.2, 4.4, WEAR.BAND, .15)); });      // 反光條
     if (L.mud) ["F", "B"].forEach((k, i) => { const c = L.mud, w = 3.8; P.put("kn" + k, S => { b(S, 0, -P.d.sh + .1, 0, w + .35, 2.1, w + .6, c, .2); [[-1.1, 2.6, 1], [.9, 3, -1], [1.2, 4.6, 1], [-.4, 4.2, -1]].forEach(([x, y, s]) => b(S, x * (i ? 1 : -1), -P.d.sh + y - .5, s * (w / 2 + .1), 1, 1, .5, c, .1)); }); P.put("ft" + k, S => { b(S, 0, -P.d.an - .05, .85, w + 1, 1, w + 2.9, c, .2); [[-1.2, 2.4], [1, 1.2], [.3, 3]].forEach(([x, z]) => b(S, x, -P.d.an + 1.9, z, 1, .7, .9, c, .1)); }); });      // 褲腳、鞋子沾滿泥巴
-    if (L.print) WEAR.print(P, L.print, (u, v) => [(.5 - u) * (wd - .5), 7.6 - v * 2.9, -z - .12]);
+    if (L.print) WEAR.print(P, L.print, (u, v) => [(.5 - u) * (wd - .5), 7.6 - (v + WEAR.under(L)) * 2.9, -z - .12]);
     if (L.wet) on(S => [[-3, 7.6, 1], [2.6, 5.4, 1], [-1.6, 2.8, 1], [3.4, 1.6, 1], [1.4, 6.4, -1], [-2.6, 3.6, -1]].forEach(([x, y, k]) => b(S, x, y, k * (z + .25), .6, .9, .4, "#8fd8ff", .15, { mat: "flat" }))); }
   const flower = (S, x, y, z, c, ry) => { S.push(x, y, z, ry || 0); [[-.62, 0], [.62, 0], [0, -.62], [0, .62]].forEach(([p, q]) => b(S, p, q - .3, 0, .62, .62, .26, c, .06, { seg: 1 })); b(S, 0, -.3, .03, .62, .62, .3, "#ff9d1f", .06, { seg: 1 }); S.pop(); };
   const FC = ["#ffffff", "#ffe05a", "#ff9ec8"];
