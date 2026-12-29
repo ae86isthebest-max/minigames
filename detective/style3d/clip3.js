@@ -261,7 +261,8 @@ const CLIP3 = (() => {
      at(q) 這一段幾點幾分；within(u, a, b) u 在 a～b 之間走了幾成；soft 慢慢起步、慢慢停；span(a, b, u)、glide(鏡頭甲, 鏡頭乙, u) 順順地從一個變成另一個
      vw(x, z, 多闊, pitch, up, yaw) 重現用的鏡頭；pov(x, y, z, yaw, pitch, fov, 牆高, 那一格的寬高比) 監視器的眼睛（yaw 90＝往左看、-90＝往右看、180＝往街上看）
      either(監視器片段, 真相重現)：兩邊的 beat 用同一個場景名的時候
-     cast(走位表, 其他選項, { 人:造型 })：走位表＝{ 幾點幾分:{ 人: q => ({ line 走哪條路, k 走了幾成, pose, head, nod, turn, mood, still, look }) } }；沒有寫在表裡的人＝那一段不在場 */
+     cast(走位表, 其他選項, { 人:造型 })：走位表＝{ 幾點幾分:{ 人: q => ({ line 走哪條路, k 走了幾成, pose, head, nod, turn, mood, still, look }) } }；沒有寫在表裡的人＝那一段不在場。
+       鏡頭看的深度要寫 y（舊座標，＝ z + 牆高）：vw 的 z 只有 cuts 會換算，這裡不會 */
   const at = q => q ? q.beat.t : "", within = (u, a, b) => K.clamp((u - a) / (b - a), 0, 1), soft = u => { u = K.clamp(u, 0, 1); return u * u * (3 - 2 * u); }, lerp = (a, b, u) => a + (b - a) * u, span = (a, b, u) => lerp(a, b, soft(u));
   const vw = (x, z, w, pitch, up, yaw) => ({ x, z, w, pitch, up, yaw: yaw || 0 }), glide = (a, b, u) => Object.fromEntries(Object.keys(a).map(n => [n, lerp(a[n], b[n], soft(u))]));
   const pov = (x, y, z, yaw, pitch, fov, wall, asp) => { const d = 40, c = Math.cos(pitch * D) * d, Z = z - Math.cos(yaw * D) * c; return { x: x - Math.sin(yaw * D) * c, y: Z + (wall || 0), z: Z, up: y - Math.sin(pitch * D) * d, yaw, pitch, fov, w: 2 * d * Math.tan(fov / 2 * D) * (asp || 16 / 9) }; };
