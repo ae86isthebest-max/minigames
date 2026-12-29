@@ -55,7 +55,7 @@
     // 等候的沙發、盆栽、歡迎的地墊、價目表
     k.put("tuftsofa", 37, 66, { w: 56, d: 26, h: 25, c: C3("#c8405e", "#c4566e", "#9a2f46"), glow: "#ffd27a" }); k.put("plant", 276, 76, { size: .95, kind: "palm", pot: "#c9a24a" }); doormat(k, 150, 86, 42, 15, "#8a3a5a"); k.pic(150, .9, 86, 36, 9, LINES("rgba(0,0,0,0)", [["歡 迎 光 臨", 1, "#ffe0a0"]]), { lay: 1, cut: 1, k: 6 });
     k.zone("R", () => k.at(34, 16, .4, 0, () => { k.use("plain"); k.box(0, 0, .8, 34, 32, 1.6, "=#2c2148", { r: .8 }); k.pic(0, 1.6, 1.66, 31, 28.8, LINES("#2c2148", [["歡唱價目", 1.1, "#ffe28a"], ["平日 $99 起", .9, "#ffffff"], ["包廂八折", .9, "#ff9ad0"]]), { lit: 1 }); }));
-    return { ...LIT, stand: { o13_booking: [76, 82], cctv_door: [73, 122], cctv_counter: [91, 122], doc_lock: [122, 122], o13_pw: [140, 122], doc_song: [160, 122], doc_order: [177, 122], o13_tip: [192, 122], o13_photo: [32, 80] }, poses: [{ at: [96, 126], x: 86, z: 62 }, { at: [118, 136], x: 126, z: 78 }] };
+    return { ...LIT, stand: { o13_booking: [76, 82], cctv_door: [73, 122], cctv_counter: [91, 122], doc_lock: [122, 122], o13_pw: [140, 122], doc_song: [160, 122], doc_order: [177, 122], o13_tip: [192, 122], o13_photo: [32, 80] }, poses: [{ at: [96, 126], x: 88, z: 76 }, { at: [118, 136], x: 126, z: 80 }] };
   });
 
   /* ---------- 包廂走廊：801 到 808 一排門、門上的小燈；808 旁邊是倉庫 ---------- */
@@ -106,6 +106,7 @@
     // 扶手上的皮外套（內袋裡一本小帳本）
     if (!k.o.clean){ k.at(102, 20.4, 16, 0, () => F.armjacket(k, { book: 1 })); k.mark("o13_ledger", 102, 25, 18); }
     k.at(106, 51, 30, 0, () => F.discoball(k, { r: 5.4, up: 30 })); k.mark("d13_ball", 106, 51, 32); [["#ff6ad0", 40, 34, 24], ["#6ab8ff", 236, 34, 30]].forEach(([c, x, y, z]) => k.light(x, y, z, { c, s: 0, k: .4, dz: 10 }));
+    if (body) k.mark("ev_body", 52, 28, 25);
     return { ...LIT, nightL: { ...LIT.nightL, sky: "#d2c0ff" }, stand: { d13_ball: [126, 82], o13_panel: [18, 122], o13_unplug: [246, 82], o13_ledger: [115, 90] }, block: body ? [[2, -2, 104, 34]] : [], poses: [{ at: [112, 130], act: "kneel", x: 222, z: 56, head: -62 }],
       people: o => body && !o.clip ? [{ id: "kaiBody", L: EP13.looks.kaiC, x: 47, y: 60 + 23, act: "sofaLie", face: 1, mood: "tired", up: 11.4 }] : [] };
   });
@@ -191,11 +192,11 @@
     const back = CG3.desk(k, ph, { meet: false, board: [[126.4, 18.6, 12.4, 16.4, ART2D.headshot(KID1), -2], [139.8, 18.8, 12.4, 16.4, ART2D.headshot(KID2, "#d8cfc0"), 1.4], [153.4, 18.6, 21, 17, NEAR, 0], [176.6, 18.4, 14.6, 18.6, ART2D.headshot(KAI, "#cfc4dc"), 3], [170, 41, 21, 11, LINES("#fffdf6", [["9 月", .8, "#5a6680"], ["第 3 件", 1.1, "#c8302a"]]), -1.4]],
       mine: q => { sheet(q, 53, Y1, 29.4, 9, 14, 10.6, STILL(0)); sheet(q, 65, Y1 + .3, 26, -5, 14, 10.6, STILL(1)); sheet(q, 76, Y1 + .6, 31, 7, 14, 10.6, STILL(2)); q.mark("o13_frames", 65, 20, 28); q.put("cup", 80, 19, { y: Y1, c: "#ffffff", fill: "#6b3a1e" }); },
       tables: q => { sheet(q, 219, Y1, 36, 6, 18, 13, (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); T(g, "KTV 現場圖", w * .5, h * .12, h * .13, "#2b3350", { b: 900 }); g.strokeStyle = "#5a6680"; g.lineWidth = h * .02; [[.08, .26, .26, .26, "805"], [.4, .26, .3, .26, "808"], [.74, .26, .18, .26, ""], [.08, .58, .84, .12, "走廊"], [.08, .74, .3, .18, ""], [.42, .74, .5, .18, "櫃台"]].forEach(([a, b, c, d, t]) => { g.strokeRect(w * a, h * b, w * c, h * d); if (t) T(g, t, w * (a + c / 2), h * (b + d / 2), h * .1, t === "808" ? "#c8302a" : "#5a6680", { b: 800 }); }); }); q.put("pen", 232, 38, { y: Y1, ry: 24 }); q.put("cup", 206, 30, { y: Y1, c: "#e8f0f4" }); },
-      props: q => { [40, 69].forEach((x, i) => q.front(() => q.put("chair", x, 82, { c: WOODC, seat: "#5f9a7c", ry: i ? -6 : 8 }))); if (ph === 1) q.put("chair", 264, 44, { c: WOODC, seat: "#5f9a7c", ry: -34 }); } });
+      props: q => { [40, 69].forEach((x, i) => q.front(() => q.put("chair", x, 90, { c: WOODC, seat: "#5f9a7c", ry: i ? -6 : 8 }))); if (ph === 1) q.put("chair", 264, 44, { c: WOODC, seat: "#5f9a7c", ry: -34 }); } });
     // 照片和地圖上的紅圈用紅線連起來
     k.use("noline"); [[132.6, 34.4, 158.4, 32.2], [146, 34.6, 168.4, 31.8], [184, 36, 161.4, 23.6]].forEach(([a, b, c, d]) => k.rod([a, b, 4.5], [c, d, 4.3], .2, "#e0302c", { seg: 5 }));
     k.mark("o13_board", 140, 27, 5); k.mark("d13_board", 184, 27, 5);
-    return { ...back, stand: { o13_frames: [80, 108] }, poses: [{ at: [40, 146], x: 40, z: 82 + sitz(k), up: k.v(4.4, 2.4), head: 16 }, { at: [66, 146], x: 69, z: 82 + sitz(k), up: k.v(4.4, 2.4), head: -14 }, { at: [262, 106], x: 264, z: 44 + sitz(k), up: k.v(4.4, 2.4), head: -30 }, { at: [96, 110], x: 105, z: 57 }, { at: [120, 146], x: 236, z: 78 }] };
+    return { ...back, stand: { o13_frames: [80, 108] }, poses: [{ at: [40, 146], x: 40, z: 90 + sitz(k), up: k.v(4.4, 2.4), head: 16 }, { at: [66, 146], x: 69, z: 90 + sitz(k), up: k.v(4.4, 2.4), head: -14 }, { at: [262, 106], x: 264, z: 44 + sitz(k), up: k.v(4.4, 2.4), head: -30 }, { at: [96, 110], x: 105, z: 57 }, { at: [120, 146], x: 236, z: 78 }] };
   });
 
   room("lab", "lab", (k, ph) => {

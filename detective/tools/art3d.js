@@ -15,7 +15,7 @@
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
      clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
      scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分，--lines 每一句都畫，--cols=3，--2d 像素版
-     people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作
+     people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作，--turn=面向幾度（180＝看背後）
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
      names  有沒有同名的家具、圖畫、動作（後面的檔案會把前面的蓋掉，舊房間就變了樣）。不用寫哪裡
      serve  開著伺服器、一打開就是 3D 畫面（哪裡改成埠號，例如 serve 8766），給 tools/ 裡其他的檢查用：node tools/marks.js 8766
@@ -299,16 +299,16 @@ async function scenes({ style, ep }, b){
 /* ---------- people：這一集的人物造型 ---------- */
 async function people({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 });
-  const r = await p.evaluate(async ([style, ep, only, cols, act, wide]) => {
+  const r = await p.evaluate(async ([style, ep, only, cols, act, wide, turn]) => {
     localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); E3.use(style);
     const all = new Map(), add = (id, t, L) => { if (!L || L.kind === "dog" || only && !only.split(",").includes(id)) return; const k = id + LOOK3.of(L, E3._.who(id)).key; if (!all.has(k)) all.set(k, { id, t, L }); };
     add("_you", "_you", looksFor("_you")); (C.phases || [0]).forEach((_, d) => { S.phase = d; C.suspects.forEach(s => add(s.id, s.id + (d ? " " + d : ""), looksFor(s.id))); }); Object.keys(C.looks || {}).forEach(k => add(k, k, C.looks[k]));
     const list = [...all.values()], CW = 36, CD = 112, w = cols * CW, d = Math.ceil(list.length / cols) * CD, R = { id3: "people:floor", w, h: d, wall: 0, exits: [] }, pitch = 24, tall = d * Math.sin(pitch * Math.PI / 180) + 44, cv = document.createElement("canvas"); cv.style.cssText = `width:${wide}px;display:block`; document.body.appendChild(cv);
     E3.room(R.id3, { build(st, o, R3){ const k = new FORM.Kit(st, R3, o); k.box(w / 2, -4, d / 2, w + 200, 4, d + 200, k.c("#f0dcb8"), { r: 0, seg: 1 }); return k.done({ edge: 1e4 }); } });
-    list.forEach((q, i) => Object.assign(q, { x: (i % cols + .5) * CW, y: (Math.floor(i / cols) + .62) * CD, act, head: 14 }));
+    list.forEach((q, i) => Object.assign(q, { x: (i % cols + .5) * CW, y: (Math.floor(i / cols) + .62) * CD, act, head: turn }));
     for (let i = 0; i < 3; i++) E3.scene({ cv, R, list: list.map(q => ({ ...q })), o: { phase: 0 }, t: 2 + i * .4, dt: .4, snap: true, asp: w / tall, view: { x: w / 2, y: d / 2, w, pitch, up: 18, fov: 10 }, over: i < 2 ? null : (g, W, H, scr) => { g.font = "600 13px sans-serif"; g.textAlign = "center"; list.forEach(q => { const a = scr(q.x, 0, q.y + 8); T3.label(g, q.t, a[0] * W, a[1] * H + 8); }); } });
     return { n: list.length, url: cv.toDataURL("image/jpeg", .9) };
-  }, [style, ep, opt.only, +(opt.cols || 12), opt.act || "idle", WIDE]);
+  }, [style, ep, opt.only, +(opt.cols || 12), opt.act || "idle", WIDE, +(opt.turn || 14)]);
   await p.close(); return { lines: [save(`people_ep${ep}_${style}`, r.url)], bad: p.errs.length > 0, sum: r.n + " 個造型", errs: p.errs }; }
 
 /* ---------- props：家具近看 ---------- */
