@@ -119,7 +119,8 @@ const STAGE3 = (() => {
   const cast = o => (o.cast || []).filter(c => /^sit/.test(c.pose || "")), gone = o => o.ep === 50 ? "su" : "";      // 第 50 集：最右邊那一桌是空的，只有報紙
   const cafeSet = o => { const q = cafeOf(o), L0 = cast(o).filter(c => c.id !== gone(o)), bag = o.bag && L0.find(c => c.id === o.bag); return { ...q, seats: [...new Set(L0.map(c => seatNo(c.x)))].sort(), bag: bag ? seatNo(bag.x) : -1, dog: q.ep >= 15, scooter: q.ep >= 15, bike: !q.rain, closed: q.ep === 48 && q.night, news: q.ep === 50 ? 2 : -1 }; };
   stage("cafe", (k, o) => ({ ...cafe(k, cafeSet(o)), poses: [...TX.flatMap(x => [[x - 20, -1], [x + 20, 1]]).map(([x, s], i) => ({ at: [x, 106], x: TX[i >> 1] + s * 20, z: TZ + 3 + sitz(k), up: seatUp(k), head: s < 0 ? 56 : -56 })), { at: [55, 84], x: 119, z: 28, head: 22 }], wind: 1, absent: (p, q) => p.id === gone(q),
-    dress: (p, q) => q.ep !== 18 ? null : p.id === "wu" ? { L: { ...p.L, gala: 1 } } : p.id === "xiaoying" ? { act: "sitDrink" } : null,      // 第 18 集：小吳穿著喝喜酒的西裝，妹妹在喝奶茶
+    dress: (p, q) => { if (q.ep === 18) return p.id === "wu" ? { L: { ...p.L, gala: 1 } } : p.id === "xiaoying" ? { act: "sitDrink" } : null;      // 第 18 集：小吳穿著喝喜酒的西裝，妹妹在喝奶茶
+      if (q.ep === 19 && p.id === "xuzy") return { L: { ...p.L, coat: "=#64755f", cut: "zip" }, act: ["sitNip", "sitHands", "sitDrink", "sitHands"][q.line ?? 0] || "sitNip" }; return null; },      // 第 19 集：許振業偷偷從外套拿出小酒瓶，往咖啡裡倒一點
     shot: ppl => lens(ppl, 58, { min: 184, pad: 100, z: 50, zb: 99, lo: -40, hi: 330 }) }), o => JSON.stringify(cafeSet(o)));
 
   /* =========================================================
