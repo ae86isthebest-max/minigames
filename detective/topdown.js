@@ -40,6 +40,8 @@ const TOPW = (() => {
 
   /* ---------- 走得到哪裡：格子地圖（4 格一格） ---------- */
   const gridCache = new Map();
+  // 3D 房間的門可以搬位置（例如斜的牆角）：走到哪裡算出去、點哪裡算點到門；沒有搬就是原本的
+  const gate = (e, rid) => typeof E3 !== "undefined" && E3.gate(cur, e.to, rid) || e, way = (e, rid) => gate(e, rid).r || e.r;
   function gridOf(rid){
     const R = roomOf(rid), key = cur.lid + ":" + rid, solid3 = typeof E3 !== "undefined" ? E3.solid(cur, rid) : null;      // 3D 房間：照 3D 家具真正的位置
     let G = gridCache.get(key); if (G && G.R === R && G.solid3 === solid3) return G;
@@ -53,13 +55,13 @@ const TOPW = (() => {
       block[j * gw + i] = b ? 1 : 0;
     }
     // 出口那一塊一定走得到（門口、樓梯口常常貼著牆）
-    (R.exits || []).forEach(e => { for (let j = Math.floor(e.r[1] / CELL); j <= Math.floor((e.r[1] + e.r[3]) / CELL); j++) for (let i = Math.floor(e.r[0] / CELL); i <= Math.floor((e.r[0] + e.r[2]) / CELL); i++) if (i >= 0 && j >= 0 && i < gw && j < gh) block[j * gw + i] = 0; });
-    G = { R, gw, gh, block, solid3 }; if (solid3) sealOff(G); gridCache.set(key, G); return G;
+    (R.exits || []).forEach(e => { const r = way(e, rid); for (let j = Math.floor(r[1] / CELL); j <= Math.floor((r[1] + r[3]) / CELL); j++) for (let i = Math.floor(r[0] / CELL); i <= Math.floor((r[0] + r[2]) / CELL); i++) if (i >= 0 && j >= 0 && i < gw && j < gh) block[j * gw + i] = 0; });
+    G = { R, gw, gh, block, solid3 }; if (solid3) sealOff(G, rid); gridCache.set(key, G); return G;
   }
   // 跟出口連不起來的空地（欄杆外面、櫃子後面）不算走得到，才不會穿過家具走過去
-  function sealOff(G){
+  function sealOff(G, rid){
     const { R, gw, gh, block } = G, seen = new Uint8Array(gw * gh), q = [], add = (i, j) => { const k = j * gw + i; if (free(G, i, j) && !seen[k]){ seen[k] = 1; q.push([i, j]); } };
-    (R.exits || []).forEach(e => add(...cellOf(G, e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2)));
+    (R.exits || []).forEach(e => { const r = way(e, rid); add(...cellOf(G, r[0] + r[2] / 2, r[1] + r[3] / 2)); });
     if (!q.length) add(...nearestFree(G, ...cellOf(G, cur.s.px, cur.s.py)));
     while (q.length){ const [i, j] = q.pop(); add(i + 1, j); add(i - 1, j); add(i, j + 1); add(i, j - 1); }
     for (let k = 0; k < block.length; k++) if (!seen[k]) block[k] = 1;
@@ -144,7 +146,7 @@ const TOPW = (() => {
     const s = cur.s, leg = s.plan && s.plan.shift();
     if (!leg){ s.path = []; const cb = s.after; s.after = null; if (cb) cb(); return; }
     // 已經站在目的地（路徑是空的）：放一個原地的點，下一格就當作走到了（不然 s.after 永遠不會執行）
-    if (leg.exit){ const e = leg.exit, c = [e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2]; s.path = findPath(s.room, s.px, s.py, c[0], c[1]); s.leg = leg; if (!s.path.length) s.path = [[s.px, s.py]]; return; }
+    if (leg.exit){ const r = way(leg.exit), c = [r[0] + r[2] / 2, r[1] + r[3] / 2]; s.path = findPath(s.room, s.px, s.py, c[0], c[1]); s.leg = leg; if (!s.path.length) s.path = [[s.px, s.py]]; return; }
     s.path = findPath(s.room, s.px, s.py, leg.x, leg.y); s.leg = leg; if (!s.path.length) s.path = [[s.px, s.py]];
   }
   // 穿過門／樓梯：畫面暗一下再亮，換房間
@@ -157,7 +159,7 @@ const TOPW = (() => {
   const nearFree = (G, p) => { if (free(G, ...cellOf(G, ...p))) return p; const [i, j] = nearestFree(G, ...cellOf(G, ...p)); return [i * CELL + CELL / 2, j * CELL + CELL / 2]; };
   // 站在 (x, y) 有多不好（0＝最好）：堵在門口、太靠近畫面下緣、跟 ppl 裡的人在畫面上疊在一起（擋住別人最不好）、擋住證物
   function badSpot(x, y, ppl){
-    const R = roomOf(cur.s.room), door = (R.exits || []).some(({ r }) => x > r[0] - 8 && x < r[0] + r[2] + 8 && y > r[1] - 8 && y < r[1] + r[3] + (r[1] < (R.wall || 0) + 16 ? 32 : 8));      // 後牆的門：站在前面也會把門擋住
+    const R = roomOf(cur.s.room), door = (R.exits || []).some(e => { const r = way(e); return x > r[0] - 8 && x < r[0] + r[2] + 8 && y > r[1] - 8 && y < r[1] + r[3] + (r[1] < (R.wall || 0) + 16 ? 32 : 8); });      // 後牆的門：站在前面也會把門擋住
     return (door ? 2 : 0) + Math.max(0, y - R.h + 18) / 9 + E3.covers(cur, x, y) + ppl.reduce((n, [a, b]) => { const dx = Math.abs(a - x), dy = y - b;
       return n + (Math.hypot(dx, dy) < 20 ? 3 : 0) + Math.max(0, 1 - dx / 26) * Math.max(0, 1 - Math.abs(dy) / 56) * (dy > 0 ? 3 : 1.5); }, 0);
   }
@@ -177,7 +179,7 @@ const TOPW = (() => {
     return bestSpot([k, -k].flatMap(d => near.map(([a, b], i) => [x + a * d, y + b, (d === k ? 0 : .3) + i * .04])), others()) || [x + k * 18, y + 1];
   }
   function arriveRoom(e){
-    const s = cur.s; s.room = e.to; s.px = e.at[0]; s.py = e.at[1]; s.path = [];
+    const s = cur.s, from = s.room; s.room = e.to; [s.px, s.py] = gate({ to: from }).at || e.at; s.path = [];
     s.broom = e.to; s.rest = null; [s.bx, s.by] = beside(); s.trail = [[s.bx, s.by], [s.px, s.py]];   // 拍檔站在旁邊，不會疊在主角身上
     const R = roomOf(e.to); s.cam = camFor(R, s.px, s.py);
     s.dir = e.kind === "up" ? "up" : e.kind === "down" ? "down" : (s.px < R.w / 2 ? "side" : "side"); s.face = s.px < R.w / 2 ? 1 : -1;
@@ -446,7 +448,7 @@ const TOPW = (() => {
   }
 
   // 出口可以點的範圍：出口本身＋門的圖（e.art；沒寫的門＝往上 44 格那一塊牆）
-  const exitHit = e => e.art || (e.kind === "door" ? [e.r[0], e.r[1] - 44, e.r[2], e.r[3] + 44] : e.r);
+  const exitHit = e => d3() && gate(e).hit || e.art || (e.kind === "door" ? [e.r[0], e.r[1] - 44, e.r[2], e.r[3] + 44] : e.r);
   function exitLabels(R, opt, cx, cy){
     const wrap = cur.canvas.parentNode, cw = cur.canvas.clientWidth, ch = cur.canvas.clientHeight;
     cur.lab = cur.lab || {};

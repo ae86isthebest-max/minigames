@@ -92,7 +92,9 @@ const E3 = (() => {
 
   /* ---------- 人：同一個人同一套造型只做一次 ---------- */
   // 片段裡的 xuL、wuC（同一個人在監視器裡的造型）也認得出是誰，夥伴的衣服才會一樣
-  const whoIs = (cur, q) => { if (q.kind === "you" || /^you[A-Z]/.test(q.id || "") && !(typeof C !== "undefined" && C && (C.suspects || []).some(s => s.id === "you"))) return { id: "_you" }; const all = typeof C !== "undefined" && C && C.suspects || [], s = all.find(o => o.id === q.id) || /^[a-z]+[A-Z_]/.test(q.id || "") && all.find(o => o.id === q.id.match(/^[a-z]+/)[0]); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : "", av: s && s.av }; };
+  // 固定班底在某一集沒有列進人物表的時候（只在咖啡店露面），照主線的名字認人，衣服的顏色才不會變
+  const regular = q => { const id = ((q.id || "").match(/^[a-z]+/) || [""])[0], A = typeof ARC !== "undefined" && ARC.look && ARC.look(id), L = q.L; return A && L && A.hairStyle === L.hairStyle && !A.glasses === !L.glasses ? ARC.name(id) || "" : ""; };
+  const whoIs = (cur, q) => { if (q.kind === "you" || /^you[A-Z]/.test(q.id || "") && !(typeof C !== "undefined" && C && (C.suspects || []).some(s => s.id === "you"))) return { id: "_you" }; const all = typeof C !== "undefined" && C && C.suspects || [], s = all.find(o => o.id === q.id) || /^[a-z]+[A-Z_]/.test(q.id || "") && all.find(o => o.id === q.id.match(/^[a-z]+/)[0]); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : regular(q), av: s && s.av }; };
   function person(cur, q, tag){ const L3 = LOOK3.of(q.L, whoIs(cur, q)), key = (tag || "") + (q.id || "?") + L3.key; let p = pool.get(key); if (!p){ p = new RIG.Person(st, { id: q.id, ...LOOK3.forStyle(L3, st.id) }); p.fresh = true; pool.set(key, p); if (pool.size > 40){ const k = pool.keys().next().value; if (k !== key){ const o = pool.get(k); W.S.remove(o.g); pool.delete(k); } } } return p; }
   // 房間可以指定：站在舊座標某一點做某件事的人，在 3D 裡的位置和姿勢（坐在椅子上、躺在床上）
   // b.poses = [{ at:[x, y], act 只有這個動作才算, x, z, up 離地, head 面向幾度, turn 頭再轉幾度, as 換成哪個動作 }]
@@ -126,7 +128,9 @@ const E3 = (() => {
 
   /* ---------- 門：走動時照遊戲的開關（TOPW.doorAmt）；過場、重現、片段＝有人走過去或者正在開門就開，走開就慢慢關 ---------- */
   const swing = (d, a) => { if (d.stay) a = Math.max(a, d.stay); d.amt = a; if (d.slide) d.g.position.x = a * d.slide; else if (d.roll) d.g.scale.y = 1 - a * d.roll; else d.g.rotation.y = a * (d.open ?? -95) * D; };
-  const doorAt = (b, d) => { if (!d.at){ const e = (b.R.exits || []).find(e => e.to === d.to); d.at = e ? [e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2] : [1e9, 0]; } return d.at; };
+  const doorAt = (b, d) => { if (!d.at){ const e = (b.R.exits || []).find(e => e.to === d.to), r = e && ((b.gates || {})[e.to] || e).r; d.at = r ? [r[0] + r[2] / 2, r[1] + r[3] / 2] : [1e9, 0]; } return d.at; };
+  // 門不在舊圖的位置（斜的牆角……）：b.gates = { 去哪裡: { r: [x, y, w, h] 走到哪裡算出去, at: [x, y] 從那邊進來站哪裡, hit: [x, y, w, h] 點哪裡算點到門 } }，都是舊座標；牌子用 b.tags
+  const gate = (cur, to, rid) => on(cur, rid) && boot() ? (get(cur, rid).gates || {})[to] || null : null;
   function doors(b, q){ const k = q.snap ? 1 : 1 - Math.exp(-q.dt * 7); (b.doors || []).forEach(d => { const [x, y] = doorAt(b, d), near = q.list.some(p => (p.moving || /door/i.test(p.act || "")) && Math.hypot(p.x - x, p.y - y) < 30), set = q.door && q.door(d.to, near), goal = +(set === undefined || set === null ? near : set), a = d.amt || 0; swing(d, a + (goal - a) * k); }); }
 
   /* ---------- 畫一格 ---------- */
@@ -205,5 +209,5 @@ const E3 = (() => {
 
   // 過場的時候人站哪一排：房間自己指定的 row（[從 x, 到 x, y]，舊座標），例如站到櫃台前面；沒有寫就照舊
   const rowOf = (RR, o) => boot() ? getRoom(idOfRoom(RR), RR, timed(o || {})).row : null;
-  return { room, use, on, sceneOn, standable, rowOf, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, moved, personAt, crownAt, placeOf, standOf, covers, exitAt, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
+  return { room, use, on, sceneOn, standable, rowOf, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, moved, personAt, crownAt, placeOf, standOf, covers, exitAt, gate, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
 })();

@@ -28,7 +28,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "branch3", "road3", "school3", "port3", "live3", "post3", "dawn3", "canal3", "vault3", "police3", "works3", "lane3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "branch3", "road3", "school3", "port3", "live3", "post3", "dawn3", "canal3", "vault3", "police3", "works3", "lane3", "armory3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();
@@ -135,8 +135,8 @@ async function walk({ style, ep, loc, ph, rooms }, b){
       const doors = from[id] || [["中間", R.w / 2, R.h - 10]], got = new Uint8Array(gw * gh), [start] = near(doors[0][1], doors[0][2], k => !block[k]), todo = [start]; got[start] = 1;
       while (todo.length){ const k = todo.pop(), i = k % gw, j = (k / gw) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const a = i + dx, c = j + dy, q = c * gw + a; if (a >= 0 && c >= 0 && a < gw && c < gh && !block[q] && !got[q]){ got[q] = 1; todo.push(q); } }); }
       const off = (x, y) => near(x, y, k => got[k])[1]; area[id] = Math.round(100 * got.reduce((a, v) => a + v, 0) / block.reduce((a, v) => a + (v ? 0 : 1), 0));
-      doors.forEach(([f, x, y]) => { if (off(x, y) > 6) say(id, "從", f, "進來的位置被擋住", x, y, "差", off(x, y)); });
-      (R.exits || []).forEach(e => { const d = off(e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2); if (d > 12) say(id, "走不到出口", e.to, "差", d); });
+      doors.forEach(([f, x0, y0]) => { const [x, y] = (E3.gate(cur, f) || {}).at || [x0, y0]; if (off(x, y) > 6) say(id, "從", f, "進來的位置被擋住", x, y, "差", off(x, y)); });
+      (R.exits || []).forEach(e => { const r = (E3.gate(cur, e.to) || e).r || e.r, d = off(r[0] + r[2] / 2, r[1] + r[3] / 2); if (d > 12) say(id, "走不到出口", e.to, "差", d); });
       (R.use || []).forEach((u, i) => { if (u.when && !u.when({ phase: ph })) return; const walkTo = u.walk !== undefined, d = walkTo ? off(u.walk, u.wy ?? u.r[1] + u.r[3] + 6) : off(u.r[0] + u.r[2] / 2, u.r[1] + u.r[3] + 6); if (d > (walkTo ? 7 : 26)) say(id, "互動", i, String(typeof u.say === "function" ? u.say() : u.say || "").slice(0, 14), "差", d); });
       for (const s in all){ const q = all[s], [sX, sY] = (B.stand || {})[s] || [q[4], q[5]]; if (q[6] !== id || !T3.today(s)) continue; spots++; const need = ((allItems().find(i => i.id === s) || {}).requires || []).filter(n => !S.ev[n]); if (need.length){ need.forEach(n => { S.ev[n] = ph; }); __step(1); B = E3._.W.b; B.hits.forEach(m => m.updateWorldMatrix(true, false)); }      // 要先看過別的東西才會出現的（門可能因此打開）
         if (off(sX, sY) > 10) say(id, s, "站不到", sX, sY, "差", off(sX, sY)); let m = B.marks[s];
@@ -172,7 +172,7 @@ async function tap({ style, ep, loc, ph, rooms }, b){
       const spot = () => cur.hooks.spots().find(k => TOPW.spotKey(k) === id), who = () => cur.hooks.people().find(k => k.id === id), exit = () => R.exits[id];
       const look = () => { if (kind === "星"){ const o = spot(); return E3.markAt(cur, o) || E3.spotAt(cur, o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2); } if (kind === "人"){ const o = who(); return E3.personAt(cur, o.x, o.y, 26); } return E3.exitAt(cur, exit(), exit().art || exit().r); };
       let q = look(); if (q[0] < .03 || q[0] > .97 || q[1] < .05 || q[1] > .95){      // 不在畫面裡：先走近一點
-        const o = kind === "星" && { ...cur.def.top.spots, ...cur.def.top.details }[id.split("+")[0]], to = o ? (E3._.W.b.stand || {})[id] || [o[4], o[5]] : kind === "人" ? (a => [a[0], a[1] + 24])(E3.placeOf(cur, who())) : (() => { const r = exit().r; return [Math.max(30, Math.min(R.w - 30, r[0] + r[2] / 2)), Math.min(R.h - 10, r[1] + r[3] + 20)]; })();
+        const o = kind === "星" && { ...cur.def.top.spots, ...cur.def.top.details }[id.split("+")[0]], to = o ? (E3._.W.b.stand || {})[id] || [o[4], o[5]] : kind === "人" ? (a => [a[0], a[1] + 24])(E3.placeOf(cur, who())) : (() => { const e = exit(), r = (E3.gate(cur, e.to) || e).r || e.r; return [Math.max(30, Math.min(R.w - 30, r[0] + r[2] / 2)), Math.min(R.h - 10, r[1] + r[3] + 20)]; })();
         T3.stand(cur, room, ...T3.free(room, ...to)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.1); } q = look(); }
       const c = cur.canvas.getBoundingClientRect(); return [c.left + q[0] * c.width, c.top + q[1] * c.height]; }, job);
   // 門上剛好有星星、門前剛好站著人的時候，點門會先看到星星、先找那個人，要點門的字
