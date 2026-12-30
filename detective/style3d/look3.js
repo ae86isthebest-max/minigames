@@ -5,7 +5,7 @@
    - hat3：只有 3D 才換的帽子（像素版分不出工地帽、機車安全帽，都寫 cap）；""＝不戴；motocam＝機車安全帽右邊夾著攝影機、motobase＝只剩底座
    - 只有 3D 才有的特徵：splay 外八（腳尖往外開幾度）、band 反光條（"arm" 袖口、"both" 袖口和褲腳）、print 背後印的字、rolled 袖子捲到手肘（"F" 右手、"B" 左手、"both"）、flip 拖鞋（顏色；"-"＝光腳）、mud 褲腳和鞋子上的泥巴（顏色）
    - d3：{…} 只有 3D 才換的幾樣（像素版照舊），蓋過原本的；顏色寫 "=#hex"＝照這個顏色，不調亮（深藍色的外套才不會變成許知夏的藍）
-   - gala:1 夥伴去喝喜酒：顏色照舊，許知夏、陳葵換成同色的洋裝，小吳換成白西裝；gown:1 新娘禮服的長裙、veil 頭紗（顏色）、corsage 胸花（花的顏色，或 [花, 緞帶]）、bow 領結（顏色）、cuff 右手袖口沾到的一塊（顏色）、neckcam 掛在胸前的相機（背帶的顏色）、tote 掛在左肩的托特包（袋子的顏色）、hat3:"chef" 廚師帽
+   - gala:1 夥伴去喝喜酒：顏色照舊，許知夏、陳葵換成同色的洋裝，小吳換成白西裝；gown:1 新娘禮服的長裙、veil 頭紗（顏色）、corsage 胸花（花的顏色，或 [花, 緞帶]）、bow 領結（顏色）、cuff 右手袖口沾到的一塊（顏色）、neckcam 掛在胸前的相機（背帶的顏色）、tote 掛在左肩的托特包（袋子的顏色）、puff:1 羽絨外套（拉鍊外套再加一圈一圈鼓起來的車縫；白色的也不會變成白袍）、hat3:"chef" 廚師帽
    - belly:1 懷孕的肚子；ring:1 右手戴一隻粗的金方戒；hat3:"motofull" 全罩式安全帽（面罩放下來，看不到臉）、"motochip" 面罩缺了一角
    - 光著上身：top 跟 skin 寫同一個顏色（bare 會自動補上，沒寫 shoes 就光腳）；towel＝腰上圍一條毛巾（顏色）
    - shade:1 帽子拉得很低，臉整個在影子裡（跟 back 不一樣，他還是會轉過來）；cut:"rain" 雨衣：長到膝蓋、按扣、配 hood
@@ -38,7 +38,7 @@ const LOOK3 = (() => {
 
   // 外套的剪裁（look.cut）："suit" 西裝、"open" 沒扣的短外套、"zip" 拉鍊外套、"long" 長大衣、"rain" 雨衣。沒寫的：打領帶、或者跟褲子（裙子）同色＝西裝，其他＝長大衣；醫生袍一直是長的
   const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), near = (a, b) => /^#\w{6}$/.test(a || "") && /^#\w{6}$/.test(b || "") && Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 40;
-  const cutOf = L => L.cut === "long" ? undefined : L.cut || (L.tie || near(L.coat, L.bottom) ? "suit" : undefined);
+  const cutOf = L => L.puff ? "zip" : L.cut === "long" ? undefined : L.cut || (L.tie || near(L.coat, L.bottom) ? "suit" : undefined);
 
   // 指定某一集幾個人的剪裁：{ 人物或 looks 的代號:"open" }；只有某一天要換：{ lin:{ 3:"open" } }
   const tailor = (C, o) => Object.entries(o).forEach(([id, c]) => [(C.suspects.find(s => s.id === id) || {}).look, (C.looks || {})[id]].forEach(L => { if (!L) return; if (typeof c === "string") L.cut = c; else { L.byPhase = { ...L.byPhase }; for (const d in c) L.byPhase[d] = { ...L.byPhase[d], cut: c[d] }; } }));
@@ -48,7 +48,7 @@ const LOOK3 = (() => {
   function of(look, q){ q = q || {}; const { mood, tear, sweat, talk, hat3, d3, ...L } = look || {}; if (d3) Object.assign(L, d3); if (hat3 !== undefined) L.hat = hat3 || null; const dye = !L.hat && DYE[q.id]; if (dye) ["top", "bottom"].forEach(k => { L[k] = dye[L[k]] || L[k]; }); const who = WHO[q.id] || WHO[q.name], key = (who || "") + (q.av || "") + JSON.stringify(L); let r = memo.get(key); if (r) return r;
     if (L.kind === "dog") r = { ...L };
     else if (who){ r = { ...LOCK[who], ...(L.gala ? GALA[who] : null) }; KEEP.forEach(k => { if (L[k]) r[k] = L[k]; }); }
-    else { const f = woman(L, q), old = L.age === "old", white = L.coat && L.cut !== "suit" && hsl(L.coat).l > .9 && hsl(L.coat).s < .5; r = { ...L, skin: skin(L.skin || "#e8c09a"), hair: hair(L.hair || "#2a2420"), top: cloth(L.top || "#8a8f98"), coat: L.coat ? cloth(L.coat) : undefined, bottom: cloth(L.bottom || "#3a4050"), tie: L.tie ? cloth(L.tie) : undefined, shoes: L.shoes ? cloth(L.shoes) : f ? "#5a3a40" : "#4a3428", lash: f && !old, old, fem: f, lab: white, cut: L.coat && !white ? cutOf(L) : undefined };
+    else { const f = woman(L, q), old = L.age === "old", white = L.coat && L.cut !== "suit" && !L.puff && hsl(L.coat).l > .9 && hsl(L.coat).s < .5; r = { ...L, skin: skin(L.skin || "#e8c09a"), hair: hair(L.hair || "#2a2420"), top: cloth(L.top || "#8a8f98"), coat: L.coat ? cloth(L.coat) : undefined, bottom: cloth(L.bottom || "#3a4050"), tie: L.tie ? cloth(L.tie) : undefined, shoes: L.shoes ? cloth(L.shoes) : f ? "#5a3a40" : "#4a3428", lash: f && !old, old, fem: f, lab: white, cut: L.coat && !white ? cutOf(L) : undefined };
       if (old && hsl(r.hair).l > .6) r.brow = K.mix(r.hair, "#8a7c90", .4); if (/^(cap|helmet|moto\w*)$/.test(L.hat)) r.hatColor = cloth(L.capColor || "#3a5a8a"); if (L.hat === "police"){ r.uniform = true; r.hatColor = cloth(L.hatColor || L.top); } ["apron", "vest", "vestTrim", "gloves", "hood", "sleeve", "collar", "veil", "bow", "cuff", "neckcam", "tote", "watch"].forEach(k => { if (typeof L[k] === "string") r[k] = cloth(L[k]); });
       if (L.skirt) r.legs = f && !old ? "#ffe3d2" : "#e9d8cc"; if (!L.coat && !L.sleeve && L.top && L.top === L.skin){ r.bare = true; r.top = r.skin; r.legs = r.skin; if (L.towel){ r.skirt = true; r.bottom = cloth(L.towel); } if (!L.shoes && !L.flip) r.flip = "-"; }
       if (L.tall) r.size = 1.06; else if (L.age === "young") r.size = .93; }
