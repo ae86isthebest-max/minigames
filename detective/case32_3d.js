@@ -55,14 +55,14 @@
     if (!C){ k.at(214, 0, 24, 0, () => { F.foldtable(k, { w: 42, d: 15, h: 17, c: "#dfe4e8" }); k.at(-10, 17.1, -.6, 4, () => { F.evidenceBag(k, { w: 16, item: () => { k.use("leather"); k.box(-3.4, .3, -1.6, 7, 1.2, 5, "=#7a4a30", { r: .4 }); k.use("metal"); k.ring(3, .7, -2, 1.5, .28, "steel", { rx: 90, a: 18, b: 6 }); [[4.8, -1], [3.2, .6]].forEach(([x, z]) => k.box(x, .4, z, .9, .4, 3, "=#d8b04a", { r: .1, seg: 1 })); k.ring(.8, .8, -3.4, .9, .4, "=#3f86d8", { rx: 90, a: 16, b: 6 }); k.use("plain"); k.box(-3, .3, 3.4, 6, .5, 2.4, "=#dfe6ec", { r: .2, seg: 1 }); for (let i = 0; i < 4; i++) k.ball(-5 + i * 1.4, .9, 3.4, .5, .3, .5, i < 2 ? "=#f0a0b8" : "=#eef2f6", { a: 8, b: 5 }); k.box(3.4, .3, 3.2, 5, .8, 2.6, "=#f4e8b8", { r: .2, seg: 1 }); k.box(3.4, 1, 3.2, 5, .2, 1, "=#d8433a", { r: .05, seg: 1 }); } }); }); k.at(11, 17.1, .4, -7, () => F.clipboard(k, { w: 13, d: 11, c: "#a8743f", draw: ART2D.report32 })); }); }
     k.at(-20, 0, 9, 0, () => F.bin(k, { c: "#5f8f6a", r: 6, h: 13, junk: [] })); [[70, 34, 30], [282, 12, -40], [290, 20, 160]].forEach(([x, z, r], i) => C || k.at(x + 6, 0, z + 2, r, () => F.pigeon32(k, { c: i, act: i === 1 ? 0 : 1, seed: i + 3 })));
     // 帆布下面的人（蓋得好好的，只露出一雙舊布鞋）、一段封鎖線
-    if (day0){
-      k.at(108, 0, 26, 0, () => F.tarpbody32(k, {})); k.at(0, 0, 0, 0, () => F.tape(k, { a: [66, 19, 3], b: [66, 19, 27] })); [3, 27].forEach(z => { k.use("metal"); k.rod([66, 0, z], [66, 23, z], .9, "=#e8b83a", { seg: 9 }); k.turn(66, 0, z, [[0, 0], [3.6, 0], [3.2, 1], [0, 1.2]], "=#4a5066", { seg: 16 }); }); }
+    if (day0) k.at(108, 0, 26, 0, () => F.tarpbody32(k, {}));
+    if (!C){ k.at(0, 0, 0, 0, () => F.tape(k, { a: [66, 19, 3], b: [66, 19, 27] })); [3, 27].forEach(z => { k.use("metal"); k.rod([66, 0, z], [66, 23, z], .9, "=#e8b83a", { seg: 9 }); k.turn(66, 0, z, [[0, 0], [3.6, 0], [3.2, 1], [0, 1.2]], "=#4a5066", { seg: 16 }); }); }
     return { edge: 105, view: 262, fit: 138, ground: (x, z) => x > 231 && x < 255 && z > 46 ? -Math.min(13, (z - 46) * .66) : 0, block: [[a, 57, 231, 300], [255, 57, b, 300], [231, 66, 255, 300], [E, -80, b, 300], [296, -80, b, .5]] };
   };
   room("canal", "bridge", (k, ph) => {
     const sky = SKY3.kind(ph), L = BRIDGE(k, { sky, day0: !ph && !k.o.clip });
-    if (!ph){ k.mark("o32_body", 104, 13, 27); k.mark("o32_shoes", 137, 15, 26); k.mark("d32_tape", 66, 24, 15); } k.mark("o32_pockets", 203, 25, 24); k.mark("doc32_report", 226, 25, 24); k.mark("o32_pier", 172, 16, 64); k.mark("o32_bridgerail", 112, 58, 8); k.mark("o32_w_bridge", 243, -4, 66); k.mark("d32_far", 330, 20, -6);
-    return { ...L, dayL: SKY3.light(sky).dayL, night: () => false, wind: 1, stand: { o32_body: [104, 110], o32_shoes: [146, 100], d32_tape: [82, 80], o32_pier: [190, 106] }, hold: q => q.id === "chun" && "stand+broom@broom", poses: k.o.clip ? [] : [{ at: [212, 72], x: 214, z: 8, head: -8 }, { at: [20, 74], x: 24, z: 14, head: 32, as: "idle" }] };
+    if (!ph){ k.mark("o32_body", 104, 13, 27); k.mark("o32_shoes", 137, 15, 26); } k.mark("d32_tape", 66, 24, 15); k.mark("o32_pockets", 203, 25, 24); k.mark("doc32_report", 226, 25, 24); k.mark("o32_pier", 172, 16, 64); k.mark("o32_bridgerail", 112, 58, 8); k.mark("o32_w_bridge", 243, -4, 66); k.mark("d32_far", 330, 20, -6);
+    return { ...L, shot: (ppl, o) => NOTE3.TITLE(o) ? pov(34, 74, 214, -24, 21, 40, 64) : null, dayL: SKY3.light(sky).dayL, night: () => false, wind: 1, stand: { o32_body: [104, 110], o32_shoes: [146, 100], d32_tape: [82, 80], o32_pier: [190, 106] }, hold: q => q.id === "chun" && "stand+broom@broom", poses: k.o.clip ? [] : [{ at: [212, 72], x: 214, z: 8, head: -8 }, { at: [20, 74], x: 24, z: 14, head: 32, as: "idle" }] };
   });
 
   /* =========================================================
@@ -87,7 +87,7 @@
     return { ...back, stand: { o32_shoes2: [118, 138], d32_samples: [92, 116], d32_gurney: [172, 142], doc32_autopsy: [212, 132] },
       poses: k.o.clip ? [] : [{ at: [200, 138], x: 238, z: 76, head: -30 }, { at: [124, 96], x: 124, z: 36, head: 34 }],
       dress: (p, o) => { const s = COURT32(o) && SEATS32[p.id]; if (!s) return null; const { z, mood, ...at } = s; return { ...at, y: 60 + z, ...(mood ? { mood } : {}), talking: p.act === "talk" }; },
-      shot: (ppl, o) => COURT32(o) ? { x: 156, y: 60 + 44, w: 256, pitch: 15, up: 23 } : null };
+      shot: (ppl, o) => COURT32(o) ? { x: 157, y: 60 + 44, w: 240, pitch: 15, up: 24 } : null };
   }, o => COURT32(o) ? "v" : "");
 
   /* =========================================================
@@ -194,7 +194,7 @@
     // 門口的鞋架：一雙拖鞋、兩雙布鞋（鞋帶都綁著）
     k.at(66, 0, 7, 0, () => { k.blob(0, 0, 36, 16); k.use("wood"); S2.forEach(s => k.box(s * 14.6, 0, 0, 1.6, 15, 11, OAK, { r: .4 })); [3.4, 11.4].forEach(y => k.box(0, y, 0, 29, 1.2, 11, sh(k.c(OAK), .06), { r: .3, seg: 1 })); [[-7.6, 0], [7.4, 0]].forEach(([x], j) => S2.forEach(s => k.at(x + s * 3, 12.6, 0, 180, () => F.laceshoe32(k, { n: 2, side: 1 }), .72))); S2.forEach(s => k.at(-6 + s * 2.6, 4.6, 1, 0, () => { k.use("plain"); k.pad(0, 0, 0, 4, 1.4, 8.6, "=#4a8fd8", { e1: .5, e2: .9 }); k.pad(0, 1, 1.4, 4.4, 1.8, 3.6, "=#7fb8f0", { e1: .8, e2: .7 }); })); }); k.mark("o32_shoerack", 68, 23, 9);
     // 農會的月曆、一張黑白照片
-    k.pic(53, 25, 1.4, 17, 23, ART2D.farmcal32, { k: 16 }); k.use("metal"); k.box(53, 47.4, 1.5, 15, 1.2, 1.2, "steel", { r: .4 }); k.mark("o32_calendar", 53, 46, 3); k.at(84, 28, .4, 0, () => F.frame(k, { w: 19, h: 14, c: "#6a4a36", m: .6, draw: ART2D.oldphoto32 })); k.mark("d32_photo", 84, 43, 3); k.mark("d32_window", 132, 44, 4);
+    k.pic(53, 25, 1.4, 17, 23, ART2D.farmcal32, { k: 16 }); k.use("metal"); k.box(53, 47.4, 1.5, 15, 1.2, 1.2, "steel", { r: .4 }); k.mark("o32_calendar", 57, 37, 3); k.at(84, 28, .4, 0, () => F.frame(k, { w: 19, h: 14, c: "#6a4a36", m: .6, draw: ART2D.oldphoto32 })); k.mark("d32_photo", 84, 43, 3); k.mark("d32_window", 132, 44, 4);
     // 床：被子摺得整整齊齊
     k.at(20.8, 0, 54.6, 0, () => { k.blob(0, 0, 42, 60); k.use("wood"); k.box(0, 4, 0, 34, 5, 52, OAK, { r: .8 }); k.box(0, 4, -26, 35, 15, 2.4, DK, { r: 1 }); S2.forEach(s => k.box(s * 15, 0, 22, 3, 5, 3, DK, { r: .5 })); k.use("fabric"); k.box(0, 8.6, .8, 32, 3.8, 49, "=#f6f2e6", { r: 1.6 }); k.pad(0, 11.6, -18, 22, 4.4, 10, "=#ffffff", { e1: .5, e2: .5 }); k.box(0, 12.2, 14, 26, 6.6, 15, "=#7fa3cc", { r: 2.2 }); [2.2, 4.4].forEach(y => k.box(0, 12.2 + y, 21.4, 25.4, .5, .5, "=#6489b4", { r: .2, seg: 1 })); }, .9);
     // 小書桌：藥袋、打勾的日曆、拉開的抽屜（借據）
@@ -237,7 +237,7 @@
     const L = CG3.tsquare17(k, ph, { cart: { cold: 1 }, tags: {}, more: () => {
       k.at(105, 15, 41.6, 0, () => F.tabboard32(k, {})); k.use("metal"); k.rod([97.4, 41, 39], [106, 40.4, 41], .7, "steel"); k.mark("o32_tab", 106, 42, 43);
       k.at(130, 0, 45, 0, () => { F.foldtable(k, { w: 34, d: 17, h: 17, c: "#dfe4e8" }); k.at(-6, 17.1, 0, 10, () => F.ricewine32(k, { lv: .5, spout: 1 }), 1.1); k.at(5, 17.1, -2, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [2.3, 0], [2.4, .5], [2.4, 6.4], [1.1, 8.6], [1.1, 10], [0, 10]], "=#8a5230", { seg: 20, round: 1 }); k.turn(0, 9.6, 0, [[0, 0], [1.4, 0], [1.4, 1.6], [0, 1.6]], "=#f0c23a", { seg: 16, round: 1 }); k.pic(0, 1.6, 2.5, 4, 3.8, LINES("#fff0c8", [["麻油", 1, "#8a3a1a"]]), { k: 34 }); }); k.at(12, 17.1, 2, 24, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [4, 0], [4.6, 1], [4, 1], [3.4, .6], [0, .6]], "=#f4f1ea", { seg: 22, round: 1 }); [[-1.2, 0, 0], [1.2, .6, 40], [0, -1.2, 80]].forEach(([x, z, r]) => k.at(x, .6, z, r, () => { k.ball(0, 1, 0, 2, 1.1, 1.2, "=#e8c884", { a: 10, b: 7 }); k.ball(1.4, 1.4, .4, 1, .8, .8, "=#dcb870", { a: 8, b: 6 }); })); }); });
-      k.at(131, 0, 55, 3, () => F.winebox32(k, {})); k.mark("o32_stallwine", 122, 38, 46); k.at(78, 0, 60, 6, () => F.wornstool32(k, {})); k.mark("o32_stool", 78, 23, 61); k.mark("d32_pot", 51, 37, 32);
+      k.at(131, 0, 55, 3, () => F.winebox32(k, {})); k.mark("o32_stallwine", 131, 19, 63); k.at(78, 0, 60, 6, () => F.wornstool32(k, {})); k.mark("o32_stool", 78, 23, 61); k.mark("d32_pot", 51, 37, 32);
       // 收起來的凳子、服務台上的一疊金紙、掃過的地上一片葉子
       [0, 1, 2].forEach(i => k.at(34, i * 3.2, 50, i * 12, () => F.plasstool(k, { c: "#3f8fd8" }))); k.at(222, 18, 23, 0, () => { k.use("paper"); [0, 1, 2, 3].forEach(i => k.box(i % 2 ? .6 : 0, i * 2.4, 0, 13, 2.3, 9, i % 2 ? "=#f0c64a" : "=#f4d873", { r: .3, seg: 1 })); k.box(0, 9.7, 0, 6, .3, 5, "=#d8342a", { r: .1, seg: 1 }); });
       [[190, 66, 30, 0], [204, 74, 200, 1], [178, 80, 80, 0], [150, 78, -20, 3]].forEach(([x, z, r, c], i) => k.at(x, 0, z, r, () => F.pigeon32(k, { c, act: i % 2 ? 0 : 1, seed: i + 7 })));
