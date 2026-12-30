@@ -58,7 +58,7 @@
   room("shop", "lot", (k, ph) => {
     const n = !ph, C = !!k.o.clip, wet = () => !!n; LOT(k, { n, C, door: 1, drip: () => n, cam: 150, scratch: 1, four: n ? "inv" : "out", box: NOTE3.doing(k, "look", 48, 80),
       more: () => {
-        k.mark("o36_cam", 103, 47, 12); k.mark("o36_rod", 128.4, 32, 8); k.mark("o36_box", 43, 14, 14); k.mark("d36_win2", 183, 45, 4); k.mark("d36_gas", 245, 24, 14); k.mark("d36_van", 12, 27, 62); k.mark("d36_upstairs", 29, 45, 4);
+        k.mark("o36_cam", 103, 47, 12); k.mark("o36_rod", 128.4, 32, 8); k.mark("o36_box", 43, 14, 14); k.mark("d36_win2", 183, 45, 4); k.mark("d36_gas", 245, 24, 14); k.mark("d36_van", 26, 24, 58); k.mark("d36_upstairs", 29, 45, 4);
         // 門檻前面：白布（第一晚）／粉筆畫的一圈（第二天）；一雙鞋印，旁邊放著號碼牌
         if (n) k.at(77, 0, 25, -90, () => F.bodysheet36(k, {})); else k.at(77, .1, 25, -90, () => F.floormark36(k, { kind: "chalk", w: 47, d: 23 })); k.mark("o36_body", 77, 11, 24); k.at(95.4, .12, 28, 0, () => F.floormark36(k, { kind: "shoes", w: 11, d: 11 })); k.at(104.6, 0, 27, 0, () => F.marker(k, { n: 5 })); k.mark("o36_prints", 95.4, 3, 28);
         // 地上的一塊藍布：他身上的東西、手機（第二天都拿回鑑識中心了）
@@ -188,7 +188,7 @@
       desk: q => { q.at(57, Y1, 62.6, 5, () => F.clipboard(q, { w: 15, d: 18, draw: ART2D.autopsy36 })); q.put("cup", 74, 55.4, { y: Y1, c: "#7fb0a6", fill: "#8a5a2a" }).put("folder", 88, 62, { y: Y1, c: "#c0473a", ry: 7 }).put("pens", 106, 56, { y: Y1 }); q.mark("doc36_autopsy", 57, Y1 + 8, 63); },
       props: q => { q.use("wood"); q.box(182, 27.4, 4.4, 21, 1.6, 8.6, "=#8a6442", { r: .4 }); S2.forEach(s => q.box(182 + s * 7.6, 23.4, 3, 1.4, 4.2, 5, "=#6f4e34", { r: .3, seg: 1 })); q.at(182, 29, 4.6, 0, () => F.woodradio(q, { off: 1 }), .98); } });
     k.mark("o36_clothes", 195, 30, 28); k.mark("d36_radio2", 182, 45, 6); k.mark("d36_sheet", 112, 33, 24);
-    return { ...RM, stand: { doc36_autopsy: [40, 146], o36_clothes: [198, 110], d36_radio2: [180, 84], d36_sheet: [124, 108] }, poses: [{ at: [150, 104], x: 156, z: 42, head: -34, act: "write" }] };
+    return { ...RM, stand: { doc36_autopsy: [40, 146], o36_clothes: [198, 110], d36_radio2: [186, 110], d36_sheet: [124, 108] }, poses: [{ at: [150, 104], x: 156, z: 42, head: -34, act: "write" }] };
   });
 
   /* ---------- 榮順漁具批發：鐵架、一捆一捆的釣竿、辦公桌、藍色的行李箱；右邊是上貨的鐵捲門 ---------- */
@@ -245,7 +245,7 @@
     // 樓上：五樓在最上面；四樓、左邊數來第二扇窗是你家
     k.tall(() => { k.at(0, 61.8, 0, 0, () => k.wallRun({ a: 20, b: 240, h: 200, c: WL, pat: "tile", base: 0, crown: "#c9bda6" })); [0, 1, 2, 3].forEach(f => { const y = 62 + (3 - f) * 50; k.use("concrete"); k.box(130, y - 1, .8, 221, 3, 2.4, "=#cfc3ac", { r: .3, seg: 1 }); for (let w = 0; w < 8; w++){ const x = 37 + w * 26, me = f === 1 && w === 1, lit = n && LITW.includes(w + "," + f); HWIN(k, x, y + 13, me ? home : lit ? "lit" : "", n, f * 3 + w); if (!me && (f * 2 + w) % 4 === 1) k.at(x, y + 1.6, 4.6, 0, () => F.acOut(k, { c: "#e2e6e8" }), .62); else if ((f + w) % 5 === 2 && !me){ k.use("metal"); [0, 5, 10, 15].forEach(e => k.rod([x - 10, y + 12 + e, 5.4], [x + 10, y + 12 + e, 5.4], .4, IRON)); [-10, -5, 0, 5, 10].forEach(e => k.rod([x + e, y + 11, 5.4], [x + e, y + 28, 5.4], .4, IRON)); } } }); [158, 24].forEach(x => { k.use("plain"); k.rod([x, 62, 2.4], [x, 260, 2.4], 1.1, "=#a49a86"); }); k.at(72, 262, -26, 0, () => F.watertank(k, { r: 14, h: 24, leg: 8 })); k.at(196, 262, -30, 0, () => F.watertank(k, { r: 12, h: 20, leg: 8 }));
       k.at(0, 57.8, 0, 0, () => k.wallRun({ a, b: 14, h: 104, c: NB, mat: "concrete", base: 0, crown: "#cbbfb0" })); [-54, -14].forEach((x, i) => [70, 120].forEach((y, j) => HWIN(k, x, y, n && i === j ? "lit" : "", n, i + j * 2 + 1))); k.at(0, 59.8, 0, 0, () => k.wallRun({ a: 247, b, h: 152, c: NC, pat: "tile", base: 0, crown: "#dfe8e2" })); [270, 306, 342].forEach((x, i) => [72, 122, 172].forEach((y, j) => HWIN(k, x, y, n && (i * 2 + j) % 4 === 1 ? "lit" : "", n, i + j))); });
-    k.at(252, 0, 14, 180, () => F.streetLamp(k, { h: 74, light: 0 })); if (n) k.light(236, 68, 24, { c: "#ffe2ae", gc: "#ffd9a0", k: q.lampk ?? .36, s: 46, a: .2 });
+    k.at(252, 0, 14, 180, () => F.streetLamp(k, { h: 74, light: 0 })); if (n) k.light(238, 66, 34, { c: "#ffe2ae", gc: "#ffd9a0", k: q.lampk ?? .26, s: 38, a: .14 });
     if (wet) [[46, 44, 34, 9], [150, 92, 44, 11], [262, 52, 32, 9], [96, 78, 26, 7]].concat(C ? [[-60, 58, 40, 10], [340, 84, 44, 11]] : []).forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, y: -1.18, mat: "gloss", c: WETC(n) }));
     if (q.more) q.more(k); return n ? NIGHT36 : { night: () => false, dayL: SKY3.light(sky).dayL }; };
 
