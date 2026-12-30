@@ -103,7 +103,7 @@
     // 後面是冷凍櫃的白色小貨車（車頭向 +x，長 88、寬 W）：粉紅色的字和一條波浪；side(t, o)＝靠鏡頭那一邊的小門開多少（0～1）、rear(t, o)＝車尾的兩片門、
     // cab(t, o)＝副駕駛座的門；tub(t, o)＝裡面載著魚桶；lamp＝車頭燈亮著、rev(t, o)＝倒車燈；mess＝裡面濕濕的、碎冰、一圈橘色的刮痕、門邊一根羽絨；gps＝儀表板下面的定位器
     coldvan31(k, o){ const { W = 30, t = "阿珠冰店", mess = 0, gps = 0 } = o, c = k.c({ toy: "=#fbfcfd", paper: "=#f6f7f6", comic: "=#ffffff", _: "=#eceff0" }), inn = k.c({ toy: "=#dfe8ee", paper: "=#dce5ea", comic: "=#e4edf4", _: "=#c3ced6" }), side = fn(o.side ?? 0), rear = fn(o.rear ?? 0), X0 = -41, X1 = 12.8, Z = W / 2 + 1, Y = 9.4, H = 36, DX = [-35, -17], DT = 31;
-      F.minitruck(k, { W, c: "=#fbfcfd", cab: 1, bed: 0, open: fn(o.cab ?? 0), lamp: o.lamp, win: o.win, plate: "AKC-0719" });
+      F.minitruck(k, { W, c: o.cabc || "=#fbfcfd", cab: 1, bed: 0, open: fn(o.cab ?? 0), lamp: o.lamp, win: o.win, plate: "AKC-0719" });
       // 櫃子：地板、頂、前牆、左右兩面（靠鏡頭這一面留一個門洞）
       const m = (X0 + X1) / 2, l = X1 - X0; k.use("paint"); k.box(m, Y - 1.6, 0, l, 2.4, Z * 2, sh(c, -.1), { r: .4 }); k.box(m, Y + H - 2, 0, l + .6, 2.6, Z * 2 + .6, c, { r: k.v(1.2, .6) }); k.box(X1 - .9, Y, 0, 1.8, H - 1, Z * 2, c, { r: .4 }); k.box(m, Y, -Z + .8, l, H - 1, 1.6, c, { r: .3 });
       [[X0, DX[0]], [DX[1], X1]].forEach(([a, b]) => k.box((a + b) / 2, Y, Z - .8, b - a, H - 1, 1.6, c, { r: .3, seg: 1 })); k.box((DX[0] + DX[1]) / 2, Y + DT, Z - .8, DX[1] - DX[0], H - DT - 1, 1.6, c, { r: .2, seg: 1 }); k.use("plain"); k.box(m, Y + .9, 0, l - 3, .5, Z * 2 - 3, inn, { r: 0, seg: 1 }); k.box(m, Y + 1, -Z + 1.9, l - 3, H - 4, .5, inn, { r: 0, seg: 1 }); k.box(X1 - 2, Y + 1, 0, .5, H - 4, Z * 2 - 3, sh(inn, -.06), { r: 0, seg: 1 }); k.use("metal"); S2.forEach(s => k.box(X0 + .4, Y, s * (Z - .9), 1.4, H - 1, 1.8, "steel", { r: .3, seg: 1 }));
