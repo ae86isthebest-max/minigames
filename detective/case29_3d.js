@@ -76,7 +76,7 @@
     k.room({ h: 66, wall: { c: FLATW, base: TRIM, crown: "#ffffff" }, floor: { kind: "plank", c: PLANK }, lip: TRIM, ways: [{ side: "T", at: [104, 128], H: 45, kind: "hole" }],
       doors: { stairs: { kind: "metal", c: C3("#a8704c", "#a87857", "#85553a"), frame: C3("#7a4f38", "#805842", "#5e3d2b"), beyond: "#e8efd8", hinge: "r", knob: 0, leaf: (e, a, b) => { e.at(-a / 2 + 4, b * .52, .1, 0, () => F.cardlock(e, { side: 1 })); } },
         studio: { on: "T", kind: "panel", c: C3("#fff6f8", "#faf0f2", "#f3e2e8"), frame: TRIM, hinge: "l", beyond: "#f3d9ea", leaf: (e, a, b) => { e.use("plain"); e.box(0, b * .62, .5, 15, 5.6, .8, ROSE, { r: 1.2 }); e.pic(0, b * .62 + .5, .96, 14, 4.6, (g, w, h) => { R(g, 0, 0, w, h, "#e2658c"); berry(g, w * .16, h * .5, h * .27); T(g, "直播室", w * .62, h * .56, h * .72, "#ffffff", { b: 900 }); }, { k: 14 }); } } } });
-    k.mark("doc29_lock", 21, 30, 3);
+    k.mark("doc29_lock", 24, 39, 3);
     // 玄關：踏墊、傘桶（一把乾的透明長傘）、鞋櫃上綁著緞帶的伴手禮、牆上的獎牌
     NOTE3.doormat(k, 30, 12, 26, 13, C3("#b98a9a", "#bb91a0", "#956a7a")); k.put("slippers", 50, 24, { c: "#ff9dbb", ry: 160 }); k.at(60, 0, 7, 0, () => { k.blob(0, 0, 15, 14); k.use("metal"); k.turn(0, 0, 0, [[0, 0], [4.4, 0], [5, 15], [5.4, 15.6], [4.6, 15.6], [4.2, 1], [0, 1]], "steel", { seg: 24, round: 1 }); k.tilt(.6, 1.6, .4, 0, -5, -7, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [.5, 3], [1.9, 20], [.9, 23], [0, 23.4]], "=#dcecf6", { seg: 12, round: 1, mat: "gloss" }); k.rod([0, 22, 0], [0, 27, 0], .5, "=#eef6fb"); k.tube([[0, 26.6, 0], [0, 29.6, 0], [1.8, 31, 0], [3.4, 29.4, 0], [3.2, 28, 0]], .7, "=#eef6fb"); }); }); k.mark("o29_umbrella", 61, 22, 12);
     k.put("cabinet", 87, 6, { w: 30, d: 11, h: 17, c: "#fff6f0", rows: [[1, 3, "d"]], top: 1 }); k.at(86, 17, 6, -4, () => F.applebox(k, {})); k.mark("o29_gift", 86, 27, 9); k.put("silverplaque", 87, 0, { y: 36, s: .92 }); k.mark("d29_plaque", 87, 52, 4);
@@ -220,7 +220,7 @@
       // 封鎖線：鐵門前面兩根腳架；第二天多了花、草莓和卡片
       k.use("metal"); [141, 173].forEach(x => { k.rod([x, 0, 13], [x, 20, 13], .7, "steel"); k.turn(x, 0, 13, [[0, 0], [3.4, 0], [3.4, .8], [0, 1.4]], "dark", { seg: 18 }); }); [18.6, 11.6].forEach(y => k.put("tape", 0, 0, { a: [141, y, 13], b: [173, y - .6, 13] })); if (ph) k.at(156, 0, 22, 0, () => F.berrytribute(k)); }
     else rig(k, () => { F.scooter(k, { c: "=#f2f4f2", box: "#ff8a2a" }); }, q => q.bike ? { x: q.bike[0], z: q.bike[1], ry: q.bike[2] } : null);
-    return { ...SKY3.light("night"), view: 278, fit: 146, edge: k.d + 10, stand: { o29_bin: [102, 98], d29_bench: [252, 142], doc29_park: [32, 90], o29_app: [230, 108], d29_scooter: [166, 108] },
+    return { ...SKY3.light("night"), view: 278, fit: 146, edge: k.d + 10, shot: (ppl, o) => NOTE3.TITLE(o) ? { x: 142, y: 64 + 50, w: 304, pitch: 25, up: 22 } : null, stand: { o29_bin: [102, 98], d29_bench: [252, 142], doc29_park: [32, 90], o29_app: [230, 108], d29_scooter: [166, 108] },
       poses: C ? [] : [{ at: [212, 90], x: 213, z: 28, head: -30, ...(APP29() ? { as: "idle" } : {}) }, { at: [232, 104], x: 212, z: 38, head: -20 }] };
   }, () => rainy() + "|" + APP29());
   const show2 = (k, st, f, p) => { const g = k.part(0, 0, 0, f, p); k.tick((t, q) => { g.visible = !!st(q || {}, t); }); return g; };
@@ -232,6 +232,8 @@
   // 早上六點，天剛要亮（最後那一幕的窗外）
   const DAWN = (g, w, h) => { grad(g, 0, 0, w, h, ["#33417a", "#7d7db4", "#f3b89a"]); [[0, .5, .2], [.18, .38, .15], [.32, .55, .2], [.5, .42, .16], [.66, .5, .2], [.84, .36, .18]].forEach(([x, y, a], i) => { R(g, w * x, h * y, w * a, h, ["#3a4470", "#424d7c", "#353e68"][i % 3]); for (let r = 0; r < 5; r++) for (let q = 0; q < 3; q++) if ((r * 3 + q + i) % 5 === 0) R(g, w * (x + a * (.16 + q * .27)), h * (y + .06 + r * .09), w * a * .15, h * .04, "#ffdf9a"); }); };
   const COURT29 = o => cast(o, "zhang") && cast(o, "han") && cast(o, "coco") && cast(o, "zhe");
+  // 最後那一幕大家站的地方：兩個人在自己的桌子後面，可可看著牆上的排行榜
+  const SEATS29 = { zhang: { x: 150, z: 17, head: -18 }, han: { x: 218, z: 14, seat: "sit", head: -16 }, coco: { x: 181, z: 17, head: 72, turn: 26, away: 1, mood: "sad" }, zhe: { x: 250, z: 72, head: -44, mood: "worried" }, _you: { x: 116, z: 76, head: 44 } };
   const paper = (k, x, y, z, ry, w, h, f, o) => k.at(x, y, z, ry, () => { k.use("paper"); k.box(0, 0, 0, w, .3, h, "#fffdf6", { r: .1, seg: 1 }); k.pic(0, .34, 0, w - .5, h - .5, f, { lay: 1, k: 12, ...o }); });
   room("agency", "aoffice", (k, ph) => {
     const LAV = C3("#ece9f6", "#eae8f2", "#d9d5e8", "#f2eefc"), CP = C3("#7f86a6", "#878dab", "#666c8c", "#8089b0"), court = COURT29(k.o); k.room({ h: 66, wall: { c: LAV, base: NAVY, crown: "#ffffff" }, floor: { kind: "carpet", c: CP, c2: C3("#767d9e", "#7f85a3", "#5d6383", "#7680a8"), size: 24 }, lip: NAVY, win: [{ side: "R", z: 48, y: 17, w: 50, h: 34, view: court ? DAWN : SKY3.win("night", "city"), frame: "#ffffff", nx: 3 }], doors: { pantry: { kind: "panel", c: C3("#f6dfe6", "#f3e0e6", "#e6c6d0"), frame: "#ffffff", beyond: "#fff4e4", sign: "茶水間", hinge: "l" } } });
@@ -239,9 +241,9 @@
     k.use("paint"); k.box(104, 14, .4, 84, 46, .8, NAVY, { r: 1 }); k.box(104, 15.6, .8, 80.8, 42.8, .9, C3("#fff3ec", "#fbf1ea", "#f0e2dc", "#fff4ee"), { r: .8 }); k.at(104, 34, 1.5, 0, () => F.starlogo(k, { w: 74, h: 16 })); k.mark("d29_logo", 100, 41, 5); k.put("cabinet", 98, 6, { w: 48, d: 11, h: 14, c: "#ffffff", rows: [[1, 3, "d"]] }); [[82, "=#f2c23a"], [92, "=#d5dce4"]].forEach(([x, c], i) => { k.use("plain"); k.box(x, 14, 6, 4.6, 1.8, 4, NAVY, { r: .4 }); k.use("gold"); k.turn(x, 15.8, 6, [[0, 0], [.8, 0], [.8, 1.6], [2.4, 3.4], [2.6, 5.8 - i], [2.2, 5.8 - i], [0, 4]], c, { seg: 20, round: 1, mat: "gold" }); }); k.put("plant", 114, 6, { y: 14, kind: "fern", size: .42, pot: "#ff9dbb" });
     k.at(55, 0, 8, 4, () => F.standee(k, { who: "mei", h: 46 })); k.at(14, 0, 40, 58, () => F.standee(k, { who: "coco", h: 44 }));
     // 牆上：停車證名單、排行榜、鑰匙櫃（「小莓 02」是空的）、鐵櫃
-    pinned(k, 164, 21, 21, 26, ART2D.permit29, 0, .9); k.mark("o29_permit", 164, 36, 3); k.put("poster", 199, 1, { y: 17, w: 27, h: 35, draw: ART2D.rank29 }); k.mark("o29_ranking", 199, 38, 3); k.at(234, 15, 0, 0, () => F.keycab(k, { w: 28, h: 30, c: { toy: "=#8f6a52", paper: "=#957461", comic: "=#93694e", _: "=#6d4c39" }, names: ["小莓01", "小莓02", "可可01", "可可02", "倉庫", "大門", "攝影棚", "休旅車", "器材室"], miss: "小莓02" })); k.mark("doc29_keys", 234, 33, 7); k.put("filecab", 278, 8, { w: 38, d: 15, h: 46, n: 4, c: C3("#aab4c6", "#aeb7c6", "#8f99ab"), t: ["贊助合約", "藝人資料", "人事", "報帳"] }); k.mark("doc29_ledger", 268, 41, 17); k.mark("doc29_profile", 288, 30, 17);
+    pinned(k, 164, 21, 21, 26, ART2D.permit29, 0, .9); k.mark("o29_permit", 164, 36, 3); k.put("poster", 199, 1, { y: 17, w: 27, h: 35, draw: ART2D.rank29 }); k.mark("o29_ranking", 199, 38, 3); k.at(234, 15, 0, 0, () => F.keycab(k, { w: 28, h: 30, c: { toy: "=#8f6a52", paper: "=#957461", comic: "=#93694e", _: "=#6d4c39" }, names: ["小莓01", "小莓02", "可可01", "可可02", "倉庫", "大門", "攝影棚", "休旅車", "器材室"], miss: "小莓02", open: 0, by: ["童", "張", "韓"] })); k.mark("doc29_keys", 234, 33, 7); k.put("filecab", 278, 8, { w: 38, d: 15, h: 46, n: 4, c: C3("#aab4c6", "#aeb7c6", "#8f99ab"), t: ["贊助合約", "藝人資料", "人事", "報帳"] }); k.mark("doc29_ledger", 268, 41, 17); k.mark("doc29_profile", 288, 30, 17);
     // 張凱文的桌子：排程留言的電腦、流程表、滑鼠墊（底下壓著一張報帳單）
-    const desk = (x, w) => k.put("desk", x, 33, { w, d: 17, h: Y1, c: BLOND, m: "=#fbfaf5", l: "drawers", r: "side", back: 1 }); desk(135, 66); k.at(147, 0, 14, 0, () => F.office(k, { c: NAVY, c2: "#aab4d0" }));
+    const desk = (x, w) => k.put("desk", x, 33, { w, d: 17, h: Y1, c: BLOND, m: "=#fbfaf5", l: "drawers", r: "side", back: 1 }); desk(135, 66); k.at(...(court ? [122, 0, 10, 50] : [147, 0, 14, 0]), () => F.office(k, { c: NAVY, c2: "#aab4d0" }));
     k.at(127, Y1, 29, 194, () => F.monitor(k, { w: 24, h: 15, back: 1, draw: ART2D.schedpage })); k.at(142, Y1, 27, 176, () => { k.use("plain"); k.box(0, 0, 0, 15, .8, 5, "=#e9ecf2", { r: .3, seg: 1 }); }); k.mark("o29_schedpc", 127, 37, 31); paper(k, 109, Y1, 34, 6, 11, 13, ART2D.rundown29); k.mark("doc29_rundown", 109, 23, 36);
     paper(k, 161, Y1, 36, -10, 10, 13, ART2D.claim29); k.at(158, Y1 + .36, 31, -4, () => { k.use("fabric"); k.box(0, 0, 0, 14, .5, 10, NAVY, { r: .2, seg: 1 }); k.use("plain"); k.ball(1, 1.1, -1, 1.7, 1.1, 2.6, "=#f4f6fa", { a: 16, b: 10 }); }); k.mark("doc29_claim", 162, 23, 38);
     // 韓雅筑的桌子：文件盤（最上面一封存證信函）、電話、名牌
@@ -251,8 +253,12 @@
     // 右邊：待機的印表機、紙箱
     k.put("cabinet", 288, 67, { ry: -90, w: 34, d: 15, h: 15, c: "#ffffff", rows: [[1, 2, "s"]] }); k.at(288, 15, 67, -90, () => F.printer(k, {})); k.use("noline"); k.box(279.6, 21.4, 74, .5, .9, .9, "=#5fe08a", { r: .3, mat: "glow" }); k.put("plant", 293, 88, { kind: "palm", size: .7, pot: "#f4f0e6" });
     ceil(k, 80, 50, .85, "#fff8ec"); ceil(k, 214, 54, .85, "#fff8ec");
-    return { ...OFFICE, view: 256, edge: k.d + 8, stand: { d29_logo: [92, 82], o29_schedpc: [130, 108], doc29_rundown: [108, 108], doc29_claim: [160, 108], o29_letter: [202, 108], o29_permit: [168, 72], o29_ranking: [200, 72], doc29_keys: [238, 72], doc29_ledger: [262, 84], doc29_profile: [286, 84] },
-      poses: k.o.clip ? [] : [{ at: [140, 78], x: 147, z: 14 - sitz(k), up: k.v(2, .6), head: 0 }, { at: [46, 120], x: 47, z: 60, up: k.v(4.4, 2.4), head: 8 }, { at: [226, 116], x: 224, z: 58, head: -24 }] };
+    // 牆的上半（最後那一幕才看得到）：冷氣、六點整的掛鐘
+    k.tall(() => { k.use("plain"); k.box(172, 74, 5, 50, 14, 10, "=#fbfaf5", { r: 2.4 }); k.box(172, 75.2, 10.1, 44, 1.6, .4, "=#8a93a8", { r: .3, seg: 1 }); k.box(172, 78.4, 10.05, 46, .4, .3, "=#d5dae4", { r: .1, seg: 1 }); k.use("noline"); k.box(191, 82, 10.2, 1.4, 1.4, .3, "=#5fe08a", { r: .3, mat: "glow" }); k.at(236, 76, 0, 0, () => F.wallClock(k, { r: 7.4, c: NAVY, now: 360 })); });
+    return { ...OFFICE, view: 256, edge: k.d + 8,
+      dress: (p, o) => { const s = COURT29(o) && SEATS29[p.id]; if (!s) return null; const { z, seat, mood, away, ...at } = s, act = p.act || "idle", talking = act === "talk"; if (seat) return { ...at, y: 58 + z + sitz(k), up: k.v(2, .6), talking, ...(/point/.test(act) ? CLIP3.pose("sit+point", p.L) : { act: /cry/.test(act) ? "sitCry" : "sit" }) }; if (away && (talking || /point|cry/.test(act))) return { ...at, y: 58 + z, head: -30, turn: 0, talking }; return { ...at, y: 58 + z, ...(mood ? { mood } : {}), talking }; },
+      shot: (ppl, o) => COURT29(o) ? { x: 168, y: 58 + 44, w: 254, pitch: 15, up: 23 } : null, people: o => COURT29(o) ? [actor("wu", 88, 58 + 66, { head: 54 })] : [], stand: { d29_logo: [92, 82], o29_schedpc: [130, 108], doc29_rundown: [108, 108], doc29_claim: [160, 108], o29_letter: [202, 108], o29_permit: [168, 72], o29_ranking: [200, 72], doc29_keys: [238, 72], doc29_ledger: [262, 84], doc29_profile: [286, 84] },
+      poses: k.o.clip ? [] : [{ at: [140, 78], x: 147, z: 14 + sitz(k), up: k.v(2, .6), head: 0 }, { at: [46, 120], x: 47, z: 60, up: k.v(4.4, 2.4), head: 8 }, { at: [226, 116], x: 224, z: 58, head: -24 }] };
   }, o => (COURT29(o) ? "v" : ""));
 
   /* ---------- 茶水間：冰箱、流理台（快煮壺、水槽、瀝水架）、周邊的層架；垃圾桶、一箱聯名保溫杯 ---------- */
@@ -339,7 +345,7 @@
     k.put("cooler", 273, 11, {}); k.put("waitseats", 38, 60, { n: 3, c: OR }); k.at(262, 0, 66, -14, () => { F.carton(k, { w: 24, d: 17, h: 14 }); k.pic(0, 4.8, 8.7, 16, 5.4, LINES("#fffdf6", [["失物招領", 1, "#d8302a"]]), { k: 14 }); k.use("fabric"); k.pad(-4, 11, 0, 9, 5, 8, "=#6fb0ea", { e1: .8, e2: .7 }); k.use("plain"); k.tilt(6, 8, -2, 0, -6, 9, () => { k.turn(0, 0, 0, [[0, 0], [1.6, .4], [1.5, 13], [.5, 15], [0, 15]], "=#33363f", { seg: 14 }); k.tube([[0, 14, 0], [0, 19, 0], [1.4, 20.6, 0], [2.8, 19.4, 0]], .5, "wood2"); }); });
     ceil(k, 80, 50, .85, "#f6fbf0"); ceil(k, 212, 50, .85, "#f6fbf0");
     return { night: () => true, nightL: { key: "#fff4dc", k: .8, sky: "#eef4ee", land: "#94988a", h: .82, env: .56 }, view: 250, edge: k.d + 8, stand: { doc29_gps: [134, 106], d29_radio: [160, 106], o29_busroster: [218, 74], o29_buswin: [44, 78] },
-      poses: k.o.clip ? [] : [{ at: [104, 76], x: 104, z: 11 - sitz(k), up: k.v(2, .6), head: 0 }] };
+      poses: k.o.clip ? [] : [{ at: [104, 76], x: 104, z: 11 + sitz(k), up: k.v(2, .6), head: 0 }] };
   }, () => rainy() ? "r" : "");
 
   /* =========================================================
@@ -440,4 +446,44 @@
     if (t === "02/17 21:55" && q.beat.join) card29(g, w, h, fade(u, .12, 1.3), w * .035, h * .15, w * .36, h * .255, "星芒_凱文", [["小莓？？怎麼了", within(u, .16, .24)]], "21:55:18");
     if (t === "02/17 21:56") card29(g, w, h, fade(u, .68, 1.3), w * .6, h * .15, w * .34, h * .255, "119", [["張凱文　報案", within(u, .72, .8)]], "21:57:05", 1); } });
   CLIP3.stage("onair:c29_studio", either(LIVE29, REPLAY29)); CLIP3.stage("onair:c29_arcade", either(STORE29, REPLAY29)); CLIP3.stage("onair:c29_pantry", REPLAY29); CLIP3.stage("onair:c29_stairs", REPLAY29);
+
+  /* =========================================================
+     收工那一幕：何沛恩的車（停在路邊；鏡頭在擋風玻璃外面，畫面右邊是駕駛座）
+     後座放著相機包和一箱資料，儀表板上有手機架、咖啡；車子後面是下著小雨的街，偶爾有一輛車從旁邊開過去
+     ========================================================= */
+  // 把手機拿到兩個人中間
+  CLIP3.ARM.show29 = { t: 2.4, dir: 1, item: "phone", get k(){ const [a, e, o] = { toy: [74, 40, 26], block: [74, 40, 26], paper: [62, 40, 0] }[E3.style] || [58, 52, 24], q = { sF: a, eF: e, oF: o, sB: 26, eB: 54, tB: 8 }; return [q, { ...q, sF: a + 3, bob: -.15 }]; } };
+  STAGE3.stage("carNight", (k, o) => {
+    const MX = 144, G = -16, WALL = 56, X = s => MX + s, z = sitz(k), up = k.v(4, 2.2), ROAD = C3("#4a5069", "#525870", "#3c4259", "#474d60"), PAVE = C3("#7f879e", "#868da2", "#6b7389", "#7c8499");
+    k.pic(MX, -150, -900, 2600, 720, SKY3.far("night", "city"), { far: true, k: .8 }); k.use("rough"); k.box(X(150), G - 1, -400, 900, 1, 1000, k.c(ROAD), flat); k.use("plain"); k.box(X(-190), G, -400, 180, 5, 1000, k.c(PAVE), flat); k.box(X(-98), G, -400, 5, 5.4, 1000, "=#d8504c", flat); for (let i = 0; i < 10; i++) k.box(X(88), G + .2, 70 - i * 96, 4, .3, 46, "=#e8ecf6", flat); k.box(X(268), G, -400, 60, 5, 1000, k.c(PAVE), flat);
+    // 兩邊的店面：左邊拉下了鐵門，只有一台販賣機亮著；右邊的二樓有幾扇窗還亮著
+    const SHOP = ["#c7b49a", "#a9b7c4", "#c9a393", "#b3c0a8", "#c2b2c6"], SIGN = ["=#e2574a", "=#3f8fd0", "=#f0b93a", "=#4fae8a", "=#d7728c"];
+    for (let i = 0; i < 6; i++) S2.forEach(s => { const x = X(s > 0 ? 330 : -262), z0 = 30 - i * 128, j = (i * 2 + (s > 0 ? 1 : 0)) % 5; k.use("plain"); k.box(x, G, z0, 70, 176 + j * 14, 122, k.c(SHOP[j]), flat); k.box(x - s * 37, G + 5, z0, 4, 40, 96, "=#6f7a90", flat); for (let r = 0; r < 7; r++) k.box(x - s * 39.4, G + 9 + r * 5, z0, 1, .8, 94, "=#59637a", flat); k.box(x - s * 42, G + 52, z0, 10, 16, 84, SIGN[(j + i) % 5], flat); [0, 1].forEach(r => [-30, 6, 38].forEach((w, q) => k.box(x - s * 35.6, G + 86 + r * 46, z0 + w, 1, 26, 22, (i * 3 + q + r + (s > 0 ? 1 : 0)) % 4 === 0 ? "=#ffdf9a" : "=#2f3a5c", { ...flat, mat: (i * 3 + q + r + (s > 0 ? 1 : 0)) % 4 === 0 ? "glow" : "flat" }))); });
+    k.use("plain"); k.box(X(-206), G + 5, -150, 26, 66, 40, "=#e6edf6", flat); k.box(X(-192.4), G + 26, -150, 1, 40, 34, "=#bfe6ff", { ...flat, mat: "glow" }); k.light(X(-186), G + 44, -150, { k: 0, gc: "#cfeaff", s: 110, a: .4 });
+    [-60, -330, -600].forEach(z0 => { k.use("metal"); k.rod([X(-112), G, z0], [X(-112), 150, z0], 2.4, "=#7f8a9c"); k.rod([X(-112), 150, z0], [X(-62), 158, z0], 1.7, "=#7f8a9c"); k.ball(X(-58), 156, z0, 9, 3.4, 5, "=#ffe7a8", { a: 14, b: 9, mat: "glow" }); }); k.light(X(-58), 150, -330, { k: 0, gc: "#ffe7a8", s: 150, a: .42 });
+    // 後面停著一輛車；從旁邊開過去的車
+    k.at(X(-22), G, -360, -90, () => F.car(k, { kind: "sedan", c: "#8a97ac", W: 28, plate: "BGT-7719" }), 4.3);
+    const pass = k.part(X(150), G, 0, () => { k.at(0, 0, 0, -90, () => F.car(k, { kind: "taxi", c: "#ffc928", W: 28 }), 4.3); S2.forEach(s => { k.use("noline"); k.ball(s * 38, 46, 162, 9, 7, 3, "=#fff6d6", { a: 14, b: 9, mat: "glow" }); }); }, { cast: false }); k.tick(t => { const u = (t / 8.5 + .62) % 1; pass.position.z = -1150 + u * 2300; pass.visible = u < .6; });
+    k.rain(1, { x0: X(-230), x1: X(280), z0: -340, z1: -30, h: 140, y: G, m: 1.4 }); S2.forEach(s => k.rain(1, { x0: Math.min(X(s * 78), X(s * 220)), x1: Math.max(X(s * 78), X(s * 220)), z0: -26, z1: 60, h: 130, y: G, m: 1.4 }));
+
+    // 車廂
+    CG3.carcab(k, MX, { dk: C3("#39455a", "#434e62", "#2c364a", "#3c475c"), tr: C3("#c9d0dc", "#cdd3dd", "#a9b1c0", "#c4cbd8"), seat: C3("#8f8ba8", "#9591aa", "#6e6b86", "#8d89a4"), lamp: .66 });
+    // 後座：相機包、一箱資料、一支收起來的腳架
+    k.at(X(-4), 11, 10, 8, () => F.camerabag(k, { c: { toy: "=#8c8458", paper: "=#8f885f", comic: "=#8a8250", _: "=#6e6842" } }));
+    k.at(X(48), 11, 9, -6, () => { k.use("rough"); const BX = k.c("#c99a68"); k.box(0, 0, 0, 25, 11, 13, BX, { r: .5 }); k.box(0, 11, 0, 22, .5, 10, sh(BX, -.34), flat); k.use("paper"); [-8, -4.6, -.8, 3, 7].forEach((x, i) => k.tilt(x, 7, 0, 0, 0, i % 2 ? 4 : -3, () => k.box(0, 0, 0, 2.4, 8.4 + (i % 3) * 1.4, 9.4, ["=#4f8fe4", "=#fffdf4", "=#e2574a", "=#fffdf4", "=#5fae86"][i], { r: .3, seg: 1 }))); });
+    k.tilt(X(-52), 11, 11, 0, 0, 14, () => { k.use("metal"); [[-1.2, 0], [1.2, 0], [0, 1.6]].forEach(([x, q]) => k.rod([x, 0, q], [x * .6, 27, q * .6], .7, "=#3a4152")); k.box(0, 26, .4, 4.6, 3, 4, "=#2b303c", { r: .8 }); });
+    // 儀表板：手機架（空的，手機在他手上）、外帶的咖啡、便條紙
+    k.at(X(2), 18.6, 107, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [2.6, 0], [2, .9], [0, .9]], "=#2b303c", { seg: 20 }); k.tilt(0, .8, 0, 0, -12, 0, () => { k.box(0, 0, 0, 8.6, 4.6, .9, "=#3a4152", { r: .8 }); S2.forEach(s => k.box(s * 4.6, .8, -.9, .9, 3, 2.2, "=#2b303c", { r: .4 })); k.ball(0, 2.3, .5, 1.1, 1.1, .5, "=#59637a", { a: 16, b: 10 }); }); });
+    // 兩張椅子中間的置物箱：兩杯外帶的咖啡、一疊發票
+    k.use("plain"); k.box(MX, 0, 52, 15, 8.6, 30, C3("#434e62", "#4d586c", "#364054", "#465166"), { r: 1.6 }); k.box(MX, 8.4, 45, 12.6, .7, 13, "=#5c6880", { r: .5 });
+    [[-3.4, 59, 0], [3.4, 60.4, 30]].forEach(([x, z0, ry]) => k.at(X(x), 8.4, z0, ry, () => { k.use("paper"); k.turn(0, 0, 0, [[0, 0], [1.8, 0], [2.5, 6.6], [2.4, 7], [0, 7]], "=#fbfaf5", { seg: 22 }); k.turn(0, 1.8, 0, [[0, 0], [2.16, 0], [2.42, 2.9], [0, 2.9]], "=#b9835a", { seg: 22 }); k.use("plain"); k.turn(0, 7, 0, [[0, 0], [2.7, 0], [2.7, .7], [2.3, 1.3], [0, 1.3]], "=#3a4152", { seg: 22 }); })); k.use("paper"); [0, 1, 2].forEach(i => k.at(X(-1 + i * .8), 9.1 + i * .3, 45 + i * .5, i * 9 - 6, () => k.box(0, 0, 0, 5, .25, 8, "=#fffdf4", { r: .05, seg: 1 })));
+    // 後窗、側窗上的雨滴
+    const drops = (n, sd) => (g, a, b) => { g.clearRect(0, 0, a, b); const q = K.rng(sd); for (let i = 0; i < n; i++){ const x = q() * a, y = q() * b, r = .3 + q() * .6; O(g, x, y, r, "rgba(222,236,252,.6)"); O(g, x - r * .3, y - r * .3, r * .34, "rgba(255,255,255,.9)"); if (q() < .3) L(g, [[x, y], [x + .3, y + 2 + q() * 4]], "rgba(222,236,252,.3)", .4); } }, wet = [0, 1].map(j => k.part(0, 0, 0, () => { k.pic(MX, 25, -21, 104, 24, drops(46, 61 + j * 7), { air: true, k: 8 }); S2.forEach(s => k.at(X(s * 64), 24, 14, -s * 90, () => k.pic(0, 0, 0, 46, 25, drops(22, 71 + j * 5 + s), { air: true, k: 8 }))); }, { cast: false })); k.tick(t => wet.forEach((g, j) => { g.visible = Math.floor(t * .8) % 2 === j; }));
+
+    // 他先把手機拿到兩個人中間；後來自己低頭看；最後放下手機，轉過來問
+    const HE = l => l < 2 ? { ...CLIP3.pose("sit+show29@phone"), head: -34, turn: 4 } : l === 2 ? { ...CLIP3.pose("sit+show29@phone"), head: -22, nod: 12 } : { act: "sit", head: -36 };
+    return { night: () => true, nightL: { key: "#d8dcff", k: .6, sky: "#a4afe8", land: "#6d6584", h: .8, env: .46 }, poses: [], people: () => [],
+      dress: (p, o) => { const l = o.line == null ? 0 : o.line, he = p.id === "he"; return { x: X(he ? 32 : -32), y: WALL + 57 + z, up, talking: p.act === "talk", ...(he ? HE(l) : { act: "sit", head: l < 1 ? 40 : 30, nod: l < 1 ? 8 : 0 }), mood: "plain" }; },
+      shot: () => ({ x: MX, y: WALL + 50, w: 124, pitch: 3, up: 31, fov: 38 }) };
+  });
 })();
