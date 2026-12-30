@@ -93,28 +93,32 @@
   // 舊碼頭的潮位站攝影機看到的畫面（櫃台電腦的螢幕）
   const TIDEVIEW = (g, w, h) => { grad(g, 0, 0, w, h, ["#39424c", "#57626e"]); R(g, 0, h * .42, w, h * .58, "#2c343d"); for (let i = 0; i < 9; i++) R(g, w * (i * 37 % 90) / 100, h * (.47 + i * .055), w * .12, h * .012, "#6f7c88"); P(g, [[w * .42, h * .3], [w, h * .3], [w, h * .52], [w * .42, h * .42]], "#79848e"); R(g, w * .56, h * .1, w * .4, h * .24, "#8b969f"); T(g, "潮位站 CAM", w * .04, h * .1, h * .12, "#e8eef2", { a: "left", b: 800 }); O(g, w * .93, h * .1, h * .04, "#ff5a4a"); };
   const REDBAND = (k, x, y, w, t) => { k.use("plain"); k.box(x, y, .6, w, 10, 1.4, "=#d8433a", { ...flat }); k.pic(x, y + .6, 1.5, Math.min(w, 190), 8.8, cut((g, W2, h) => T(g, t, W2 / 2, h * .54, h * .8, "#fff8e8", { b: 900 })), { cut: 1, k: 12 }); };
-  room("harbour", "market", (k, ph) => {
+  // v＝別的集數借用同一間（第 32 集）：換掉公告、白板、螢幕、星星的名字，多一扇後門
+  const MARKET = (k, ph, v) => {
+    const mark = (id, x, y, z) => v ? v.ids[id] && k.mark(v.ids[id], x, y, z) : k.mark(id, x, y, z);
     const FL = C3("#a9bab4", "#adbcb7", "#869892", "#c0c2b4"), OAK = { toy: "=#cfa070", paper: "=#d4ab80", comic: "=#d8a874", _: "#b0855a" }, sky = skyOf(ph);
-    k.room({ h: 64, wall: tin(k, TIN, 64, { dado: 0 }), floor: { kind: "tile", mat: "gloss", c: FL, size: 40, vary: .05 }, lip: "#7f8d92", ...pale(k, "#eceadc", "#b9c4c8", { h: 5, kind: "paint" }), gap: [[126, 174]], holes: [[216, 284, 0, 46]] });
+    k.room({ h: 64, wall: tin(k, TIN, 64, { dado: 0 }), floor: { kind: "tile", mat: "gloss", c: FL, size: 40, vary: .05 }, lip: "#7f8d92", ...pale(k, "#eceadc", "#b9c4c8", { h: 5, kind: "paint" }), gap: [[126, 174]], holes: [[216, 284, 0, 46]], ...(v ? { doors: v.doors } : {}) });
     [[60, .8], [152, .8], [244, .7]].forEach(([x, a]) => ceil(k, x, 46, a, "#f4fbff")); REDBAND(k, 110, 53.4, 220, "南澳區漁會　魚貨拍賣場"); k.use("plain"); k.box(262, 53.4, .6, 84, 10, 1.4, "=#d8433a", { ...flat });
     // 公告欄（最舊的一張已經發黃）、拍賣白板、潮汐表
-    k.at(44, 21, .6, 0, () => F.board(k, { w: 34, h: 29, c: "#a87c54", papers: [[2, 2, 13.4, 11.6, ART2D.portnotice(0)], [18, 2.6, 13, 10.6, ART2D.portnotice(1)], [2.6, 15.4, 12.8, 10.8, ART2D.portnotice(2)], [17.4, 14.4, 14.4, 12, ART2D.portnotice(3)]] })); k.mark("o28_notice", 52, 43, 4);
-    k.at(104, 17, .6, 0, () => F.board(k, { w: 62, h: 35, kind: "white", papers: [[2, 1.6, 58, 31.8, ART2D.auctionboard]] })); k.mark("o28_board", 104, 45, 4);
-    k.use("plain"); k.box(161, 17, 1.2, 30, 35, 1, "#8b959c", { r: .4, seg: 1 }); k.pic(161, 17.8, 1.9, 28.4, 33.4, ART2D.tidemonth, { k: 14 }); k.mark("doc28_tide", 161, 44, 4);
-    k.at(196, 38, 0, 0, () => F.wallClock(k, {}));
+    k.at(44, 21, .6, 0, () => F.board(k, { w: 34, h: 29, c: "#a87c54", papers: v ? v.papers : [[2, 2, 13.4, 11.6, ART2D.portnotice(0)], [18, 2.6, 13, 10.6, ART2D.portnotice(1)], [2.6, 15.4, 12.8, 10.8, ART2D.portnotice(2)], [17.4, 14.4, 14.4, 12, ART2D.portnotice(3)]] })); mark("o28_notice", 52, 43, 4);
+    k.at(104, 17, .6, 0, () => F.board(k, { w: 62, h: 35, kind: "white", papers: [[2, 1.6, 58, 31.8, v ? v.board : ART2D.auctionboard]] })); mark("o28_board", 104, 45, 4);
+    k.use("plain"); k.box(161, 17, 1.2, 30, 35, 1, "#8b959c", { r: .4, seg: 1 }); k.pic(161, 17.8, 1.9, 28.4, 33.4, v ? v.tide : ART2D.tidemonth, { k: 14 }); mark("doc28_tide", 161, 44, 4);
+    k.at(v ? 13 : 196, v ? 40 : 38, 0, 0, () => F.wallClock(k, {}));
     // 大鐵捲門（拉起來一半，外面就是船席）
     k.doorway(216, 284, 46, { kind: "none", frame: "#7f8b94", view: (g, w, h) => { ART2D.channelview(ph, 0)(g, w, h); R(g, 0, h * .8, w, h * .2, "#b7b4aa"); for (let i = 0; i < 8; i++) R(g, w * i / 8, h * .79, w / 16, h * .03, i % 2 ? "#3b4152" : "#f2c23a"); }, deep: 6 }); k.at(250, 0, 1.6, 0, () => F.shutter(k, { w: 68, h: 46, down: .42, c: "#a9b4bc" }));
     // 漁會的櫃台：電腦、曉芸的手機、牌子
     k.at(50, 0, 36, 0, () => { k.blob(0, 0, 82, 30); k.use("wood"); k.box(0, 0, 0, 74, 18, 20, OAK, { r: .8 }); for (let i = 0; i < 4; i++) k.box(-27 + i * 18, 2, 10.2, 16.4, 13.6, .7, sh(k.c(OAK), .07), { r: .4, seg: 1 }); k.box(0, 18, 0, 78, 2, 24, sh(k.c(OAK), .16), { r: k.v(1, .5) }); k.at(0, 6, 10.8, 0, () => F.plaque(k, { w: 34, h: 7.4, t: "漁會服務台", c: "#d8433a" })); });
-    k.at(31, 20, 33, 4, () => F.monitor(k, { w: 28, h: 18, draw: TIDEVIEW })); k.use("plain"); k.at(31, 20, 43.4, 4, () => { k.box(0, 0, 0, 16, 1, 4.6, "=#e6e4dc", { r: .4, seg: 1 }); }); k.mark("cctv28_pier", 31, 38, 38); k.at(66, 20, 41, -14, () => F.mobile(k, { on: 1 }), 1.15); k.mark("doc28_line", 67, 24, 41); k.at(78, 20, 32, 0, () => F.cup(k, { c: "=#8fc0a4" })); k.at(54, 20, 33, 6, () => F.books(k, {}), .7);
+    k.at(31, 20, 33, 4, () => F.monitor(k, { w: 28, h: 18, draw: v ? v.screen : TIDEVIEW })); k.use("plain"); k.at(31, 20, 43.4, 4, () => { k.box(0, 0, 0, 16, 1, 4.6, "=#e6e4dc", { r: .4, seg: 1 }); }); mark("cctv28_pier", 31, 38, 38); if (!v){ k.at(66, 20, 41, -14, () => F.mobile(k, { on: 1 }), 1.15); k.mark("doc28_line", 67, 24, 41); } k.at(78, 20, 32, 0, () => F.cup(k, { c: "=#8fc0a4" })); k.at(54, 20, 33, 6, () => F.books(k, {}), .7);
     // 磅秤（秤盤上還黏著魚鱗）、旁邊疊著的空魚箱：「金順發」那一疊
-    k.at(160, 0, 34, 0, () => F.fishscale(k, {})); k.at(187, 0, 32, -5, () => F.boatcrates(k, { list: [[["金順發 6", "w"], ["金順發 6", "w"], ["金順發 6", "w"]]] })); k.mark("o28_scale", 161, 34, 34);
+    k.at(160, 0, 34, 0, () => F.fishscale(k, {})); if (!v) k.at(187, 0, 32, -5, () => F.boatcrates(k, { list: [[["金順發 6", "w"], ["金順發 6", "w"], ["金順發 6", "w"]]] })); mark("o28_scale", 161, 34, 34);
     // 一疊一疊寫著船名的魚箱、水管、刷子、一灘一灘的水
-    k.at(236, 0, 20, 3, () => F.boatcrates(k, { list: [[["順利 8", "w"], ["滿福 12", "b"], ["新海昌 3", "w"]], [["新海昌 3", "b"], ["順利 8", "w"]]] })); k.mark("d28_crates", 236, 32, 24); k.at(284, 0, 40, -16, () => F.boatcrates(k, { list: [[["滿福 12", "b"]]] }));
-    k.at(207, 24, 1, 0, () => F.ropecoil(k, { hang: 1, c: "=#4fae84", r: 7 })); [[120, 58, 38, 14], [196, 70, 44, 14], [92, 76, 30, 10], [262, 62, 30, 12]].forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, mat: "gloss", c: { toy: "=#bcdce6", paper: "=#bfdce4", comic: "=#bde0ea", _: "=#93b4bc" } })); k.use("noline"); { const q = K.rng(12); for (let i = 0; i < 16; i++) k.at(118 + q() * 150, .1, 56 + q() * 26, q() * 90, () => k.box(0, 0, 0, 1.4 + q() * 2, .9, 1.2 + q() * 1.4, "=#f2fbff", { r: .3, seg: 1 })); }
+    k.at(236, 0, 20, 3, () => F.boatcrates(k, { list: [[["順利 8", "w"], ["滿福 12", "b"], ["新海昌 3", "w"]], [["新海昌 3", "b"], ["順利 8", "w"]]] })); mark("d28_crates", 236, 32, 24); if (!v) k.at(284, 0, 40, -16, () => F.boatcrates(k, { list: [[["滿福 12", "b"]]] }));
+    if (!v) k.at(207, 24, 1, 0, () => F.ropecoil(k, { hang: 1, c: "=#4fae84", r: 7 })); [[120, 58, 38, 14], [196, 70, 44, 14], [92, 76, 30, 10], [262, 62, 30, 12]].forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, mat: "gloss", c: { toy: "=#bcdce6", paper: "=#bfdce4", comic: "=#bde0ea", _: "=#93b4bc" } })); k.use("noline"); { const q = K.rng(12); for (let i = 0; i < 16; i++) k.at(118 + q() * 150, .1, 56 + q() * 26, q() * 90, () => k.box(0, 0, 0, 1.4 + q() * 2, .9, 1.2 + q() * 1.4, "=#f2fbff", { r: .3, seg: 1 })); }
     k.at(122, 0, 14, 0, () => F.trashbin ? F.trashbin(k, {}) : F.bin(k, { junk: [] })); k.front(() => k.at(24, 0, 78, 0, () => F.fishcrate(k, { n: 2, c: "#3f8fd8" })));
+    if (v) v.more(); if (v) return { ...SKY3.inside(SKY3.kind(ph)), view: 256 };
     return { ...SKY3.inside(ph ? "day" : "cloudy"), view: 256, stand: { o28_notice: [28, 80], o28_board: [104, 78], doc28_tide: [150, 74], d28_crates: [238, 104], cctv28_pier: [31, 118], doc28_line: [70, 118] }, poses: k.o.clip ? [] : [{ at: [100, 100], x: 103, z: 36, head: -20 }, { at: [202, 104], x: 206, z: 48, head: -30 }] };
-  });
+  };
+  room("harbour", "market", (k, ph) => MARKET(k, ph)); CG3.market28 = MARKET;
 
   /* =========================================================
      安檢所：一扇正對主航道的大窗、船員名冊、紀錄簿、望遠鏡、示範用的救生衣
