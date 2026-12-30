@@ -138,7 +138,7 @@
 
   /* =========================================================
      港濱路的林記釣具行：一整面牆的釣竿、架上的老收音機和浮標、櫃台、窗外的路口。後面幾集還會再來：
-     CG3.tackle(k, { kind: "day"|"rain"|"night"…, drawer(t, o) 抽屜拉開多少（0…1） })
+     CG3.tackle(k, { kind: "day"|"rain"|"night"…, drawer(t, o) 抽屜拉開多少（0…1）, tide 牆上那一張潮汐表 })
      ========================================================= */
   CG3.tackle = (k, q) => {
     const { kind = "day", drawer } = q || {}, dark = kind === "night" || kind === "storm", wet = kind === "rain" || kind === "storm", SEA = { rain: "#5d8399", storm: "#2c4258", night: "#1f3558", dusk: "#8a6f8a", cloudy: "#6f9ab0" }[kind], SKYC = { rain: ["#8fa3b5", "#c5d0d8"], storm: ["#2b3a52", "#51637c"], night: ["#16203f", "#33466f"], dusk: ["#f39a6a", "#ffd9a0"], cloudy: ["#b4c6d4", "#dfe7ec"] }[kind];
@@ -149,7 +149,7 @@
     // 釣竿牆；架子上一台收音機、一排浮標
     k.put("rodwall", 35, 1, {}); k.use("wood"); k.box(97, 31, 5, 58, 2, 9, k.c(WD), { r: k.v(.9, .3) }); S2.forEach(s => k.box(97 + s * 22, 25, 3.4, 2, 6, 5, k.c(WD, -.12), { r: .4 })); k.at(80, 33, 5, 0, () => F.woodradio(k, {})); k.at(109, 33, 5, 0, () => F.bobbers(k, {}));
     // 潮汐表、掛著的假餌、撈網、水桶
-    k.put("poster", 226, 2.4, { y: 24, w: 26, h: 30, draw: ART2D.tidetable }); k.at(13, 0, 40, 68, () => F.landnet(k, {})); k.put("bucket", 33, 62, { c: C3("#5fa8d0", "#6cb0d4", "#4588ac") }); k.put("bucket", 21, 70, { c: C3("#f2b84a", "#f0bc5c", "#d49a2e"), flip: 1 });
+    k.put("poster", 226, 2.4, { y: 24, w: 26, h: 30, draw: (q && q.tide) || ART2D.tidetable }); k.at(13, 0, 40, 68, () => F.landnet(k, {})); k.put("bucket", 33, 62, { c: C3("#5fa8d0", "#6cb0d4", "#4588ac") }); k.put("bucket", 21, 70, { c: C3("#f2b84a", "#f0bc5c", "#d49a2e"), flip: 1 });
     // 櫃台：收銀機、釣線、一杯茶
     k.put("tacklecounter", 115, 31, { w: 90, ...(drawer ? { open: drawer } : {}) }); k.at(148, 23, 31, -10, () => F.till(k, { c: "#d8dde2" }), .9); k.at(82, 23, 31, 0, () => F.linespools(k, {})); k.at(98, 23, 33, 0, () => F.cup(k, { c: "#e8efe8", fill: "#a8743c" }), .9); k.at(121, 23, 31, 4, () => { k.use("plain"); k.box(0, 0, 0, 17, 1.2, 9.4, "=#3f7fb4", { r: .5 }); [["#ff6a5a", -5], ["#ffd24a", -1.6], ["#7fd0a0", 1.8], ["#ff9fc0", 5.2]].forEach(([c, x], i) => { k.ball(x, 2, -1 + i % 2 * 2, 1.3, .9, 2.4, "=" + c, { a: 12, b: 9 }); k.ball(x, 2.5, 1 + i % 2 * 2, .34, .34, .34, "=#1e2430", { a: 6, b: 5 }); }); });
     // 冰餌櫃、門口的地墊
