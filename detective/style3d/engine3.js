@@ -125,7 +125,7 @@ const E3 = (() => {
     W.cx = W.cx + (x - W.cx) * k; W.cz = (W.cz ?? z) + (z - (W.cz ?? z)) * k; aim(W.cx, W.cz, up, h, asp, PITCH, FOV); sun(W.cx, W.cz, rd); }
 
   /* ---------- 門：走動時照遊戲的開關（TOPW.doorAmt）；過場、重現、片段＝有人走過去或者正在開門就開，走開就慢慢關 ---------- */
-  const swing = (d, a) => { d.amt = a; if (d.slide) d.g.position.x = a * d.slide; else if (d.roll) d.g.scale.y = 1 - a * d.roll; else d.g.rotation.y = a * (d.open ?? -95) * D; };
+  const swing = (d, a) => { if (d.stay) a = Math.max(a, d.stay); d.amt = a; if (d.slide) d.g.position.x = a * d.slide; else if (d.roll) d.g.scale.y = 1 - a * d.roll; else d.g.rotation.y = a * (d.open ?? -95) * D; };
   const doorAt = (b, d) => { if (!d.at){ const e = (b.R.exits || []).find(e => e.to === d.to); d.at = e ? [e.r[0] + e.r[2] / 2, e.r[1] + e.r[3] / 2] : [1e9, 0]; } return d.at; };
   function doors(b, q){ const k = q.snap ? 1 : 1 - Math.exp(-q.dt * 7); (b.doors || []).forEach(d => { const [x, y] = doorAt(b, d), near = q.list.some(p => (p.moving || /door/i.test(p.act || "")) && Math.hypot(p.x - x, p.y - y) < 30), set = q.door && q.door(d.to, near), goal = +(set === undefined || set === null ? near : set), a = d.amt || 0; swing(d, a + (goal - a) * k); }); }
 
