@@ -214,5 +214,5 @@ const E3 = (() => {
 
   // 過場的時候人站哪一排：房間自己指定的 row（[從 x, 到 x, y]，舊座標），例如站到櫃台前面；沒有寫就照舊
   const rowOf = (RR, o) => boot() ? getRoom(idOfRoom(RR), RR, timed(o || {})).row : null;
-  return { room, use, on, sceneOn, closer: () => !!(W && W.pa > .3), standable, rowOf, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, moved, personAt, crownAt, placeOf, standOf, covers, exitAt, gate, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
+  return { room, use, on, sceneOn, folk: () => (W.ppl || []).filter(([, p]) => p && p.g.visible !== false).map(([q, p]) => ({ id: q.id, kind: q.kind, x: p.x, z: p.z, y: p.g.position.y, moving: !!q.moving })), closer: () => !!(W && W.pa > .3), standable, rowOf, roomAt, scene, draw, hide, pick, solid, scr, spotAt, markAt, moved, personAt, crownAt, placeOf, standOf, covers, exitAt, gate, get style(){ return st && st.id; }, get canvas(){ return cv; }, _: { reg, built, pool, get W(){ return W; }, get R(){ return R; }, get cam(){ return cam; }, spot, who: id => whoIs(null, { id }) } };
 })();
