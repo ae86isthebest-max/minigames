@@ -445,7 +445,9 @@ const TOPW = (() => {
     const heads = list.map(q => [E3.personAt(cur, q.x, q.y, 44), E3.personAt(cur, q.x, q.y, 0)]), hid = (x, y) => heads.some(([a, c]) => Math.abs(x - c[0]) * cw < (c[1] - a[1]) * ch * .28 && y > a[1] && y < c[1]);
     if (!closeUp) nearNow((q, i) => { const r = q.r, T = 3.2, ph = ((s.t + T - .25 - (i % 6) * .35) % T + T) % T, k = ph > .55 ? 0 : Math.sin(Math.PI * ph / .55); let at = E3.markAt(cur, q); if (!at) for (const f of GPTS){ const [fx, fy] = f || [r[2] > 8 ? .7 : .5, r[3] > 8 ? .3 : .5], a = E3.spotAt(cur, r[0] + (r[2] - 1) * fx, r[1] + (r[3] - 1) * fy); at = at || a; if (!hid(...a)){ at = a; break; } } star3(g, at[0] * cw, at[1] * ch, (6 + 7 * k + .6 * Math.sin(s.t * 3 + i)) * u, .85 + .15 * k); });
     if (s.fade){ g.globalAlpha = Math.max(0, 1 - Math.abs(1 - s.fade)); g.fillStyle = "#000"; g.fillRect(0, 0, cw, ch); g.globalAlpha = 1; }
-    talkBox(b, list, buddy, who => E3.personAt(cur, who.x, who.y, 48));
+    // 鏡頭湊近看一件東西的時候，說的話放在那樣東西的星星上面，不要蓋住它
+    const seen = closeUp && typeof peek !== "undefined" && peek && E3.markAt(cur, { id: peek.id });
+    talkBox(b, list, buddy, who => { const a = E3.personAt(cur, who.x, who.y, 48); return seen && seen[1] < a[1] ? [a[0], seen[1]] : a; });
   }
 
   // 出口可以點的範圍：出口本身＋門的圖（e.art；沒寫的門＝往上 44 格那一塊牆）
