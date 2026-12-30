@@ -58,7 +58,7 @@
     k.at(265, 0, 9, 0, () => F.filecab(k, { w: 29, d: 16, h: 17, n: 2, c: CAB, t: ["通報單", "聯絡簿"] })); k.at(265, 17, 8, 0, () => F.fax(k, { c: "=#e9e4d8", draw: (g, w, h) => { R(g, 0, 0, w, h, "#ffffff"); if (!ph) return; for (let i = 0; i < 5; i++){ if (i === 1 || i === 2) R(g, w * .04, h * (.1 + i * .17), w * .92, h * .13, "#ffe45c"); R(g, w * .1, h * (.13 + i * .17), w * .74, h * .06, "#5a6478"); } } })); k.mark("doc28_cell", 265, 32, 14);
     // 海圖桌
     k.at(40, 0, 23, 0, () => F.seachart(k, { w: 60, d: 26, h: 17 })); k.mark("o28_chart", 42, 20, 24);
-    return { ...SKY3.inside(ph ? "day" : "cloudy"), view: 250, stand: { d28_clock: [20, 104], cctv28_vms: [82, 86] }, shot: (ppl, o) => NOTE3.TITLE(o) ? { x: 144, y: 58 + 36, w: 322, pitch: 24, up: 24 } : null, poses: k.o.clip ? [] : [{ at: [82, 96], x: 92, z: 62, head: 26 }] };
+    return { ...SKY3.inside(ph ? "day" : "cloudy"), view: 250, stand: { d28_clock: [20, 104], cctv28_vms: ph ? [88, 102] : [82, 86] }, shot: (ppl, o) => NOTE3.TITLE(o) ? { x: 144, y: 58 + 36, w: 322, pitch: 24, up: 24 } : null, poses: k.o.clip ? [] : [{ at: [82, 96], x: 92, z: 62, head: 26 }] };
   });
 
   /* =========================================================
