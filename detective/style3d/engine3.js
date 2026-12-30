@@ -93,7 +93,7 @@ const E3 = (() => {
   /* ---------- 人：同一個人同一套造型只做一次 ---------- */
   // 片段裡的 xuL、wuC（同一個人在監視器裡的造型）也認得出是誰，夥伴的衣服才會一樣
   // 固定班底在某一集沒有列進人物表的時候（只在咖啡店露面），照主線的名字認人，衣服的顏色才不會變
-  const regular = q => { const id = ((q.id || "").match(/^[a-z]+/) || [""])[0], A = typeof ARC !== "undefined" && ARC.look && ARC.look(id), L = q.L; return A && L && A.hairStyle === L.hairStyle && !A.glasses === !L.glasses ? ARC.name(id) || "" : ""; };
+  const regular = q => { if (/^shen[A-Z]/.test(q.id || "") && q.L && q.L.hairStyle === "short" && !q.L.glasses) return "沈岳"; const id = ((q.id || "").match(/^[a-z]+/) || [""])[0], A = typeof ARC !== "undefined" && ARC.look && ARC.look(id), L = q.L; return A && L && A.hairStyle === L.hairStyle && !A.glasses === !L.glasses ? ARC.name(id) || "" : ""; };
   const whoIs = (cur, q) => { if (q.kind === "you" || /^you[A-Z]/.test(q.id || "") && !(typeof C !== "undefined" && C && (C.suspects || []).some(s => s.id === "you"))) return { id: "_you" }; const all = typeof C !== "undefined" && C && C.suspects || [], s = all.find(o => o.id === q.id) || /^[a-z]+[A-Z_]/.test(q.id || "") && all.find(o => o.id === q.id.match(/^[a-z]+/)[0]); return { id: q.id, name: cur && cur.hooks.nameOf ? cur.hooks.nameOf(q.id) : s ? s.name.replace(/（.*）/, "") : regular(q), av: s && s.av }; };
   function person(cur, q, tag){ const L3 = LOOK3.of(q.L, whoIs(cur, q)), key = (tag || "") + (q.id || "?") + L3.key; let p = pool.get(key); if (!p){ p = new RIG.Person(st, { id: q.id, ...LOOK3.forStyle(L3, st.id) }); p.fresh = true; pool.set(key, p); if (pool.size > 40){ const k = pool.keys().next().value; if (k !== key){ const o = pool.get(k); W.S.remove(o.g); pool.delete(k); } } } return p; }
   // 房間可以指定：站在舊座標某一點做某件事的人，在 3D 裡的位置和姿勢（坐在椅子上、躺在床上）

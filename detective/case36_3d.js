@@ -236,7 +236,7 @@
     k.pic(122.6, 27.6, 1.9, 9.4, 9, (g, w, h) => { R(g, 0, 0, w, h, "#fffdf4"); T(g, "管理員", w / 2, h * .2, h * .2, "#c0392b", { b: 900 }); T(g, "07:00–19:00", w / 2, h * .46, w * .15, "#2b3350", { b: 800 }); T(g, "夜間保全巡邏", w / 2, h * .74, w * .14, "#59657c", { b: 700 }); }, { k: 26 }); if (q.win) q.win(k);
     // 停車場：往裡面的坡道，牆上一個「P」；鐵捲門平常是捲上去的
     k.use("wall"); k.box(197, -1, -46, 44, C ? 48 : 22, 1.4, n ? "=#4c5264" : "=#7f8388", { r: .1, seg: 1 }); [177, 217].forEach(x => { if (C) k.box(x, -1, -24, 1.6, 48, 44, n ? "=#5a6074" : "=#94979a", { r: .1, seg: 1 }); else { k.S.push(x + .8, 0, 0, -90); k.plate(0, 0, 0, [[-46, -1], [-2, -1], [-2, 47], [-46, 22]], 1.6, n ? "=#5a6074" : "=#94979a", { bev: 0 }); k.S.pop(); } }); k.floor({ kind: "asphalt", c: n ? "=#4d5366" : "=#75787c", x0: 178, x1: 216, z0: -46, z1: 1, slab: 0 }); k.use("concrete"); [177, 217].forEach(x => k.box(x, 0, 1, 3, 47, 4, "=#b9ae9b", { r: .4, seg: 1 })); k.box(197, 45.6, 1, 43, 3, 4.4, "=#b9ae9b", { r: .4, seg: 1 }); if (q.shut) k.at(197, 0, -3, 0, () => F.shutter(k, { w: 37, h: 45, down: q.shut, c: "#8f979e" })); if (q.inside) q.inside(k);
-    k.at(197, 50, 1, 0, () => { k.use("plain"); k.box(0, 0, 0, 34, 9, 2, "=#2f5fae", { r: .8 }); k.pic(0, .4, 1.1, 33, 8.2, (g, w, h) => { R(g, 0, 0, w, h, "#2f5fae"); T(g, "P", w * .12, h * .54, h * .94, "#ffffff", { b: 900 }); T(g, "社區停車場", w * .6, h * .54, h * .58, "#ffffff", { b: 800 }); }, { lit: n ? .5 : 0, k: 18 }); }); k.at(222, 50, 1, 0, () => F.cam(k, { c: "#e6e9ee", turn: -24 }));
+    k.at(197, 50, 1, 0, () => { k.use("plain"); k.box(0, 0, 0, 34, 9, 2, "=#2f5fae", { r: .8 }); k.pic(0, .4, 1.1, 33, 8.2, (g, w, h) => { R(g, 0, 0, w, h, "#2f5fae"); T(g, "P", w * .12, h * .54, h * .94, "#ffffff", { b: 900 }); T(g, "社區停車場", w * .6, h * .54, h * .58, "#ffffff", { b: 800 }); }, { lit: n ? .5 : 0, k: 18 }); }); k.at(173, 48.6, 1, 0, () => F.cam(k, { c: "#e6e9ee", turn: 24 }));
     // 牆邊：雨水管、冷氣、住戶種的花、一台腳踏車
     k.at(158, 0, 1.6, 0, () => F.drainpipe(k, { h: 60, c: "=#a49a86" })); [[33, "bloom"], [42, "fern"]].forEach(([x, f], i) => k.put("plant", x, 9 + i, { kind: f, size: .8, pot: i ? "#8a5a3c" : "#5f87a4" })); k.put("plant", 150, 8, { kind: "leaf", size: .9, pot: "#a8543c" }); k.at(231, 0, 10, 0, () => { k.use("metal"); k.box(0, 0, 0, 14, 30, 7, "=#7f8a8f", { r: .6 }); k.box(0, 4, 3.7, 11, 22, .5, "=#8f9aa0", { r: .3, seg: 1 }); k.pic(0, 17, 4.1, 6, 6, (g, w, h) => { g.clearRect(0, 0, w, h); P(g, [[w * .5, 0], [w, h], [0, h]], "#f6c21c"); T(g, "電", w / 2, h * .7, h * .5, "#2b2f3a", { b: 900 }); }, { cut: 1, k: 20 }); });
     // 隔壁：左邊是關著的店面，右邊是另一棟
@@ -309,12 +309,13 @@
   }, { over: OVER36 }));
   // 攝影機頂過去以後，一直對著牆壁；人站的地方：離門檻一公尺多，沒有再往前
   const PUSH = u => KEYED([[0, [121, 24, 22, 131, -4, 32]], [.2, [115, 40, 18, 127, 14, 29]], [.46, [107, 46, 12, 125, 18, 28]], [.66, [99.6, 47, 8, 123, 18, 28]], [.8, [103, 45, 13, 125, 16, 29]], [1, [117, 34, 19, 129, 8, 31]]], u);
-  CLIP3.stage("backlot:c36_lot", CLIP3.cuts({
+  const LOT36R = CG3.lot36.replay = {
     "22:05": lot(u => { const p = PUSH(u); return { view: glide(vw(110, 18, 126, 13, 26, -14), vw(110, 16, 106, 12, 28, -18), soft(within(u, 0, .7))), opt: { shut: 1, four: u < .04 ? "in" : "out", cam: lerp(-62, -210, soft(within(u, .46, .68))), pole: u < .04 ? null : { a: p.slice(0, 3), b: p.slice(3) } }, who: { shC: { at: [[133, 34]], still: true, head: 226, pose: u < .04 ? "stand+reach" : "stand+pole36" } } }; }),
     "22:15": q => joined(q) ? lot(u => u < .32 ? { view: vw(89, 13, 86, 12, 26, -9), opt: { lit: 1, four: "inv", cam: -210 }, door: 1, flash: [.26], who: { linC: { at: [[78, 5, .9]], still: true, head: 26, pose: "stand" }, shC: { at: [HERE], still: true, head: 218, pose: "stand+aim@gun" } } }
         : { view: glide(vw(94, 27, 62, 40, 3, 8), vw(95, 28, 50, 42, 2, 8), within(u, .32, 1)), opt: { lit: 1, four: "inv", cam: -210, prints: 1 }, door: 1, flash: [.26], who: {} })(q)
       : lot(u => ({ view: glide(vw(92, 16, 124, 14, 25, -6), vw(89, 13, 88, 12, 26, -9), soft(within(u, .1, .8))), opt: { lit: u > .06, four: "inv", cam: -210 }, door: soft(within(u, .04, .24)), who: { linC: u < .14 ? null : { at: [[78, -14, .9], [78, 5, .9]], u: within(u, .14, .36), pose: "stand", mood: "worried" }, shC: { at: [HERE], still: true, head: 218, pose: u > .8 ? "stand+aim@gun" : "stand" } } }))(q)
-  }, {}));
+  };
+  CLIP3.stage("backlot:c36_lot", CLIP3.cuts(LOT36R, {}));
   const OUT36 = [[-20, 52], [70, 50], [190, 48], [262, 46], [290, 36], [302, 12], [303, -60], [303, -240]];
   CLIP3.stage("backlot:c36_lane", CLIP3.cuts({
     "22:21": lane(u => ({ view: glide(vw(36, 30, 190, 17, 30, -6), vw(48, 26, 150, 15, 28, -8), soft(within(u, 0, .9))), opt: { moto: { x: 58, y: 0, z: 13, ry: 180 } }, who: { shC: { at: [[-66, 52], [0, 44], [44, 32], [56, 27]], u: within(u, 0, .86), pose: "stand", ...(u > .88 ? { still: true, head: 180 } : {}) } } })),

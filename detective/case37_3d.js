@@ -325,5 +325,5 @@
   CLIP3.stage("hereyes:c37_rear", CLIP3.cuts(pick37("21:29"), {}));
   CLIP3.stage("hereyes:c36_home", CLIP3.cuts(pick37("22:44", "22:52"), {}));
   // 第 40、44 集的重現也會回到這幾個地方
-  Object.assign(PD37, { sets: { hall: HALLSET, arm: ARMSET, rear: REARSET, sign: SIGNSET, home: HOMESET, flat: FLAT37 }, cams: { HCAM, DCAM, DOORCAM, TOPCAM, SIGNCAM, RECT37, ASP37 }, hallcam, armcam, inarm, talls, TRACE, STAMPS, PAPER, swipein, swipe27, TAKE27, ATLINE, WAITER, INTO, OUTOF });
+  Object.assign(PD37, { replay: replay37, sets: { hall: HALLSET, arm: ARMSET, rear: REARSET, sign: SIGNSET, home: HOMESET, flat: FLAT37 }, cams: { HCAM, DCAM, DOORCAM, TOPCAM, SIGNCAM, RECT37, ASP37 }, hallcam, armcam, inarm, talls, TRACE, STAMPS, PAPER, swipein, swipe27, TAKE27, ATLINE, WAITER, INTO, OUTOF });
 })();
