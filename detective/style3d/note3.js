@@ -6,6 +6,7 @@
    - ceil 看不到燈具的天花板燈 · C3(軟膠, 紙雕, 其他, 漫畫) 每種畫風自己的顏色（漫畫風的灰色會偏紫，要米色、灰綠就另外給一個）· sheet 平放的紙 · pinned 釘在牆上的紙 · sticky 便條
    - setroom(案件 id)(名字, 寬, 高, 牆高, build(k), key)：只有監視器片段、真相重現才看得到的場景（遊戲裡走不進去），回傳的東西直接放進 CLIP3 的 room
    - rows 左邊對齊的幾行字 · scrib 看不清楚的幾行小字 · doormat 地墊 · woodsign 木頭招牌 · lightsign 會亮的招牌 · tag 證物牌 · handlamp 跟著主角走的手電筒光 · stairwell 後牆洞裡往樓下的樓梯
+   - cut 透明底的圖 · cast 過場裡有沒有這個人 · TITLE 是不是分段的大圖 · actor(W) 另外加的人 · doing／opened 看它的時候打開 · pale 漫畫風的淺色側牆 · rig 會移動的一組 · frameway 門框 · around 三面的遠景 · Y1 桌面高度 · sitz 紙雕坐姿
    ========================================================= */
 const NOTE3 = (() => {
   const { R, RR, T } = ART2D, F = FURN;
@@ -34,5 +35,21 @@ const NOTE3 = (() => {
     k.box(m, -n * dy - 7, -8 - n * dz - 10, w, 6, 22, k.c(land, -.06), flat);
     k.use("wall"); sides((x, q) => k.at(x, 0, 0, 90, () => k.plate(0, 0, -1, [[0, -40], [73, -40], [73, 4], [10, 45], [0, 45]], 2, q, { bev: 0 }))); k.box(m, -40, -74, w + 4, 44, 2, end, flat); k.tall(() => { k.use("wall"); sides((x, q) => k.box(x, 3, -40, 2, 47, 66, q, flat)); k.box(m, 3, -74, w + 4, 47, 2, end, flat); });
     k.use(steel ? "metal" : "wood"); k.rod([x1 - 2.6, 17, -6], [x1 - 2.6, 17 - n * dy, -8 - n * dz], 1.2, k.c(rail)); };
-  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag, handlamp, stairwell };
+  /* ---------- 每一集檔案開頭都會用到的（第 27 集起從這裡拿） ---------- */
+  const cut = f => (g, w, h) => { g.clearRect(0, 0, w, h); f(g, w, h); }, Y1 = 17.5, sitz = k => k.id === "paper" ? 7 : 0;      // 桌面多高；紙雕的人坐著要往前一點
+  const cast = (o, id) => !o.walk && !o.clip && (o.cast || o.people || []).some(c => c.id === id);                             // 過場裡有沒有這個人
+  const TITLE = o => !o.walk && !o.clip && !o.cast;                                                                            // 分段的大圖：不是走動、不是片段，也沒有人說話
+  const actor = W => (id, x, y, more, pose) => { const L = W[id] || looksFor(id); return { id, L, x, y, dir: "down", face: 1, ...more, ...(pose ? CLIP3.pose(pose, L) : {}) }; };      // people 裡另外加的人（姿勢用片段的寫法）
+  // 你正在看某一樣東西的時候慢慢打開；opened：看過以後就一直開著（id）
+  const doing = (k, act, x, y, d) => { let v = 0, last = 0; return t => { v += ((k.using(act, x, y, d) ? 1 : 0) - v) * Math.min(1, Math.max(0, t - last) * 8); last = t; return v; }; };
+  const opened = (k, id, act, x, y, d) => { const f = doing(k, act, x, y, d); let v = got(id) ? 1 : 0, last = 0; return t => { const u = f(t); if (got(id)) v += (1 - v) * Math.min(1, Math.max(0, t - last) * 5); last = t; return Math.max(u, v); }; };
+  // 漫畫風的左右牆在暗的那一面會變成一片深藍：換淺一點、暖一點的顏色
+  const pale = (k, c, low, dado) => k.comic ? { side: { c: "=" + c, dado: { ...dado, c: "=" + low } } } : {};
+  // 隨狀態移動的一整組東西；get(o, t) 回 null＝不見了，不然是 { x, y, z, ry, rx, rz }
+  const rig = (k, f, get) => { const D = Math.PI / 180, g = k.part(0, 0, 0, f); k.tick((t, o) => { const a = get(o, t); g.visible = !!a; if (a){ g.position.set(a.x || 0, a.y || 0, a.z || 0); g.rotation.set((a.rx || 0) * D, (a.ry || 0) * D, (a.rz || 0) * D, "YXZ"); } }); return g; };
+  // 開著的通道、樓梯口的門框
+  const frameway = (k, x0, x1, H, c) => { k.use("wood"); [x0, x1].forEach((x, i) => k.box(x + (i ? .8 : -.8), 0, .5, 3, H + 2, 3, c, { r: k.v(1, .5) })); k.box((x0 + x1) / 2, H - .4, .6, x1 - x0 + 4.6, 3, 3.2, c, { r: k.v(1, .5) }); };
+  // 片段的鏡頭會左右看的時候：後面、左邊、右邊都要有遠景（地平線約在眼睛的高度）
+  const around = (k, kind, land, x = 200, y = -70, h = 480) => { const p = SKY3.far(kind, land); k.pic(x, y, -420, 1900, h, p, { far: true, k: 1 }); k.pic(x - 800, y, 100, 1500, h, p, { far: true, ry: 90, k: 1 }); k.pic(x + 800, y, 100, 1500, h, p, { far: true, ry: -90, k: 1 }); };
+  return { room, setroom, got, ceil, C3, sheet, pinned, sticky, rows, scrib, doormat, woodsign, lightsign, tag, handlamp, stairwell, cut, Y1, sitz, cast, TITLE, actor, doing, opened, pale, rig, frameway, around };
 })();
