@@ -8,7 +8,7 @@
    做什麼：
      plan   舊的像素房間圖，加上每個證物、出口、人的座標（砌新房間之前看）
      rooms  3D 房間整間拍一張。--marks 畫出星星和站的位置，--grid 畫出走不到的地方，--nopeople 不畫人，
-            --view=x,y,看多闊,俯角（舊座標），--use=動作,x,y（主角正在做什麼），--ev=證物,證物（已經看過）
+            --view=x,y,看多闊,俯角（舊座標），--use=動作,x,y（主角正在做什麼），--ev=事件,事件（發生過）、--ask=問題或證物的 id（問過、看過）
      see    真正的遊戲畫面：走進每間房間拍一張（介面、名字、星星都在）。--at=x,y 站在哪裡（舊座標，不寫＝一進門的地方），--talk=人的 id（真的點他、走過去說話），--size=1366x657,820x1180
      walk   每間房間：站的位置、出口走不走得到，人有沒有站在家具裡、被東西擋住，星星有沒有被擋住
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
@@ -224,9 +224,9 @@ async function see({ style, ep, loc, ph, rooms }, b){
 
 /* ---------- rooms：3D 房間整間拍一張 ---------- */
 async function shoot({ style, ep, loc, ph, rooms }, b){
-  const p = await open(b, { w: WIDE, h: 900 }), o = { marks: !!opt.marks, grid: !!opt.grid, people: !opt.nopeople, view: opt.view && opt.view.split(",").map(Number), use: opt.use && opt.use.split(","), ev: opt.ev ? Object.fromEntries(opt.ev.split(",").map(k => [k, 1])) : null, wide: WIDE };
+  const p = await open(b, { w: WIDE, h: 900 }), o = { marks: !!opt.marks, grid: !!opt.grid, people: !opt.nopeople, view: opt.view && opt.view.split(",").map(Number), use: opt.use && opt.use.split(","), ev: opt.ev ? Object.fromEntries(opt.ev.split(",").map(k => [k, 1])) : null, ask: opt.ask && opt.ask.split(","), wide: WIDE };
   const list = await p.evaluate(async ([style, ep, loc, ph, only, o]) => {
-    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); E3.use(style); S.phase = ph; if (o.ev) S.ev = o.ev; if (o.use) TOPW.you = () => ({ use: o.use[0], x: +o.use[1], y: +o.use[2] });
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); E3.use(style); S.phase = ph; if (o.ev) S.ev = o.ev; if (o.ask){ S.asked = o.ask; S.seen = o.ask; } if (o.use) TOPW.you = () => ({ use: o.use[0], x: +o.use[1], y: +o.use[2] });
     const top = C.world[loc].top, all = { ...top.spots, ...top.details };
     T3.shoot = room => { const R = top.rooms[room], wall = R.wall || 0, d = R.h - wall, v = o.view, pitch = v && v[3] || 38, wide = v ? v[2] : R.w + 40, tall = d * Math.sin(pitch * Math.PI / 180) + 80 * Math.cos(pitch * Math.PI / 180) + 14;
       document.body.innerHTML = `<canvas style="width:${o.wide}px;display:block"></canvas>`; const cv = document.querySelector("canvas");
