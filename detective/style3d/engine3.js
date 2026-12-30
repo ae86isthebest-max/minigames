@@ -128,7 +128,7 @@ const E3 = (() => {
 
   /* ---------- 門：走動時照遊戲的開關（TOPW.doorAmt）；過場、重現、片段＝有人走過去或者正在開門就開，走開就慢慢關 ---------- */
   const swing = (d, a) => { if (d.stay) a = Math.max(a, d.stay); d.amt = a; if (d.slide) d.g.position.x = a * d.slide; else if (d.roll) d.g.scale.y = 1 - a * d.roll; else d.g.rotation.y = a * (d.open ?? -95) * D; };
-  const doorAt = (b, d) => { if (!d.at){ const e = (b.R.exits || []).find(e => e.to === d.to), r = e && ((b.gates || {})[e.to] || e).r; d.at = r ? [r[0] + r[2] / 2, r[1] + r[3] / 2] : [1e9, 0]; } return d.at; };
+  const doorAt = (b, d) => { if (!d.at){ const e = (b.R.exits || []).find(e => e.to === d.to), r = e && (((b.gates || {})[e.to] || {}).r || e.r); d.at = r ? [r[0] + r[2] / 2, r[1] + r[3] / 2] : [1e9, 0]; } return d.at; };
   // 門不在舊圖的位置（斜的牆角……）：b.gates = { 去哪裡: { r: [x, y, w, h] 走到哪裡算出去, at: [x, y] 從那邊進來站哪裡, hit: [x, y, w, h] 點哪裡算點到門 } }，都是舊座標；牌子用 b.tags
   const gate = (cur, to, rid) => on(cur, rid) && boot() ? (get(cur, rid).gates || {})[to] || null : null;
   function doors(b, q){ const k = q.snap ? 1 : 1 - Math.exp(-q.dt * 7); (b.doors || []).forEach(d => { const [x, y] = doorAt(b, d), near = q.list.some(p => (p.moving || /door/i.test(p.act || "")) && Math.hypot(p.x - x, p.y - y) < 30), set = q.door && q.door(d.to, near), goal = +(set === undefined || set === null ? near : set), a = d.amt || 0; swing(d, a + (goal - a) * k); }); }

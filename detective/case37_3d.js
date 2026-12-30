@@ -29,7 +29,7 @@
       doors: { rear: { on: "T", x: 22, w: 26, H: 52, kind: "flat", knob: 0, c: REDDOOR, frame: C3("#8c3428", "#8f4335", "#6b241b"), beyond: "#c3ccc4", view: stairpic, leaf: q => { q.use("metal"); q.box(0, 21, .6, 19, 2.6, 2, "=#dfe4e8", { r: .8 }); q.use("plain"); q.box(0, 34, .1, 12, 7, .5, WHITE, { r: .4, seg: 1 }); q.pic(0, 34.4, .4, 11, 6.2, LINES("#fdfcf6", [["防火門", 1.1, "#c8302a"], ["隨手關上", .8, "#c8302a"]]), { k: 20 }); } },
         meet: { x: 163, w: 28, H: 52, kind: "panel", c: C3("#7389a0", "#7a8da1", "#566c84", "#6d85a0"), frame: C3("#4d6078", "#53647a", "#38495d"), sign: "督察組會議室", signC: "=#4d6078", signW: 34, beyond: "#d9d3c2" }, lobby: { kind: "skip" }, armory: { kind: "skip" } }, ...(v.room || {}) });
     // 後樓梯：門上面的監視器，旁邊一盞安全門的燈
-    k.put("exitlamp", 14, .4, { y: 55.6, w: 15, h: 6.6, t: "安全門" }); if (!v.nocam) k.put("cam", 33, 0, { y: 57, turn: 66, s: 1.1 }); k.mark("d37_cam", 35, 55, 9); k.mark("o37_stairdoor", 22, 39, 2.6);
+    k.put("exitlamp", 14, .4, { y: 55.6, w: 15, h: 6.6, t: "安全門" }); if (!v.nocam) k.put("cam", 33, 0, { y: 57, turn: 66, s: 1.1 }); k.mark("d37_cam", 35, 55, 9); k.mark("o37_stairdoor", 22, 30, 2.6);
     if (!C){ const f = opened(k, "o37_stairdoor", "look", 22, 78), d = k.doors.find(q => q.to === "rear"); if (d) k.tick(t => { const u = f(t); d.stay = got("o37_stairdoor") ? 0 : u * .8; }); }
     // 刑事大隊：門開著，看得到靠窗的那一張桌子（椅子推得很整齊；筆筒、檯燈、一疊卷宗）
     office(k, v); frameway(k, 48, 78, 52, C3("#8a6a4a", "#8f7154", "#6b5036")); k.use("wood"); k.box(63, 55.4, .9, 32, 7, 1.6, "=#4d6078", { r: k.v(1, .4) }); k.pic(63, 56.2, 1.75, 30, 5.4, LINES("#4d6078", [["刑事大隊", 1, "#ffffff"]]), { k: 18 }); k.mark("d37_office", 63, 26, -14);
@@ -42,7 +42,7 @@
     // 電梯
     k.at(272, 0, 0, 0, () => F.lift(k, { w: 30, h: 50, deep: 14, c: "#cfd6dc", f: "#8b97a3", n: "3", to: "lobby" })); k.use("metal"); k.box(252.4, 24, .8, 4.6, 9, 1.4, "steel", { r: .6 }); k.ball(252.4, 30.4, 1.6, 1.2, 1.2, .6, "=#ffb347", { a: 12, b: 8, mat: "glow" }); k.ball(252.4, 26.8, 1.6, 1.2, 1.2, .6, "=#e9edf1", { a: 12, b: 8 });
     // 最裡面：斜斜的牆角，槍械室的門
-    corner(k, v, wall, H); if (C) hallshell(k, v, wall, H); else k.tall(() => cornertop(k, wall, H));
+    corner(k, v, wall, H); if (C) hallshell(k, v, wall, H); else k.tall(() => { cornertop(k, wall, H); k.floor({ kind: "tile", c: FLOORH, size: 7.8, x0: -12, x1: 384, z0: k.d - .3, z1: k.d + 130, y: -.04, slab: 0 }); k.at(384, 0, 0, -90, () => { k.wallRun({ ...wall, h: H, a: k.d - 9, b: k.d + 130, crown: 0 }); k.at(0, H, 0, 0, () => k.wallRun({ c: "=" + sh(k.c(wall.c), .1), a: k.d - 9, b: k.d + 130, h: 78, base: 0, crown: 0 })); }); });      // 開場的鏡頭斜斜地看過去：地板和右邊的牆往前接一段
     [[60, 9], [190, 9], [300, 14]].forEach(([x, z], i) => { if (C) return; ceil(k, x, z, .42); });
     if (v.more) v.more(k);
     const g = { r: [aw(36, 9)[0] - 6, aw(36, 9)[1] + 55, 12, 10], at: [aw(36, 24)[0], aw(36, 24)[1] + 60], hit: [328, 18, 26, 78] };
@@ -70,7 +70,7 @@
         k.put("board", X(142), .6, { y: 25, w: 42, h: 27, kind: "cork", papers: [[3, 3, 11, 9, "#fdfcf6"], [16, 3, 9, 12, "#fff3c4"], [27, 4, 11, 8, "#e4eef6"], [4, 14, 9, 10, "#f8e2da"], [27, 14, 10, 10, "#fdfcf6"]] }); k.at(X(94), 0, .2, 0, () => { k.use("wood"); k.box(0, 0, 0, 30, 51, 1.8, k.c(C3("#8a6a4a", "#8f7154", "#6b5036")), { r: .3, seg: 1 }); k.box(0, 0, .7, 25, 48.6, 1.8, k.c(C3("#b9946a", "#b99872", "#94744e")), { r: .4, seg: 1 }); k.ball(9.6, 23, 2.6, 1.3, 1.3, 1.3, "=#c9d2da", { a: 12, b: 8 }); k.use("plain"); k.box(0, 34, 1.7, 13, 5, .5, WHITE, { r: .3, seg: 1 }); k.pic(0, 34.4, 2, 12, 4.2, LINES("#fdfcf6", [["茶水間", 1, "#2f3b4c"]]), { k: 20 }); }); k.put("extinguisher", X(168), 6, {}); } }), { cast: false }); k.tick((t, o) => { g.visible = !o.cut; });
     const leaf = k.part(49.6, 0, -2, () => { k.use("wood"); const c = k.c(C3("#a87f56", "#aa8560", "#85643f")); k.box(13.8, .5, 0, 27, 50.6, 2, c, { r: .4 }); k.box(13.8, 4, 1.2, 20, 17, .5, sh(c, -.1), { r: .3, seg: 1 }); k.box(13.8, 25, 1.2, 20, 21, .5, sh(c, -.16), { r: .3, seg: 1 }); k.pic(13.8, 26, 1.55, 18, 19, (g, w, h) => { grad(g, 0, 0, w, h, ["#cfdcda", "#a9bcbc"]); P(g, [[w * .1, h], [w * .4, 0], [w * .55, 0], [w * .25, h]], "rgba(255,255,255,.45)"); }); k.use("metal"); k.ball(24.6, 23, 2, 1.3, 1.3, 1.3, "=#c9d2da", { a: 12, b: 8 }); }); k.doors.push({ to: "office", g: leaf, open: 96 });
     // 販賣機：關燈以後，整條走廊最亮的就是它；槍械室裡面的燈一直開著
-    k.light(117, 34, 34, { c: "#ffe7c4", k: v.dark ? .5 : .1, s: 0, a: 0 }); k.light(...(p => [p[0], 40, p[1]])(aw(36, -26)), { c: "#f2f6e8", k: .5, s: 0, a: 0 }); };
+    k.light(117, C ? 60 : 34, C ? 20 : 34, { c: "#ffe7c4", k: v.dark ? .42 : .1, s: 0, a: 0 }); k.light(...(p => [p[0], 40, p[1]])(aw(36, -26)), { c: "#f2f6e8", k: .5, s: 0, a: 0 }); };
   room("police", "hall", (k, ph) => PD37.hall(k, ph));
 
   /* ================= 槍械室 =================
@@ -116,7 +116,7 @@
     if (v.paper){ const p = k.part(x + 5, y + 2.4, z - .4, () => { k.use("paper"); k.box(0, 0, 0, 12.4, .22, 10, "=#fffefa", { r: .05, seg: 1 }); k.pic(0, .24, 0, 11, 8.6, (g, w, h) => { R(g, 0, 0, w, h, "#fffefa"); T(g, "沈岳", w / 2, h * .54, h * .52, "#8f99ac", { b: 700 }); }, { lay: 1, k: 18 }); }, { cast: false }); k.tick((t, o) => { const a = v.paper(t, o); p.visible = !!a; p.position.set(a > 1 ? -9 * (a - 1) : 0, a > 1 ? 1.4 * (a - 1) : 0, a > 1 ? -2 * (a - 1) : 0); }); } };
   // 片段用的外殼：前面的牆和鋼門（往裡面開）、門邊的出門按鈕、門外的走廊
   const armshell = (k, v, wall, H) => { const front = k.part(0, 0, 0, () => PD37.front(k, wall, H, { open: [[130, 160, 0, 52]], f: X => { frameway(k, X(160), X(130), 52, C3("#6d7885", "#75808c", "#525d6a")); k.use("plain"); k.box(X(122), 27, .8, 7, 9, 1.8, WHITE, { r: .6 }); k.ball(X(122), 31.6, 2, 2.1, 2.1, 1.2, "=#4fae5e", { a: 16, b: 10 }); } }), { cast: false }); k.floor({ kind: "tile", c: FLOORH, size: 7.8, x0: 96, x1: 196, z0: k.d + 1, z1: k.d + 44, slab: 0 });
-    const leaf = k.part(131, 0, k.d + .6, () => { k.use("metal"); k.box(14, .6, 0, 28, 51, 2.2, k.c(STEEL), { r: .5 }); k.box(24, 24, -2, 6, 1.6, 1.6, "steel", { r: .5 }); }); k.doors.push({ to: "hall", g: leaf, open: 98 }); k.tick((t, o) => { front.visible = leaf.visible = !o.cut; }); };
+    const leaf = k.part(131, 0, k.d + .6, () => { k.use("metal"); k.box(14, .6, 0, 28, 51, 2.2, k.c(STEEL), { r: .5 }); k.box(24, 24, -2, 6, 1.6, 1.6, "steel", { r: .5 }); }, { cast: false }); k.doors.push({ to: "hall", g: leaf, open: 98 }); k.tick((t, o) => { front.visible = leaf.visible = !o.cut; }); };
   room("police", "armory", (k, ph) => PD37.armory(k, ph));
 
   /* ================= 督察組會議室（和第 34、35 集同一間）=================
@@ -258,9 +258,11 @@
 
   /* ---------- 槍械室：從正上方往下拍（看得到頭頂和手） ---------- */
   const ARMSET = set37("arm37", 304, 150, 60, k => ({ ...PD37.armory(k, 1, { C: 1, seal: 0, chair: [56, 27], open: (t, o) => o.cell || 0, gun: (t, o) => o.gun === undefined || !!o.gun, kit: 1, phone: (t, o) => !!o.lit, hand: (t, o) => !!o.inhand, blink: (t, o) => !!o.ring && t * 1.6 % 1 < .6, reg: (t, o) => o.reg || 0, paper: (t, o) => o.paper || 0 }), edge: 1e4, block: [], poses: [], stand: {} }), () => "");
-  const TOPCAM = pov(138, 214, 54, 0, 87, 36, 66), TOPZ = (x, z, w) => pov(x, 214, z + 10, 0, 87, 2 * Math.atan(w / ASP37 / 2 / 186) / D, 66, ASP37);
+  // 紙雕的人是一張一張的紙片，從正上方看只剩一條線：那一種畫風的鏡頭放低一點（前面的牆拿掉）
+  const SLANT = () => E3.style === "paper", TOPCAM = () => SLANT() ? pov(138, 166, 190, 0, 48, 35, 66) : pov(138, 214, 54, 0, 87, 36, 66);
+  const TOPZ = (x, z, w) => { const fov = 2 * Math.atan(w / ASP37 / 2 / 186) / D; return SLANT() ? pov(x, 160, z + 128, 0, 48, fov, 66, ASP37) : pov(x, 214, z + 10, 0, 87, fov, 66, ASP37); };
   const NAPAT = () => [56, 27 + SZ(), HIGHY()], SEATED = (pose, more) => ({ qinC: { at: [NAPAT()], pose, head: 0, still: true, ...(more || {}) } }), ASLEEP = SEATED("sit+nap37", { nod: -30, look: { blink: 1 } }), CELL27 = [160, 33], ATREG = [68, 72], ENTER = [[145, 118], [145, 90], [153, 62], CELL27], LEAVE = [ATREG, [100, 82], [122, 80]];
-  const armcam = f => q => { const r = f(q.k, q), opt = { ...(r.opt || {}) }, z = r.zoom, ids = Object.keys(r.who).filter(i => r.who[i]); return { room: ARMSET, view: TOPCAM, opt, door: to => r.door || 0, who: r.who, split: z ? [{ room: ARMSET, who: ids, rect: [0, 0, 1, 1], view: TOPCAM, opt }, { room: z.room || ARMSET, who: z.room ? [] : ids, rect: z.rect || RECT37, name: "放大", view: z.view, opt: z.opt || opt }] : null }; };
+  const armcam = f => q => { const r = f(q.k, q), opt = { ...(SLANT() ? { cut: 1 } : {}), ...(r.opt || {}) }, z = r.zoom, ids = Object.keys(r.who).filter(i => r.who[i]); return { room: ARMSET, view: TOPCAM(), opt, door: to => r.door || 0, who: r.who, split: z ? [{ room: ARMSET, who: ids, rect: [0, 0, 1, 1], view: TOPCAM(), opt }, { room: z.room || ARMSET, who: z.room ? [] : ids, rect: z.rect || RECT37, name: "放大", view: z.view, opt: z.opt || opt }] : null }; };
   // 描名字：u 0～1 → 特寫的狀態
   const TRACE = (row, u) => ({ row, w: within(u, .06, .44), off: soft(within(u, .5, .62)), ink: within(u, .68, .96), up: u < .06 ? 1 - u / .06 : Math.sin(within(u, .46, .66) * Math.PI) }), PAPER = u => u < .5 ? 1 : u < .62 ? 1 + soft(within(u, .5, .62)) : 0;
   const swipe27 = (u, take) => { const op = updown(u, .24, .36, .86, .98), has = take ? u > .56 : u < .56; return { opt: { cell: op, gun: !has, reg: take ? 0 : 1 }, zoom: { view: TOPZ(158, 24, 74) }, who: { ...ASLEEP, hoodC: { at: [CELL27], head: 180, still: true, nod: -4, pose: u < .2 ? "stand+unlock29@keycard" : has ? take && u > .84 ? "stand+pocket" : "stand+handover@gun" : u > .8 && !take ? "stand+pocket" : u > .4 ? "stand+reach" : "stand" } } }; };

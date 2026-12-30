@@ -448,7 +448,9 @@ const TOPW = (() => {
   }
 
   // 出口可以點的範圍：出口本身＋門的圖（e.art；沒寫的門＝往上 44 格那一塊牆）
-  const exitHit = e => d3() && gate(e).hit || e.art || (e.kind === "door" ? [e.r[0], e.r[1] - 44, e.r[2], e.r[3] + 44] : e.r);
+  // 點得到出口的範圍。3D 的門比舊圖高一點：靠在後牆上的門，一直到門框上面的牌子都算
+  const exitHit = e => { if (d3() && gate(e).hit) return gate(e).hit; const q = e.art || (e.kind === "door" ? [e.r[0], e.r[1] - 44, e.r[2], e.r[3] + 44] : e.r); if (!d3()) return q;
+    const w = roomOf(cur.s.room).wall || 0, end = q[1] + q[3], top = Math.min(q[1], w - 54); return end <= w + 4 && end >= w - 8 && q[3] > 12 ? [q[0], top, q[2], end - top] : q; };
   function exitLabels(R, opt, cx, cy){
     const wrap = cur.canvas.parentNode, cw = cur.canvas.clientWidth, ch = cur.canvas.clientHeight;
     cur.lab = cur.lab || {};
