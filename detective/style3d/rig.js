@@ -44,6 +44,7 @@ const RIG = (() => {
     // st：畫風；look：造型（跟遊戲的 look 一樣）；build(P, look)：畫風自己把形狀掛到關節上
     constructor(st, look){ const d = this.d = { th: 7, sh: 7, an: 2, hx: 2.4, tH: 11, sy: 9.6, sx: 5, sz: 0, ua: 5.4, fa: 5, ny: 0, out: 6, ...st.dims, ...(look.dims || {}) };
       if (look.hood && d.hood) d.ik = { ...d.ik, ear: d.ik.ear.map((v, i) => v + d.hood[i]) };      // 戴著帽兜講電話：手機往前移到臉頰，不然會藏在帽兜裡
+      { const H = /^moto(full|chip)$/.test(look.hat3 || look.hat || "") && { toy: [-3, -4.4, 3], film: [-2, -3, 2], comic: [-2.5, -3, 2], block: [-1.2, -2.6, 2] }[st.id]; if (H && d.ik && d.ik.ear) d.ik = { ...d.ik, ear: d.ik.ear.map((v, i) => v + H[i]) }; }      // 戴著全罩式安全帽講電話：貼在安全帽的外面
       this.st = st; this.look = look; const G = () => new T.Group(), j = this.j = {};
       this.g = G(); this.s = G(); this.g.add(this.s); this.s.scale.setScalar(look.size || 1);
       const add = (n, p, x = 0, y = 0, z = 0) => { const g = j[n] = G(); g.position.set(x, y, z); p.add(g); return g; };

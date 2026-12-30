@@ -241,6 +241,8 @@
   const along = (pts, u) => { const S = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); let d = S.reduce((a, b) => a + b, 0) * Math.min(1, Math.max(0, u)); for (let i = 0; i < S.length; i++){ if (d <= S[i]) return [0, 1, 2].map(j => lerp(pts[i][j] || 0, pts[i + 1][j] || 0, S[i] ? d / S[i] : 0)); d -= S[i]; } const e = pts[pts.length - 1]; return [e[0], e[1], e[2] || 0]; };
   const RECT34 = [.61, .53, .37, .42], zoomL = ([x, z, h], y, fov) => { const dx = x - EYE34[0], dz = EYE34[2] - z; return pov(...EYE34, -Math.atan2(dx, dz) / D, Math.atan2(EYE34[1] - (h || 0) - y, Math.hypot(dx, dz)) / D, fov, 60, RECT34[2] * 16 / 9 / RECT34[3]); };
   const lob34 = f => q => { const r = f(q.k, q), opt = { phase: 0, set: "cut", tall: 1, gate: r.gate || 0 }, who = { liuC: { at: [[101, 11, UP34()]], pose: "stand+deskwrite@pen", head: 6, ...(r.liu || {}) }, ...r.who }; return { room: LOB34, view: LOBV, opt, door: () => 0, who, split: r.zoom ? [{ room: LOB34, who: Object.keys(who), rect: [0, 0, 1, 1], view: LOBV, opt }, { room: LOB34, who: Object.keys(who), rect: RECT34, name: "放大", view: r.zoom, opt }] : null }; };
+  // 第 35 集同一支監視器：gate＝正面的牆和玻璃自動門、shot(f)＝一段的寫法、DOWN＝往地下室的樓梯、OUT＝大門外面到門口
+  Object.assign(CG3.pd34, { gate: gate34, lob: { shot: lob34, along, go, zoomL, DOWN: STEP34, OUT: GATE34, UP: UP34 } });
   const LOBCLIP = CLIP3.cuts({
     "10:44:00": lob34(u => ({ gate: within(u, .02, .16) - within(u, .5, .66), who: { huangC: go([...GATE34, SIGN34], u, 0, .82, u > .82 ? { head: 180 } : {}) }, liu: { nod: u > .7 ? -6 : 8 } })),
     "10:44:40": lob34(() => ({ zoom: zoomL([108, 48], 26, 19), who: { huangC: { at: [SIGN34], pose: "stand+deskwrite@pen", head: 180, nod: 16 } }, liu: { pose: "stand+cross", head: 18, nod: 8 } })),

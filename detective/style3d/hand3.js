@@ -39,6 +39,7 @@ const HAND3 = (() => {
     // 有按鍵的舊手機、轉盤電話的話筒：貼著左耳（右手要拿別的東西、或者要從左邊看的時候用，動作寫 also:"oldphone"／"leftphone"；紙雕的人只看得到一邊，還是貼在看得到的那隻耳朵）
     oldphone(P){ const c = "#59637a"; leftEar(P, "oldphone", (S, o, m) => { if (o.flat){ S.push(-o.flat, 0, 0, -90); STYLES.paper.cut(S, K.shape([[-1.7, -4], [1.7, -4], [1.7, 3.2], [-.6, 3.2], [-.6, 5.6], [-1.7, 5.6]], .3), .4, c, { b: .3 }); S.pop(); } else { S.box(0, -3.6, 0, 1.7, 7, 3.4, c, { r: .5 }); S.box(-m * .95, -2.6, 0, .3, 3.2, 2.2, sh(c, -.22), { r: .1, seg: 1 }); S.cap([0, 3, -1.1], [0, 5.4, -1.1], .45, .4, sh(c, -.3), { seg: 9 }); } }); },
     leftphone(P){ leftEar(P, "leftphone", (S, o, m) => earpiece(S, o, "#39425a", m)); },
+    leftline(P){ leftEar(P, "leftline", (S, o, m) => earpiece(S, o, "#f6f0e2", m)); },
     // 威士忌杯：矮矮的玻璃杯，裡面一點酒
     tumbler(P){ const { k } = F(P); P.prop("tumbler", "haF", S => { S.push(0, -1.7, 1.7, 0, 78, 0, k); S.lathe(0, -1.7, 0, [[0, 0], [1.7, 0], [1.85, .3], [1.9, 2.2], [0, 2.2]], "#e09a3c", { seg: 20 }); S.lathe(0, .4, 0, [[1.9, 0], [2, 1.7], [1.75, 1.7], [1.7, .1]], "#e6f6ff", { seg: 20, mat: "glass" }); S.ring(0, 2.05, 0, 1.88, .16, "#ffffff", { rx: 90, a: 22 }); S.pop(); }); },
     // 冰桶：兩手扶著兩邊

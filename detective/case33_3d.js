@@ -241,6 +241,7 @@
   const march = (T, list) => Object.fromEntries(Object.entries(list).map(([id, [t0, v, pts, pose, more]]) => { const u = (T - t0) * v / LEN(pts); return [id, u <= 0 || u >= 1 ? null : { at: pts, u, pose: pose || "stand", ...(more || {}) }]; }));
   // 清潔車：keys＝[走到幾成, x, z, 車頭朝哪裡]…（車子中央）；人永遠在把手後面
   const keyed = (keys, u) => { let i = 0; while (i < keys.length - 2 && u > keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], f = Math.max(0, Math.min(1, (u - a[0]) / (b[0] - a[0]))); return [1, 2, 3].map(j => lerp(a[j], b[j], f)); };
+  CG3.walk33 = { LEN, march, keyed };
   const byway = pts => { const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) + Math.abs(pts[i][2] - pts[i - 1][2]) * .3); return pts.map((p, i) => [S[i] / S[S.length - 1], ...p]); };
   const pusher = (way, u, more) => { const [x, z, h] = keyed(way, u), go = u > 0 && u < 1; return { at: [[x - 41 * Math.sin(h * D), z - 41 * Math.cos(h * D)]], head: h, still: go ? undefined : true, pose: (go ? "walk1" : "stand") + "+pushcart33@janicart33", ...(more || {}) }; };
 
