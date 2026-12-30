@@ -40,6 +40,7 @@ const WEAR = (() => {
         S.use(m.hair || "plain"); sheet(S, (u, v, h) => { const a = (u * 2 - 1) * 84, t = top(a); return hs(a, t + (bot(a) - t) * v, h ? .45 + .75 * Math.sin(Math.PI * K.clamp(.12 + v * .8, 0, 1)) + bump(a, v) : -.2); }, c, { nu: 44, nv: 9, crease: 70 });
         [-1, 1].forEach(s => S.tube([hs(s * 2, G.lip + 6.5, .6), hs(s * 9, G.lip + 5, .75), hs(s * 17, G.lip + 1, .55), hs(s * 21, G.lip - 5, .3)], .5 * G.k + .2, c, { seg: 8 })); });
     if (L.beard) on(S => { const p = hs(0, G.lip - 1, .95); S.ball(p[0], p[1], p[2] - .1, 1.7 * G.k + .35, 1 * G.k + .15, .4, mix(L.skin, "#e0714f", .22), { rx: -G.lip * .8, mat: m.blush || "plain" }); });      // 嘴巴附近沒有鬍子，才看得到表情
+    if (L.lips) on(S => { const p = hs(0, G.lip - 3.2, .1); S.ball(p[0], p[1], p[2] - .08, 1.5 * G.k + .3, .62 * G.k + .1, .34, L.lips, { rx: -G.lip * .8, mat: m.blush || "plain" }); });      // 嘴唇的顏色（在嘴巴那一條線的下面）
     if (L.blush) on(S => [-1, 1].forEach(s => { const p = hs(s * 38, -19, .06); S.ball(...p, 1.9 * G.k, 1.2 * G.k, .3, "#ff7d7d", { ry: s * 38, rx: 16, mat: m.blush || "plain" }); }));
     // 臉上被熏黑的地方（look.soot）：左右臉頰、額頭、鼻尖
     if (L.soot) on(S => [[-40, -16, 2.6, 1.7, .5], [34, -20, 2, 1.3, .42], [24, 32, 2.2, 1.2, .4], [-14, 27, 1.5, .9, .34]].forEach(([a, e, w, h, u]) => S.ball(...hs(a, e, .03), w * G.k, h * G.k, .3, mix(L.skin, "#2e2836", u + .22), { ry: a, rx: -e * .8, mat: m.blush || "plain", a: 14, b: 10 })));
