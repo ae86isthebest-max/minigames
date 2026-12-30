@@ -118,7 +118,7 @@
     // 手、腳
     const FOOT = [4.6, 6.6, -1.8, .9];
     [["F", -1], ["B", 1]].forEach(([k, s]) => {
-      const sl = L.coat || L.sleeve || L.top, hand = L.gloves || skin, hm = L.gloves ? "plain" : "skin";
+      const sl = L.coat || L.sleeve || L.top, gl = L.bareh !== k && L.gloves, hand = gl || skin, hm = gl ? "plain" : "skin";
       P.put("sh" + k, S => S.cap([0, .2, 0], [0, -P.d.ua, 0], 2.25, 2.0, sl, { mat: L.bare ? "skin" : undefined })); P.put("el" + k, S => { if (L.bare) return S.cap([0, 0, 0], [0, -P.d.fa + .6, 0], 1.9, 1.6, skin, { mat: "skin" }); if (WEAR.rolled(L, k)){ S.cap([0, 0, 0], [0, -P.d.fa + .7, 0], 1.7, 1.55, skin, { mat: "skin" }); [-.3, -1.3].forEach((y, i) => S.ring(0, y, 0, 1.62, .72, mix(sl, "#ffffff", .12 + i * .12), { rx: 90 })); return; } S.cap([0, 0, 0], [0, -P.d.fa + .9, 0], 2.0, 1.95, sl); S.ring(0, -P.d.fa + .3, 0, 1.55, .55, cut === "suit" ? "#fffaf0" : long || L.uniform ? mix(sl, "#000000", .16) : mix(sl, "#ffffff", .3), { rx: 90 }); });
       P.put("ha" + k, S => { S.ball(0, -1.1, 0, 1.75, 1.85, 1.65, hand, { mat: hm }); S.ball(-s * 1.15, -.7, .95, .72, .95, .72, hand, { mat: hm }); });
       const pant = L.skirt || L.raincoat ? (L.legs || skin) : L.bottom, pm = pant === skin ? "skin" : "plain";

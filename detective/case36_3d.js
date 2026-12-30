@@ -223,7 +223,7 @@
       R(g, a * .486, 0, a * .028, b, "#8b9298"); }, { lit: mode === "lit" ? 1 : 0, k: 6 }); k.use("stone"); k.box(x, y - 2.6, 1.9, w + 5, 1.7, 3.6, "=#d3ccbd", { r: .4, seg: 1 }); };
   const BLOCK = CG3.block36 = (k, q) => {
     const { n = 0, C = 0, wet = 1 } = q, sky = q.sky || (n ? "night" : "cloudy"), a = C ? -420 : -80, b = C ? 700 : 400, front = C ? 340 : 190, WL = { ...C3("#e3d3b6", "#e0d2b8", "#c6b596", "#e8dcc2"), block: "=#cdbf9f" }, LOW = { ...C3("#c9b594", "#c9b799", "#ab9877", "#cfc0a2"), block: "=#b3a483" }, NB = C3("#b9a99a", "#bcae9f", "#988777", "#c6b4a4"), NC = C3("#bfd0c8", "#c3d1ca", "#9fb1a8", "#c4d6cf"), IRON = "=#8b9298", home = q.home || (n ? "dark" : "half"), LITW = ["0,0", "3,0", "6,1", "2,1", "5,2", "7,2", "1,3", "4,3"];
-    if (C) around(k, sky, "city", 130, -110, 620); else k.outdoor({ h: 62, z0: -30, far: SKY3.far(sky, "city"), fz: -80, fy: -46, fh: 170, out: 140 });
+    if (C) around(k, sky, "city", 130, -110, 620); else k.outdoor({ h: 62, z0: -30, far: q.strip === 0 ? (...p) => SKY3.far(sky, "city")(...p) : SKY3.far(sky, "city"), fz: -80, fy: -46, fh: 170, out: 140 });
     k.floor({ kind: "paving", c: C3("#cdc3b4", "#cfc6b8", "#aea496", "#d6cbb6"), size: 20, x0: a, x1: b, z0: -3, z1: 23, slab: 0 }); k.use("stone"); k.box((a + b) / 2, -1.2, 23.4, b - a, 1.5, 2.6, "=#d9d3c6", { r: .4, seg: 1 }); k.floor({ kind: "asphalt", c: AS, x0: a, x1: b, z0: 24, z1: front, y: -1.2, slab: 0 }); if (C) k.floor({ kind: "paving", c: C3("#cdc3b4", "#cfc6b8", "#aea496", "#d6cbb6"), size: 20, x0: a, x1: b, z0: 118, z1: front, slab: 0 });
     k.use("noline"); for (let x = a + 10; x < b; x += 30) k.box(x, -1.17, 70, 15, .12, 1.8, "=#ece8dc", { r: 0, seg: 1 });
     // 一樓：公布欄、大門、門牌、管理室的小窗、停車場的入口
