@@ -7,7 +7,7 @@
    ========================================================= */
 const STAGE3 = (() => {
   const { R, RR, O, P, T, L, V } = ART2D, F = FURN, { C3 } = NOTE3, { sh } = K, D = Math.PI / 180;
-  const LINES = (bg, list) => ART2D.lines(bg, list);
+  const LINES = (bg, list) => ART2D.lines(bg, list), API = {};
 
   /* ---------- 這些場景用到的新傢俬 ---------- */
   Object.assign(F, {
@@ -101,10 +101,12 @@ const STAGE3 = (() => {
     /* 騎樓：小黑板、盆栽、三組桌椅 */
     k.at(131, 0, 15, -10, () => F.chalkstand(k, { draw: q.board || ((g, w, h) => { R(g, 0, 0, w, h, "#2f4a42"); T(g, "今日推薦", w / 2, h * .15, h * .17, "#ffe08a", { b: 900 }); [["海鹽拿鐵", "120"], ["美式咖啡", "80"], ["檸檬蛋糕", "95"]].forEach(([a, b], i) => { T(g, a, w * .08, h * (.38 + i * .2), h * .125, "#fffaf0", { b: 700, a: "left" }); T(g, b, w * .93, h * (.38 + i * .2), h * .125, "#ffc4b0", { b: 700, a: "right" }); }); L(g, [[w * .1, h * .93], [w * .3, h * .9], [w * .5, h * .95], [w * .7, h * .9], [w * .9, h * .93]], "#8fdbe2", .5); }) }));
     k.put("plant", 304, 26, { size: .95, kind: "leaf", pot: "#e8806a" }).put("plant", -6, 13, { size: .8, kind: "bloom", pot: TEAL }); if (wet) k.put("umbrellas", 123, 8, { c: "#4c586a", list: ["#e8544a", "#3f78c8", "#f2c34a"] });
-    TX.forEach((x, i) => { k.put("cafetable", x, TZ, { edge: TEAL }); [-1, 1].forEach((s, j) => k.put("bistro", x + s * (q.seats.includes(i * 2 + j) ? 21 : (q.out || []).includes(i * 2 + j) ? 22.5 : 15.5), TZ + 2, { ry: -s * 74, c: TEAL, seat: WOOD }));      // 沒有人坐的椅子靠進桌子
-      k.at(x - 2, 17.2, TZ - 5, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [1.5, 0], [2, 1.6], [1.1, 3.4], [1.3, 4.4], [0, 4]], k.c(["#f2b63a", "#6fc0c8", "#e8806a"][i]), { seg: 16 }); [-22, 6, 30].forEach((a, j) => k.tilt(0, 3.6, 0, j * 100, 0, a, () => F.flower(k, { c: ["#ff8aa0", "#fffaf0", "#ffd24a"][(i + j) % 3], h: 4.4, fs: .95, lo: true }))); });
-      if (i !== q.news) k.put("tentcard", x + 6.4, TZ - 5.4, { y: 17.2, ry: -14, w: 5.6, h: 4.4, t: "菜單", c: "#fffaf0", tc: "#1f6675" }); else NOTE3.sheet(k, x, 17.3, TZ + 1.6, -9, 21, 14, (g, w, h) => { R(g, 0, 0, w, h, "#e3dcc6"); T(g, "澄港日報", w * .26, h * .11, h * .15, "#1f2430", { b: 900 }); R(g, w * .04, h * .2, w * .43, h * .012, "#1f2430"); R(g, w * .495, 0, w * .01, h, "#b9b09a"); R(g, w * .05, h * .25, w * .24, h * .3, "#7f8c98"); O(g, w * .13, h * .36, h * .05, "#c9d2d8"); R(g, w * .05, h * .47, w * .24, h * .08, "#5f6c78"); g.fillStyle = "#4a505c"; for (let i = 0; i < 6; i++){ R(g, w * .32, h * (.26 + i * .052), w * (i % 3 ? .14 : .12), h * .02, "#5a606c"); } for (let i = 0; i < 7; i++) R(g, w * .05, h * (.61 + i * .052), w * (i % 3 === 2 ? .3 : .41), h * .02, "#5a606c"); R(g, w * .54, h * .07, w * .4, h * .06, "#2b3040"); for (let i = 0; i < 14; i++) R(g, w * .54, h * (.18 + i * .054), w * (i % 4 === 3 ? .28 : .4), h * .02, "#6a707c"); }, "#e3dcc6"); });
-    q.seats.forEach(n => { const s = n % 2 ? 1 : -1, x = TX[n >> 1]; k.at(x + s * 6.6, 17.2, TZ + 1.6, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [2.4, 0], [3.3, .5], [3.1, .8], [0, .6]], WHT, { seg: 22 }); k.at(0, .4, 0, s > 0 ? 40 : 150, () => F.cup(k, { c: WHT, fill: "#6b3a1e" }), 1.05); }); });
+    // 椅子和杯子：q.live＝片段用，椅子拉出多少、杯子在不在每一幕都不一樣（o.out＝六張椅子各拉出多少、o.cups＝哪幾個座位前面有杯子、o.third＝從第二桌搬一張椅子到第一桌後面）；q.third＝搬好的
+    const live = (f, on, mx) => { if (!q.live) return f(); const g = k.part(0, 0, 0, f); k.tick((t, o) => { g.visible = !!on(o); if (mx) g.position.x = mx(o); }); }, chair = (x, z, ry) => k.put("bistro", x, z, { ry, c: TEAL, seat: WOOD }), three = q.live || q.third; if (three) live(() => chair(TX[0], TZ - 21, 0), o => o.third);
+    TX.forEach((x, i) => { const mv = three && !i ? 6 : 0; k.put("cafetable", x, TZ, { edge: TEAL }); [-1, 1].forEach((s, j) => { const n = i * 2 + j; if (n !== 2 || !q.third || q.live) live(() => chair(x + s * (q.seats.includes(n) ? 21 : (q.out || []).includes(n) ? 22.5 : 15.5), TZ + 2, -s * 74), o => n !== 2 || !o.third, o => s * ((o.out || [])[n] || 0)); });      // 沒有人坐的椅子靠進桌子
+      k.at(x - 2 - mv, 17.2, TZ - 5, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [1.5, 0], [2, 1.6], [1.1, 3.4], [1.3, 4.4], [0, 4]], k.c(["#f2b63a", "#6fc0c8", "#e8806a"][i]), { seg: 16 }); [-22, 6, 30].forEach((a, j) => k.tilt(0, 3.6, 0, j * 100, 0, a, () => F.flower(k, { c: ["#ff8aa0", "#fffaf0", "#ffd24a"][(i + j) % 3], h: 4.4, fs: .95, lo: true }))); });
+      if (i !== q.news) k.put("tentcard", x + 6.4 + mv * .3, TZ - 5.4, { y: 17.2, ry: -14, w: 5.6, h: 4.4, t: "菜單", c: "#fffaf0", tc: "#1f6675" }); else NOTE3.sheet(k, x, 17.3, TZ + 1.6, -9, 21, 14, (g, w, h) => { R(g, 0, 0, w, h, "#e3dcc6"); T(g, "澄港日報", w * .26, h * .11, h * .15, "#1f2430", { b: 900 }); R(g, w * .04, h * .2, w * .43, h * .012, "#1f2430"); R(g, w * .495, 0, w * .01, h, "#b9b09a"); R(g, w * .05, h * .25, w * .24, h * .3, "#7f8c98"); O(g, w * .13, h * .36, h * .05, "#c9d2d8"); R(g, w * .05, h * .47, w * .24, h * .08, "#5f6c78"); g.fillStyle = "#4a505c"; for (let i = 0; i < 6; i++){ R(g, w * .32, h * (.26 + i * .052), w * (i % 3 ? .14 : .12), h * .02, "#5a606c"); } for (let i = 0; i < 7; i++) R(g, w * .05, h * (.61 + i * .052), w * (i % 3 === 2 ? .3 : .41), h * .02, "#5a606c"); R(g, w * .54, h * .07, w * .4, h * .06, "#2b3040"); for (let i = 0; i < 14; i++) R(g, w * .54, h * (.18 + i * .054), w * (i % 4 === 3 ? .28 : .4), h * .02, "#6a707c"); }, "#e3dcc6"); });
+    (q.live ? [0, 1, 2, 3, 4, 5, 6] : [...q.seats, ...(q.third ? [6] : [])]).forEach(n => live(() => { const s = n > 5 ? 0 : n % 2 ? 1 : -1, x = TX[n > 5 ? 0 : n >> 1]; k.at(x + s * 6.6, 17.2, n > 5 ? TZ - 7.4 : TZ + 1.6, 0, () => { k.use("plain"); k.turn(0, 0, 0, [[0, 0], [2.4, 0], [3.3, .5], [3.1, .8], [0, .6]], WHT, { seg: 22 }); k.at(0, .4, 0, s > 0 ? 40 : 150, () => F.cup(k, { c: WHT, fill: "#6b3a1e" }), 1.05); }); }, o => (o.cups || []).includes(n)));
     // 行李箱、狗、機車、腳踏車
     if (q.bag >= 0){ const s = q.bag % 2 ? 1 : -1, x = TX[q.bag >> 1]; k.put("suitcase", x + s * 35, TZ + 8, { c: "#3f74c4", h: 20 }); } if (q.dog) k.at(...(q.dog.length ? [q.dog[0], 0, q.dog[1]] : [TX[1] - 4, 0, TZ + 18]), 0, () => F.dog(k, { calm: q.night })); if (q.scooter) k.at(298, -4, 86, 0, () => F.scooter(k, { c: "#e0402f", box: "#f2c34a" })); if (q.bike) k.at(44, 0, 64, 4, () => F.citybike(k, { c: "#e0503f" }));
     if (wet) k.rain(2, { x0: -90, x1: 410, z0: 74, z1: 150, h: 150, y: -4 });
@@ -117,7 +119,7 @@ const STAGE3 = (() => {
   }
   // 過場裡的咖啡店：誰坐哪裡、行李箱在誰旁邊，都從這一段的演員表看
   const cast = o => (o.cast || []).filter(c => /^sit/.test(c.pose || "")), gone = o => o.ep === 50 ? "su" : "";      // 第 50 集：最右邊那一桌是空的，只有報紙
-  const cafeSet = o => { const q = cafeOf(o), L0 = cast(o).filter(c => c.id !== gone(o)), bag = o.bag && L0.find(c => c.id === o.bag); return { ...q, seats: [...new Set(L0.map(c => seatNo(c.x)))].sort(), bag: bag ? seatNo(bag.x) : -1, dog: q.ep >= 15, scooter: q.ep >= 15, bike: !q.rain, closed: q.ep === 48 && q.night, news: q.ep === 50 ? 2 : -1 }; };
+  const cafeSet = o => { const q = cafeOf(o), L0 = cast(o).filter(c => c.id !== gone(o)), bag = o.bag && L0.find(c => c.id === o.bag), trio = q.ep === 30 && L0.length > 3; return { ...q, trio, third: trio ? 1 : 0, ...(trio && API.board30 ? { board: API.board30 } : {}), seats: trio ? [0, 1, 3, 4, 5] : [...new Set(L0.map(c => seatNo(c.x)))].sort(), bag: bag ? seatNo(bag.x) : -1, dog: q.ep >= 15, scooter: q.ep >= 15, bike: !q.rain, closed: q.ep === 48 && q.night, news: q.ep === 50 ? 2 : -1 }; };
   /* 走得進去的咖啡店（好幾集會回來）：雨棚收窄，牆上的東西才看得到；對面是刑事大隊：斑馬線、路邊的小路標、一格一格窗戶照在馬路上的光。
      o＝{ time, rain, ep, seats 有杯子的椅子, out 拉出來沒有靠好的椅子, board 小黑板, closed, news, cam:0 沒有門邊的攝影機, dog:[x,z], to 門通到哪裡 } → 回傳房間的設定 */
   function cafeseat(k, o){
@@ -127,8 +129,11 @@ const STAGE3 = (() => {
     return { ...L, view: 262, fit: 146, edge: k.d + 24, block: [[-60, 75, 400, 160]] };
   }
 
+  // 第 30 集：你、小吳、小瑩三個人坐最靠門的那一桌（多搬了一張椅子），旁邊那一桌的客人在看文件，再過去是兩個學生。小瑩這一天的打扮：白色羽絨外套、黃色背包
+  const YING30 = { puff: 1, coat: "=#ffffff", top: "=#ffd9e2", pack: "#ffc933", shoes: "=#ffffff", bottom: "=#4a5f9a" }, TRIO30 = { _you: [71, 48, 58], xiaoying: [113, 48, -42], wu: [92, 24, 0], su: [189, 48, -56] };
   stage("cafe", (k, o) => ({ ...cafe(k, cafeSet(o)), poses: [...TX.flatMap(x => [[x - 20, -1], [x + 20, 1]]).map(([x, s], i) => ({ at: [x, 106], x: TX[i >> 1] + s * 20, z: TZ + 3 + sitz(k), up: seatUp(k), head: s < 0 ? 56 : -56 })), { at: [55, 84], x: 119, z: 28, head: 22 }], wind: 1, absent: (p, q) => p.id === gone(q),
-    dress: (p, q) => { if (q.ep === 18) return p.id === "wu" ? { L: { ...p.L, gala: 1 } } : p.id === "xiaoying" ? { act: "sitDrink" } : null;      // 第 18 集：小吳穿著喝喜酒的西裝，妹妹在喝奶茶
+    people: q => cafeSet(q).trio && typeof EP30 !== "undefined" ? [["stuA", 223, 56], ["stuB", 265, -56]].map(([id, x, head]) => ({ id, L: EP30.looks[id], x, y: 58 + TZ + 3 + sitz(k), up: seatUp(k), act: "sit", head })) : [],
+    dress: (p, q) => { if (q.ep === 30 && cafeSet(q).trio && TRIO30[p.id]){ const [x, z, head] = TRIO30[p.id], bye = p.id === "xiaoying" && q.line >= 6; if (bye){ const L = { ...p.L, ...YING30 }; return { L, x: 131, y: 58 + 62, up: 0, head: -24, mood: "smile", ...CLIP3.pose("stand+wave", L) }; } return { x, y: 58 + z + sitz(k), up: seatUp(k), head, ...(p.id === "xiaoying" ? { L: { ...p.L, ...YING30 } } : {}) }; } if (q.ep === 18) return p.id === "wu" ? { L: { ...p.L, gala: 1 } } : p.id === "xiaoying" ? { act: "sitDrink" } : null;      // 第 18 集：小吳穿著喝喜酒的西裝，妹妹在喝奶茶
       if (q.ep === 19 && p.id === "xuzy") return { L: { ...p.L, coat: "=#64755f", cut: "zip" }, act: ["sitNip", "sitHands", "sitDrink", "sitHands"][q.line ?? 0] || "sitNip" }; return null; },      // 第 19 集：許振業偷偷從外套拿出小酒瓶，往咖啡裡倒一點
     shot: ppl => lens(ppl, 58, { min: 184, pad: 100, z: 50, zb: 99, lo: -40, hi: 330 }) }), o => JSON.stringify(cafeSet(o)));
 
@@ -338,5 +343,5 @@ const STAGE3 = (() => {
       people: q => q.clip || CAT ? [] : [{ id: "_you", L: looksFor("_you"), x: YOU, y: ZH, dir: "side", face: 1, head: at(q) < 4 ? 40 : 18, mood: at(q) < 4 ? "smile" : "plain", nod: at(q) > 3 ? 7 : 0, ...CLIP3.pose(at(q) > 3 ? "stand+read@blackbook" : "stand", looksFor("_you")) }] };
   }, o => /黑貓/.test(o.title || "") ? "cat" : "");
 
-  return { cafe, cafeOf, cafeseat, stage, lens };
+  return Object.assign(API, { cafe, cafeOf, cafeseat, stage, lens, YING30 });
 })();
