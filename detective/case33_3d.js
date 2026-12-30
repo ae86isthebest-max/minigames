@@ -41,8 +41,10 @@
       block: SHUT ? [] : [[151, 1, 169, 19], [146, 2, 156, 14]], poses: [],
       more: q => { if (!SHUT){ const g = q.part(0, 0, 0, () => q.at(LEAF.x, 0, LEAF.z, LEAF.ry, () => F.paperbox33(q, {}), .8)); q.tick((t, o) => { g.visible = !o.gone; }); q.mark("o33_doorbox", 159, 14, 11); } if (CLIP){ const c = q.part(0, 0, 0, () => F.janicart33(q, {})), p = q.part(0, 0, 0, () => pail33(q)), pb = q.part(0, 0, 0, () => pail33(q, 1)); q.tick((t, o) => { c.visible = !!o.cart; if (o.cart){ c.position.set(o.cart[0], 0, o.cart[1]); c.rotation.y = (o.cart[2] - 90) * D; } const w = o.pail; p.visible = !!w && !w[2]; pb.visible = !!w && !!w[2]; if (w) (w[2] ? pb : p).position.set(w[0], 0, w[1]); }); }
         ventwin(q, 346, 34, 17, 10); q.mark("o33_farend", 346, 40, 3); q.front(() => q.put("bin", 350, 62, { c: "#8a98a6", junk: [] })); } });
+    // 收工以後（門關起來了）：走廊的燈關了一半，五個人站在門口
+    if (SHUT) Object.assign(RM, { night: () => true, nightL: { key: "#ffe8c8", k: .72, sky: "#e4e2ea", land: "#8d8486", h: .78, env: .5 }, dress: (p, o) => { const s = SEATH[p.id]; if (!s) return null; const { z, ...at } = s; return { ...at, y: 60 + z }; }, shot: ppl => ppl.length ? { x: 174, y: 60 + 44, w: 216, pitch: 15, up: 20 } : null });
     return RM;
-  };
+  }, SEATH = { kui: { x: 108, z: 56, head: 50 }, xu: { x: 131, z: 36, head: 34 }, wu: { x: 154, z: 56, head: 26 }, li: { x: 212, z: 40, head: -42 }, _you: { x: 240, z: 58, head: -58 } };
   room("police", "b1hall", hall33, o => o.shut ? "s" : "");
 
   /* ---------- B1 清潔工具間：清潔劑的架子、水泥拖把槽和倒放的水桶、掛著的黃手套、兩個置物櫃；清潔車停在中間；右邊是今天的垃圾袋 ----------
@@ -86,7 +88,9 @@
       q.at(124, 0, 44, 0, () => { F.bin(q, { c: "#8fa3b4", h: 14, r: 5.6, junk: ["#fffdf4"] }); q.use("leather"); const B = q.c({ toy: "=#4d5670", paper: "=#58617a", comic: "=#4f5a7c", _: "=#3c445a" }); q.turn(0, 9.6, 0, [[6, 0], [6.5, 5], [6.2, 5.6], [5.4, 5.4], [5, 2]], B, { seg: 26, round: 1 }); }); q.mark("o33_bin", 124, 17, 45); },
     stand: { doc33_door: [42, 118], doc33_sign: [74, 118], o33_keybox: [140, 80], o33_bin: [142, 112], d33_kettle: [16, 94], d33_roster: [170, 74] },
     poses: [{ at: [150, 96], x: 166, z: 44, head: -34 }, { at: [60, 66], x: 64, z: 11 + sitz(k), up: k.v(2, .6), head: 0 }] });
-  room("police", "evoffice", office33);
+  // 最後的推理：黎光耀在本子上寫字、小吳拿著秤重的標籤、陳葵把平板轉過來
+  const COURT33 = o => cast(o, "li") && cast(o, "kui"), SEATS33 = { li: { x: 57, z: 60, head: 40, hold: "stand+write@notebook" }, wu: { x: 98, z: 62, head: 28, hold: "stand+show29@tag33" }, _you: { x: 150, z: 50, head: 0 }, kui: { x: 196, z: 60, head: -34, hold: "stand+hold@pad33" } };
+  room("police", "evoffice", (k, ph) => ({ ...office33(k, ph), dress: (p, o) => { const s = COURT33(o) && SEATS33[p.id]; if (!s) return null; const { z, hold, ...at } = s; return { ...at, y: 60 + z, talking: p.act === "talk", ...(hold && p.act === "idle" ? CLIP3.pose(hold, p.L) : {}) }; }, shot: (ppl, o) => COURT33(o) ? { x: 127, y: 60 + 46, w: 220, pitch: 16, up: 19 } : null }));
 
   /* ---------- A 區：兩座厚鋼櫃（A-1 關著、封條是新的；A-2 開著，第 7 格是空的）、「開櫃須兩人以上在場」；
        桌上：電子秤和砝碼、22-07 的盒子、過磅紀錄、一捲封條、陳葵的平板 ----------
@@ -284,6 +288,8 @@
     boxtilt33: { way: "up", c: "", two: [8.8, 1.2, 0], f(k){ k.tilt(0, -1.6, 3.4, 0, 52, 0, () => F.velvetbox33(k, { ...BOXV, cut: 1, open: 1 })); } },
     tape33: { way: "up", c: "", f(k){ k.tilt(0, -1.6, 2.6, 0, 74, 0, () => { k.use("plain"); k.turn(0, -1.6, 0, [[2.1, 0], [4.1, 0], [4.1, 3.2], [2.1, 3.2]], k.comic ? "=#d0e8f0" : "=#e2f1f6", { seg: 26, round: 1 }); k.turn(0, -1.5, 0, [[1.6, 0], [2.2, 0], [2.2, 3], [1.6, 3]], "=#e0b98a", { seg: 20, round: 1 }); }); } },
     bento33: { way: "up", c: "", two: [6, .8, 0], f(k){ k.at(0, -1.4, 3, 0, () => F.lunchbox(k, { c: "=#fff4dc" }), 1.05); } },
+    pad33: { way: "up", c: "", two: [7.6, 1.6, 0], f(k){ k.tilt(0, -3, 3, 0, -14, 0, () => { k.use("plain"); k.box(0, 0, 0, 17, 12.4, .9, "=#2b303c", { r: .7 }); k.pic(0, .9, .5, 15.4, 10.6, ART2D.doorphoto33, { lit: 1, k: 26 }); }); } },
+    tag33: { way: "up", c: "", f(k){ k.tilt(0, 0, 1.4, 0, -10, 0, () => { k.use("paper"); k.box(0, -.4, 0, 8.4, 6.6, .24, "=#fffef8", { r: .1, seg: 1 }); k.pic(0, -.3, .16, 8.2, 6.4, (g, a, b) => { R(g, 0, 0, a, b, "#fffef8"); T(g, "14:13", a / 2, b * .27, b * .28, "#3a4358", { b: 800 }); T(g, "0.74 kg", a / 2, b * .68, b * .32, "#d0302a", { b: 900 }); }, { k: 30 }); }); } },
     clip33: { way: "up", c: "", two: [0, 0, 0], f(k){ k.tilt(0, 0, 4, 0, 34, 0, () => F.clipboard(k, { w: 12, d: 15, draw: ART2D.weigh33 })); } }
   });
   CLIP3.ARM.wrap33 = { t: .8, two: 1, k: [{ sF: 54, eF: 40, tF: 24, sB: 46, eB: 44, tB: 14, lean: 12, hx: 18 }, { sF: 44, eF: 58, tF: 6, sB: 46, eB: 44, tB: 14, lean: 12, hx: 18 }] };
