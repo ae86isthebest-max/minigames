@@ -24,6 +24,7 @@
          set:q => {…},                      每一格畫之前（q＝null：畫完了，還原）
          car:(x, q, id) => ({ x, z, ry, up, rz, kind, W, beam, o }),  車在哪裡、哪一種車；rz＝車頭抬高幾度（上坡）；beam＝開著大燈（或者 [離車子中心多遠, 多長, 多寬]）；o＝F.car 的整套選項（要有自己的名字 o.id）；make:k => …＝不是汽車，自己畫（機車；一樣要有 o.id）
          cars:q => ({ id:{ x, c } }),       片段資料裡沒有寫、但是應該停在那裡的車
+         web:1,                              這個不是監視器（直播、手機錄影）：不加綠色、不畫掃描線、右上角不寫 REC
          split:q => [{ room, who:[…], view, opt, rect:[左, 上, 寬, 高], name }] })   一個畫面裡有兩支以上的監視器：每一格拍哪一間、有哪些人（座標用那一間的）、放在畫面哪裡（0～1；後面的疊在前面的上面）、角落寫什麼字；cam:1＝這一格是監視器的畫面（泛綠、掃描線、紅點）；room 照樣要寫（隨便其中一間）
      沒有登記的場景照舊畫像素，所以可以一段一段換
    - 姿勢字串（"sit+drink:L@glass"，寫法見 pixel.js）自動變成 3D 人物的動作和手上的東西
@@ -219,7 +220,7 @@ const CLIP3 = (() => {
   // 片段的一點 → 房間的一點：表裡有就照表；沒有就用 def.at；再沒有就找最近的那一點，照樣偏過去
   function place(def, x, y, p, q){ const t = (typeof def.pts === "function" ? def.pts(q) : def.pts) || {}, hit = t[x + "," + y]; if (hit) return hit; if (def.at) return def.at(x, y, p, q); let best = null, bd = 1e9; for (const k in t){ const [a, b] = k.split(",").map(Number), d = Math.hypot(a - x, b - y); if (d < bd){ bd = d; best = [t[k], x - a, y - b]; } } return best ? [best[0][0] + best[1] * 2, best[0][1] + best[2] * 2, best[0][2]] : [x, y]; }
   function along(def, p, q, id){ const P = p.line || (p.path && def.path && def.path(id, q)) || (p.path || [[p.x, p.y]]).map(([x, y]) => place(def, x, y, p, q)), n = P.length - 1; if (!n || p.k >= 1) return P[n]; const L = P.slice(1).map((b, i) => Math.hypot(b[0] - P[i][0], b[1] - P[i][1], ((b[2] || 0) - (P[i][2] || 0)))); let d = p.k * L.reduce((a, b) => a + b, 0), i = 0; while (i < n - 1 && d > L[i]) d -= L[i++]; const u = L[i] ? Math.min(1, d / L[i]) : 1, r = [0, 1, 2].map(j => (P[i][j] || 0) + ((P[i + 1][j] || 0) - (P[i][j] || 0)) * u); r.dir = Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / D; return r; }
-  function draw(cv, q){ const def = find(q.scene), R = roomOf(def, q), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; const pos = {}, soon = q.k + .002;
+  function draw(cv, q){ const def = find(q.scene), R = roomOf(def, q), dt = K.clamp(q.sec - lastSec, 0, .1), snap = q.sec < lastSec || q.sec - lastSec > .3; lastSec = q.sec; q.def = def; q.web = typeof def.web === "function" ? def.web(q) : def.web; const pos = {}, soon = q.k + .002;
     if (def.pace) for (const id in q.st){ const u = def.pace(id, q); if (u === undefined || u === null) continue; const still = u <= 0 || u >= 1 || u === def.pace(id, { ...q, k: soon }); q.st[id] = { ...q.st[id], k: K.clamp(u, 0, 1), still, go: !still }; }      // 下一刻還在同一點＝停下來了
     if (def.more) for (const [id, p] of Object.entries(def.more(q) || {})) q.st[id] = { pose: "stand", facing: 1, k: 1, ...p, go: p.line.length > 1 && p.k > 0 && p.k < 1 };
     for (const id in q.st) pos[id] = along(def, q.st[id], q, id); q.at = id => pos[id];      // q.at(id)：這個人現在在房間的哪裡（給 opt、door、view 用）
@@ -251,10 +252,10 @@ const CLIP3 = (() => {
   /* ---------- 監視器的字、掃描線；快轉、暫停 ---------- */
   let lines = null; const scan = (g, u) => { if (!lines || lines.u !== u){ const c = document.createElement("canvas"); c.width = 4; c.height = u * 3; const q = c.getContext("2d"); q.fillStyle = "rgba(0,0,0,.13)"; q.fillRect(0, 0, 4, u); lines = { u, p: g.createPattern(c, "repeat") }; } return lines.p; };
   function hud(g, w, h, q){ const u = w / 192, tri = (x, y, s) => { g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * 1.5, y); g.lineTo(x, y + s); g.closePath(); g.fill(); }; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-    if (!q.A.clean){ g.fillStyle = "rgba(20,58,52,.2)"; g.fillRect(0, 0, w, h); g.fillStyle = scan(g, Math.max(1, Math.round(u * .5))); g.fillRect(0, 0, w, h); const v = g.createRadialGradient(w / 2, h / 2, h * .42, w / 2, h / 2, w * .62); v.addColorStop(0, "rgba(0,10,14,0)"); v.addColorStop(1, "rgba(0,10,14,.42)"); g.fillStyle = v; g.fillRect(0, 0, w, h); }
+    if (!q.A.clean && !q.web){ g.fillStyle = "rgba(20,58,52,.2)"; g.fillRect(0, 0, w, h); g.fillStyle = scan(g, Math.max(1, Math.round(u * .5))); g.fillRect(0, 0, w, h); const v = g.createRadialGradient(w / 2, h / 2, h * .42, w / 2, h / 2, w * .62); v.addColorStop(0, "rgba(0,10,14,0)"); v.addColorStop(1, "rgba(0,10,14,.42)"); g.fillStyle = v; g.fillRect(0, 0, w, h); }
     if (q.gap){ g.fillStyle = "rgba(6,10,18,.5)"; g.fillRect(0, 0, w, h); g.fillStyle = "#f2f8f4"; tri(w / 2 - 9 * u, h / 2, 7 * u); tri(w / 2 + 2 * u, h / 2, 7 * u); }
     g.fillStyle = "rgba(6,10,18,.62)"; g.fillRect(0, 0, w, 9.6 * u); g.fillStyle = "#f2f8f4"; g.font = `600 ${5.6 * u}px ui-monospace, Menlo, Consolas, monospace`; g.textBaseline = "middle"; g.textAlign = "left"; g.fillText([q.hud.cam, q.hud.date, q.hud.clock].filter(Boolean).join("  "), 3.4 * u, 5 * u);
-    if (!q.A.clean){ g.textAlign = "right"; g.fillText("REC", w - 3.4 * u, 5 * u); if (Math.floor(q.sec * 2) % 2 === 0){ g.fillStyle = "#ff5a48"; g.beginPath(); g.arc(w - 17.5 * u, 4.7 * u, 1.9 * u, 0, 7); g.fill(); } }
+    if (!q.A.clean && !q.web){ g.textAlign = "right"; g.fillText("REC", w - 3.4 * u, 5 * u); if (Math.floor(q.sec * 2) % 2 === 0){ g.fillStyle = "#ff5a48"; g.beginPath(); g.arc(w - 17.5 * u, 4.7 * u, 1.9 * u, 0, 7); g.fill(); } }
     if (q.paused){ g.fillStyle = "rgba(6,10,18,.6)"; g.beginPath(); g.arc(w / 2, h / 2, 14 * u, 0, 7); g.fill(); g.fillStyle = "#ffffff"; tri(w / 2 - 4.4 * u, h / 2, 7 * u); } g.restore(); }
 
   /* ---------- 每一集寫片段、重現都用得到的小工具：const { at, within, … } = CLIP3.kit ----------
