@@ -6,7 +6,7 @@
   const { sh } = K, { C3, sheet, cut, sitz, cast, opened, around, rig, ceil, pinned, sticky, scrib, doormat } = NOTE3, room = NOTE3.room("stock"), got = NOTE3.got, F = FURN, { R, RR, O, P, L, T, V: grad } = ART2D, LINES = ART2D.lines, D = Math.PI / 180, S2 = [-1, 1], Y1 = NOTE3.Y1, PD = CG3.pd14, W33 = EP33.looks;
   LOOK3.tailor(EP33, { cai: "zip", caiC: "zip" });
   // 清潔人員的圍裙：深灰藍（藍色是許知夏的）、阿桃姨的上衣：蜜桃色（和第 14 集一樣）；小恩的硬背架：不是圍裙
-  const lookOf = id => (EP33.suspects.find(q => q.id === id) || {}).look, SMOCK = "=#46546e"; [lookOf("man"), W33.manC].forEach(q => { if (q) q.d3 = { ...(q.d3 || {}), apron: SMOCK }; }); if (lookOf("tao")) lookOf("tao").d3 = { apron: SMOCK, top: "=#ecab86" }; [lookOf("en"), W33.enC].forEach(q => { if (q) q.d3 = { ...(q.d3 || {}), apron: null, brace: "=#f6f5ef" }; });
+  const lookOf = id => (EP33.suspects.find(q => q.id === id) || {}).look, SMOCK = "=#46546e"; [lookOf("man"), W33.manC].forEach(q => { if (q) q.d3 = { ...(q.d3 || {}), apron: SMOCK }; }); if (lookOf("liu") && !W33.liuC) W33.liuC = lookOf("liu"); if (lookOf("tao")) lookOf("tao").d3 = { apron: SMOCK, top: "=#ecab86" }; [lookOf("en"), W33.enC].forEach(q => { if (q) q.d3 = { ...(q.d3 || {}), apron: null, brace: "=#f6f5ef" }; });
 
   /* =========================================================
      澄港市警察局：大廳、B1 走廊（和第 14 集同一棟樓，見 case14_3d.js 的 CG3.pd14）
@@ -22,7 +22,7 @@
         q.put("ledger", 114, 33, { y: Y, w: 27, d: 16, c: "#2f4a7a", l: ART2D.exitlog33(0), r: ART2D.exitlog33(1) }); q.mark("doc33_exit", 114, 26, 36); q.put("pen", 131, 37, { y: Y, ry: 24, c: "blue" }); q.put("phone", 147, 31, { y: Y, c: "#2f3a52" }); q.at(97, Y, 28, 0, () => F.cup(q, { c: "#8fb8d8", fill: "#8a5a2a" })); q.put("deskplate", 162, 38, { y: Y, w: 13, t: "值班" }); },
       stand: { cctv33_hall: [84, 116], doc33_exit: [112, 116], d33_stairs: [218, 122], d33_clock: [170, 70], o33_board: [48, 78] },
       poses: [{ at: [40, 100], x: 34, z: 62 + sitz(k), up: 2, head: 24, as: "sitText" }, { at: [58, 66], x: 34, z: 62 + sitz(k), up: 2, head: 14, as: "sitNews" }, { at: [116, 66], x: 131, z: 11, up: 7, head: ph ? 6 : -12 }] });
-    if (ph === 0) alucase(k, 53, 60.6, 11.4, { air: 1 });
+    if (ph === 0 && !k.o.clip) alucase(k, 53, 60.6, 11.4, { air: 1 });
     return RM;
   }, o => o.night ? "n" : "");
 
@@ -31,7 +31,7 @@
   const LEAF = { a: 1.4, x: 159.6, z: 10, ry: 40 };      // 門往走廊這邊開多少（140 度）、箱子頂在哪裡
   const ventwin = (k, x, y, w, h) => { const c = k.c(C3("#8a98a6", "#929eaa", "#6f7e8c", "#8898b0")), lo = sh(c, -.2); k.use("paint"); k.pic(x, y, .3, w, h, (g, a, b) => { grad(g, 0, 0, a, b, ["#bfe2f4", "#e8f6fb"]); P(g, [[0, b], [a * .3, b * .62], [a * .7, b * .7], [a, b * .5], [a, b]], "#8fc089"); }, { lit: 1, k: 12 }); [[x, y - 1, w + 3, 1.8], [x, y + h - .8, w + 3, 1.8]].forEach(([a, b, d, e]) => k.box(a, b, 1.2, d, e, 2.4, c, { r: .4, seg: 1 })); [x - w / 2 - .6, x + w / 2 + .6].forEach(a => k.box(a, y - 1, 1.2, 1.8, h + 2, 2.4, c, { r: .4, seg: 1 })); for (let i = 1; i < 4; i++) k.box(x, y + h * i / 4 - .3, 1.4, w, .7, .9, lo, { r: .1, seg: 1 }); };
   // 紅色的水桶；box＝裡面放著那個藍色的盒子
-  const pail33 = (k, box, air) => { const B = k.c("=#e0564a"); if (!air) k.blob(0, 0, 15, 14); k.use("plain"); k.turn(0, 0, 0, [[0, 0], [4.8, 0], [6.6, 11.4], [7.1, 11.6], [7.1, 12.4], [6, 12.4], [4.3, 1], [0, 1]], B, { seg: 28, round: 1 }); k.use("metal"); k.tube([[-6.6, 11.4, 0], [-6.2, 15.6, 0], [-3, 18.4, 0], [3, 18.4, 0], [6.2, 15.6, 0], [6.6, 11.4, 0]], .42, "steel", { n: 26 }); if (box) k.tilt(0, 3.4, 0, 0, 0, 64, () => { k.use("fabric"); k.box(0, -3, 0, 14, 4.6, 7.6, "=#2c46a4", { r: .6 }); k.use("plain"); k.box(0, -3.1, 0, 3, 4.9, 7.9, "=#d8352c", { r: .1, seg: 1 }); }); };
+  const pail33 = (k, box, air) => { const B = k.c("=#e0564a"); if (!air) k.blob(0, 0, 15, 14); k.use("plain"); k.turn(0, 0, 0, [[0, 0], [4.8, 0], [6.6, 11.4], [7.1, 11.6], [7.1, 12.4], [6, 12.4], [4.3, 1], [0, 1]], B, { seg: 28, round: 1 }); k.use("metal"); k.tube([[-6.6, 11.4, 0], [-6.2, 15.6, 0], [-3, 18.4, 0], [3, 18.4, 0], [6.2, 15.6, 0], [6.6, 11.4, 0]], .42, "steel", { n: 26 }); if (box) k.tilt(0, 7.5, 0, 0, 0, 64, () => { k.use("fabric"); k.box(0, -3, 0, 12, 4.6, 6, "=#2c46a4", { r: .6 }); k.use("plain"); k.box(1.4, -3.1, 0, 2.6, 4.9, 6.3, "=#d8352c", { r: .1, seg: 1 }); }); };
   const hall33 = (k, ph) => {
     const SHUT = !!k.o.shut, CLIP = k.o.clip, DEEP = CLIP ? { deep: 70 } : {};
     const RM = PD.b1hall(k, ph, { runs: [[0, 16], [44, 162], [190, 304], [334, 360]], wet: 0, tape: 0, dog: 0, cam: 346, reader: { lit: "#60f090" }, ids: { flood: 0, win: 0, sign: 0, cam: 0, board: "d33_hallboard", reader: "o33_reader", hydrant: "d33_hydrant" },
@@ -39,14 +39,14 @@
       board: q => { pinned(q, 112, 23, 22, 21, ART2D.hallnotice33, -1.5, 3.2); pinned(q, 133, 27, 13, 16, (g, w, h) => { R(g, 0, 0, w, h, "#fff6c8"); R(g, 0, 0, w, h * .2, "#e8a33a"); T(g, "逃生路線", w / 2, h * .11, h * .12, "#ffffff", { b: 900 }); g.strokeStyle = "#5a6478"; g.lineWidth = h * .02; g.strokeRect(w * .12, h * .32, w * .76, h * .3); L(g, [[w * .8, h * .47], [w * .24, h * .47]], "#e0403a", h * .04); P(g, [[w * .24, h * .4], [w * .12, h * .47], [w * .24, h * .54]], "#e0403a"); T(g, "樓梯 ←", w / 2, h * .8, h * .13, "#d0302a", { b: 900 }); }, 2, 3.2); },
       stand: { o33_doorbox: [162, 98], o33_reader: [208, 80], o33_farend: [340, 76], d33_hallboard: [104, 74], d33_hydrant: [248, 76] },
       block: SHUT ? [] : [[151, 1, 169, 19], [146, 2, 156, 14]], poses: [],
-      more: q => { if (!SHUT){ const g = q.part(0, 0, 0, () => q.at(LEAF.x, 0, LEAF.z, LEAF.ry, () => F.paperbox33(q, {}), .8)); q.tick((t, o) => { g.visible = !o.gone; }); q.mark("o33_doorbox", 159, 14, 11); } if (CLIP){ const c = q.part(0, 0, 0, () => F.janicart33(q, {})), p = q.part(0, 0, 0, () => pail33(q)); q.tick((t, o) => { c.visible = !!o.cart; if (o.cart){ c.position.set(o.cart[0], 0, o.cart[1]); c.rotation.y = (o.cart[2] - 90) * D; } p.visible = !!o.pail; if (o.pail) p.position.set(o.pail[0], 0, o.pail[1]); }); }
+      more: q => { if (!SHUT){ const g = q.part(0, 0, 0, () => q.at(LEAF.x, 0, LEAF.z, LEAF.ry, () => F.paperbox33(q, {}), .8)); q.tick((t, o) => { g.visible = !o.gone; }); q.mark("o33_doorbox", 159, 14, 11); } if (CLIP){ const c = q.part(0, 0, 0, () => F.janicart33(q, {})), p = q.part(0, 0, 0, () => pail33(q)), pb = q.part(0, 0, 0, () => pail33(q, 1)); q.tick((t, o) => { c.visible = !!o.cart; if (o.cart){ c.position.set(o.cart[0], 0, o.cart[1]); c.rotation.y = (o.cart[2] - 90) * D; } const w = o.pail; p.visible = !!w && !w[2]; pb.visible = !!w && !!w[2]; if (w) (w[2] ? pb : p).position.set(w[0], 0, w[1]); }); }
         ventwin(q, 346, 34, 17, 10); q.mark("o33_farend", 346, 40, 3); q.front(() => q.put("bin", 350, 62, { c: "#8a98a6", junk: [] })); } });
     return RM;
   };
   room("police", "b1hall", hall33, o => o.shut ? "s" : "");
 
   /* ---------- B1 清潔工具間：清潔劑的架子、水泥拖把槽和倒放的水桶、掛著的黃手套、兩個置物櫃；清潔車停在中間；右邊是今天的垃圾袋 ----------
-     片段（重現）：o.cart 清潔車 [x, z]、o.box 盒子和膠帶在籃子上、o.bin 垃圾袋的樣子 */
+     重現：o.cart 清潔車 [x, z, 朝哪裡]、o.r0 右邊的牆不要；倒過來的水桶上：o.box 盒子（1 打開、2 蓋起來、3 貼了膠帶）、旁邊地上 o.lunch 便當袋、o.fill 金飾在便當袋裡、o.fall 金飾正在倒（0～1） */
   const JAN = { cart: [122, 47], sink: [88, 10], lock: [172, 7] };
   const bagheap = k => { k.at(214, 0, 40, 0, () => { F.tagbags33(k, { list: [[-14, -14, 7.6, 0, "1F 大廳", "08:40", "1.32"], [4, -17, 8.2, 1, "3F 刑大", "10:05", "1.74"], [-15, 6, 6.8, 1, "2F 總務科", "09:15", "0.88"], [1, 1, 7, 0, "B1 證物室前台", "14:13", "0.74"], [15, 11, 6, 0, "B1 營繕", "14:40", "0.61"]] }); }); };
   const coatup = (k, x, y, z, c) => { const q = k.c(c), lo = sh(q, -.12); k.use("metal"); k.rod([x - 6, y + 14.6, z], [x + 6, y + 14.6, z], .4, "steel"); k.use("fabric"); k.box(x, y, z, 8.6, 14, 3.4, q, { r: k.v(1.3, .7) }); S2.forEach(s => k.box(x + s * 4.6, y + 1.4, z + .4, 2.6, 12, 3, lo, { r: k.v(1, .6) })); k.box(x, y + .8, z + 1.8, .5, 12, .4, "steel", { r: .1, seg: 1 }); };
@@ -69,7 +69,9 @@
     const cart = k.part(0, 0, 0, () => k.at(0, 0, 0, 0, () => F.janicart33(k, {}))); cart.position.set(JAN.cart[0], 0, JAN.cart[1]); if (CLIP) k.tick((t, o) => { const [x, z, r] = o.cart || [...JAN.cart, 0]; cart.position.set(x, 0, z); cart.rotation.y = (r || 0) * D; }); k.mark("o33_cart", 137, 34, 47); k.mark("doc33_stickers", 121, 31, 44);
     // 集中處的垃圾袋（明天早上才收）
     if (!CLIP || !k.o.r0) bagheap(k); k.mark("o33_bagpile", 214, 15, 50);
-    if (CLIP) k.at(120, 0, k.d, 180, () => { k.wallRun({ a: -120, b: 120, h: 78, t: 6, c: W, base: PD.B1D }); });
+    if (CLIP){ k.floor({ kind: "quarry", c: C3("#c2c6c0", "#c8cbc6", "#a9aea8", "#cfd8cc"), size: 20, x0: 0, x1: 240, z0: k.d - .2, z1: k.d + 90, y: -.05, slab: 0 }); const st = (n, f) => { const g = k.part(0, 0, 0, f); k.tick((t, o) => { g.visible = o.box === n; }); }, V = { w: 17, d: 8.6, h: 4.8, t: "22-07", air: 1 };
+      [[1, { ...V, cut: 1, open: 1 }], [2, { ...V, cut: 1 }], [3, { ...V, cut: 1, tape: 1, tear: 1 }]].forEach(([n, o]) => st(n, () => k.at(64, 12.2, 27, 8, () => F.velvetbox33(k, o)))); const b = k.part(0, 0, 0, () => k.at(69, 0, 47, -12, () => F.lunchbag33(k, { open: 1, gold: (t, o) => o.fill }))); k.tick((t, o) => { b.visible = !!o.lunch; });
+      [0, 1, 2, 3].forEach(i => { const g = k.part(0, 0, 0, () => { k.use("gold"); k.ring(0, 0, 0, i % 2 ? 1 : 1.9, .42, "=#f0b93a", { rx: 70 + i * 30, a: 22, b: 8 }); }); k.tick((t, o) => { const u = ((o.fall || 0) * 3 + i * .25) % 1; g.visible = !!o.fall && o.fall < 1; g.position.set(68.4 + (i - 1.5) * 1.3, 16 - u * u * 7, 46.4 + (i % 2) * 1.6); }); }); }
     ceil(k, 80, 40, .9, "#f2fbff"); ceil(k, 180, 40, .7, "#f2fbff");
     return { night: () => false, dayL: PD.COOL, view: 236, stand: { d33_bottles: [36, 96], o33_sink: [100, 84], o33_gloves: [128, 82], o33_locker: [158, 90], d33_taolocker: [190, 90], o33_cart: [134, 126], doc33_stickers: [112, 126], o33_bagpile: [186, 116] }, poses: [{ at: [84, 110], x: 76, z: 56, head: 40 }, { at: [160, 108], x: 172, z: 56, head: -30 }] };
   }, o => o.r0 ? "r" : "");
@@ -88,7 +90,7 @@
 
   /* ---------- A 區：兩座厚鋼櫃（A-1 關著、封條是新的；A-2 開著，第 7 格是空的）、「開櫃須兩人以上在場」；
        桌上：電子秤和砝碼、22-07 的盒子、過磅紀錄、一捲封條、陳葵的平板 ----------
-     重現、片段（set:"cut"）：o.open A-2 的門 0～1、o.box7 第 7 格有盒子、o.key 門上插著鑰匙、o.tbl 桌上的東西（0 沒有、1 鑑價、2 過磅）、o.dog 豆花 */
+     重現、片段（set:"cut"）：o.open A-2 的門 0～1、o.box7 第 7 格有盒子、o.key 門上插著鑰匙、o.tbl 桌上的東西（0 沒有、1 鑑價、2 過磅）、o.cart 清潔車 [x, z, 朝哪裡]、o.tag 吊秤印出標籤了、o.pail 水桶 [x, z, 裡面有沒有盒子]、o.sink 盒子沉到垃圾袋裡（0～1）、o.dog 豆花 */
   const SAFE = { a1: 38, a2: 95, z: 9.4, w: 38, h: 54 }, TBL = { x: 177, z: 46, w: 102, d: 23 };
   const VAULTRUN = [[0, 288]];
   // 走動的時候：豆花在哪裡、C-7 的底板打開了沒有，看玩家查到哪裡；過場的圖由 o 決定
@@ -100,11 +102,21 @@
     // 牆角：滅火器、溼度計
     k.put("extinguisher", 262, 6, {}); k.at(204, 34, 0, 0, () => { k.use("plain"); k.box(0, 0, .8, 12, 10, 1.6, "=#f4f6f8", { r: 1 }); k.pic(0, 1, 1.66, 10, 8, (g, a, b) => { R(g, 0, 0, a, b, "#d9e8dc"); T(g, "21°C", a / 2, b * .32, b * .42, "#2b3a34", { b: 900 }); T(g, "48%", a / 2, b * .74, b * .36, "#2b3a34", { b: 800 }); }, { k: 22 }); }); };
   const vaultdesk = (k, mode) => { const { x, z, w, d } = TBL, Y = 17; k.put("table", x, z, { w, d, h: Y, c: C3("#b9c4cf", "#c0cad3", "#97a5b2", "#a9b8cc") }); if (!mode) return;
-    k.at(x - 38, Y, z, 0, () => F.digiscale(k, { w: 17, d: 13, t: mode === 2 ? "38 g" : "0 g" })); weight100(k, x - 25.6, z + 3, Y); k.pic(x - 38 - 5.6, Y + .5, z + 6.7, 4.4, 2, LINES("#ffe27a", [["3/1 校正", 1, "#3a4358"]]), { k: 34 }); };
+    k.at(x - 38, Y, z, 0, () => F.digiscale(k, { w: 17, d: 12, big: 1, t: mode === 2 ? "38 g" : "0 g" })); weight100(k, x - 25.6, z + 3, Y); k.tilt(x - 38, Y + .1, z + 8, 0, -40, 0, () => k.pic(-5.7, .9, .1, 4.6, 2.6, LINES("#ffe27a", [["3/1", 1, "#3a4358"], ["校正", 1, "#3a4358"]]), { k: 34 })); };
   room("police", "vault", (k, ph) => {
     const CLIP = k.o.clip, dog = !!DOGA(k.o), S = SAFE, Y = 17, { x, z } = TBL;
     vaultshell(k, CLIP ? { lip: 0, ...(k.o.r0 ? { right: 0 } : {}) } : {});
-    k.at(S.a1, 0, S.z, 0, () => F.safecab33(k, { w: S.w, h: S.h, t: "A-1", seal: 1 })); k.at(S.a2, 0, S.z, 0, () => F.safecab33(k, { w: S.w, h: S.h, t: "A-2", n: 6, open: 1 })); k.mark("d33_a1", S.a1, 34, S.z + 12); k.mark("o33_cabinet", S.a2 + 2, 34, S.z + 9); k.mark("d33_poster", 150, 38, 3);
+    k.at(S.a1, 0, S.z, 0, () => F.safecab33(k, { w: S.w, h: S.h, t: "A-1", seal: 1 }));
+    // 重現用的：拿走第 7 盒、關門、拔鑰匙、清潔車、桌上的東西
+    if (CLIP){ k.floor({ kind: "terrazzo", c: PD.B1F, size: 48, x0: 0, x1: 288, z0: k.d - .2, z1: k.d + 90, y: -.05, slab: 0 });
+      k.at(S.a2, 0, S.z, 0, () => F.safecab33(k, { w: S.w, h: S.h, t: "A-2", n: 6, open: (t, o) => o.open ?? 1, key: (t, o) => o.key })); const b7 = k.part(0, 0, 0, () => k.at(S.a2 + 1.4, 4.1, S.z + 2.1, 0, () => F.velvetbox33(k, { w: 26, d: 8, h: 4.3, t: "22-07", air: 1 })));
+      const cart = k.part(0, 0, 0, () => F.janicart33(k, { tag: (t, o) => o.tag, wt: (t, o) => o.tag })), pail = k.part(0, 0, 0, () => pail33(k, 0)), pailb = k.part(0, 0, 0, () => pail33(k, 1)); k.tick((t, o) => { b7.visible = !!o.box7; cart.visible = !!o.cart; if (o.cart){ cart.position.set(o.cart[0], 0, o.cart[1]); cart.rotation.y = (o.cart[2] || 0) * D; } const w = o.pail; pail.visible = !!w && !w[2]; pailb.visible = !!w && !!w[2]; if (w) (w[2] ? pailb : pail).position.set(w[0], 0, w[1]); });
+      // o.sink＝盒子沉到垃圾袋裡（0 在袋口、1 看不見了）
+      const sink = k.part(0, 0, 0, () => F.velvetbox33(k, { w: 15, d: 8.6, h: 4.8, t: "22-07", air: 1 })); k.tick((t, o) => { sink.visible = o.sink !== undefined && o.sink < 1; if (sink.visible) sink.position.set(o.cart[0] + 14.5, 30 - 5.4 * o.sink, o.cart[1] - 1); });
+      vaultdesk(k, k.o.tbl); if (k.o.tbl === 1){ k.at(x - 14, Y, z + 1, -6, () => F.clipboard(k, { w: 15, d: 19, draw: ART2D.weigh33 })); k.at(x + 8, Y, z, 0, () => F.sealroll33(k, { nums: ["A0931", "A0932"] })); alucase(k, x + 32, z - 1, Y, { air: 1, ry: -8 }); }
+      if (k.o.tbl === 2){ k.at(x - 38, Y + 3.4, z - 1.6, 0, () => F.velvetbox33(k, { w: 15.5, d: 8.4, h: 4.6, t: "22-07", tape: 1, tear: 1, cut: 1, air: 1 })); k.at(x - 10, Y, z + 1, -4, () => F.clipboard(k, { w: 15, d: 19, draw: ART2D.weigh33 })); k.at(x + 16, Y, z, 0, () => F.sealroll33(k, { nums: ["A0932", "A0933"] })); }
+      ceil(k, 70, 40, .9, "#f2fbff"); ceil(k, 200, 40, .9, "#f2fbff"); return { night: () => false, dayL: PD.COOL }; }
+    k.at(S.a2, 0, S.z, 0, () => F.safecab33(k, { w: S.w, h: S.h, t: "A-2", n: 6, open: 1 })); k.mark("d33_a1", S.a1, 34, S.z + 12); k.mark("o33_cabinet", S.a2 + 2, 34, S.z + 9); k.mark("d33_poster", 150, 38, 3);
     vaultdesk(k, 1); k.mark("o33_scale", x - 38, 22, z);
     k.at(x - 16, Y, z + 1, 4, () => F.velvetbox33(k, { w: 17, d: 10.6, h: 5, t: "22-07", cut: 1, tape: 1, tear: 1, air: 1 })); k.mark("o33_box", x - 16, Y + 7, z + 2);
     k.at(x + 4.6, Y, z + .6, -3, () => F.clipboard(k, { w: 15, d: 19, draw: ART2D.weigh33 })); k.mark("doc33_weigh", x + 4.6, Y + 3, z + 1); k.at(x + 23, Y, z + 1.4, 0, () => F.sealroll33(k, { nums: ["A0932", "A0933"] })); k.mark("o33_sealroll", x + 22, Y + 8, z + 1.6);
@@ -112,7 +124,7 @@
     if (dog) k.at(78, 0, 66, 10, () => F.dog(k, { pose: "sit", vest: "豆花", vestC: "#3a5a8a", collar: "#d8342a" }));
     ceil(k, 70, 40, .9, "#f2fbff"); ceil(k, 200, 40, .9, "#f2fbff");
     return { night: () => false, dayL: PD.COOL, stand: { d33_a1: [36, 92], o33_cabinet: [94, 108], d33_poster: [150, 80], o33_scale: [138, 134], o33_box: [160, 134], doc33_weigh: [181, 134], o33_sealroll: [200, 134], o33_photo: [220, 134] }, block: dog ? [[66, 58, 90, 75]] : [], poses: [{ at: [106, 100], x: 114, z: 64, head: 56 }, { at: [238, 96], x: 246, z: 46, head: -60 }, { at: [56, 118], x: 48, z: 64, head: 24 }] };
-  }, o => (DOGA(o) ? "d" : "") + (o.r0 ? "r" : ""));
+  }, o => (DOGA(o) ? "d" : "") + (o.r0 ? "r" : "") + (o.tbl ? "t" + o.tbl : ""));
 
   /* ---------- C 區：四座鐵架（C-5、C-6 換了新的固定片，C-7、C-8 還是舊的）、2023 年的水位線、老方的工具箱；
        第二天：左邊牆上掛著盤點單、豆花坐在 C-7 前面；最後 C-7 最下面一層搬空，底板打開 ----------
@@ -163,7 +175,7 @@
   const CAMG = i => (g, w, h) => { grad(g, 0, 0, w, h, i ? ["#a8a08e", "#8a8272"] : ["#8a4a40", "#5a2c28"]); R(g, 0, h * .56, w, h * .44, "#c9bba2"); if (i){ R(g, w * .12, h * .2, w * .3, h * .5, "#4b5560"); R(g, w * .6, h * .5, w * .3, h * .22, "#8a5f3c"); } else [[.1, .34], [.52, .38]].forEach(([x, u]) => { R(g, w * x, h * .5, w * u, h * .13, "#bfe0ea"); R(g, w * x, h * .63, w * u, h * .13, "#8a2a24"); }); T(g, "CAM" + (i + 1), w * .07, h * .12, h * .13, "#eaf4f8", { a: "left", b: 800 }); O(g, w * .92, h * .12, h * .045, "#ff5a4a"); };
   const goldbook = (k, x, z, ry) => k.at(x, 24, z, ry, () => { k.use("plain"); k.box(0, 0, 0, 20.6, .6, 13.4, "=#8a2a20", { r: .3, seg: 1 }); S2.forEach((s, i) => k.tilt(s * 4.9, .6, 0, 0, 0, s * 2.5, () => { k.box(0, 0, 0, 9.6, .8, 12.4, "=#fffaf0", { r: .3, seg: 1 }); k.pic(0, .86, 0, 9.2, 12, ART2D.goldbuy33(i), { lay: 1, k: 24 }); })); });
   room("gold", "gfront33", (k, ph) => {
-    const CLIP = k.o.clip, WEIGHED = !CLIP || k.o.gold === 2, RM = CG3.goldshop(k, ph, { empty: 1, front: 0, street: CLIP, entry: CLIP, night: CLIP, room: CLIP ? { lip: 0 } : undefined, stool: CLIP ? 0 : [122, 15], scale: [139, 29], cat: [43, 32], weight: WEIGHED ? "232.5 g" : "0.0 g",
+    const CLIP = k.o.clip, WEIGHED = !CLIP || k.o.gold === 2, RM = CG3.goldshop(k, ph, { empty: 1, front: 0, street: CLIP && !k.o.r0, entry: CLIP && !k.o.r0, night: CLIP, room: CLIP ? { lip: 0 } : undefined, stool: CLIP ? 0 : [122, 15], scale: [139, 29], cat: [43, 32], weight: WEIGHED ? "232.5 g" : "0.0 g",
       price: { date: CLIP ? "3/8" : "3/9", rows: [["賣出", "13,980"], ["收購", "12,750", "#ffd84a"]] }, cal: ART2D.almanac({ m: "3 月", d: CLIP ? "8" : "9", good: "祈福", bad: "遠行" }), dvr: ART2D.cctv([CAMG(0), CAMG(1)], 2), props(){
         if (!CLIP) k.at(117, 24, 32, -4, () => F.goldtray33(k, { w: 24, d: 14 })); else { k.at(116, 24, 32, -4, () => F.goldtray33(k, { w: 24, d: 14, gold: 0 })); const on = (f, st) => { const g = k.part(0, 0, 0, f); k.tick((t, q) => { g.visible = !!st(q); }); };
           on(() => k.at(116, 26.1, 32, -4, () => F.goldset33(k, {}), 1.05), q => q.gold === 2); on(() => k.at(106, 24, 41, 14, () => F.lunchbag33(k, { air: 1 })), q => q.bag); on(() => [[0, 0], [5.4, .6], [2.6, 0, 1]].forEach(([x, z, y = 0], i) => k.at(136 + x, 24.1 + y * 1.6, 41 + z, [6, -5, 12][i], () => F.cash(k, { c: "=#5f9fd8" }))), q => q.cash); k.at(124, 24, 41.4, -6, () => F.ragcloth33(k, { state: (t, q) => q.rag || 0, gold: (t, q) => q.gold === 1 })); }
@@ -171,7 +183,7 @@
       } });
     k.mark("cctv33_gold", 160, 27, 8); k.mark("o33_price", 36, 36, 5); k.mark("o33_tray", 117, 28, 33); k.mark("doc33_buy", 158, 27, 35); k.mark("d33_cat", 189, 35, 33); k.mark("d33_glass", 45, 25, 38);
     return { ...RM, row: [40, 262, 130], stand: { cctv33_gold: [156, 77.5], d33_cat: [212, 72], d33_glass: [72, 124], o33_tray: [118, 124], doc33_buy: [146, 126] }, hold: q => q.id === "lu" && !CLIP && "stand+leanon26", poses: CLIP ? [] : [{ at: [186, 126], x: 178, z: 56, head: -30, turn: 14 }] };
-  }, o => o.gold === 2 ? "w" : "");
+  }, o => (o.gold === 2 ? "w" : "") + (o.r0 ? "r" : ""));
 
   /* ---------- 六樓・兒童病房 ---------- */
   const BED = { x: 68, z: 34 }, WHEEL = { x: 166, z: 45, ry: -26 };
@@ -243,7 +255,6 @@
   }, WHICH = t => t < "14:08" ? "out" : t < "14:10" ? "fang" : t < "14:14" ? "cartin" : t < "14:20" ? "cartout" : t < "14:21" ? "luo" : t < "14:25" ? "mopin" : t < "14:30" ? "mopout" : "back";
   const HALLCUT = q => { const t = q.beat.t, r = HALLBEAT[WHICH(t)](T33[t] + q.k * (q.beat.d || 3)), opt = { phase: 0, tall: 1, ...(r.opt || {}) }; return { room: HALL, view: CAM33, opt, door: to => to === "lobby" ? 1 : 0, who: r.who, split: r.zoom ? [{ room: HALL, who: Object.keys(r.who), rect: [0, 0, 1, 1], view: CAM33, opt: { set: "cut", ...opt } }, swipe({ tall: 1, ...r.zoom })] : null }; };
   const HALLCLIP = CLIP3.cuts(Object.fromEntries(Object.keys(T33).map(t => [t, HALLCUT])), {});
-  CLIP3.stage("stock:c33_hall", HALLCLIP);
 
   /* ---------- 銀樓：監視器在櫃台後面的牆上，往店門口拍；老闆在櫃台裡面，她站在客人這一邊 ----------
      房間：o.bag 便當袋放在櫃台上、o.rag 抹布（0 沒有、1 包著、2 攤開）、o.gold 金飾在哪裡（1 抹布上、2 盤子裡）、o.cash 櫃台上的現金、o.entry 玻璃門 */
@@ -263,5 +274,44 @@
     "18:24:00": GOLDCUT(u => ({ opt: { bag: u < .52, gold: 2, cash: u < .28 }, who: { luC: lu33("stand", { nod: 8 }), manC: u < .52 ? man33("stand+stuff22", { nod: 20 }) : u < .92 ? man33("stand+bow33" + LUNCH, {}) : man33("stand+carry" + LUNCH) } })),
     "18:26:00": GOLDCUT(u => ({ opt: { gold: 2, entry: within(u, .2, .34) - within(u, .62, .76) }, who: { luC: lu33("stand"), manC: u > .97 ? null : { at: AWAY33, u: within(u, .04, .97), pose: "stand+carry" + LUNCH } } }))
   }, {});
-  CLIP3.stage("stock:c33_gold", GOLDCLIP);
+
+  /* =========================================================
+     經過重現：A 區（鑰匙、第 7 盒）、走廊、清潔工具間、大廳、銀樓、病房
+     ========================================================= */
+  const VLT = "police/vault", JANR = "police/jan", BOXV = { w: 17, d: 8.6, h: 4.8, t: "22-07", air: 1 }, SZ = () => E3.style === "paper" ? 7 : 0;
+  Object.assign(CLIP3.ITEM, {
+    box33: { way: "up", c: "", two: [8.8, 1.2, 0], f(k){ k.at(0, -1.6, 3.4, 0, () => F.velvetbox33(k, { ...BOXV })); } },
+    boxtilt33: { way: "up", c: "", two: [8.8, 1.2, 0], f(k){ k.tilt(0, -1.6, 3.4, 0, 52, 0, () => F.velvetbox33(k, { ...BOXV, cut: 1, open: 1 })); } },
+    tape33: { way: "up", c: "", f(k){ k.tilt(0, -1.6, 2.6, 0, 74, 0, () => { k.use("plain"); k.turn(0, -1.6, 0, [[2.1, 0], [4.1, 0], [4.1, 3.2], [2.1, 3.2]], k.comic ? "=#d0e8f0" : "=#e2f1f6", { seg: 26, round: 1 }); k.turn(0, -1.5, 0, [[1.6, 0], [2.2, 0], [2.2, 3], [1.6, 3]], "=#e0b98a", { seg: 20, round: 1 }); }); } },
+    bento33: { way: "up", c: "", two: [6, .8, 0], f(k){ k.at(0, -1.4, 3, 0, () => F.lunchbox(k, { c: "=#fff4dc" }), 1.05); } },
+    clip33: { way: "up", c: "", two: [0, 0, 0], f(k){ k.tilt(0, 0, 4, 0, 34, 0, () => F.clipboard(k, { w: 12, d: 15, draw: ART2D.weigh33 })); } }
+  });
+  CLIP3.ARM.wrap33 = { t: .8, two: 1, k: [{ sF: 54, eF: 40, tF: 24, sB: 46, eB: 44, tB: 14, lean: 12, hx: 18 }, { sF: 44, eF: 58, tF: 6, sB: 46, eB: 44, tB: 14, lean: 12, hx: 18 }] };
+  // A 區的重現：f(u) 回傳 { view, opt, who, zoom }
+  const SAFEC = [95, 24], CART33 = [42, 72, 0], KEYV = vw(100, 22, 44, 10, 20, 22);
+  const scene33 = (room, base) => f => q => { const u = q.k, r = f(u, q), opt = { phase: 0, set: "cut", tall: 1, ...base, ...(r.opt || {}) }, rm = r.room || room, who = r.who || {}; return { room: rm, view: r.view, opt, door: r.door, place: r.place, who, split: r.zoom ? [{ room: rm, who: Object.keys(who), rect: [0, 0, 1, 1], view: r.view, opt }, { room: rm, who: r.zoom.who || [], rect: r.zoom.rect || [.63, .54, .34, .41], name: r.zoom.name || "放大", view: r.zoom.view, opt: { ...opt, ...(r.zoom.opt || {}) } }] : null }; };
+  const inVault = scene33(VLT, { key: 1, box7: 1, open: 1 }), inHall = scene33(HALL, {}), inJan = scene33(JANR, { cart: [146, 50, 0], r0: 1 }), inShop = scene33(SHOP, { night: 1, r0: 1 }), inWard = scene33("hospital/ward33", { nite: 1 });
+  const UP33 = () => E3.style === "toy" || E3.style === "block" ? 6.4 : 8.4;
+  const HALLV = pov(276, 41, 62, 63, 11, 44, 60), CARTIN2 = byway([[20, 42, 90], [112, 42, 90], [146, 41, 98]]);
+  const go = (pts, u, a, b, more) => ({ at: pts, u: within(u, a, b), ...(more || {}) });
+  const RP33 = {
+    "03/08 14:04": inVault(u => ({ view: vw(125, 36, 156, 19, 22, 10), opt: { tbl: 1 }, who: { caiC: { at: [[62, 38]], pose: "stand+clasp33", head: 34, mood: "smile" }, kuiC: { at: [[122, 72]], pose: "stand+cam", head: 206, nod: 4 }, luoC: { at: [[160, 24]], pose: "stand+lens@magnifier", head: 0, nod: 16 }, xuC: { at: [[191, 23]], pose: "stand+write@notebook", head: -10, nod: 8 } }, zoom: u > .42 ? { view: vw(120, 31, 27, 8, 16.5, 100), rect: [.03, .54, .3, .41] } : null })),
+    "03/08 14:05": inVault(u => ({ view: glide(vw(116, 40, 136, 19, 22, 10), KEYV, within(u, .62, .92)), opt: { tbl: 1, open: 1 - within(u, .22, .44) }, who: { kuiC: go([[122, 72], [136, 80], [146, 150]], u, .02, .4), luoC: go([[160, 24], [122, 34], [122, 62], [140, 84], [148, 150]], u, .06, .62, { pose: "stand+carry@alucase33" }), xuC: go([[191, 23], [240, 30], [240, 74], [166, 80], [152, 150]], u, .02, .7), caiC: u < .46 ? { at: [[62, 38], [96, 50]], u: within(u, .06, .2), pose: u > .2 ? "stand+push" : "stand", head: u > .2 ? 180 : undefined } : go([[96, 50], [122, 66], [146, 150]], u, .48, .86) } })),
+    "03/08 14:10": inHall(u => { const p = u < .46; return { view: HALLV, opt: { cart: p ? null : [146, 41, 98] }, who: { manC: p ? pusher(CARTIN2, within(u, 0, .44)) : { at: [[106, 46], [150, 60], [186, 40], RDR], u: within(u, .47, .68), pose: u > .68 && u < .86 ? CARD : "stand", head: u > .68 ? (u > .86 ? 230 : 180) : undefined } } }; }),
+    "03/08 14:11": inVault(u => ({ view: glide(vw(92, 40, 104, 20, 24, 36), vw(88, 34, 66, 16, 25, 36), within(u, .3, 1)), opt: { open: 0, cart: CART33 }, who: { manC: { at: [[140, 84], [104, 62], [66, 42]], u: within(u, 0, .34), pose: "stand", head: u > .34 ? 114 : undefined, turn: u > .34 ? 18 : 0 } } })),
+    // 同一個時間的第二個鏡頭
+    "03/08 14:12": inVault(u => { const got7 = u > .2; return u < .4 ? { view: vw(98, 34, 78, 20, 20, 24), opt: { box7: !got7, open: within(u, 0, .08), cart: CART33 }, who: { manC: { at: [[95, 46]], pose: u < .06 ? "stand+push" : !got7 ? "squat+put" : u < .3 ? "squat+hold@box33" : "stand+hold@box33", head: u < .3 ? 180 : 250, nod: u < .3 ? 16 : 0 } } }
+      : { view: vw(60, 56, 82, 26, 23, 30), opt: { box7: 0, open: 1, cart: CART33, tag: u > .8, sink: u < .66 ? undefined : within(u, .7, .8) }, who: { manC: u < .56 ? { at: [[95, 46], [84, 50], [73, 49]], u: within(u, .4, .55), pose: "stand+hold@box33" } : { at: [[73, 49]], pose: u < .66 ? "stand+hold@box33" : "stand+put", head: -36, nod: 14 } }, zoom: u > .8 ? { view: vw(44, 68, 28, 6, 30, 0) } : null }; }),
+    "03/08 14:16": inJan(u => ({ view: glide(vw(70, 36, 74, 20, 20, 22), vw(66, 34, 64, 22, 16, 22), within(u, .5, 1)), opt: { box: u < .44 ? 0 : u < .62 ? 2 : 3, lunch: 1, fill: u > .2, fall: within(u, .1, .4) }, who: { manC: { at: [[48, 40]], pose: u < .44 ? "kneel+hold@boxtilt33" : "kneel+wrap33@tape33", head: 76, nod: 16, turn: 10 } } })),
+    "03/08 14:21": inHall(u => { const at = [[96, 44], [150, 50], [178, 38], RDR], HOLD = "stand+carry@pailbox33&mop33", down = u > .52; return { view: HALLV, opt: { pail: down ? [188, 27, 1] : null }, who: { manC: !down ? { at, u: within(u, 0, .5), pose: HOLD } : { at: [RDR], pose: u > .6 && u < .84 ? "stand+reach@keycard&mop33" : "stand+carry@mop33:L", head: 180 } }, zoom: u > .56 ? { view: vw(188, 28, 26, 50, 8, 34), rect: [.63, .54, .34, .41] } : null }; }),
+    "03/08 14:23": inVault(u => u < .5 ? { view: vw(98, 34, 78, 20, 20, 24), opt: { box7: u > .14, open: 1 - within(u, .28, .42), pail: [124, 50, u < .02] }, who: { manC: { at: [[95, 46]], pose: u < .14 ? "squat+hold@box33" : u < .22 ? "squat+put" : u < .44 ? "stand+push" : "stand", head: 180, nod: u < .24 ? 16 : 0 } } }
+      : { view: glide(vw(100, 34, 74, 18, 22, 34), vw(98, 32, 66, 16, E3.style === "toy" ? 23 : 27, 34), within(u, .52, 1)), opt: { open: 0, key: u < .8 }, who: { caiC: { at: [[82, 40]], pose: u < .8 ? "stand+reach" : "stand+show29@key", head: u < .8 ? 146 : 60, turn: 8 } } }),
+    "03/08 17:10": q => q.k < .36 ? { room: "police/lobby", view: vw(126, 44, 160, 20, 22, 8), opt: { phase: 0, set: "cut", tall: 1 }, who: { liuC: { at: [[116, 11, UP33()]], pose: "stand+deskwrite@pen", head: 4, nod: 2 }, manC: go([[236, 44], [150, 58], [66, 74]], q.k, 0, .38, { pose: "stand+carry" + LUNCH }) } }
+      : inVault((u, q) => ({ view: vw(136, 42, 142, 18, 22, 8), opt: { open: 1, key: 0, box7: 0, tbl: 2 }, who: { xuC: { at: [[111, 52]], pose: u < .56 ? "stand+put" : "stand+write@notebook", head: 78, nod: 10, turn: 8 }, liC: { at: [[186, 23]], pose: "stand+cross", head: -34, nod: 6 }, caiC: { at: [[74, 50]], pose: u < .56 ? "stand" : "stand+cheek", head: 60, mood: "shock" } }, zoom: u > .5 ? { view: vw(139, 50, 30, 30, 18, 2) } : null }))(q),
+    "03/08 18:20": inShop(u => ({ view: vw(127, 34, 122, 17, E3.style === "toy" ? 26 : 30, 20), opt: { bag: u < .7, gold: 2, cash: u > .52 && u < .66 }, who: { luC: { at: [[149, 14, UP33()]], pose: u < .3 ? "stand+count33" : u < .56 ? "stand+show29@cash/#5f9fd8" : "stand", head: u < .3 ? 0 : -16, nod: u < .3 ? 14 : 4 }, manC: { at: [[100, 60]], pose: u < .62 ? "stand+clasp33" : u < .72 ? "stand+stuff22" : "stand+hold" + LUNCH, head: 128, turn: 26, nod: 6 } } })),
+    "03/08 19:05": inWard(u => ({ view: glide(vw(150, 44, 112, 18, 24, 20), vw(154, 44, 86, 17, 22, 20), within(u, .3, 1)), opt: {}, who: { enC: { at: [[WHEEL.x, WHEEL.z + SZ()]], pose: u > .62 ? "sit+hold@bento33" : u > .36 ? "sit+offer21" : "sit+none", head: WHEEL.ry - 14, mood: u > .36 ? "smile" : "plain" }, manC: { at: [[128, 92], [134, 66], [140, 54]], u: within(u, 0, .3), pose: u > .62 ? "kneel+clasp33" : u > .36 ? "kneel+give@bento33" : "stand+hold@bento33", head: u > .3 ? 106 : undefined, turn: u > .3 ? 26 : 0, mood: u > .62 ? "smile" : "tired" } } }))
+  };
+  const OVER33 = (g, w, h, q, scr) => { const t = q.beat.t, u = q.k, on = (a, b) => fade(u, a, b); if (t === "03/08 14:04") SAY(g, w, h, scr(122, 50, 72), "喀嚓", on(.2, .42), .06, -.02); if (t === "03/08 14:10") SAY(g, w, h, scr(204, 34, 8), "嗶", on(.72, .92), .1, .04); if (t === "03/08 14:21") SAY(g, w, h, [.6, .38], "嗶", on(.66, .84), .06, .05); if (t === "03/08 18:20") SAY(g, w, h, scr(156, E3.style === "toy" ? 46 : 50, 14), "七十九萬三千。", on(.32, .8), .16, .11); };
+  const REPLAY33 = CLIP3.cuts(RP33, { over: OVER33 });
+  CLIP3.stage("stock:c33_vault", REPLAY33); CLIP3.stage("stock:c33_jan", REPLAY33); CLIP3.stage("stock:c33_ward", REPLAY33); CLIP3.stage("stock:c33_hall", either(HALLCLIP, REPLAY33)); CLIP3.stage("stock:c33_gold", either(GOLDCLIP, REPLAY33));
 })();
