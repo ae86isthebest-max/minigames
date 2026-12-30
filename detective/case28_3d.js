@@ -499,6 +499,7 @@
   }, o => o.real ? "r" : "");
   // 水裡的潮位尺（o.staff 看不看得到、o.tide 0 低～1 滿潮）
   function STAFF28(k){ const staff = k.part(4, SEAY, 126, () => { k.use("paint"); k.box(0, -46, 0, 8, 92, 1.6, "=#fbfaf5", { r: .4, seg: 1 }); k.pic(0, -44, .9, 7.4, 89, (g, w, h) => { R(g, 0, 0, w, h, "#fbfaf5"); for (let i = 0; i < 30; i++) R(g, i % 5 ? w * .62 : w * .36, h * i / 30, i % 5 ? w * .38 : w * .64, h * .012, "#2b3350"); [3, 2, 1].forEach((n, i) => T(g, n + "m", w * .28, h * (.1 + i * .24), w * .34, "#2b3350", { b: 900 })); R(g, 0, h * .13, w, h * .016, "#e2453a"); }, { k: 8 }); }); k.tick((t, o) => { staff.visible = !!o.staff; staff.position.y = (1 - (o.tide || 0)) * 16; }); }
+  CG3.harbour = { shore, mole, tin, TIN, TIND, CONC, REDBAND, NAVYB, WHITEW, PODC };
   CG3.pier28 = { draw: PIER, staff: STAFF28, y: SEAY, view: () => PV(), ir: (g, w, h) => IR(g, w, h) };
   // 黑白畫面裡的人：看不清楚臉；轎車旁邊的那一個從頭到尾沒有動
   Object.assign(W, { irS: { skin: "#7a8088", hair: "#1e2226", hairStyle: "short", top: "#6a7078", bottom: "#2e3238" }, irG: { skin: "#7a8088", hair: "#16181c", hairStyle: "short", top: "#1e1f23", coat: "#1e1f23", bottom: "#1a1b1f", cut: "zip", shade: 1 } });
