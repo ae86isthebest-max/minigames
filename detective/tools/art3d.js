@@ -13,7 +13,7 @@
      walk   每間房間：站的位置、出口走不走得到，人有沒有站在家具裡、被東西擋住，星星有沒有被擋住
      tap    真的用手指點每一顆星、每一個人、每一個出口。--all 什麼都問過、看過了以後的樣子
      save   每樣東西都看一次，跟像素版的存檔比，一個字都不能差
-     clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--2d 像素版
+     clips  監視器片段、真相重現：每一刻拍幾格。--only=片段的 id（重現＝replay），--beats=2,3，--at=.35,.9，--cols=4，--ev=發生過的事件（劇情兩個版本的時候選哪一個），--2d 像素版
      scenes 劇情畫面：每一段的封面、事件和幕間的場面（換場、換動作就多一張）、揭開真相。--only=名字的一部分（或 --only=scene:場景名的一部分），--lines 每一句都畫，--arc=旗標,旗標（主線已經發生過的事），--cols=3，--2d 像素版
      people 這一集的人全部排在一起（換過衣服的每一套都列出來，旁邊的數字＝第幾天），看造型分不分得清楚。--only=人的 id，--cols=12，--act=動作，--turn=面向幾度（180＝看背後）
      props  家具近看：哪裡改成 家具名 或 '家具名:{選項}'。--scale=4，--cols=5
@@ -259,8 +259,8 @@ async function plan({ ep, loc, ph, rooms }, b){
 /* ---------- clips：監視器片段、真相重現 ---------- */
 async function clips({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 4);
-  const r = await p.evaluate(async ([style, ep, only, beats, at, cols, wide]) => {
-    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); const old = style === "2d"; if (!old) E3.use(style);
+  const r = await p.evaluate(async ([style, ep, only, beats, at, cols, wide, ev]) => {
+    localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); if (ev){ S.ev = S.ev || {}; ev.split(",").forEach(e => { S.ev[e] = 0; }); } const old = style === "2d"; if (!old) E3.use(style);
     const list = [...allItems(), ...tests(), ...(C.court && C.court.replay ? [{ id: "replay", anim: C.court.replay }] : [])].filter(i => i.anim && (!only || only.split(",").includes(i.id))), w = Math.floor(wide / cols), h = Math.round(w * 9 / 16), pics = [], lines = [];
     for (const it of list){ if (!old && !CLIP3.on(it.anim.scene)){ lines.push(it.id + " 沒有 3D 場景"); continue; }
       document.body.innerHTML = `<canvas style="width:${w}px;display:block"></canvas>`; const cv = document.querySelector("canvas"), c0 = PX.play(cv, it.anim, looksFor, () => {}, false), times = c0.beatsAt(); c0.stop();
@@ -268,7 +268,7 @@ async function clips({ style, ep }, b){
       for (const [i, [a, z]] of times.entries()) if (!beats || beats.includes(i + 1)) for (const f of at){ for (const d of [-.24, -.16, -.08, 0]) await frame(Math.max(0, a + (z - a) * f + d)); const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, `${it.id} ${i + 1} ${f}`]); } }
     if (!pics.length) return { lines, n: 0 }; const out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 12px sans-serif";
     pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
-  }, [style, ep, opt.only, opt.beats && opt.beats.split(",").map(Number), (opt.at || ".35,.9").split(",").map(Number), cols, WIDE]);
+  }, [style, ep, opt.only, opt.beats && opt.beats.split(",").map(Number), (opt.at || ".35,.9").split(",").map(Number), cols, WIDE, opt.ev]);
   if (r.url) r.lines.push(save(`clips_ep${ep}_${style}${opt.only ? "_" + opt.only.replace(/,/g, "-") : ""}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 格", errs: p.errs }; }
 
 /* ---------- scenes：劇情畫面（章節、事件、幕間、揭開真相），跟遊戲裡用同一個函式畫 ---------- */
