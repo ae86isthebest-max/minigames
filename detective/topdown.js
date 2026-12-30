@@ -437,12 +437,13 @@ const TOPW = (() => {
     if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
     if (!E3.draw(cur, list, dt)) return;
     const g = canvas.getContext("2d"), u = Math.max(1, cw / 700); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cw, ch);
+    const closeUp = E3.closer();      // 鏡頭正在望清楚一件東西（說明卡開著）：牌子、星星、箭頭先收起來
     // 頭上的箭頭（還有話可以問的人、拍檔）
-    list.forEach(q => { if (q.kind === "you" || !q.arrow || (q.blink && Math.floor(s.t * 3) % 2)) return; const [ax, ay] = E3.personAt(cur, q.x, q.y, 50), x = ax * cw, y = ay * ch + Math.sin(s.t * 4) * 2 * u; g.beginPath(); g.moveTo(x - 9 * u, y - 7 * u); g.quadraticCurveTo(x, y - 10 * u, x + 9 * u, y - 7 * u); g.lineTo(x, y + 6 * u); g.closePath(); g.lineJoin = "round"; g.lineWidth = 4 * u; g.strokeStyle = "rgba(30,20,12,.8)"; g.stroke(); g.fillStyle = q.arrow; g.fill(); });
+    list.forEach(q => { if (closeUp || q.kind === "you" || !q.arrow || (q.blink && Math.floor(s.t * 3) % 2)) return; const [ax, ay] = E3.personAt(cur, q.x, q.y, 50), x = ax * cw, y = ay * ch + Math.sin(s.t * 4) * 2 * u; g.beginPath(); g.moveTo(x - 9 * u, y - 7 * u); g.quadraticCurveTo(x, y - 10 * u, x + 9 * u, y - 7 * u); g.lineTo(x, y + 6 * u); g.closePath(); g.lineJoin = "round"; g.lineWidth = 4 * u; g.strokeStyle = "rgba(30,20,12,.8)"; g.stroke(); g.fillStyle = q.arrow; g.fill(); });
     exitLabels(R, opt);
     // 星星：平時小小的一直亮著，每隔幾秒閃大一下；被人擋住就換到那件東西的另一邊
     const heads = list.map(q => [E3.personAt(cur, q.x, q.y, 44), E3.personAt(cur, q.x, q.y, 0)]), hid = (x, y) => heads.some(([a, c]) => Math.abs(x - c[0]) * cw < (c[1] - a[1]) * ch * .28 && y > a[1] && y < c[1]);
-    nearNow((q, i) => { const r = q.r, T = 3.2, ph = ((s.t + T - .25 - (i % 6) * .35) % T + T) % T, k = ph > .55 ? 0 : Math.sin(Math.PI * ph / .55); let at = E3.markAt(cur, q); if (!at) for (const f of GPTS){ const [fx, fy] = f || [r[2] > 8 ? .7 : .5, r[3] > 8 ? .3 : .5], a = E3.spotAt(cur, r[0] + (r[2] - 1) * fx, r[1] + (r[3] - 1) * fy); at = at || a; if (!hid(...a)){ at = a; break; } } star3(g, at[0] * cw, at[1] * ch, (6 + 7 * k + .6 * Math.sin(s.t * 3 + i)) * u, .85 + .15 * k); });
+    if (!closeUp) nearNow((q, i) => { const r = q.r, T = 3.2, ph = ((s.t + T - .25 - (i % 6) * .35) % T + T) % T, k = ph > .55 ? 0 : Math.sin(Math.PI * ph / .55); let at = E3.markAt(cur, q); if (!at) for (const f of GPTS){ const [fx, fy] = f || [r[2] > 8 ? .7 : .5, r[3] > 8 ? .3 : .5], a = E3.spotAt(cur, r[0] + (r[2] - 1) * fx, r[1] + (r[3] - 1) * fy); at = at || a; if (!hid(...a)){ at = a; break; } } star3(g, at[0] * cw, at[1] * ch, (6 + 7 * k + .6 * Math.sin(s.t * 3 + i)) * u, .85 + .15 * k); });
     if (s.fade){ g.globalAlpha = Math.max(0, 1 - Math.abs(1 - s.fade)); g.fillStyle = "#000"; g.fillRect(0, 0, cw, ch); g.globalAlpha = 1; }
     talkBox(b, list, buddy, who => E3.personAt(cur, who.x, who.y, 48));
   }
@@ -473,7 +474,7 @@ const TOPW = (() => {
       const X = cl(fx * cw, ew / 2 + 2, cw - ew / 2 - 2); let Y = cl(fy * ch, eh / 2 + 2, ch - eh / 2 - 2);
       if (d3() && ew){ let off = 0; for (let k = 0; k < 60 && !off && !free(X, Y, ew, eh); k++) for (const d of [-3 * k, 3 * k]) if (!off && Y + d > eh / 2 && Y + d < ch - eh / 2 && free(X, Y + d, ew, eh)) off = d;
         el.off = el.off === undefined ? off : el.off + (off - el.off) * .3; Y += el.off; busy.push([X, Y, ew / 2, eh / 2]); }      // 慢慢讓開，不要一格一格跳
-      el.style.left = X + "px"; el.style.top = Y + "px"; el.hidden = !!cur.s.script;
+      el.style.left = X + "px"; el.style.top = Y + "px"; el.hidden = !!cur.s.script || d3() && E3.closer();
     });
     Object.keys(cur.lab).forEach(k => { if (!want.has(k)){ cur.lab[k].remove(); delete cur.lab[k]; } });
   }
