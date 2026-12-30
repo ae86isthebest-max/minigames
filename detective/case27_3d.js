@@ -9,7 +9,7 @@
   const EP27 = typeof CASES !== "undefined" && CASES.find(c => c.id === "chemlab");
   if (!EP27 || !EP27.world || !EP27.world.sci || !EP27.world.sci.top || typeof E3 === "undefined") return;
   const { sh } = K, { R, RR, T, O, L, P, V: grad } = ART2D, LINES = ART2D.lines, LIST = ART2D.listed, F = FURN, S2 = [-1, 1], D = Math.PI / 180;
-  const { ceil, C3, sheet, scrib, cut, Y1, sitz, cast, opened, doing, pale, frameway } = NOTE3, room = NOTE3.room("chemlab"), got = NOTE3.got;
+  const { ceil, C3, sheet, scrib, cut, Y1, sitz, cast, opened, pale, frameway } = NOTE3, room = NOTE3.room("chemlab"), got = NOTE3.got;
   const lookOf = id => EP27.suspects.find(q => q.id === id).look, W = EP27.looks, actor = NOTE3.actor(W);
 
   /* ---------- 人物 ---------- */
@@ -18,6 +18,9 @@
   const UNI = { coat: "=#3b4866", bottom: "=#333e58", top: "#f8f6ef" };
   [lookOf("bohan"), W.bohanC].forEach(q => { q.d3 = { ...q.d3, ...UNI }; }); [lookOf("yutong"), W.ytC].forEach(q => { q.d3 = { ...q.d3, ...UNI, bottom: "=#3b4866" }; });
   [lookOf("gan"), W.ganC, W.ganB].forEach(q => { q.d3 = { ...q.d3, coat: "=#4a5272", bottom: "=#4a5272" }; }); lookOf("shi").d3 = { coat: "=#454d60", bottom: "=#3c4354" };
+  const high = () => E3.style === "toy" || E3.style === "block";
+  // 康老師和溫老師在資料裡是同一個樣子：給康老師棕色的頭髮、淺綠色的上衣，畫面上才分得出來
+  lookOf("kang").d3 = { ...lookOf("kang").d3, hair: "=#7a4c34", top: "=#93bfa2" };
   [lookOf("shao"), W.shaoC].forEach(q => { q.d3 = { ...q.d3, coat: "=#66796a", bottom: "=#535a66" }; });
 
   /* =========================================================
@@ -30,12 +33,13 @@
   const HALFTIME = (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); R(g, 0, 0, w, h * .24, "#5f93d0"); T(g, "寒假輔導課表", w * .5, h * .13, w * .12, "#ffffff", { b: 900 }); T(g, "高二化學", w * .5, h * .4, w * .16, "#2b3350", { b: 900 }); T(g, "13:30–15:30", w * .5, h * .62, w * .14, "#d8342a", { b: 900 }); T(g, "科 3F", w * .5, h * .83, w * .14, "#2b3350", { b: 900 }); }, KNOCK = (g, w, h) => { R(g, 0, 0, w, h, "#fff1b8"); T(g, "下課後要問問題，", w * .5, h * .24, w * .108, "#2f4aa8", { b: 800 }); T(g, "請敲準備室的門。", w * .5, h * .5, w * .108, "#2f4aa8", { b: 800 }); T(g, "溫", w * .78, h * .8, w * .17, "#2f4aa8", { b: 900 }); };
   room("sci", "corr", (k, ph) => {
     const q = k.o, C = q.clip, before = !!q.before, WL = CRM;
-    k.room({ h: 58, wall: { c: WL, base: GRN, crown: "#ffffff", dado: { h: 13, c: GRN, kind: "paint", rail: "#ffffff" } }, floor: { kind: "terrazzo", c: C3("#cdc6b8", "#d0cabd", "#b3aa9a", "#d6cebc") }, lip: GRN, ...pale(k, "#f3ebd2", "#b0c6b4", { h: 13, kind: "paint" }), holes: [[6, 52, 0, 47]], ...(C ? { left: 0 } : {}),
+    k.room({ h: 58, wall: { c: WL, base: GRN, crown: "#ffffff", dado: { h: 13, c: GRN, kind: "paint", rail: "#ffffff" } }, floor: { kind: "terrazzo", c: { ...C3("#cdc6b8", "#d0cabd", "#b3aa9a", "#d6cebc"), block: "=#d6cdbd" } }, lip: GRN, ...pale(k, "#f3ebd2", "#b0c6b4", { h: 13, kind: "paint" }), holes: [[6, 52, 0, 47]], ...(C ? { left: 0 } : {}),
       doors: { class: { kind: "flat", c: C3("#a9c0b0", "#b0c4b6", "#8aa292", "#b4cab8"), frame: "#5f8270", H: 43, beyond: "#eef2ea", deep: 14, sign: "化學教室" }, prep: before ? { kind: "flat", c: DOORC, frame: "#5f8270", H: 43, beyond: "#efe9da", deep: 14, sign: "化學準備室" } : { kind: "none", frame: "#3a363c", H: 43, beyond: "#141218", deep: 14, view: DARKROOM(ph) } } });
+    if (C) k.floor({ kind: "terrazzo", c: { ...C3("#cdc6b8", "#d0cabd", "#b3aa9a", "#d6cebc"), block: "=#d6cdbd" }, x0: 0, x1: 320, z0: 70, z1: 150, slab: 0, y: .02 });
     [[70, .8], [160, .72], [262, .8]].forEach(([x, a]) => ceil(k, x, 34, a, "#fffaf0"));
     // 樓梯口：往下是二樓的物理教室；天花板上一顆半球形的監視器
     NOTE3.stairwell(k, 6, 52, { wall: WL, step: C3("#d9d2c2", "#dbd5c6", "#bfb7a5"), riser: C3("#b3ab99", "#b7b09f", "#958d7c"), land: C3("#cdc6b8", "#d0cabd", "#b3aa9a"), edge: GRN, rail: "=#cfd8df", steel: 1 }); frameway(k, 6, 52, 47, k.c(GRN)); k.use("plain"); k.box(29, 50.6, .9, 34, 6.2, 1.2, k.c(GRN), { r: .6 }); k.pic(29, 51, 1.6, 32, 5.4, LINES("#5f8a70", [["3F　↓ 2F 物理教室", 1, "#ffffff"]]), { k: 18 }); k.mark("d27_stairs", 29, 22, 1);
-    k.tilt(65, 56, 8.6, 0, -16, 0, () => F.domecam(k, { arm: 8 })); k.mark("o27_cam", 65, 47, 12);
+    if (!C) k.tilt(65, 56, 8.6, 0, -16, 0, () => F.domecam(k, { arm: 8 })); k.mark("o27_cam", 65, 47, 12);
     // 公佈欄：課表、手寫的紙；牆上兩張海報
     k.at(134, 20, .4, 0, () => F.board(k, { w: 37, h: 25, c: "#a87c54", papers: [[2.6, 3, 14.6, 17.6, HALFTIME], [19.6, 4, 14.8, 15, KNOCK]] })); k.mark("d27_notice", 134, 42, 4); k.put("poster", 264, 1.7, { y: 20, w: 21, h: 27, draw: SAFETY });
     if (!before){
@@ -48,7 +52,7 @@
       k.at(262, 3.9, 15, 0, () => k.tilt(-6, 0, 0, 14, 0, -90, () => { F.extinguisher(k, {}); })); k.pic(281, .2, 21, 34, 20, cut((g, w, h) => { const q = K.rng(3); for (let i = 0; i < 46; i++){ const u = q(); O(g, w * (.1 + u * .8), h * (.5 + (q() - .5) * .8 * u), h * (.05 + q() * .12), "rgba(255,255,255,.5)"); } }), { lay: 1, cut: 1 }); k.mark("o27_ext", 264, 13, 16);
       // 封鎖線前面：三束花、一排燒杯裝的冷咖啡、一張便條紙
       [[150, 9, 14, { f: ["=#ffffff", "=#ffe07a"] }], [153, 18, -6, { f: ["=#f4a6bc", "=#ffffff"], wrap: "=#f6e8cc", rib: "=#6fb0e0", seed: 5 }], [165, 8, 26, { f: ["=#fff3c4", "=#ffffff", "=#c9b6ee"], wrap: "=#e6eef6", rib: "=#8fc08a", seed: 8 }]].forEach(([x, z, a, v]) => k.at(x, 0, z, a, () => F.posy(k, v), .86)); [0, 1, 2, 3].forEach(i => k.at(172.6 + i * 6.2, 0, 18 + (i % 2) * .8, 0, () => F.beakercup(k, { lv: .72, r: 2.4, h: 6 }))); k.tilt(181.6, .1, 26, 3, -34, 0, () => { k.use("paper"); k.box(0, 0, 0, 17, 7, .3, "=#fff4c4", { r: .1, seg: 1 }); k.pic(0, .3, .22, 16.4, 6.4, (g, w, h) => { R(g, 0, 0, w, h, "#fff4c4"); T(g, "老師，溫式咖啡", w * .5, h * .32, h * .32, "#2f4aa8", { b: 800 }); T(g, "我們學會了。", w * .5, h * .71, h * .32, "#2f4aa8", { b: 800 }); }, { k: 18 }); }); k.mark("o27_flowers", 178, 12, 20);
-    } else k.fog({ x0: 180, x1: 232, z0: 4, z1: 40, y: [26, 54], n: 16, w: [26, 44], c: "#8f8a94", a: .5, v: 5, seed: 4, on: o => !!o.smoke });
+    } else { k.fog({ x0: 188, x1: 222, z0: 3, z1: 18, y: [26, 58], n: 28, w: [20, 36], c: "#5f5a66", a: 1.5, v: 4, seed: 4, on: o => !!o.smoke }); k.fog({ x0: 160, x1: 262, z0: 4, z1: 56, y: [32, 66], n: 34, w: [26, 52], c: "#716b77", a: 1.3, v: 7, seed: 9, on: o => o.smoke > 1 }); }
     // 走廊盡頭的安全門：封條完整
     k.at(296, 0, 0, 0, () => F.firedoor(k, { h: 40 })); k.mark("o27_firedoor", 304, 29, 4);
     return { ...SKY3.inside(ph ? "rain" : "day"), view: 250, stand: { o27_door: [216, 92], o27_firedoor: [280, 92], o27_cam: [78, 88], o27_ext: [244, 90], o27_flowers: [136, 88], d27_notice: [111, 76], d27_stairs: [62, 82] },
@@ -85,7 +89,7 @@
   const CRACKS = cut((g, w, h) => { const c = "rgba(236,246,252,.85)", o = [w * .66, h * .46]; [[0, .1], [.2, 0], [.94, .06], [1, .5], [.86, 1], [.46, 1], [0, .74]].forEach(([x, y], i) => { const m = [o[0] + (w * x - o[0]) * .5 + (i % 2 ? 3 : -2), o[1] + (h * y - o[1]) * .5 + (i % 3 - 1) * 2]; L(g, [o, m, [w * x, h * y]], c, h * .014); if (i % 2) L(g, [m, [m[0] + (i % 3 ? 6 : -6), m[1] + 4]], c, h * .01); }); P(g, [o, [o[0] - 5, o[1] + 6], [o[0] + 3, o[1] + 8]], "rgba(16,16,22,.9)"); });
   room("sci", "prep", (k, ph) => {
     const q = k.o, C = q.clip, b = !!q.before, dk = b ? 0 : -.16, WL = b ? C3("#ece9da", "#ede9dc", "#d8d3c0", "#f1ebd2") : C3("#c9c3b6", "#cdc7bb", "#a8a295", "#d2cab6"), LOW = b ? C3("#9aa6b4", "#a3aebb", "#7a8694", "#a8b4c0") : C3("#7d8590", "#878e99", "#5d646e", "#8b929e");
-    k.room({ h: 60, wall: { c: WL, base: LOW, crown: b ? "#ffffff" : "=#b9b2a6", dado: { h: 12, c: LOW, kind: "paint", rail: b ? "#ffffff" : "=#a8a196" } }, floor: { kind: "tile", c: b ? C3("#cbc8bd", "#cfccc2", "#b2aea2", "#d4cebc") : C3("#a9a59c", "#aeaaa2", "#8a867d", "#b2ab9c"), size: 18, vary: .05 }, lip: LOW, ...pale(k, b ? "#f1ebd2" : "#cbc2ae", b ? "#b9c2c8" : "#8f939a", { h: 12, kind: "paint" }), gap: [[120, 160]],
+    k.room({ h: 60, wall: { c: WL, base: LOW, crown: b ? "#ffffff" : "=#b9b2a6", dado: { h: 12, c: LOW, kind: "paint", rail: b ? "#ffffff" : "=#a8a196" } }, floor: { kind: "tile", c: b ? C3("#cbc8bd", "#cfccc2", "#b2aea2", "#d4cebc") : C3("#a9a59c", "#aeaaa2", "#8a867d", "#b2ab9c"), size: 18, vary: .05 }, lip: LOW, ...pale(k, b ? "#f1ebd2" : "#cbc2ae", b ? "#b9c2c8" : "#8f939a", { h: 12, kind: "paint" }), gap: [[120, 160]], ...(q.norw ? { right: 0 } : {}),
       win: [{ x: 256, y: 15, w: 52, h: 34, view: SKY3.win(b ? "cloudy" : ph ? "rain" : "day", "city"), frame: b ? "=#d3dae0" : "=#77747c", nx: 2 }] });
     (b ? [[72, .8], [200, .8]] : [[60, .74], [150, .46]]).forEach(([x, a]) => ceil(k, x, 42, a, b ? "#fffaf0" : "#f2ead8"));
     if (!b){
@@ -101,7 +105,7 @@
     // 她的辦公桌：改到一半的小考卷、燻黑的檯燈；紅筆掉在地上；桌上沒有杯子
     k.at(66, 0, 23, 0, () => F.desk(k, { w: 56, d: 21, h: Y1, l: "drawers", r: "legs", c: b ? "=#b98f62" : "=#96795c" })); k.at(61, Y1 + .1, 24, 0, () => F.quizset(k, { soot: !b }), .94); k.at(88, Y1, 17, -20, () => F.deskLamp(k, { c: b ? "=#4f86c8" : "=#4b5160", k: b ? .4 : 0 }), .86); if (!q.slump) k.mark("o27_desk", 62, 26, 25); if (!b){ k.at(44, 0, 45, 24, () => F.redpen(k, {})); }
     // 椅背上的實驗衣：右邊口袋是鑰匙，左邊口袋是手機
-    if (!q.nochair) k.at(66, 0, 43, 0, () => F.coatchair(k, { soot: !b, bare: b, c: b ? "=#b98f62" : "=#8a7058" })); if (!b){ k.mark("o27_coat", 72, 23, 53); k.mark("doc27_phone", 58, 11, 53); }
+    if (q.nochair) k.at(72, 0, 42, 58, () => F.chair(k, { c: "=#b98f62" })); else k.at(66, 0, 43, 0, () => F.coatchair(k, { soot: !b, bare: b, c: b ? "=#b98f62" : "=#8a7058" })); if (!b){ k.mark("o27_coat", 72, 23, 53); k.mark("doc27_phone", 58, 11, 53); }
     // 牆上的鐘：停在 17:24；小冰箱
     if (b) k.put("wallClock", 88, 1, { y: 45, r: 6 }); else k.at(88, 45, 1, 0, () => F.meltclock(k, {})); k.mark("d27_clock", 88, 46, 5); const cold = opened(k, "o27_fridge", "rummage", 98, 36, 20); k.at(114, 0, 10, 0, () => F.topfridge(k, { w: 21, d: 17, h: 38, notes: 0, tray: 1, c: b ? "=#e8edf0" : "=#b9b4ac", open: (o, t) => o.clip ? 0 : cold(t) })); k.mark("o27_fridge", 113, 34, 20);
     // 洗手台：瀝水架上倒扣著她泡咖啡的燒杯
@@ -110,15 +114,17 @@
     k.at(199, 0, 9, 0, () => F.chemcab(k, { w: 33, d: 14, h: 48, soot: !b, na: 1, open: b ? (o => o.cabOpen ? [1, .8] : 0) : [1, .72] })); k.mark("o27_cabinet", 192, 13, 18);
     // 窗戶下面的桌子
     k.at(257, 0, 18.4, 0, () => F.burntbench(k, { w: 58, d: 24, h: 18, burnt: b ? 0 : 1 })); k.at(255, 18, 17, 0, () => F.dripset(k, b ? { burnt: 0, st: (t, o) => o.rigset || {} } : {})); k.mark("o27_origin", 255, 32, 22);
-    if (b) k.at(253, 19, 20, 0, () => F.benchfire(k, { r: 10, on: o => o.fire || 0 }));
+    if (b){ k.at(253, 19, 20, 0, () => F.benchfire(k, { r: 10, on: o => o.fire || 0 })); k.fog({ x0: 222, x1: 292, z0: 0, z1: 40, y: [34, 72], n: 24, w: [24, 44], c: "#5f5a66", a: 1.2, v: 6, seed: 6, on: o => !!o.haze }); }
     else { k.put("puddle", 240, 49, { w: 62, d: 17, mat: "gloss", c: "=#4d4a54" }); k.at(236, .3, 48, 0, () => F.glassbits(k, { w: 60, d: 16, n: 44, seed: 7 })); }
     return { ...SKY3.inside(b ? "cloudy" : ph ? "rain" : "day"), ...(b ? {} : { night: () => false, dayL: { key: "#fff2de", k: .8, sky: "#e4e6ec", land: "#9a918a", h: .82, env: .56 } }), stand: { o27_envelope: [36, 108], o27_desk: [103, 92], o27_coat: [92, 112], doc27_phone: [36, 116], o27_fridge: [98, 94], d27_clock: [101, 96], o27_sink: [180, 102], o27_smoke: [130, 100], o27_cabinet: [170, 98], o27_window: [224, 104], o27_origin: [224, 106] },
       poses: C ? [] : [{ at: [272, 104], act: "write", x: 277, z: 58, head: -34 }, { at: [176, 84], act: "look", x: 146, z: 46, head: 64 }, { at: [238, 104], act: "kneel", x: 262, z: 54, head: -150, turn: 40 }] };
-  }, o => (o.before ? "b" : "") + (o.nochair ? "n" : "") + (o.cupout ? "c" : ""));
+  }, o => (o.before ? "b" : "") + (o.nochair ? "n" : "") + (o.norw ? "w" : "") + (o.cupout ? "c" : ""));
 
   /* =========================================================
      教務處：左邊的門通印刷室；監視器、行事曆、鎖著的試卷保管櫃、洗手台、兩門冰箱；第二天右邊的門開著（校長室）
      ========================================================= */
+  // 放學以後（真相動畫）：天快黑了，只剩一半的燈
+  const LATE = { night: o => !!o.eve, nightL: { key: "#ffe8c8", k: .7, sky: "#dedcec", land: "#8d8486", h: .74, env: .5 } };
   // 一月的行事曆（白板）：1/26 那一格有一個擦掉的紅字
   const JANUARY = (g, w, h) => { R(g, 0, 0, w, h, "#fbfdfd"); T(g, "一月行事曆", w * .5, h * .07, h * .085, "#2f55a4", { b: 900 }); const x0 = w * .02, y0 = h * .14, cw = w * .96 / 7, rh = h * .84 / 6; [["日", 0], ["一", 1], ["二", 2], ["三", 3], ["四", 4], ["五", 5], ["六", 6]].forEach(([t, i]) => { R(g, x0 + cw * i, y0, cw, h * .06, i % 6 ? "#dfe8f4" : "#f6d8d2"); T(g, t, x0 + cw * (i + .5), y0 + h * .033, h * .045, i % 6 ? "#4a5a7c" : "#d8483e", { b: 800 }); }); const top = y0 + h * .06, H = (h * .985 - top) / 6; void rh;
     const N = { 11: ["母卷繳交", "截止", "#ffe08a"], 12: ["印卷", "", "#cfe8ff"], 13: ["期末考", "", "#ffd3cc"], 14: ["期末考", "", "#ffd3cc"], 15: ["期末考", "", "#ffd3cc"], 25: ["寒輔開始", "16:30 會議", "#d6f0c8"] }; for (let d = 1; d <= 31; d++){ const n = d + 4, c = n % 7, r = n / 7 | 0, x = x0 + cw * c, y = top + H * r, t = N[d]; if (t) R(g, x, y, cw, H, t[2]); g.strokeStyle = "#b4c0d0"; g.lineWidth = h * .004; g.strokeRect(x, y, cw, H); T(g, String(d), x + cw * .16, y + H * .26, H * .34, c % 6 ? "#55607a" : "#d8483e", { b: 700 }); if (t){ T(g, t[0], x + cw * .54, y + H * .56, H * .28, "#2b3350", { b: 900 }); if (t[1]) T(g, t[1], x + cw * .54, y + H * .84, H * .24, "#d8342a", { b: 900 }); }
@@ -128,7 +134,7 @@
   room("admin", "office", (k, ph) => {
     const C = k.o.clip, WL = C3("#e9ebee", "#eaecef", "#d2d6dc", "#efead6"), LOW = C3("#7f97b4", "#8aa0ba", "#637c9a", "#8fa8c2"), OAK = { toy: "=#cfa678", paper: "=#d6b084", comic: "=#d9ac7c", _: "#ae8659" }, WAL = { toy: "=#9a6a4c", paper: "=#a37656", comic: "=#a5704e", _: "#7c5238" };
     k.room({ h: 60, wall: { c: WL, base: LOW, crown: "#ffffff", dado: { h: 12, c: LOW, kind: "paint", rail: "#ffffff" } }, floor: { kind: "carpet", c: C3("#93a4b8", "#9dadbe", "#74869a", "#a3aebc") }, lip: LOW, ...pale(k, "#efead6", "#a9bcd0", { h: 12, kind: "paint" }), 
-      doors: { print: { kind: "flat", c: "#b5c2d2", frame: "#5c7690", H: 43, beyond: "#d8d2c2", sign: "印刷室", signC: "#5c7690" }, prin: { kind: "panel", c: "#9a6a4c", frame: "#7c5238", H: 43, beyond: "#e9dcc6", deep: 14, sign: "校長室", signC: "#8a5a3c" } }, win: [{ x: 33, y: 17, w: 46, h: 32, view: ART2D.campus(ph ? "rain" : "day", { x: .06, W: .92, n: 6, black: 4 }), frame: "#ffffff", nx: 2, blind: .16, blindC: "#dfe6ee" }] });
+      doors: { print: { kind: "flat", c: C3("#b5c2d2", "#b5c2d2", "#9fb0c4", "#dfe3ea"), frame: C3("#5c7690", "#6b849c", "#4a637c", "#7f95ac"), H: 43, beyond: "#d8d2c2", sign: "印刷室", signC: "#5c7690" }, prin: { kind: "panel", c: "#9a6a4c", frame: "#7c5238", H: 43, beyond: "#e9dcc6", deep: 14, sign: "校長室", signC: "#8a5a3c" } }, win: [{ x: 33, y: 17, w: 46, h: 32, view: ART2D.campus(k.o.eve ? "dusk" : ph ? "rain" : "day", { x: .06, W: .92, n: 6, black: k.o.eve ? -1 : 4 }), frame: "#ffffff", nx: 2, blind: .16, blindC: "#dfe6ee" }] });
     [[74, .8], [160, .74], [244, .8]].forEach(([x, a]) => ceil(k, x, 44, a, "#f8fbff"));
     // 牆上的監視器、一月的行事曆
     k.at(79, 22, 5, 0, () => { k.use("wood"); k.box(0, 0, 0, 30, 1.6, 10, OAK, { r: .5, seg: 1 }); S2.forEach(s => k.box(s * 10, -3.4, -2.4, 1.4, 3.6, 5, sh(k.c(OAK), -.12), { r: .4, seg: 1 })); k.at(0, 1.6, .6, 0, () => F.monitor(k, { w: 31, h: 21, draw: ART2D.cams4 })); }); k.mark("cctv27_stairs", 79, 40, 9);
@@ -144,9 +150,9 @@
     k.at(170, 0, 51, 0, () => F.desk(k, { w: 62, d: 22, h: Y1, l: "side", r: "side", c: WAL })); k.at(168, 0, 29.6, 0, () => F.office(k, { c: "=#3f4658" })); k.at(157, Y1, 58, 0, () => F.deskplate(k, { w: 21, t: "教務主任　邵文正" })); k.at(143.6, Y1, 53, 16, () => F.photo(k, { w: 11, h: 9.4, c: "=#c89a4a", draw: ART2D.gradphoto })); k.mark("d27_name", 153, 27, 58); k.at(179, Y1, 47, 0, () => F.tissuebox(k, { c: "=#8fb8e0" })); sheet(k, 166, Y1, 50, -4, 13, 10, (g, w, h) => { R(g, 0, 0, w, h, "#ffffff"); R(g, w * .08, h * .1, w * .5, h * .08, "#3a4a66"); scrib(g, w * .08, h * .28, w * .84, 6, h * .1, "#9aa6b8"); });
     const pull = opened(k, "o27_drawer", "rummage", 208, 66, 20); k.at(189, 0, 62.2, 0, () => { const c = k.c(WAL); k.use("wood"); k.box(0, 1.4, -.6, 19, 6.6, 1.2, sh(c, .08), { r: .5, seg: 1 }); k.use("gold"); k.box(0, 4.4, .4, 5, 1, .9, "gold", { r: .3, seg: 1 }); const g = k.part(0, 9, 0, () => { k.use("wood"); k.box(0, 0, -.6, 19, 6.2, 1.3, sh(c, .1), { r: .5, seg: 1 }); k.box(0, .4, -8, 17, .8, 14, sh(c, -.2), { r: .1, seg: 1 }); S2.forEach(s => k.box(s * 8.4, .4, -8, .7, 4.8, 14, sh(c, -.08), { r: .1, seg: 1 })); k.use("gold"); k.box(0, 2.6, .5, 5, 1, .9, "gold", { r: .3, seg: 1 }); k.at(-4, 1.3, -5.4, 8, () => sheet(k, 0, 0, 0, 0, 6.6, 8.4, RECEIPT)); k.at(3.8, 1.3, -5.2, -6, () => { sheet(k, 0, 0, 0, 0, 7.4, 9, MEDBAG); }); }); k.tick((t, o) => { g.position.z = (o.clip ? 0 : pull(t)) * 9.4; }); }); k.mark("o27_drawer", 190, 13, 64);
     k.put("plant", 290, 78, { size: .9, kind: "leaf", pot: "#8fa8c0" });
-    return { ...SKY3.inside(ph ? "rain" : "day"), stand: { cctv27_stairs: [103, 78], o27_fridge2: [256, 92], o27_box: [226, 98], o27_cups: [222, 94], o27_safe: [146, 88], o27_drawer: [212, 124], o27_sched: [98, 80], d27_name: [128, 124] },
+    return { ...SKY3.inside(ph ? "rain" : "day"), ...LATE, stand: { cctv27_stairs: [103, 78], o27_fridge2: [256, 92], o27_box: [226, 98], o27_cups: [222, 94], o27_safe: [146, 88], o27_drawer: [212, 124], o27_sched: [98, 80], d27_name: [128, 124] },
       poses: C ? [] : [{ at: [48, 74], act: "type", x: 48, z: 15.4 + sitz(k), up: k.v(2, .6), head: 4 }, { at: [128, 106], act: "idle", x: 122, z: 52, head: 26 }, { at: [36, 66], act: "cross", x: 13, z: 14, head: 30 }] };
-  });
+  }, o => o.eve ? "e" : "");
 
   /* =========================================================
      印刷室：鑰匙櫃、火警受信總機、大影印機、田叔的桌子、疊到天花板的影印紙；右邊的門通教務處
@@ -154,7 +160,7 @@
   const NOPE = (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); R(g, 0, 0, w, h * .22, "#d8483e"); T(g, "影印登記", w * .5, h * .12, w * .15, "#ffffff", { b: 900 }); ["一人一帳號", "印壞的紙", "當日碎畢"].forEach((t, i) => T(g, t, w * .5, h * (.38 + i * .22), w * .15, "#2b3350", { b: 800 })); };
   room("admin", "print", (k, ph) => {
     const C = k.o.clip, WL = C3("#e8e6da", "#eae8dd", "#d0cdbc", "#f0ead2"), LOW = C3("#a59a86", "#aca18e", "#877c69", "#b4a78e"), OAK = { toy: "=#b98a62", paper: "=#c1956c", comic: "=#c49066", _: "#966c48" };
-    k.room({ h: 60, wall: { c: WL, base: LOW, crown: "#ffffff", dado: { h: 12, c: LOW, kind: "paint", rail: "#ffffff" } }, floor: { kind: "tile", c: C3("#c6beae", "#cac3b5", "#aaa190", "#d2c8b2"), size: 20, vary: .06 }, lip: LOW, ...pale(k, "#f0ead2", "#cbbfa8", { h: 12, kind: "paint" }), doors: { office: { kind: "flat", c: "#b5c2d2", frame: "#5c7690", H: 43, beyond: "#dfe3e8", sign: "教務處", signC: "#5c7690" } } });
+    k.room({ h: 60, wall: { c: WL, base: LOW, crown: "#ffffff", dado: { h: 12, c: LOW, kind: "paint", rail: "#ffffff" } }, floor: { kind: "tile", c: C3("#c6beae", "#cac3b5", "#aaa190", "#d2c8b2"), size: 20, vary: .06 }, lip: LOW, ...pale(k, "#f0ead2", "#cbbfa8", { h: 12, kind: "paint" }), doors: { office: { kind: "flat", c: C3("#b5c2d2", "#b5c2d2", "#9fb0c4", "#dfe3ea"), frame: C3("#5c7690", "#6b849c", "#4a637c", "#7f95ac"), H: 43, beyond: "#dfe3e8", sign: "教務處", signC: "#5c7690" } } });
     [[62, .84], [176, .84]].forEach(([x, a]) => ceil(k, x, 40, a, "#fdfbf2"));
     // 鑰匙櫃（每一支都在）、吊著的借用簿、火警受信總機、紙條
     k.at(28, 13, 0, 0, () => F.keyrack(k, { w: 34, h: 34, cols: 5, rows: 4 })); k.at(52, 38, 0, 0, () => F.hangbook(k, { t: ["鑰匙", "借用簿"] })); k.mark("o27_keys", 34, 32, 5); k.at(78, 15, 0, 0, () => F.firepanel(k, {})); k.mark("o27_panel", 78, 40, 8); k.put("poster", 180, 1.6, { y: 24, w: 18, h: 23, draw: NOPE });
@@ -164,24 +170,27 @@
     k.at(44, 0, 39, 0, () => F.desk(k, { w: 52, d: 21, h: Y1, l: "drawers", r: "side", c: OAK })); k.at(38, Y1, 40, 4, () => F.ledger(k, { w: 21, d: 13, c: "=#4f9a72", l: LIST("修繕紀錄", ["9/2　安全門　封條", "11/20　換喇叭鎖", "12/3　換燈管"], {}), r: (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); [["#ffe9b0", .08, -.04], ["#dff0ff", .52, .05]].forEach(([c, y, a]) => { g.save(); g.translate(w * .5, h * (y + .2)); g.rotate(a); R(g, -w * .36, -h * .17, w * .72, h * .34, c); for (let i = 0; i < 3; i++) R(g, -w * .28, -h * .1 + i * h * .09, w * (.5 - i * .1), h * .03, "#8a93a8"); g.restore(); }); } })); k.mark("doc27_lock", 38, 25, 42); k.at(61, Y1, 35, 0, () => F.thermos(k, { c: "=#e0463a" }), .86); k.at(42, 0, 18, 0, () => F.stool(k, { h: 11, r: 5, c: "wood" }));
     // 碎紙箱；水桶、拖把，地上還是濕的
     k.at(191, 0, 57, -4, () => F.shredbox(k, {})); k.mark("o27_waste", 191, 19, 57); k.at(103, 0, 57, 0, () => F.mop(k, { c: "=#4f8fd8" })); k.put("puddle", 88, 60, { w: 24, d: 11, mat: "gloss", c: "=#9fc0d4" }); k.mark("d27_bucket", 104, 16, 60);
-    return { ...SKY3.inside(ph ? "rain" : "day"), stand: { o27_keys: [60, 76], o27_panel: [90, 82], doc27_copier: [152, 102], doc27_lock: [80, 102], o27_waste: [158, 118], d27_paper: [204, 94], d27_bucket: [126, 124] },
+    return { ...SKY3.inside(ph ? "rain" : "day"), ...LATE, stand: { o27_keys: [60, 76], o27_panel: [90, 82], doc27_copier: [152, 102], doc27_lock: [80, 102], o27_waste: [158, 118], d27_paper: [204, 94], d27_bucket: [126, 124] },
       poses: C ? [] : [{ at: [166, 78], act: "idle", x: 182, z: 24, head: -14 }] };
-  });
+  }, o => o.eve ? "e" : "");
 
   /* =========================================================
      校長室：紅紙紅榜、名冊、看得到科學館的窗戶、泡茶桌、會議桌上的簽到表、校長的筆電
      ========================================================= */
   const SIGNIN = (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); T(g, "行政會議　簽到表", w * .5, h * .07, h * .062, "#2b3350", { b: 900 }); T(g, "1/25 16:30　校長室", w * .5, h * .145, h * .05, "#5a6480", { b: 700 }); [["教務主任", "邵文正", "16:28"], ["學務主任", "方志平", "16:30"], ["總務主任", "洪美月", "16:31"], ["輔導主任", "施佩君", "16:33"]].forEach((r, i) => { const y = h * (.215 + i * .19); g.strokeStyle = "#8a94a8"; g.lineWidth = h * .006; g.strokeRect(w * .05, y, w * .9, h * .17); T(g, r[0], w * .2, y + h * .09, h * .056, "#5a6480", { b: 700 }); T(g, r[1], w * .53, y + h * .09, h * .082, "#2f55a4", { b: 800 }); T(g, r[2], w * .83, y + h * .09, h * .066, i ? "#2b3350" : "#d8342a", { b: 800 }); }); };
   // 最後推理：主任坐在會議桌的一頭（VERDICT 要看得到這個人，走動畫面和片段裡都不算）
-  const VERDICT = o => cast(o, "shao") && cast(o, "gan");
+  const VERDICT = o => cast(o, "shao") && cast(o, "gan"), NOSPECS = { ...lookOf("shao"), glasses: false }, SOAKED = { ...lookOf("gan"), wet: 1 };
+  const SEATS27 = { gan: { x: 42, z: 70, head: 34, L: SOAKED }, shao: { x: 66, z: 28, head: 16, seat: "sit+cup@specs27", L: NOSPECS, mood: "sad" }, _you: { x: 154, z: 66, head: -58 }, kang: { x: 226, z: 10, head: 158, turn: 22, away: 1, mood: "sad" }, bohan: { x: 231, z: 68, head: -50, pose: "stand+cross" } };
+  // 晚上下著雨的校園（最後推理）
+  const NIGHTRAIN = (g, w, h) => { ART2D.campus("night", { x: .04, W: .94, n: 8, black: 5 })(g, w, h); const q = K.rng(12); for (let i = 0; i < 60; i++){ const x = w * q() * 1.1, y = h * q(), l = h * (.07 + q() * .1); L(g, [[x, y], [x - l * .22, y + l]], "rgba(206,224,250,.4)", h * .008); } };
   // 倒 T 字的長會議桌
   F.mtable27 = function(k, o){ const { w = 90, d = 30, h = Y1, c } = o; k.blob(0, 0, w + 10, d + 8); k.use("wood"); k.box(0, h - 2.4, 0, w, 2.4, d, c, { r: k.v(1.1, .5) }); k.box(0, h - 4.4, 0, w - 6, 2.2, d - 6, sh(k.c(c), -.12), { r: .4, seg: 1 }); S2.forEach(s => { k.box(s * (w / 2 - 12), 1.6, 0, 5, h - 5.6, d - 14, sh(k.c(c), -.1), { r: .8 }); k.box(s * (w / 2 - 12), 0, 0, 7, 1.8, d - 5, sh(k.c(c), -.2), { r: .7 }); }); };
   // 會議室的椅子（黑色皮面、木頭扶手）；椅背在 −z
   F.mchair27 = function(k, o){ const c = o.c || { toy: "=#4a5068", paper: "=#565c74", comic: "=#4f5674", _: "#343a4e" }, w = { toy: "=#a8744e", paper: "=#ae7c56", comic: "=#b07a50", _: "#84583a" }; k.blob(0, 0, 18, 16); k.use("wood"); S2.forEach(s => { [-5, 5].forEach(z => k.rod([s * 6.4, 0, z], [s * 6.2, 10, z], .9, w)); k.box(s * 7, 15, .2, 1.8, 1.5, 11, w, { r: .5, seg: 1 }); k.rod([s * 7, 9, 5], [s * 7, 15.4, 5], .8, w); }); k.use("fabric"); k.box(0, 8.6, .2, 13.4, 2.8, 12.4, c, { r: 1.2 }); k.tilt(0, 11, -5.8, 0, -8, 0, () => k.box(0, 0, 0, 13, 13.6, 2.6, c, { r: 1.3 })); };
   room("admin", "prin", (k, ph) => {
-    const q = k.o, C = q.clip, V = VERDICT(q), WL = C3("#e6d8c0", "#e8dbc5", "#cbb99c", "#eedfbe"), PAN = C3("#a8764e", "#b0805a", "#84583a", "#c49468"), DK = { toy: "=#8a5638", paper: "=#956244", comic: "=#955c3a", _: "#673f28" };
-    k.room({ h: 60, wall: { c: WL, base: PAN, crown: C3("#8a5a3c", "#96684a", "#6e4630", "#a8744e"), dado: { h: 14, c: PAN, kind: "panel", rail: C3("#8a5a3c", "#96684a", "#6e4630", "#a8744e") } }, floor: { kind: "carpet", c: C3("#a4584e", "#ac665c", "#7e4038", "#b87468") }, lip: PAN, ...pale(k, "#eedfbe", "#c49468", { h: 14, kind: "panel" }), gap: [[121, 155]],
-      win: [{ x: 214, y: 17, w: 64, h: 33, view: q.rain0 ? ART2D.campus("cloudy", { x: .04, W: .94, n: 8 }) : ART2D.campus(ph === 0 ? "cloudy" : "rain", { x: .04, W: .94, n: 8, black: ph === 0 ? -1 : 5 }), frame: C3("#8a5a3c", "#96684a", "#6e4630", "#a8744e"), nx: 2, curtain: C3("#b98a5a", "#c0946a", "#9a7048", "#c89a6a"), open: .84 }] });
+    const q = k.o, C = q.clip, V = VERDICT(q), WL = C3("#e6d8c0", "#e8dbc5", "#cbb99c", "#eedfbe"), PAN = { ...C3("#a8764e", "#b0805a", "#84583a", "#c49468"), block: "=#a87c5c" }, DK = { toy: "=#8a5638", paper: "=#956244", comic: "=#955c3a", block: "=#8a604a", _: "#673f28" }, TRIM = { ...C3("#8a5a3c", "#96684a", "#6e4630", "#a8744e"), block: "=#8a6248" };
+    k.room({ h: 60, wall: { c: WL, base: PAN, crown: TRIM, dado: { h: 14, c: PAN, kind: "panel", rail: TRIM } }, floor: { kind: "carpet", c: { ...C3("#a4584e", "#ac665c", "#7e4038", "#b87468"), block: "=#ad625a" } }, lip: PAN, ...pale(k, "#eedfbe", "#c49468", { h: 14, kind: "panel" }), gap: [[121, 155]],
+      win: [{ x: 214, y: 17, w: 64, h: 33, view: V ? NIGHTRAIN : q.rain0 ? ART2D.campus("cloudy", { x: .04, W: .94, n: 8 }) : ART2D.campus(ph === 0 ? "cloudy" : "rain", { x: .04, W: .94, n: 8, black: ph === 0 ? -1 : 5 }), frame: TRIM, nx: 2, curtain: C3("#b98a5a", "#c0946a", "#9a7048", "#c89a6a"), open: .84 }] });
     [[60, .7], [140, .62], [220, .7]].forEach(([x, a]) => ceil(k, x, 44, a, "#fff2da")); k.light(136, 54, 40, { c: "#ffe2b8", k: V ? .3 : .16, s: 70, a: .2 });
     // 紅紙紅榜、歷屆榮譽名冊的書架
     k.pic(50, 17, .6, 62, 36, ART2D.honorlist, { k: 10 }); [[-1, 0], [1, 0], [-1, 1], [1, 1]].forEach(([a, b]) => { k.use("gold"); k.ball(50 + a * 29.4, 19 + b * 32, 1.2, .8, .8, .8, "gold", { seg: 8 }); }); k.mark("o27_awards", 50, 38, 3);
@@ -189,12 +198,14 @@
     // 泡茶桌：紫砂壺、四個杯子、一盒茶葉
     k.at(41, 0, 13, 0, () => F.coffee(k, { w: 44, d: 17, h: 13, c: DK })); k.at(41, 13, 13, 0, () => F.teatray(k, { w: 30, d: 13 })); k.mark("o27_tea", 41, 25, 14);
     // 大辦公桌：筆電（螢幕轉向我們）、名牌、國旗
-    k.at(199, 0, 34, 0, () => F.desk(k, { w: 72, d: 24, h: Y1 + .5, l: "side", r: "side", c: DK })); k.at(203, 0, 12.6, 0, () => F.office(k, { c: "=#5a4440" })); k.at(222, Y1 + .5, 35, 0, () => F.laptop(k, { w: 19, d: 13, draw: ART2D.mailnote })); k.mark("o27_letter", 222, 34, 34); k.at(193, Y1 + .5, 42, 0, () => F.deskplate(k, { w: 20, t: "校長　孔令珊" })); k.at(206, Y1 + .5, 27, 0, () => { k.use("wood"); k.turn(0, 0, 0, [[3.2, 0], [3.2, 1], [1, 1.8], [0, 1.8]], DK, { seg: 14 }); k.use("gold"); k.rod([0, 1.4, 0], [-1.6, 15, 0], .34, "gold"); k.at(3.4, 0, .2, 0, () => k.pic(0, 7.6, 0, 9.6, 6.6, ART2D.flagTW, { k: 14 })); }); k.at(178, Y1 + .5, 36, 14, () => F.pens(k, { c: "=#7a4a34" }));
+    k.at(199, 0, 34, 0, () => F.desk(k, { w: 72, d: 24, h: Y1 + .5, l: "side", r: "side", c: DK })); k.at(203, 0, 12.6, 0, () => F.office(k, { c: "=#5a4440" })); if (!V) k.at(222, Y1 + .5, 35, 0, () => F.laptop(k, { w: 19, d: 13, draw: ART2D.mailnote })); k.mark("o27_letter", 222, 34, 34); k.at(193, Y1 + .5, 42, 0, () => F.deskplate(k, { w: 20, t: "校長　孔令珊" })); k.at(V ? 176 : 206, Y1 + .5, 27, 0, () => { k.use("wood"); k.turn(0, 0, 0, [[3.2, 0], [3.2, 1], [1, 1.8], [0, 1.8]], DK, { seg: 14 }); k.use("gold"); k.rod([0, 1.4, 0], [-1.6, 15, 0], .34, "gold"); k.at(3.4, 0, .2, 0, () => k.pic(0, 7.6, 0, 9.6, 6.6, ART2D.flagTW, { k: 14 })); }); k.at(178, Y1 + .5, 36, 14, () => F.pens(k, { c: "=#7a4a34" }));
     k.mark("d27_view", 214, 42, 3); k.put("plant", 258, 14, { size: 1.1, kind: "leaf", pot: "#b8683e" });
     // 會議桌：簽到表
     k.at(V ? 92 : 98, 0, V ? 47 : 52, 0, () => F.mtable27(k, { w: V ? 112 : 92, d: V ? 26 : 28, c: DK })); [66, 92, 118].forEach(x => k.at(V ? x : x + 6, 0, V ? 27 : 33, 0, () => F.mchair27(k, {})));
     if (!q.nosheet) sheet(k, V ? 80 : 64, Y1, V ? 47 : 53, 0, 18, 22, SIGNIN); if (!C && !V) k.mark("doc27_meeting", 64, 23, 50); k.at(V ? 70 : 78, Y1, V ? 50 : 56, 60, () => F.pen(k, { c: "=#2f55a4" })); if (!V) [[95, 48], [119, 50]].forEach(([x, z], i) => sheet(k, x, Y1, z, i ? -8 : 6, 13, 16, (g, w, h) => { R(g, 0, 0, w, h, "#ffffff"); R(g, w * .1, h * .08, w * .5, h * .05, "#3a4a66"); scrib(g, w * .1, h * .2, w * .8, 8, h * .085, "#9aa6b8"); }));
-    return { ...SKY3.inside(ph === 0 ? "cloudy" : "rain"), stand: { doc27_meeting: [36, 118], o27_letter: [240, 116], o27_tea: [42, 92], o27_awards: [42, 92], d27_view: [166, 118] },
+    return { ...SKY3.inside(ph === 0 ? "cloudy" : "rain"), ...(V ? { night: () => true, nightL: { key: "#ffeccb", k: .84, sky: "#fff0de", land: "#bd9484", h: .82, env: .58 } } : {}),
+      dress: (p, o) => { const s = VERDICT(o) && SEATS27[p.id]; if (!s) return null; const { z, seat, pose, mood, away, ...at } = s, act = p.act || "idle", talking = act === "talk"; if (seat) return act === "point" ? { ...at, L: lookOf("shao"), y: 60 + z - 4 } : { ...at, y: 60 + z, up: high() ? 2.4 : 1, mood, ...(/cry/.test(act) ? { act: "sitCry" } : CLIP3.pose(seat, at.L || p.L)), talking }; if (away && (talking || /point|cry/.test(act))) return { ...at, y: 60 + z, head: -24, turn: 0, talking }; return { ...at, y: 60 + z, ...(mood ? { mood } : {}), ...(!pose || /point|cry|clasp/.test(act) ? {} : CLIP3.pose(pose, p.L)), talking }; },
+      shot: (ppl, o) => VERDICT(o) ? { x: 135, y: 60 + 40, w: 292, pitch: 17, up: 27 } : null, people: o => VERDICT(o) ? [actor("wu", 190, 60 + 72, { head: -46 })] : [], stand: { doc27_meeting: [36, 118], o27_letter: [240, 116], o27_tea: [42, 92], o27_awards: [42, 92], d27_view: [166, 118] },
       poses: C ? [] : [{ at: [122, 100], act: "cross", x: 158, z: 64, head: -20 }, { at: [214, 64], act: "idle", x: 180, z: 13, head: 10 }, { at: [40, 86], act: "cry", x: 16, z: 38, head: 22 }] };
   }, o => (VERDICT(o) ? "v" : "") + (o.rain0 ? "r" : "") + (o.nosheet ? "s" : ""));
 
@@ -228,4 +239,94 @@
     return { ...SKY3.inside("rain"), stand: { doc27_attend: [44, 118], doc27_ledger: [80, 118], cctv27_cram: [164, 112], o27_handout2: [232, 102], o27_banner: [24, 92], d27_classdoor: [178, 88], d27_umbrella: [214, 124] },
       poses: k.o.clip ? [] : [{ at: [206, 96], act: "idle", x: 200, z: 40, head: -16 }] };
   });
+
+  /* =========================================================
+     監視器片段
+     - 三樓走廊：鏡頭在樓梯口的天花板，看得到樓梯和整條走廊（火災以前的樣子）
+     - 補習班的教室：鏡頭在教室後面的天花板；教室只有片段看得到
+     ========================================================= */
+  const { at: now, within, soft, lerp, glide, vw, pov, say: SAY, fade } = CLIP3.kit, set = NOTE3.setroom("chemlab");
+  // 手上拿的：兩杯外帶咖啡、疊在一起的兩個空杯、鼓鼓的保冷袋、扁掉的保冷袋、一疊考卷、滅火器、裝水的保鮮盒
+  const hang = (dy, f) => ({ way: "hang", c: "", two: [6, 4, 3.4], f: k => k.at(0, dy, 0, 90, () => f(k)) }), COOL = { toy: "=#4f86d8", paper: "=#6a96d2", comic: "=#568ee4", _: "#3a6aa8" };
+  Object.assign(CLIP3.ITEM, {
+    specs27: { way: "up", c: "", two: [3, .4, 1.4], f(k){ k.use("plain"); S2.forEach(s => { k.ring(s * 2.1, 1.4, .6, 1.7, .32, "=#23252e", { a: 20, b: 6 }); k.rod([s * 3.8, 1.8, .5], [s * 3.4, 1.4, -4], .26, "=#23252e"); }); k.rod([-.5, 1.8, .6], [.5, 1.8, .6], .3, "=#23252e"); } },
+    cups27: { way: "up", c: "", two: [4.6, 2.6, 2.2], f(k){ S2.forEach(s => k.at(s * 2.5, -2.6, 0, 0, () => F.papercup(k, { c: "=#b98a5e" }))); } }, stack27: { way: "up", c: "", two: [2.4, 2.6, 2.2], f(k){ [0, 1].forEach(i => k.at(0, -2.6 + i * 2.2, 0, 0, () => F.papercup(k, { c: "=#b98a5e" }))); } },
+    cool27: hang(-15.4, k => F.softcooler(k, {})), flat27: hang(-14, k => { const c = k.c(COOL); k.use("fabric"); k.pad(0, 0, 0, 13.6, 10.4, 1.9, c, { e1: .3, e2: .4 }); k.box(0, 9.2, 0, 12.4, .8, 1.5, sh(c, -.16), { r: .3, seg: 1 }); k.tilt(.6, 5.4, 1, 0, 0, -12, () => k.box(0, 0, 0, 8.4, .5, .3, sh(c, -.16), { r: .1, seg: 1 })); S2.forEach(s => k.tube([[-3.4, 9, s * .7], [-2.6, 13.4, s * .4], [2.6, 13.4, s * .4], [3.4, 9, s * .7]], .5, sh(c, -.3))); }),
+    papers27: { way: "up", c: "", two: [5.6, 1.4, 4.4], f(k){ k.use("paper"); for (let i = 0; i < 5; i++) k.at((i * 37 % 5 - 2) * .22, -1.8 + i * .92, 0, (i * 53 % 7 - 3) * 1.6, () => k.box(0, 0, 0, 10.6, .92, 13.4, i % 2 ? "=#f2efe4" : "=#fdfcf6", { r: .15, seg: 1 })); k.pic(0, 2.86, 0, 9.6, 12.4, ART2D.quizpaper({}), { lay: 1, k: 16 }); } },
+    ext27: { way: "hang", c: "", two: [3.6, 4, 3.6], f: k => k.at(0, -17.4, 0, 0, () => F.extinguisher(k, {})) }, box27: { way: "up", c: "", two: [6.2, 1.8, 3.6], f: k => k.at(0, -2.2, 0, 0, () => F.foodtub(k, { lid: 1, ice: 1 })) }, guess27: { way: "flat", c: "", two: [4.4, .2, 2.4], f(k){ k.use("paper"); k.box(0, -1, 3.4, 9.4, 12, .5, "=#fffdf6", { r: .1, seg: 1 }); [1, -1].forEach(s => k.pic(0, -.8, 3.4 + s * .3, 9, 11.6, ART2D.guesspaper, { ry: s < 0 ? 180 : 0, k: 16 })); } }
+  });
+
+  const CORR = "sci/corr", CEYE = [-22, 54, 92], CAMC = pov(...CEYE, -52, 13.5, 40, 56), UPSTAIRS = [[29, -46, -21], [29, -9, -1], [31, 8], [50, 27]], DOWNSTAIRS = [[50, 27], [31, 8], [29, -9, -1], [29, -46, -21]], BEFORE = { before: true, tall: 1 };
+  // 走完整條路線的幾成的時候人在哪裡（放大那一格要跟著人）
+  const along = (pts, u) => { const L1 = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), all = L1.reduce((a, b) => a + b, 0); let d = all * Math.min(1, Math.max(0, u)); for (let i = 0; i < L1.length; i++){ if (d <= L1[i]) { const v = L1[i] ? d / L1[i] : 0, a = pts[i], b = pts[i + 1]; return [lerp(a[0], b[0], v), lerp(a[1], b[1], v), lerp(a[2] || 0, b[2] || 0, v)]; } d -= L1[i]; } const e = pts[pts.length - 1]; return [e[0], e[1], e[2] || 0]; };
+  const zoomC = ([x, z, h], y, fov, asp) => { const dx = x - CEYE[0], dz = CEYE[2] - z; return pov(...CEYE, -Math.atan2(dx, dz) / D, Math.atan2(CEYE[1] - (h || 0) - y, Math.hypot(dx, dz)) / D, fov, 56, asp); };
+  const corr = (who, more) => ({ room: CORR, view: CAMC, opt: BEFORE, who, ...more }), cell = (id, target, y, fov, rect) => [{ room: CORR, who: [id], view: CAMC, opt: BEFORE, rect: [0, 0, 1, 1] }, { room: CORR, who: [id], opt: BEFORE, view: zoomC(target, y, fov, rect[2] / rect[3] * 16 / 9), rect, name: "放大" }];
+  const CUPS = "@cups27&cool27", TOPREP = [...UPSTAIRS, [110, 31], [186, 24]], AWAY = [[196, 15], [160, 30], [110, 31], ...DOWNSTAIRS];
+  const STAIRS27 = CLIP3.cuts({
+    "15:31:10": q => corr({ wenC: { at: TOPREP, u: within(q.k, 0, .92) }, ytC: { at: [...UPSTAIRS, [110, 35], [158, 34]], u: within(q.k, .1, 1), pose: "stand+hold@papers27" } }),
+    "15:31:40": q => { const u = q.k, a = within(u, .34, .62), b = within(u, .42, .84); return corr({ wenC: a >= 1 ? null : { at: [[190, 14], [205, 2], [205, -26]], u: a, pose: a > 0 ? "stand" : "stand+door", head: a > 0 ? undefined : 150 }, ytC: b >= 1 ? null : { at: [[164, 26], [196, 16], [205, 2], [205, -26]], u: b, pose: "stand+hold@papers27", head: b > 0 ? undefined : 120 } }, { door: to => to === "prep" ? within(u, .12, .32) - within(u, .84, .98) : 0 }); },
+    "15:33:20": q => { const u = q.k, w = within(u, .1, 1); return corr({ ytC: u < .06 ? null : { at: [[205, -22], [205, 4], ...AWAY.slice(1)], u: w } }, { door: to => to === "prep" ? within(u, 0, .08) - within(u, .24, .34) : 0 }); },
+    // 一隻手兩杯飲料，另一隻手的保冷袋鼓鼓的
+    "15:42:05": q => { const u = q.k, w = within(u, .02, 1), who = { shaoC: { at: TOPREP, u: w, pose: "stand+cup" + CUPS } }; return corr(who, u > .2 && u < .56 ? { split: cell("shaoC", along(TOPREP, w), 20, 15, [.575, .32, .41, .58]) } : {}); },
+    "15:42:30": q => { const u = q.k, a = within(u, .56, .84); return corr({ shaoC: a >= 1 ? null : { at: [[190, 13], [205, 2], [205, -26]], u: a, pose: (a > 0 ? "stand+cup" : u < .36 ? "stand+knock:L" : "stand+cup") + (u < .36 && !a ? "@cool27&cups27" : CUPS), head: a > 0 ? undefined : 146 } }, { door: to => to === "prep" ? within(u, .4, .56) - within(u, .86, 1) : 0 }); },
+    // 出來的時候：杯子疊在一起，袋子扁了，把門帶上
+    "16:24:10": q => { const u = q.k, out = within(u, .05, .15), w = within(u, .34, 1), IT = "@stack27&flat27", me = out < 1 ? { at: [[205, -20], [205, 6], [194, 15]], u: out, pose: "stand+cup" + IT } : w <= 0 ? { at: [[194, 15]], pose: u < .32 ? "stand+door:L@flat27&stack27" : "stand+cup" + IT, head: 128 } : { at: AWAY, u: w, pose: "stand+cup" + IT }; return corr({ shaoC: u < .04 ? null : me }, { door: to => to === "prep" ? within(u, 0, .06) - within(u, .18, .3) : 0, ...(u > .4 && u < .86 ? { split: cell("shaoC", along(AWAY, w), 20, lerp(12, 17, w), [.575, .32, .41, .58]) } : {}) }); },
+    "17:16:20": q => corr({}, { opt: { ...BEFORE, smoke: q.k > .34 ? 1 : 0 } }),
+    "17:17:30": q => corr({ tianC: { at: [...UPSTAIRS, [110, 31], [172, 25]], u: within(q.k, .04, .86), pose: "stand+carry@ext27" } }, { opt: { ...BEFORE, smoke: 2 } })
+  });
+
+  // 補習班的教室：白板、講台、三排長桌；左邊一排窗戶，坐著的學生只看得到背影
+  const PUPIL = [["#2c2430", "long"], ["#241f22", "short"], ["#3a2c28", "bob"], ["#2a2622", "short"], ["#33262a", "bun"], ["#26221f", "short"]].map(([hair, hairStyle], i) => { const id = "pupil27" + i, g = /long|bob|bun/.test(hairStyle); W[id] = { skin: ["#f0c8a0", "#e6b88e", "#f2cfae"][i % 3], hair, hairStyle, top: "#f8f6ef", coat: "#26324a", bottom: "#26324a", cut: "suit", back: true, d3: { ...UNI, ...(g ? { bottom: "=#3b4866" } : {}) } }; return id; });
+  const CLASS27 = set("class", 250, 300, 66, k => {
+    const e = k.o.eve || 0, WL = C3("#eef0ea", "#eff0ea", "#d6dad2", "#f2eed6"), LOW = C3("#8fb0c4", "#98b6c8", "#6f8fa4", "#a0bccc"), DESK = { toy: "=#d8b083", paper: "=#dbb78f", comic: "=#dcb285", _: "#b8926a" }, VIEW = SKY3.win(e > 1 ? "night" : e ? "dusk" : "cloudy", "city");
+    k.room({ h: 66, wall: { c: WL, base: LOW, crown: "#ffffff", dado: { h: 13, c: LOW, kind: "paint", rail: "#ffffff" } }, floor: { kind: "tile", c: C3("#cfcbbf", "#d2cec4", "#b2ada0", "#d8cfb8"), size: 22, vary: .05 }, lip: LOW, right: 0, ways: [{ side: "T", at: [208, 240], H: 46, kind: "flat", c: "#5f7fbe", frame: "#e8eef6", to: "front", hinge: "r" }], win: [30, 86, 142].map(z => ({ side: "L", z, y: 19, w: 44, h: 33, view: VIEW, frame: "#ffffff", nx: 2 })) });
+    k.at(112, 19, .4, 0, () => F.board(k, { w: 132, h: 37, kind: "white", papers: [[3, 2.4, 126, 31, (g, w, h) => { R(g, 0, 0, w, h, "#fbfdfd"); T(g, "寒假先修班　高二化學", w * .29, h * .16, h * .19, "#2f55a4", { b: 900 }); L(g, [[w * .02, h * .3], [w * .56, h * .3]], "#2f55a4", h * .02); [["第一章　反應速率", .46], ["1. 濃度", .64], ["2. 溫度", .82]].forEach(([t, y]) => T(g, t, w * .06, h * y, h * .15, "#2b3350", { a: "left", b: 700 })); L(g, [[w * .62, h * .88], [w * .62, h * .3]], "#d8483e", h * .025); L(g, [[w * .62, h * .88], [w * .95, h * .88]], "#d8483e", h * .025); L(g, Array.from({ length: 20 }, (_, i) => [w * (.63 + i * .016), h * (.36 + .46 * (1 - Math.exp(-i * .16)))]), "#2f8a72", h * .03); }]] })); k.put("wallClock", 194, 1, { y: 52, r: 5.4 });
+    k.use("wood"); k.box(112, 0, 21, 176, 4, 34, "=#b88f66", { r: .6 }); k.box(112, 3.9, 21, 174, .3, 32, "=#cba277", { r: .1, seg: 1 }); k.at(84, 4, 28, 0, () => F.podiumdesk(k, { t: "明星" }));
+    [62, 98, 134].forEach(z => [62, 182].forEach(x => k.at(x, 0, z, 0, () => F.cramtable(k, { w: 84, d: 13, c: DESK })))); [62, 98, 134].forEach((z, r) => [42, 82, 162, 202].forEach((x, i) => { k.at(x, 0, z + 13, 0, () => F.cramchair(k, {})); if (!(k.o.empty && r)){ if ((r * 5 + i * 3) % 4 !== 3) sheet(k, x, 16.4, z + .6, (r * 7 + i * 11) % 9 - 4, 8.4, 10, (g, w, h) => { R(g, 0, 0, w, h, "#fffdf6"); R(g, w * .1, h * .08, w * .5, h * .06, "#3a4a66"); scrib(g, w * .1, h * .22, w * .8, 7, h * .1, "#9aa6b8"); }); } }));
+    [[70, 40], [178, 40], [70, 108], [178, 108]].forEach(([x, z]) => k.hang(() => { k.use("plain"); k.box(x, 62.6, z, 52, 2.4, 6, "=#ffffff", { r: .4, seg: 1 }); }));
+    return { night: () => e > 0, nightL: { key: "#fff4de", k: .84, sky: "#eef2f6", land: "#b0a898", h: .86, env: .6 }, dayL: { key: "#f8fbff", k: .9, sky: "#e6eef4", land: "#b6ae9e", h: .88, env: .62 } };
+  }, o => "e" + (o.eve || 0) + (o.empty ? "x" : ""));
+  const CX = 230, CY = 78, CZ = 214, CLSCAM = pov(CX, CY, CZ, 35.5, 24, 50, 66), DESKH = () => high() ? 2 : .6, SEATP = [[82, 75], [162, 75], [202, 75], [42, 111], [162, 111], [202, 111]], CLASSMATES = more => Object.fromEntries(PUPIL.map((id, i) => [id, { at: [[...SEATP[i], DESKH()]], pose: i % 3 === 1 ? "sit+none" : "sit+write", head: 180 + (i * 7 % 5 - 2) * 3, nod: i % 3 === 1 ? -4 : 10, ...more }]));
+  const HISEAT = [42, 147], asleep = () => ({ at: [[HISEAT[0], HISEAT[1] - 2, DESKH()]], pose: "sit+asleep25", head: 172, look: { blink: 1 }, still: true }), cls = (eve, who, more) => ({ room: CLASS27, view: CLSCAM, opt: { eve, tall: 1 }, who, ...more });
+  const zoomS = (x, y, z, fov, asp) => { const dx = CX - x, dz = CZ - z; return pov(CX, CY, CZ, Math.atan2(dx, dz) / D, Math.atan2(CY - y, Math.hypot(dx, dz)) / D, fov, 66, asp); };
+  const CRAM27 = CLIP3.cuts({
+    // 從後門進來，坐到最後一排靠窗的位子
+    "16:27:10": q => { const u = q.k, w = within(u, .04, .74); return cls(0, { ...CLASSMATES(), bohanC: w < 1 ? { at: [[262, 160], [214, 166], [120, 166], [60, 164], [44, 152]], u: w, pose: "stand+carry:L@bag/#2a2f3a" } : { at: [[...HISEAT, DESKH()]], pose: "sit+none", head: 180 } }); },
+    "16:30:00": q => { const u = q.k, w = within(u, .04, .56); return cls(0, { ...CLASSMATES(), bohanC: { at: [[...HISEAT, DESKH()]], pose: "sit+none", head: 178 }, ganC: { at: [[224, -20], [222, 12, 0], [196, 22, 4], [112, 24, 4]], u: w, pose: w < 1 ? "stand" : "stand+point", head: w < 1 ? undefined : 24 } }, { door: within(u, 0, .08) - within(u, .24, .36) }); },
+    "17:16:00": q => { const u = q.k, who = { ...CLASSMATES(), bohanC: asleep(), ganB: { at: [[128, 14, 4]], pose: "stand+write@pen", head: 172 } }, all = Object.keys(who); return cls(1, who, u > .2 ? { split: [{ room: CLASS27, who: all, view: CLSCAM, opt: { eve: 1, tall: 1 }, rect: [0, 0, 1, 1] }, { room: CLASS27, who: all, opt: { eve: 1, tall: 1 }, view: zoomS(HISEAT[0] + 4, 20, 141, 13, 1.42), rect: [.575, .44, .41, .52], name: "放大" }] } : {}); },
+    "18:00:00": q => { const u = q.k, w = within(u, .1, .82); return cls(2, { ...CLASSMATES({ pose: "sit+none", nod: 0 }), bohanC: asleep(), ganC: w >= 1 ? null : { at: [[112, 24, 4], [196, 22, 4], [222, 12, 0], [224, -22]], u: w, pose: "stand+carry@book/#2f55a4" } }, { door: within(u, .4, .52) - within(u, .84, .98) }); },
+    "18:32:00": q => { const u = q.k, w = within(u, .28, 1); return cls(2, { bohanC: { at: w > 0 ? [[44, 154], [60, 164], [120, 166], [214, 166], [262, 160]] : [[46, 156]], u: w, pose: "stand+carry:L@bag/#2a2f3a", head: w > 0 ? undefined : 60 } }, { opt: { eve: 2, empty: true, tall: 1 } }); }
+  });
+  CLIP3.stage("chemlab:c27_corr", STAIRS27); CLIP3.stage("chemlab:c27_room", CRAM27);
+
+  /* =========================================================
+     真相重現（九段）：只交代順序，不拍人受傷；燒起來的時候只看得到窗邊的桌子和火光
+     ========================================================= */
+  const PRINT = "admin/print", OFFICE = "admin/office", PREP = "sci/prep", PRIN = "admin/prin", IN = { tall: 1 }, EVE = { tall: 1, eve: 1 }, PRE = { tall: 1, before: true, phase: 0 }, SET27 = { rig: 1, net: 1 };
+  const dozing = () => ({ at: [[66, 36, high() ? 2 : .6]], pose: "sit+asleep25", head: 180, look: { blink: 1 }, still: true });
+  const RP27 = CLIP3.cuts({
+    // 印刷室：用自己的帳號，多印了四十份
+    "01/11 18:42": q => { const u = q.k; return { room: PRINT, view: glide(vw(140, 34, 156, 15, 25, 26), vw(148, 34, 104, 14, 26, 40), soft(within(u, .1, .6))), opt: EVE, who: { shaoC: { at: [[143, 41]], pose: u < .44 ? "stand+type" : u < .6 ? "stand+reach" : "stand+hold@papers27", head: u < .44 ? 158 : u < .6 ? 128 : 96, turn: u < .6 ? 30 : 20, nod: u > .6 ? 10 : 6 } } }; },
+    // 她拿著補習班的猜題卷來找他
+    "01/22 17:30": q => { const u = q.k, w = within(u, 0, .34); return { room: OFFICE, view: glide(vw(108, 40, 156, 14, 26, 0), vw(108, 42, 106, 12, 28, 0), soft(within(u, .3, .8))), opt: EVE, who: { wenC: { at: [[60, 60], [92, 50]], u: w, pose: w < 1 ? "stand+carry@guess27" : "stand+give@guess27", head: w < 1 ? undefined : 74, turn: 22, mood: "angry" }, shaoC: { at: [[126, 50]], pose: "stand", head: -62, turn: -8, mood: u > .6 ? "worried" : "plain" } } }; },
+    // 那天晚上，冷凍庫裡多了一盒水
+    "01/22 18:10": q => { const u = q.k, w = within(u, 0, .2), put = u > .52; return { room: OFFICE, view: glide(vw(240, 32, 132, 14, 27, 0), vw(249, 28, 92, 13, 30, -8), soft(within(u, .1, .5))), opt: { ...EVE, icebox: within(u, .16, .32) - within(u, .74, .92), tub: put }, who: { shaoC: { at: [[212, 56], [246, 58], [269, 33]], u: w, pose: u < .4 ? "stand+hold@box27" : put ? (u < .74 ? "stand" : "stand+door:L") : "stand+reach@box27", head: w < 1 ? undefined : -100, turn: 16 } } }; },
+    // 兩杯咖啡，一個保冷袋
+    "01/25 15:42": q => { const u = q.k, w = within(u, 0, .34), got1 = u > .66; return { room: PREP, view: glide(vw(96, 42, 160, 15, 25, 0), vw(88, 42, 104, 13, 28, 0), soft(within(u, .2, .66))), opt: { ...PRE, nochair: true }, who: { wenC: { at: [[72, 42, high() ? 2 : .6]], pose: got1 ? (u > .84 ? "sit+drink@papercup" : "sit+cup@papercup") : "sit+none", head: 58, mood: "smile" }, shaoC: { at: [[150, 50], [104, 46]], u: w, pose: w < 1 ? "stand+cup@cups27&cool27" : got1 ? "stand+cup@papercup&cool27" : u < .42 ? "stand+cup@cups27&cool27" : "stand+give@papercup&cool27", head: w < 1 ? undefined : -66, mood: "smile" } } }; },
+    // 她睡著以後
+    "01/25 16:10": q => { const u = q.k, near = u > .4, rig27 = { ...SET27, ice: 1 }; return near ? { room: PREP, view: glide(vw(246, 28, 112, 15, 26, 34), vw(252, 26, 78, 15, 27, 34), soft(within(u, .42, .9))), opt: { ...PRE, cabOpen: true, norw: true, rigset: rig27 }, who: { shaoC: { at: [[236, 41]], pose: "stand+reach", head: 142, turn: 30, nod: 6 }, wenC: dozing() } }
+      : { room: PREP, view: vw(144, 42, 262, 18, 22, 0), opt: { ...PRE, cabOpen: true, rigset: u > .3 ? rig27 : {} }, who: { wenC: dozing(), shaoC: { at: [[196, 36], [236, 41]], u: within(u, .16, .36), pose: u < .16 ? "stand+reach" : "stand+carry@tinybag", head: u < .16 || u > .36 ? 160 : undefined } } }; },
+    // 門一關就鎖了；水一滴一滴落下來
+    "01/25 16:24": q => { const u = q.k, out = within(u, 0, .16), w = within(u, .46, 1.3), IT = "@stack27&flat27", M = [[194, 16], [150, 34], [80, 32]], opt = { ...PRE }, who = { shaoC: out < 1 ? { at: [[205, -16], [205, 6], [194, 16]], u: out, pose: "stand+cup" + IT } : w <= 0 ? { at: [[194, 16]], pose: u < .4 ? "stand+door:L@flat27&stack27" : "stand+cup" + IT, head: u < .4 ? 128 : 60, turn: 24 } : { at: M, u: w, pose: "stand+cup" + IT } }, view = vw(214, 34, 160, 14, 26, 0), set1 = { ...PRE, norw: true, rigset: { ...SET27, ice: .9, drip: 1, fill: .12 + .1 * u } }; return { room: CORR, view, opt, who, door: to => to === "prep" ? 1 - within(u, .2, .36) : 0, split: [{ room: CORR, who: ["shaoC"], view, opt, rect: [0, 0, 1, 1] }, ...(u > .4 ? [{ room: PREP, who: [], opt: set1, view: vw(257, 19, 44, 16, 29, 16), rect: [.6, .32, .385, .56], name: "準備室" }] : [])] }; },
+    // 第一個簽到
+    "01/25 16:28": q => { const u = q.k; return { room: PRIN, view: glide(vw(102, 48, 168, 16, 25, 0), vw(86, 48, 112, 18, 24, 0), soft(within(u, .2, .8))), opt: { ...IN, rain0: true }, who: { shaoC: { at: [[72, 35, high() ? 2.4 : 1]], pose: u < .7 ? "sit+write@pen" : "sit+none", head: 6, nod: u < .7 ? 14 : 0, mood: u < .7 ? "plain" : "smile" }, prC: { at: [[128, 35, high() ? 2.4 : 1]], pose: "sit+none", head: -26, mood: "smile" } } }; },
+    // 瓷皿滿了；冰融光了，火燒起來
+    "01/25 17:16": q => { const u = q.k, B2 = q.beat.join; if (B2){ const opt = { ...IN, rain0: true }, view = glide(vw(134, 44, 200, 16, 25, 0), vw(130, 44, 180, 15, 26, 0), soft(u)), who = { shaoC: { at: [[72, 35, high() ? 2.4 : 1]], pose: "sit+none", head: 20, turn: 8, mood: "plain", nod: u > .4 ? -4 : 0 }, prC: { at: [[128, 35, high() ? 2.4 : 1]], pose: u > .46 ? "sit+phone" : "sit+none", head: -26, mood: u > .4 ? "shock" : "plain" } }, all = Object.keys(who);
+        return { room: PRIN, view, opt, who, split: [{ room: PRIN, who: all, view, opt, rect: [0, 0, 1, 1] }, { room: PREP, who: [], opt: { ...PRE, norw: true, rigset: { rig: 1, fill: 1, spill: 1 }, fire: .75 + .25 * soft(u), haze: 1 }, view: vw(252, 26, 78, 15, 27, 16), rect: [.6, .1, .385, .56], name: "準備室" }] }; }
+      return { room: PREP, view: glide(vw(256, 25, 74, 15, 28, 14), vw(256, 23, 54, 15, 28, 14), soft(within(u, 0, .7))), opt: { ...PRE, norw: true, rigset: { ...SET27, ice: lerp(.32, .2, u), drip: 1, fill: lerp(.86, 1, within(u, 0, .3)), spill: u > .34 }, fire: within(u, .62, .96) * .4 }, who: {}, flash: [.6] }; }
+  }, { over: (g, w, h, q, scr) => { const u = q.k, t = now(q);
+    // 影印機的螢幕
+    if (t === "01/11 18:42"){ const a = fade(u, .16, .96); if (a > 0){ const X = w * .035, Y = h * .15 + (1 - soft(within(u, .16, .28))) * h * .06, A = w * .29, B = h * .4; g.save(); g.globalAlpha = a; RR(g, X + h * .012, Y + h * .016, A, B, h * .02, "rgba(20,24,40,.35)"); RR(g, X, Y, A, B, h * .02, "#16324c"); RR(g, X, Y, A, B * .2, h * .02, "#2f5f8a"); T(g, "影印", X + A * .5, Y + B * .11, B * .11, "#ffffff", { b: 900 }); [["帳號", "邵文正"], ["原稿", "高二化學　母卷"], ["份數", String(Math.max(1, Math.round(40 * soft(within(u, .3, .62)))))]].forEach(([m, n], i) => { const y = Y + B * (.36 + i * .23); T(g, m, X + A * .07, y, B * .1, "#8fc0e8", { a: "left", b: 700 }); T(g, n, X + A * .27, y, B * (i === 2 ? .19 : .12), i === 2 ? "#ffd76a" : "#f2f8ff", { a: "left", b: 900 }); }); g.restore(); } }
+    if (t === "01/25 17:16" && q.beat.join) SAY(g, w, h, [.46, .36], "鈴──鈴──", fade(u, .3, 1.2), -.06, .02); } });
+  ["c27_print", "c27_office", "c27_prep", "c27_prin"].forEach(id => CLIP3.stage("chemlab:" + id, RP27));
 })();
