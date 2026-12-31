@@ -79,8 +79,8 @@
     // 71 號的後面：一樓的牆、罩著防護網；最左邊是空店面的牆角
     WALL71(k, a, SX - 6, { h: 104, y0: 26, win: [[22, 74], [116, 70], [150, 70], [214, 70], [214, 30], [152, 30]] }); k.use("concrete"); k.box(SX - 5, 0, .6, 7, 104, 5, "=#9c9686", { r: .4 });
     k.use("wall"); k.box(SX - 4, 0, C ? -170 : -112, 3, 104, C ? 340 : 224, sh(k.c(TILE71), -.2), { r: 0, seg: 1 });
-    // 防火梯：平台底下的地是乾的；平台上的鐵門貼著封條
-    k.pic(52, .08, 13, 84, 27, cut((g, w, h) => { RR(g, w * .012, 0, w * .976, h * .94, 2, k.c(DRYC)); const r = K.rng(5); for (let i = 0; i < 30; i++) O(g, r() * w, h * (.92 + r() * .07), .7 + r() * 1.4, k.c(DRYC), .8); for (let i = 0; i < 40; i++) O(g, r() * w, r() * h * .9, .16 + r() * .2, "rgba(96,92,84,.5)", .2); }), { lay: 1, cut: 1, k: 8 }); k.at(14, 0, 1.4, 0, () => F.fireescape36(k, { w: 76, h: 56, d: 23, run: 50 })); k.at(48, 56, 5.8, 0, () => F.sealdoor36(k, { w: 21, h: 37, seal: q.seal ?? 1 }));
+    // 防火梯：平台底下的地是乾的；平台上的鐵門貼著封條（dry:1＝整條巷子都是乾的，沒有積水）
+    if (!q.dry) k.pic(52, .08, 13, 84, 27, cut((g, w, h) => { RR(g, w * .012, 0, w * .976, h * .94, 2, k.c(DRYC)); const r = K.rng(5); for (let i = 0; i < 30; i++) O(g, r() * w, h * (.92 + r() * .07), .7 + r() * 1.4, k.c(DRYC), .8); for (let i = 0; i < 40; i++) O(g, r() * w, r() * h * .9, .16 + r() * .2, "rgba(96,92,84,.5)", .2); }), { lay: 1, cut: 1, k: 8 }); k.at(14, 0, 1.4, 0, () => F.fireescape36(k, { w: 76, h: 56, d: 23, run: 50 })); k.at(48, 56, 5.8, 0, () => F.sealdoor36(k, { w: 21, h: 37, seal: q.seal ?? 1 }));
     if (trace){ k.at(58, .16, 11, 0, () => F.floormark36(k, { kind: "track", w: 48, d: 10 })); k.at(45, .2, 17.6, 0, () => F.floormark36(k, { kind: "oil", w: 13, d: 8 })); } if (q.bike) q.bike(k);
     // 雨水管、電表、關著的冷氣；一盞不亮的路燈
     k.at(158, 0, 5, 0, () => F.drainpipe(k, { h: 102, c: "=#8f988f" })); k.at(196, 22, 5, 0, () => F.wattmeters(k, { n: 2, u: 9 })); k.at(176, 0, 11, 0, () => F.deadlamp36(k, { h: 66 }));
@@ -92,7 +92,7 @@
     // 倉庫的正面：在街的盡頭（巷口往裡面看）
     k.at(0, 0, -150, 0, () => {}); if (n){ k.light(322, 60, -96, { c: "#ffd9a0", k: .5, s: 0, a: 0 }); } k.at(326, 1.4, -98, 180, () => F.streetLamp(k, { h: 66, light: n ? 1 : 0 }));
     // 積水、水溝蓋、牆邊的盆栽
-    [[122, 44, 34, 9], [204, 58, 38, 11], [36, 66, 32, 9], [286, 40, 26, 9], [160, 82, 34, 8]].forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, mat: "gloss", c: WETC(n) })); if (C) [[-90, 40, 40, 10], [-200, 60, 40, 10], [90, 130, 46, 12], [240, 150, 46, 12], [302, 120, 28, 12]].forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, mat: "gloss", c: WETC(n) })); k.put("grate", 214, 26, { w: 20, d: 6 });
+    if (!q.dry) [[122, 44, 34, 9], [204, 58, 38, 11], [36, 66, 32, 9], [286, 40, 26, 9], [160, 82, 34, 8]].forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, mat: "gloss", c: WETC(n) })); if (C && !q.dry) [[-90, 40, 40, 10], [-200, 60, 40, 10], [90, 130, 46, 12], [240, 150, 46, 12], [302, 120, 28, 12]].forEach(([x, z, w, d]) => k.put("puddle", x, z, { w, d, mat: "gloss", c: WETC(n) })); k.put("grate", 214, 26, { w: 20, d: 6 });
     // 雨：防火梯的平台底下是乾的
     if (n && q.rain !== 0){ const u = C ? -320 : -70, v = C ? 520 : 430, z1 = C ? 300 : 180; k.rain(1, { x0: u, x1: v, z0: 29, z1 }); k.rain(1, { x0: 98, x1: 258, z0: 8, z1: 29 }); k.rain(1, { x0: 268, x1: 332, z0: -190, z1: 29 }); }
     if (q.more) q.more(k); return n ? NIGHT36 : { night: () => false, dayL: SKY3.light("cloudy").dayL }; };
@@ -292,7 +292,7 @@
   // 兩隻手把一支長竿子往上頂；拿著鐵條往縫裡扳
   CLIP3.ARM.pole36 = { t: .8, get k(){ const [f, b] = { paper: [92, 74], toy: [118, 92], block: [116, 90] }[E3.style] || [104, 78]; return [{ sF: f, eF: 14, sB: b, eB: 26, oF: -8, oB: -8 }, { sF: f + 3, eF: 12, sB: b + 3, eB: 24, oF: -8, oB: -8, bob: -.2 }]; } };
   const LOTSET = set36("lot", 400, 300, 60, k => ({ ...LOT(k, { n: 1, C: 1, door: 0, lampOn: o => !!o.lit, lampk: .34, lampAt: [78, 51, 15], drip: () => true, cam: (t, o) => o.cam ?? -62, scratch: 0, four: (t, o) => o.four || "in", more: () => {
-      if (k.o.shut) SLIT(k); flyrod(k, 53, o => o.pole || null); const g = k.part(0, 0, 0, () => k.at(95.4, .12, 28, 0, () => F.floormark36(k, { kind: "shoes", w: 11, d: 11 }))); k.tick((t, o) => { g.visible = !!o.prints; g.traverse(m => { m.renderOrder = 2; }); }); } }), edge: 1e4, block: [], poses: [] }), o => o.shut ? "s" : "");
+      if (k.o.shut) SLIT(k); if (k.o.side) k.o.side(k); flyrod(k, 53, o => o.pole || null); const g = k.part(0, 0, 0, () => k.at(95.4, .12, 28, 0, () => F.floormark36(k, { kind: "shoes", w: 11, d: 11 }))); k.tick((t, o) => { g.visible = !!o.prints; g.traverse(m => { m.renderOrder = 2; }); }); } }), edge: 1e4, block: [], poses: [] }), o => (o.shut ? "s" : "") + (o.side ? "x" : ""));      // side(k)：從旁邊看的時候，那一頭要再補一張遠景
   const SHOPSET = set36("tackle", 256, 164, 60, k => ({ ...SHOP36(k, { n: 1, spray: 0, wall: k.o.wall ? 1 : 0, pry: k.o.pry ? 1 : 0, tillopen: (t, o) => o.till || 0, way: { to: "lot", deep: 14, view: OUTLOT(1) } }), edge: 1e4, block: [], poses: [], stand: {} }), o => `${o.wall ? 1 : 0}${o.pry ? 1 : 0}`);
   const LANESET = set36("lane", 400, 300, 60, k => { let beam; const RM = LANE(k, { n: 1, C: 1, trace: 0, bike: () => { rig(k, () => F.oldmoto36(k, { lamp: 1, shadow: 0 }), o => o.moto || null); beam = k.beam({ from: [0, 10, 0], to: [40, 2, 0], r0: 1.4, r1: 15, c: "#fff0c0", a: .3 }); } });
     k.tick((t, o) => { const m = o.ride && o.moto; beam.a(m ? 1 : 0); if (m){ const c = Math.cos(m.ry * D), s = -Math.sin(m.ry * D); beam.set([m.x + c * 20, 17, m.z + s * 20], [m.x + c * 78, 1, m.z + s * 78]); } }); return { ...RM, edge: 1e4, block: [], poses: [] }; });

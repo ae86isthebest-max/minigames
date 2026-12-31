@@ -68,11 +68,11 @@
     desk: (q, Y) => { q.put("ledger", 76, 34, { y: Y, w: 29, d: 17.6, c: "#3f5a4a", l: ART2D.outlog40l, r: ART2D.outlog40r }); q.mark("doc40_outlog", 76, 26, 37); q.at(107, Y, 27, 6, () => F.monitor(q, { w: 24, h: 15.4, draw: ART2D.quad40 })); q.mark("d40_mon", 107, 36, 32); q.put("pen", 93.4, 37, { y: Y, ry: 24, c: "blue" }); q.put("phone", 160, 30, { y: Y, c: "#2f3a52" }); q.at(127, Y, 34, 0, () => F.cup(q, { c: "#8fb8d8", fill: "#8a5a2a" })); q.put("deskplate", 142, 38, { y: Y, w: 13, t: "值班" }); },
     stand: { doc40_outlog: [76, 116], doc40_reissue: [36, 76], d40_up: [182, 76], d40_emblem: [130, 116], d40_mon: [106, 116], d40_b1: [218, 122], d40_clock: [156, 116] },
     poses: [{ at: [116, 66], x: 140, z: 11, up: 7, head: 10 }, { at: [46, 100], as: "idle", x: 22, z: 43, head: 20 }], ...v });
-  const LOBX = k => {
+  const LOBX = (k, v = {}) => {
     // 警徽（每個星期一有人擦）
     k.at(132, 47.6, .4, 0, () => { k.use("metal"); k.turn(0, 0, 0, [[0, 0], [8, 0], [8.4, .7], [7.8, 1.4], [0, 1.4]], "=#f3c343", { rx: 90, seg: 40, mat: "gold", round: 1 }); for (let i = 0; i < 12; i++) k.tilt(0, 0, 1.2, 0, 0, i * 30, () => k.box(0, 5.4, 0, 1.5, 2.6, .6, "=#ffdf86", { r: .3, seg: 1, mat: "gold" })); k.use("plain"); k.turn(0, 0, 1.4, [[0, 0], [5, 0], [5, .5], [0, .5]], "=#2a5fc0", { rx: 90, seg: 34, round: 1 }); k.pic(0, -4.8, 2, 9.6, 9.6, cut((g, w, h) => { const q = w / 2; for (let i = 0; i < 12; i++){ const a = i * Math.PI / 6; P(g, [[q + Math.cos(a - .14) * q * .46, q + Math.sin(a - .14) * q * .46], [q + Math.cos(a) * q * .84, q + Math.sin(a) * q * .84], [q + Math.cos(a + .14) * q * .46, q + Math.sin(a + .14) * q * .46]], "#ffffff"); } O(g, q, q, q * .42, "#ffffff"); }), { cut: 1, k: 24 }); }); k.light(132, 50, 14, { c: "#fff0c0", k: 0, s: 15, a: .34 });
     // 「↑ 樓上辦公室」，下面是一張新貼的紅邊的紙
-    k.at(180, 43, .5, 0, () => { k.use("plain"); k.box(0, 0, 0, 27, 8, 1.4, "=#2f7a56", { r: .6, seg: 1 }); k.pic(0, .7, .8, 25.6, 6.6, LINES("#2f7a56", [["↑ 樓上辦公室", 1, "#fffdf2"]]), { k: 24 }); }); pinned(k, 180, 28.4, 24, 12.4, ART2D.stair40, .8, 1.4); k.mark("d40_up", 180, 41, 3); k.mark("d40_emblem", 132, 47, 5); };
+    k.at(180, 43, .5, 0, () => { k.use("plain"); k.box(0, 0, 0, 27, 8, 1.4, "=#2f7a56", { r: .6, seg: 1 }); k.pic(0, .7, .8, 25.6, 6.6, LINES("#2f7a56", [["↑ 樓上辦公室", 1, "#fffdf2"]]), { k: 24 }); }); pinned(k, 180, 28.4, 24, 12.4, ART2D.stair40, .8, 1.4); k.mark(v.up || "d40_up", 180, 41, 3); k.mark(v.emblem || "d40_emblem", 132, 47, 5); };
   room("police", "lobby", (k, ph) => { const RM = LOB40(k, ph); LOBX(k); return { ...RM, hold: q => q.id === "li" ? "stand+hold@folder40" : null }; });
 
   /* ================= 你住的公寓（CG3.home38）=================
@@ -132,7 +132,7 @@
      front(k, v) 門口、hall(k, v) 一樓大廳、pd(k, v) 公設辯護人室、cell(k, v) 候審室、meet(k, v) 律見室、court(k, v) 第二法庭
      共用的設定：C＝片段（一整面牆，鏡頭很低）、ids＝{ 記號的位置: 名字 }、more(k)
      ========================================================= */
-  const CT = CG3.court40 = {}, MARKS = (k, v) => { const ID = v.ids || {}; return (n, ...p) => { if (ID[n]) k.mark(ID[n], ...p); }; };
+  const CT = CG3.court40 = { lob: LOB40, lobx: LOBX }, MARKS = (k, v) => { const ID = v.ids || {}; return (n, ...p) => { if (ID[n]) k.mark(ID[n], ...p); }; };
   const STONE = { ...C3("#ece3d0", "#e8e0cf", "#d6ccb6", "#f2e8d2"), block: "=#d8cdb6" }, STONEB = C3("#a89d8a", "#ada391", "#8d826e", "#b4a78f"), COLW = { toy: "=#fdfaf2", paper: "=#f9f6ec", comic: "=#ffffff", _: "=#f3efe4" }, STEPC = { ...C3("#d5ccba", "#d3cbbb", "#bbb19c", "#ddd3be"), block: "=#c4baa6" }, WALNUT = { toy: "=#8f5a3a", paper: "=#8f6244", comic: "=#955f3e", block: "=#7f4e30", _: "=#6d4229" }, GREYT = { ...C3("#d3d8dd", "#d3d7da", "#b9c0c7", "#dadde0"), block: "=#c3c9cf" }, GOLDT = "#f6cf6a";
   const HALLIN40 = (g, w, h) => { grad(g, 0, 0, w, h, ["#fff0cf", "#ecd6b0"]); R(g, 0, h * .74, w, h * .26, "#cfc0a4"); R(g, 0, h * .6, w, h * .14, "#a8744c"); R(g, w * .1, h * .22, w * .26, h * .28, "#ffffff"); R(g, w * .1, h * .22, w * .26, h * .06, "#2a4f9c"); R(g, w * .5, h * .2, w * .34, h * .2, "#1b2230"); [.24, .29, .34].forEach((y, i) => R(g, w * .53, h * y, w * (.26 - i * .05), h * .018, i === 1 ? "#ff9a4a" : "#5fe08a")); R(g, w * .46, h * .66, w * .44, h * .12, "#8f5a3a"); };
   const PROSIN40 = (g, w, h) => { grad(g, 0, 0, w, h, ["#f4f7f2", "#cfd8d6"]); R(g, 0, h * .76, w, h * .24, "#a9b2b4"); R(g, w * .16, h * .56, w * .68, h * .22, "#7a8ea8"); R(g, w * .14, h * .53, w * .72, h * .04, "#f4f1e6"); R(g, w * .3, h * .2, w * .4, h * .14, "#2f4f86"); T(g, "報到處", w * .5, h * .275, h * .09, "#ffffff", { b: 900 }); };

@@ -28,7 +28,7 @@ const STYLES = ["toy", "film", "comic", "block", "paper"];
 
 // 載入順序；index.html 寫進去以後，這裡就不會再加一次
 const FILES = ["vendor/three.iife", "kit", "rig", "wear3", "cast", "look3", "hand3", "style_toy", "style_film", "style_comic", "style_block", "style_paper",
-  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "branch3", "road3", "school3", "port3", "live3", "post3", "dawn3", "canal3", "vault3", "police3", "works3", "lane3", "armory3", "condo3", "expo3", "court3", "bday3", "nanao3", "shelter3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
+  "room_hall", "room_styles", "room_block", "room_paper", "form", "art2d", "furn", "shell", "props3", "out3", "sky3", "tw3", "public3", "city3", "hotel3", "town3", "site3", "tower3", "escape3", "inn3", "rail3", "gold3", "sea3", "ktv3", "evid3", "flat3", "cold3", "fest3", "feast3", "home3", "market3", "trail3", "bank3", "cellar3", "care3", "branch3", "road3", "school3", "port3", "live3", "post3", "dawn3", "canal3", "vault3", "police3", "works3", "lane3", "armory3", "condo3", "expo3", "court3", "bday3", "nanao3", "shelter3", "auto3", "note3", "base3", "engine3", "clip3", "close3", "stage3"].map(f => `style3d/${f}.js`);
 
 /* ---------- 指令 ---------- */
 const words = process.argv.slice(2).filter(a => !a.startsWith("--")), what = words.shift();

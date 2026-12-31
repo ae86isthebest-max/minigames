@@ -26,7 +26,7 @@
   PD37.hall = (k, ph, v = {}) => {
     const C = v.C, H = 68, dado = { h: 22, c: SAGE, kind: "paint", rail: SAGED }, base = SAGED, wall = { c: WALLH, base, dado };
     k.room({ h: H, wall, floor: { kind: "tile", c: FLOORH, size: 7.8 }, holes: [[48, 78, 0, 52], [257, 287, 0, 50]], win: [{ x: 220, y: 24, w: 46, h: 32, view: ART2D.yard37(v.sky || (v.n ? ["#141c3c", "#26335e"] : 0)), frame: "white", nx: 2, ny: 1, ...(v.n || v.sky ? {} : { blind: .18, blindC: "=#f3efe2" }) }], lip: SAGED, ...(C ? { lip: 0, right: 0 } : {}),
-      doors: { rear: { on: "T", x: 22, w: 26, H: 52, kind: "flat", knob: 0, c: REDDOOR, frame: C3("#8c3428", "#8f4335", "#6b241b"), beyond: "#c3ccc4", view: stairpic, leaf: q => { q.use("metal"); q.box(0, 21, .6, 19, 2.6, 2, "=#dfe4e8", { r: .8 }); q.use("plain"); q.box(0, 34, .1, 12, 7, .5, WHITE, { r: .4, seg: 1 }); q.pic(0, 34.4, .4, 11, 6.2, LINES("#fdfcf6", [["防火門", 1.1, "#c8302a"], ["隨手關上", .8, "#c8302a"]]), { k: 20 }); } },
+      doors: { rear: { on: "T", x: 22, w: 26, H: 52, kind: "flat", knob: 0, c: REDDOOR, frame: C3("#8c3428", "#8f4335", "#6b241b"), beyond: "#c3ccc4", view: v.stairs || stairpic, leaf: q => { q.use("metal"); q.box(0, 21, .6, 19, 2.6, 2, "=#dfe4e8", { r: .8 }); q.use("plain"); q.box(0, 34, .1, 12, 7, .5, WHITE, { r: .4, seg: 1 }); q.pic(0, 34.4, .4, 11, 6.2, LINES("#fdfcf6", [["防火門", 1.1, "#c8302a"], ["隨手關上", .8, "#c8302a"]]), { k: 20 }); } },
         meet: { x: 163, w: 28, H: 52, kind: "panel", c: C3("#7389a0", "#7a8da1", "#566c84", "#6d85a0"), frame: C3("#4d6078", "#53647a", "#38495d"), sign: "督察組會議室", signC: "=#4d6078", signW: 34, beyond: "#d9d3c2" }, lobby: { kind: "skip" }, armory: { kind: "skip" } }, ...(v.room || {}) });
     // 後樓梯：門上面的監視器，旁邊一盞安全門的燈
     k.put("exitlamp", 14, .4, { y: 55.6, w: 15, h: 6.6, t: "安全門" }); if (!v.nocam) k.put("cam", 33, 0, { y: 57, turn: 66, s: 1.1 }); k.mark("d37_cam", 35, 55, 9); k.mark("o37_stairdoor", 22, 30, 2.6);
@@ -87,20 +87,20 @@
     // 兩個螢幕：左邊是走廊、右邊是這一間；前面一張圓凳
     k.put("table", 99, 8.6, { w: 46, d: 16, h: Y1, c: WOODC, inset: 3 }); [[88, v.scrL || ART2D.hallcam37({ dim: 1, man: 1 })], [110.4, v.scrR || ART2D.armcam37({})]].forEach(([x, draw]) => k.at(x, Y1, 6.4, 0, () => F.monitor(k, { w: 20.6, h: 14.4, draw }))); k.at(99, Y1, 13.6, 0, () => F.keyboard(k, {}), .8); if (!C) k.put("stool", 99, 25, { h: 11, c: "#6d8f7f", r: 5.4 }); k.mark("cctv37_hall", 88, 28, 9.6); k.mark("cctv37_arm", 110.4, 28, 9.6); k.put("wallClock", 99, .6, { y: 43.6, r: 6.4, c: "#4d5646" });
     // 管理員的椅子：椅背調到最斜
-    if (v.chair !== 0){ const [cx, cz] = v.chair || [52, 12.4]; k.at(cx, 0, cz, 0, () => F.highchair37(k, { tilt: 30 })); k.mark("d37_chair", 52, 33, 2); }
+    if (v.chair !== 0){ const [cx, cz] = v.chair || [52, 12.4]; k.at(cx, 0, cz, 0, () => F.highchair37(k, { tilt: v.tilt ?? 30 })); k.mark("d37_chair", 52, 33, 2); }
     // 電子槍櫃：27 號貼著督察組的封條；看過以後就是開著的
     const op = C ? 0 : opened(k, "o37_cell", "look", 160, 72); k.at(178, 0, 7.2, 0, () => F.gunlocker37(k, { seal: v.seal ?? !C, open: v.open || (op ? t => op(t) * .86 : 0), gun: v.gun ?? 0, kit: v.kit, lit: v.lit })); k.mark("o37_cell", N27[0], N27[1] + 4, 15); k.mark("d37_cells", 208, 41, 14.6);
     // 彈藥櫃（門上掛著配發簿）、清槍的工作台
-    k.at(267, 25, 0, 0, () => F.ammocab37(k, { w: 58, h: 28 })); k.mark("doc37_ammo", 251, 41, 10.6); k.at(266, 0, 13, 0, () => F.cleanbench37(k, { w: 60, d: 20, h: 18 })); const B = 18.5; k.at(244, B, 12.6, 14, () => F.oilpot37(k, {})); k.mark("o37_can", 244, 26.4, 16.4); if (v.tin) k.at(v.tin[0] ?? 251, B, 9, -8, () => F.oilpot37(k, { tin: 1 }));
+    k.at(267, 25, 0, 0, () => F.ammocab37(k, { w: 58, h: 28, book: v.book })); k.mark("doc37_ammo", 251, 41, 10.6); k.at(266, 0, 13, 0, () => F.cleanbench37(k, { w: 60, d: 20, h: 18 })); const B = 18.5; k.at(244, B, 12.6, 14, () => F.oilpot37(k, {})); k.mark("o37_can", 244, 26.4, 16.4); if (v.tin) k.at(v.tin[0] ?? 251, B, 9, -8, () => F.oilpot37(k, { tin: 1 }));
     k.at(264, B, 14.4, -3, () => F.ledger(k, { w: 19, d: 12.4, c: "=#3f7050", l: ART2D.cleanlog37, r: ART2D.doc({ n: 5 }) })); k.mark("doc37_clean", 261, B + 4, 16); k.at(286, B, 9.6, 0, () => F.rodtube37(k, {})); k.mark("d37_rods", 286, B + 13, 13);
     // 天花板上的半球攝影機：鏡頭朝下
     if (!C) k.hang(() => k.at(150, 63.6, 15, 0, () => F.domecam(k, { arm: 15 }), 1.15)); k.mark("d37_dome", 150, 56, 19);
     // 櫃台：手機、藥袋、登記簿和印章、值班日誌、內線電話；正面夾著門禁的報表
-    k.put("counter", 73, CTZ, { w: 92, d: 15, h: 22, cab: C3("#8a9a86", "#90a08d", "#6b7b68", "#869880"), c: WOODC, faces: 4 }); const Y = 22.2;
+    k.put("counter", 73, CTZ, { w: 92, d: 15, h: 22, cab: C3("#8a9a86", "#90a08d", "#6b7b68", "#869880"), c: WOODC, faces: 4 }); const Y = 22.2; if (v.desk) v.desk(k, Y, CTZ); else {
     if (C) phone37(k, 45, Y, CTZ - 2.4, -6, v.phone, v.hand); else phone37(k, 34, Y, CTZ + .6, -10, v.phone); k.mark("o37_phone", 34, Y + 3, CTZ + 1); k.at(C ? 34 : 48.6, Y, CTZ, 7, () => F.medbag37(k, {}), .92); k.mark("o37_meds", 48.6, Y + 3, CTZ + 1);
     if (typeof v.reg === "function") regbook(k, v, 66.6, Y, CTZ + .4); else k.at(66.6, Y, CTZ + .4, 0, () => F.ledger(k, { w: 21, d: 13.4, c: "=#33507e", l: (v.reg || [])[0] || ART2D.regl37, r: (v.reg || [])[1] || ART2D.regr37({ more: 1, stamps: 1 }) })); k.mark("doc37_reg", 66.6, Y + 3, CTZ + 1); if (v.stamp !== 0) k.at(80.4, Y, CTZ - 3, 0, () => F.stamp37(k, {}), .8);
     k.at(91.4, Y, CTZ + .2, 3, () => F.clipboard(k, { w: 12, d: 14.4, c: "#8a5a34", draw: ART2D.duty37 })); k.mark("doc37_duty", 91.4, Y + 3, CTZ + 1); k.at(108, Y, CTZ - .4, -8, () => F.linephone37(k, { blink: v.blink }), .92);
-    k.at(101, 3.6, CTZ + 7.7, 0, () => F.clipsheet37(k, { w: 17, h: 15.6 })); k.mark("doc37_card", 101, 11, CTZ + 9);
+    k.at(101, 3.6, CTZ + 7.7, 0, () => F.clipsheet37(k, { w: 17, h: 15.6 })); k.mark("doc37_card", 101, 11, CTZ + 9); }
     // 其他：放勤務裝備的鐵櫃、裝沙子的清槍桶、櫃台前面給人等的椅子
     k.put("lockers", 297, 62, { ry: -90, n: 4, u: 11, h: 42, d: 11, c: C3("#a7b0ac", "#adb5b1", "#7f8a86", "#a4aeaa") }); if (!C) k.at(236, 0, 74, 0, () => { k.blob(0, 0, 20, 19); k.use("paint"); k.turn(0, 0, 0, [[0, 0], [6.6, 0], [7, .6], [7, 17.4], [6.2, 17.4], [6, 15.4], [0, 15.4]], "=#c9503c", { seg: 26, round: 1 }); k.use("rough"); k.turn(0, 15, 0, [[0, 0], [6.1, 0], [0, 1.1]], "=#e0c48a", { seg: 24, round: 1 }); k.use("plain"); k.pic(0, 4.6, 7.12, 9.4, 7, LINES("#fdfcf6", [["清槍桶", 1.1, "#c8302a"], ["槍口朝下", .8, "#2f3b4c"]]), { k: 22 }); });
     [[60, 16], [178, 20]].forEach(([x, z]) => { if (!C) ceil(k, x, z, .5); });
@@ -166,7 +166,7 @@
     // 機車棚：最裡面的那一格是空的，乾的水泥地上幾滴機油
     k.use("concrete"); k.box(250, .02, 25, 100, .2, 48, k.c(SLAB), { r: 0, seg: 1 }); k.at(250, 0, 1.4, 0, () => F.bikeshed37(k, { w: 100, d: 45, h: 50, n: 3 }));
     k.at(217, .2, 25, 88, () => F.scooter(k, { c: "=#3a62c0", box: 0, plate: "MXK-5170", lamp: 0 }), 1.16); k.pic(217, 15.4, 48.6, 9, 5, ART2D.ticket37, { k: 30 }); k.mark("d37_scoot", 217, 24, 46); k.at(250, .2, 25, 92, () => F.scooter(k, { c: "=#9aa3ad", box: "=#6d7885", plate: "MWB-2083", lamp: 0 }), 1.16);
-    if (v.bike) k.at(283, .2, 25, 90, () => F.oldmoto36(k, {})); if (v.drops !== 0) k.pic(280, .3, 28, 26, 22, cut((g, w, h) => { [[.36, .3, 1.5], [.55, .5, 1.9], [.28, .62, 1.2], [.7, .26, 1]].forEach(([x, y, r]) => { O(g, w * x, h * y, r * 1.35, "rgba(58,48,40,.35)", r * 1.05); O(g, w * x, h * y, r, "#2a241f", r * .78); }); }), { lay: 1, cut: 1, k: 16 }); k.mark("o37_shed", 280, 2, 29); k.mark("d37_bays", 140, 2, 27);
+    if (v.bike) k.at(283, .2, 25, 90, () => typeof v.bike === "function" ? v.bike() : F.oldmoto36(k, {})); if (v.drops !== 0) k.pic(280, .3, 28, 26, 22, cut((g, w, h) => { [[.36, .3, 1.5], [.55, .5, 1.9], [.28, .62, 1.2], [.7, .26, 1]].forEach(([x, y, r]) => { O(g, w * x, h * y, r * 1.35, "rgba(58,48,40,.35)", r * 1.05); O(g, w * x, h * y, r, "#2a241f", r * .78); }); }), { lay: 1, cut: 1, k: 16 }); k.mark("o37_shed", 280, 2, 29); k.mark("d37_bays", 140, 2, 27);
     // 牆角：垃圾桶、三角錐、盆栽；圍牆外面的樹
     if (v.props !== 0){ k.put("cone", 168, 9, { c: "#ff7a3a" }); k.put("cone", 184, 8, { c: "#ff7a3a" }); }
     [[176, -18, 1.2, 3], [262, -20, 1.35, 7], [306, -17, 1.1, 9]].forEach(([x, z, s, seed]) => k.at(x, 0, z, 0, () => F.tree(k, { h: 44, r: 15, seed }), s));
