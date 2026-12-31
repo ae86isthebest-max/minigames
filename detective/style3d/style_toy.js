@@ -123,7 +123,7 @@
       P.put("ha" + k, S => { S.ball(0, -1.1, 0, 1.75, 1.85, 1.65, hand, { mat: hm }); S.ball(-s * 1.15, -.7, .95, .72, .95, .72, hand, { mat: hm }); });
       const pant = L.skirt || L.raincoat ? (L.legs || skin) : L.bottom, pm = pant === skin ? "skin" : "plain";
       P.put("hp" + k, S => S.cap([0, 0, 0], [0, -P.d.th, 0], 2.55, 2.3, pant, { mat: pm })); P.put("kn" + k, S => S.cap([0, 0, 0], [0, -P.d.sh + .4, 0], 2.3, 2.2, pant, { mat: pm }));
-      P.put("ft" + k, S => { if (L.flip) return WEAR.flip(S, L.flip, skin, FOOT); const c = L.shoes || "#5a3524"; if (L.raincoat){ S.cyl(0, -.3, 0, 2.7, 2.75, 3, c, { r: .5 }); } S.pad(0, -1.8, .9, 4.6, 2.9, 6.6, c, { e1: .8, e2: .85 }); S.pad(0, -1.85, .9, 4.9, 1.0, 6.9, mix(c, "#ffffff", .72), { e1: .5, e2: .85 }); });
+      P.put("ft" + k, S => { if (L.flip) return WEAR.flip(S, L.flip, skin, FOOT); const c = L.shoes || "#5a3524"; if (L.raincoat || L.boots){ S.cyl(0, -.3, 0, 2.7, 2.75, 3, c, { r: .5 }); } S.pad(0, -1.8, .9, 4.6, 2.9, 6.6, c, { e1: .8, e2: .85 }); S.pad(0, -1.85, .9, 4.9, 1.0, 6.9, mix(c, "#ffffff", .72), { e1: .5, e2: .85 }); });
     });
     WEAR.round(P, L, { R: HR, HY, hs, surf, sx, sz, k: 1, hand: 1.66, foot: FOOT, neck: 1, arm: 1.95, leg: [2.25, 0], print: [.8, 4, 1.12], over: long ? .95 : .45, lip: -24, eye: 26, brow: [47, 15], nose: .5, low: long ? -4.6 : -5.2, skirt: long || L.skirt || L.raincoat ? null : { r0: 5.5, r1: 6.5, len: 5.4, sx, sz: sz * 1.02 }, m: { cloth: "plain", metal: "gold", blush: "blush", wet: "eye" } });
     // 道具
