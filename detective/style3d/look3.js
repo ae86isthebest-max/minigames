@@ -33,7 +33,7 @@ const LOOK3 = (() => {
   const WHO = { _you: "you", 沈岳: "you", _wu: "wu", 吳子豪: "wu", 小吳: "wu", 許知夏: "xu", 陳葵: "kui" };
   // 常出場的其他人：平常那件衣服調亮以後會跟夥伴撞色，3D 照這裡的顏色（"="＝不調亮）。戴警帽、穿制服的時候照原本的
   const DYE = { zhao: { "#3a5a8a": "=#33477a", "#2a3a5a": "=#2a3658" } };
-  const KEEP = ["wet", "bandage", "bruise", "mask", "hood", "gloves", "handMark", "tattoo", "pack", "shake", "blink", "prop", "case", "back", "blush", "corsage", "soot", "mud", "pass"];     // 夥伴身上照樣保留的狀態
+  const KEEP = ["wet", "bandage", "bruise", "mask", "hood", "gloves", "handMark", "tattoo", "pack", "shake", "blink", "prop", "case", "back", "blush", "corsage", "soot", "mud", "pass", "wrap"];     // 夥伴身上照樣保留的狀態
 
   const FEM = /[\u{1F469}\u{1F475}\u{1F467}\u{1F470}\u{1F930}]|♀/u;
   const woman = (L, q) => L.gender === "f" || (L.gender ? false : FEM.test(q.av || "") || /^(bob|pony|bun|long)$/.test(L.hairStyle || "") || !!L.skirt);
