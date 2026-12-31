@@ -66,7 +66,7 @@ const server = http.createServer((q, r) => {
 /* ---------- 瀏覽器：clock＝時鐘由我們一步一步推（走路很快就走完，也不必每一格都畫） ---------- */
 async function open(b, { page = "index.html", clock, w = W, h = H }){
   const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true }), errs = p.errs = [];
-  p.on("pageerror", e => { if (!/textContent/.test(e.message)) errs.push(e.message + " " + (e.stack || "").split("\n").slice(1, 4).join(" ")); });
+  p.on("pageerror", e => { if (!/textContent/.test(e.message)) errs.push(e.message + " " + (e.stack || "").split("\n").slice(1, 14).map(l => l.trim().replace(/https?:\/\/localhost:\d+\//, "")).join(" ")); });
   p.on("console", m => { if (m.type() === "error" && !/404|ERR_/.test(m.text())) errs.push(m.text().slice(0, 300)); });
   if (clock) await p.addInitScript(fakeClock);
   await p.goto(`http://localhost:${server.address().port}/${page}`); await p.waitForTimeout(400);

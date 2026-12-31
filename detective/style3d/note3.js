@@ -44,7 +44,7 @@ const NOTE3 = (() => {
   const doing = (k, act, x, y, d) => { let v = 0, last = 0; return t => { v += ((k.using(act, x, y, d) ? 1 : 0) - v) * Math.min(1, Math.max(0, t - last) * 8); last = t; return v; }; };
   const opened = (k, id, act, x, y, d) => { const f = doing(k, act, x, y, d); let v = got(id) ? 1 : 0, last = 0; return t => { const u = f(t); if (got(id)) v += (1 - v) * Math.min(1, Math.max(0, t - last) * 5); last = t; return Math.max(u, v); }; };
   // 漫畫風的左右牆在暗的那一面會變成一片深藍：換淺一點、暖一點的顏色
-  const pale = (k, c, low, dado) => k.comic ? { side: { c: "=" + c, dado: { ...dado, c: "=" + low } } } : {};
+  const pale = (k, c, low, dado) => k.comic ? { side: { c: "=" + c, ...(dado ? { dado: { ...dado, c: "=" + low } } : {}) } } : {};
   // 隨狀態移動的一整組東西；get(o, t) 回 null＝不見了，不然是 { x, y, z, ry, rx, rz }
   const rig = (k, f, get) => { const D = Math.PI / 180, g = k.part(0, 0, 0, f); k.tick((t, o) => { const a = get(o, t); g.visible = !!a; if (a){ g.position.set(a.x || 0, a.y || 0, a.z || 0); g.rotation.set((a.rx || 0) * D, (a.ry || 0) * D, (a.rz || 0) * D, "YXZ"); } }); return g; };
   // 開著的通道、樓梯口的門框
