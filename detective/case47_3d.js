@@ -220,7 +220,7 @@
     k.at(149, 0, 11, 0, () => F.whitedesk47(k, {})); k.at(193, 0, 7, 0, () => F.girlcase47(k, {})); k.put("chair", 152, 33, { ry: -14, c: "=#f4ede6", seat: "=#f2b7c2" }); if (q.bag !== 0) k.at(152, 11.6, 32.6, -14, () => F.schoolbag47(k, { charm: 1 })); k.put("rug", 104, 46, { w: 44, d: 28, c: "=#f3b6bf", round: 1 });
     if (q.more) q.more(k); mark("o47_charm", 158, 24, 38); mark("d47_bed", 42, 22, 34); mark("d47_books", 193, 40, 14); mark("d47_poster", 120, 49, 2);
     return { ...HL47(sky), view: 224, fit: 118, stand: { o47_charm: [168, 116], d47_bed: [74, 100], d47_books: [193, 88], d47_poster: [118, 80] },
-      peeks: { o47_charm: { eye: [161, 20, 62], yaw: 4, pitch: 7, fov: 30, me: 0 }, d47_bed: { eye: [62, 46, 72], yaw: 20, pitch: 32, fov: 48, me: 0 }, d47_books: { eye: [193, 26, 50], yaw: 0, pitch: 5, fov: 48, me: 0 }, d47_poster: { eye: [120, 44, 40], yaw: 0, pitch: 1, fov: 42, me: 0 } }, ...(C ? CLEAN : {}) }; };
+      peeks: { o47_charm: { eye: [161, 20, 62], yaw: 4, pitch: 7, fov: 30, me: 0 }, d47_bed: { eye: [62, 46, 72], yaw: 20, pitch: 32, fov: 48, me: 0 }, d47_books: { eye: [193, 26, 50], yaw: 0, pitch: 5, fov: 48, me: 0 }, d47_poster: { eye: [120, 42.6, 43], yaw: 0, pitch: 3, fov: 46, me: 0 } }, ...(C ? CLEAN : {}) }; };
   room("home", "room", k => YUN47(k)); CG3.home47 = { living: LIVE47, desk: DESK47, room: YUN47, photo: GIRLPIC47, balcony: BALCONY47 };
 
 
