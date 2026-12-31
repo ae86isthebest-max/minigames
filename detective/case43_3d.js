@@ -204,7 +204,7 @@
     k.at(177, 27, .4, 0, () => { k.use("wood"); k.box(0, -1, .4, 24, 18, .8, "=#8a6a48", { r: .4 }); k.pic(0, 0, .9, 22, 16, SHELF43, { k: 16 }); }); k.at(208, 0, 10, 0, () => F.filing43(k, { w: 24, d: 18, h: 40, taken: q.taken || no, out: q.fout || no })); k.at(206, 40, 9, -6, () => { k.use("paper"); k.box(0, 0, 0, 14, 7, 11, "=#c79a63", { r: .3 }); k.box(0, 6.6, 0, 14.2, .5, 2.4, "=#e6cf9c", { r: 0, seg: 1 }); }); PLATE43(k, 238, 30, 26, 9.4, ARROW43("倉庫")); k.at(240, 0, 7, 0, () => F.extinguisher(k, {}));
     k.at(187, 0, 73, 8, () => F.cart(k, { w: 27, d: 14, h: 22, n: 2, c: "=#8fa39a", f: (p, layer) => { p.use("paper"); (layer ? [-7, 1.6, 7] : [-6, 5]).forEach((x, i) => p.box(x, 0, (i % 2) - .5, 6.6, 1.6 + (i % 3) * 1.2, 9, ["=#d9c08c", "=#c9a56a", "=#9db3b8"][i], { r: .2, seg: 1 })); } }));
     if (dark){ F.flood43(k, { x0: 0, x1: k.w, z0: 0, z1: Z + (C ? 130 : 0), level: q.level, front: C ? 0 : 1, seed: 7 }); F.floaters43(k, { items: [[170, 52, "paper", 20], [100, 76, "paper", -30], [224, 70, "folder", 12], [30, 66, "leaf", 60]], level: q.level }); }
-    mark("index", 23, 18.4, 16); mark("shelves", q.aisle ? 129 : 111, 25, LEN + 4); mark("card", 111, 26, 52); mark("crank", 73, 14, LEN + 5); mark("drawers", 208, 38, 19.6); mark("cal", 21, 46.4, 1.4); mark("boxes", q.aisle ? 148 : 130, 50, 12); mark("lamp", 44, 27, 16); if (q.more) q.more(); };
+    mark("index", 23, 18.4, 16); mark("shelves", q.aisle ? 129 : 111, 25, LEN + 4); mark("card", 111, 31, 59); mark("crank", 73, 14, LEN + 5); mark("drawers", 208, 38, 19.6); mark("cal", 21, 46.4, 1.4); mark("boxes", q.aisle ? 148 : 130, 50, 12); mark("lamp", 44, 27, 16); if (q.more) q.more(); };
   room("shelter", "files", (k, ph) => { const C = !!(k.o.clip || k.o.cast || k.o.people), dark = C ? !!k.o.dark : ph === 1, aisle = C ? !!k.o.aisle : got("o43_shelves"), I = (id, a, x, y) => C ? { v: 0 } : WATCH(k, id, a, x, y), cabf = I("d43_cab0", "look", 210, 88), drf = I("o43_drawers", "look", 208, 86), crf = I("o43_crank", "crouch", 74, 124), caf = I("o43_card", "read", 108, 126);
     FILES43(k, { C, dark, aisle, level: o => LV(o, "files"), crank: o => C ? !o.noCrank : !got("o43_crank") && crf.v < .05, pulled: C ? null : () => Math.max(got("o43_crank") ? 0 : crf.v, LOOKING("o43_crank") ? .8 : 0), out: t => C ? 0 : LOOKING("o43_card") ? 1 : got("o43_card") ? .3 : caf.v, card: C ? null : () => LOOKING("o43_card"), taken: o => C ? !!o.taken : got("o43_drawers") && !LOOKING("o43_drawers"), fout: t => C ? 0 : LOOKING("o43_drawers") || LOOKING("d43_cab0") ? 1 : Math.max(cabf.v, got("o43_drawers") ? 0 : drf.v), lamp: () => !dark && !C && (got("d43_lamp") || LOOKING("d43_lamp")) ? 1 : 0,
       mark: C ? null : TAGOF(k, { index: ["o43_index"], shelves: ["o43_shelves"], card: aisle ? ["o43_card"] : [], crank: ph ? ["o43_crank"] : [], drawers: [ph ? "o43_drawers" : "d43_cab0"], cal: ["d43_cal"], boxes: ["d43_boxes"], lamp: ["d43_lamp"] }) });
@@ -298,7 +298,7 @@
   // 電線的接頭：兩個插頭插在一起，一隻手拿一個
   CLIP3.ITEM.joint43 = { way: "flat", c: "=#f08a2c", f: k => { const o = "=#f08a2c", b = "=#2b3038"; k.use("plain"); [-1, 1].forEach(s => { k.box(s * 2.1, -1.5, 0, 3.4, 3, 2.8, s < 0 ? o : b, { r: .7 }); k.tube([[s * 3.6, 0, 0], [s * 6.4, -.6, .2], [s * 7.6, -4, .6], [s * 7.8, -18, 1]], .85, s < 0 ? o : b, { seg: 7, n: 20 }); }); } };
   // 夾鏈袋裡的指紋卡
-  CLIP3.ITEM.cardbag43 = { way: "up", c: "", two: [6.6, 0, 1], f(k){ k.tilt(0, -1.4, 2.4, 0, 34, 0, () => { k.use("plain"); k.box(0, 0, 0, 14, .5, 13, "=#dcecf5", { r: .3, seg: 1 }); k.box(0, .5, -5.8, 14, .4, 1.6, "=#d8463c", { r: .1, seg: 1 }); k.pic(0, .6, .8, 11.6, 9, ART2D.fcard43, { lay: 1, k: 18 }); }); } };
+  CLIP3.ITEM.cardbag43 = { way: "up", c: "", two: [6.6, 0, 1], f(k){ k.at(0, 0, 0, 0, () => k.tilt(k.id === "paper" ? 3 : 0, -1.4, 2.4, 0, k.id === "paper" ? 70 : 34, 0, () => { k.use("plain"); k.box(0, 0, 0, 14, .5, 13, "=#dcecf5", { r: .3, seg: 1 }); k.box(0, .5, -5.8, 14, .4, 1.6, "=#d8463c", { r: .1, seg: 1 }); k.pic(0, .6, .8, 11.6, 9, ART2D.fcard43, { lay: 1, k: 18 }); })); } };
   CLIP3.ARM.lift43 = { t: 2.2, get k(){ const s = { toy: 108, block: 104, paper: 90 }[E3.style] || 84; return [{ sF: s, eF: 20, oF: 6, sB: s, eB: 20, oB: 6 }, { sF: s + 2, eF: 22, oF: 6, sB: s + 2, eB: 22, oB: 6, bob: -.15 }]; } };
 
   /* ---------- 抽水機房：許知夏舉著接頭，小吳在台階上不敢下來；後來他站在水裡搖 ---------- */
@@ -318,7 +318,7 @@
     k.tall(() => { const G = k.part(0, 0, 0, () => BIGSKY(k, "night", "sea", 140, -470, 0, 1700, -254)); k.tick((t, o) => { G.visible = LN(o) === 2; }); });
     const AT = o => { const n = LN(o); return {
       wu: [166, 78, n >= 6 ? -30 : -14, n >= 6 ? "stand+phone" : "", n >= 6 ? { mood: "smile" } : { act: "sitFloor", mood: n === 2 ? "smile" : "tired", nod: n >= 2 ? -26 : -6 }],
-      xu: [88, 86, n >= 3 && n < 5 ? 20 : 34, n >= 3 && n < 5 ? "stand+hold@cardbag43" : "stand+none", { mood: n === 4 ? "smile" : "plain" }],
+      xu: [n === 2 ? 66 : 88, 86, n >= 3 && n < 5 ? 20 : 34, n >= 3 && n < 5 ? "stand+hold@cardbag43" : "stand+none", { mood: n === 4 ? "smile" : "plain" }],
       _you: [208, 56, n === 5 ? 150 : -52, "", {}] }; };
     return { ...FREE, row: [40, 220, 100], dress: placed(40, AT), shot: (ppl, o) => LN(o) === 2 ? { x: 150, y: 40 + 84, w: 112, pitch: -10, up: 28 } : { x: 142, y: 40 + 62, w: 222, pitch: 15, up: 31 } };
   }
@@ -345,6 +345,7 @@
   const PARK = [254, 22, 76], ridey = (s, y = 0) => ({ at: [[s[0] + Math.cos(s[2] * D) * 1.4, s[1] - Math.sin(s[2] * D) * 1.4, 12.4 + y]], pose: "sit+ride", head: 90 + s[2], still: true });
   // 破壞剪：兩支長長的紅把手、短短的剪口。a＝張開多少（度）；原點在把手中間，剪口朝 +z
   const cutter43 = (k, a = 16) => { const R0 = "=#d8342a", ST = "=#59636c"; S2.forEach(s => k.tilt(0, 0, 3.4, s * a / 2, 0, 0, () => { k.use("plain"); k.rod([s * .5, 0, 0], [s * 1.3, 0, -9.4], .75, R0, { seg: 9 }); k.rod([s * 1.24, 0, -8.6], [s * 1.5, 0, -11.6], 1.02, "=#23272e", { seg: 9 }); })); k.use("metal"); k.box(0, -.7, 3.6, 2.6, 1.4, 3.4, ST, { r: .3 }); S2.forEach(s => k.tilt(0, 0, 5, s * -a / 3, 0, 0, () => k.box(s * .8, -.6, 2, 1.2, 1.2, 4, ST, { r: .3 }))); };
+  CLIP3.ITEM.foam43 = { way: "up", c: "", two: [7.4, 4.4, 5.2], f(k){ k.at(0, -4.6, 0, 0, () => F.foambox(k, { w: 15, d: 10, h: 7.4, t: "魚市", held: 1 })); } };
   CLIP3.ITEM.cutter43 = { way: "rod", c: "=#d8342a", f: k => k.at(0, 0, 5, 0, () => cutter43(k, 20)) };
   CLIP3.ARM.cut43 = { t: .8, get k(){ const s = { toy: 84, block: 80, paper: 74 }[E3.style] || 64; return [{ sF: s, eF: 14, oF: -4, sB: s, eB: 14, oB: -4, lean: 8 }, { sF: s + 2, eF: 18, oF: -10, sB: s + 2, eB: 18, oB: -10, lean: 9 }]; } };
 
@@ -391,7 +392,7 @@
     // 21:12 箱子拿到鐵櫃前面；碎冰下面，一支破壞剪；剪斷鐵鍊
     "21:12": shoot(MSET, vw(160, 28, 170, 15, 25, 6), { ...NB, sc: PARK, track: 1, butts: 3 }, u => { const w = within(u, .02, .36), cut = u > .72, got = u > .56; return { flash: [[.72, .77]].some(([a, b]) => u >= a && u < b) ? 1 : 0,
       opt: { boxOn: u < .02 ? 1 : 0, trail: w, cab: soft(within(u, .5, .62)), chain: cut ? 0 : 1, cutchain: u > .76, gbox: u > .37, lid: soft(within(u, .39, .47)), inbox: !got, spill: u > .52 },
-      who: { dogV: u < .37 ? go([[.02, 232, 40], [.36, 126, 36]], { arm: "hold@foam23", head: -90, stay: "stand+hold@foam23" })(u) : u < .56 ? { at: [[128, 36, 0]], pose: "squat+reach", head: 84, turn: 16, still: true } : { at: [[113, 28, 0]], pose: "stand+cut43@cutter43", head: 104, turn: 20, still: true } },
+      who: { dogV: u < .37 ? go([[.02, 232, 40], [.36, 126, 36]], { arm: "hold@foam43", head: -90, stay: "stand+hold@foam43" })(u) : u < .56 ? { at: [[128, 36, 0]], pose: "squat+reach", head: 84, turn: 16, still: true } : { at: [[113, 28, 0]], pose: "stand+cut43@cutter43", head: 104, turn: 20, still: true } },
       view: vw(lerp(178, 130, soft(within(u, .04, .4))), 26, lerp(168, 124, soft(within(u, .2, .5))), 14, 26, -4), zoom: u > .4 && u < .6 ? { view: vw(148, 32, 30, 52, 8, 0), rect: RCELL, who: {} } : u >= .66 ? { view: vw(135, 19, 34, 4, 31, 0), rect: RCELL, who: {} } : null }; }),
     // 21:13～21:19 十四圈；外面的海比涵管的出口高半公尺
     "21:13": shoot(MSET, vw(128, 22, 124, 13, 24, -8), CUT0, u => { const p = within(u, .04, .94); return { opt: { turn: -TURN * p, ptr: p, up: p }, who: { dogV: { at: [[111, 27, 0]], pose: "stand+wind", head: 112, turn: 18, still: true } } }; }),

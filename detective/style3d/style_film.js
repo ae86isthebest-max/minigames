@@ -116,6 +116,7 @@
       if (L.pack){ S.use("cotton"); S.box(0, .8, -5, 7, 8.4, 3.6, L.pack, { r: 1.3 }); S.box(0, 1.4, -6.9, 5, 3.4, 1.1, mix(L.pack, "#ffffff", .12), { r: .45 }); S.box(0, 6.2, -6.4, 6, 2.6, .8, mix(L.pack, "#000000", .08), { r: .35 }); S.box(0, 5.4, -6.95, 1, 1.1, .4, "#ffd24a", { r: .15, mat: "gold" }); [-1, 1].forEach(s => S.tube([[s * 2.6, 10, -2.6], [s * 2.9, 10.3, .4], [s * 3.1, 8.2, 3.2], [s * 3.3, 4.4, 3.3], [s * 4, 1.8, .6]], .5, mix(L.pack, "#000000", .14))); } });
     // 衣襬
     const hem = L.gown ? 0 : long ? (L.lab ? -8 : -8.8) : L.skirt ? (L.raincoat ? -7 : -8.4) : cut ? -1.9 : 0;
+    P.slit = long && L.cut !== "rain";      // 前面開襟的長大衣：蹲下或坐在地上，膝蓋從衣襟中間伸出來，下襬留在兩邊
     if (hem) [["F", -1], ["B", 1]].forEach(([k, s]) => P.put("sk" + k, S => { const r1 = L.floral ? 6.1 : L.raincoat ? 6.4 : cut && !L.skirt ? wr + .7 : 5.9, a0 = s < 0 ? -183 : -3, a1 = s < 0 ? 3 : 183, up = L.floral || L.skirt && !long && !L.raincoat && L.bottom ? L.bottom : main; S.use(L.floral || L.bare ? "cotton" : cloth);
         S.lathe(0, 0, 0, [[wr - .5, -1], [r1 - .4, hem + .2], [r1 - .1, hem], [r1, hem + .3], [K.lerp(wr, r1, .55), hem * .5], [wr + .28, -.6], [wr - .1, .9]], up, { seg: 26, a0, a1, sx, sz: sz * 1.2 });
         if (long){ const sf = bodySurf([[r1, hem], [K.lerp(wr, r1, .55), hem * .5], [wr + .12, -.6]], sx, sz * 1.2); patch(S, sf, M(s)([[-2.2, 26, 60], [-3.5, 26, 60]]), mix(main, "#ffffff", .08), { t: .24, lift: .1 }); if (s < 0) patch(S, sf, [[-.8, -1, 2], [hem + .1, -1, 2]], dk, { t: .08, nu: 2, lift: .06 }); }
