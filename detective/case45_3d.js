@@ -196,6 +196,7 @@
     k.use("paint"); k.box(196, 32, Z - 7, 56, 3, 15, "=#f1ead8", { r: .6, seg: 1 }); [-25, 25].forEach(x => k.rod([196 + x, 0, Z - 12], [196 + x, 32, Z - 12], 1, "=#e9e2cf")); k.use("stone"); [[0, 48, 9], [1.3, 42, 6]].forEach(([y, w, d]) => k.box(196, y, Z - d / 2, w, 1.3, d, "=#ddd3bd", { r: .3, seg: 1 }));
     [[88, 0], [306, 1]].forEach(([x, i]) => k.put("tree", x, Z - 11, { h: 52, r: 14, seed: 5 + i })); k.at(262, -4, 297, 0, () => F.car(k, { kind: "patrol", W: 28, siren: 0 }), .86);
   }));
+  CG3.across45 = ACROSS45;      // 從咖啡店看對面的警察局（第 46 集也用）
   room("cafe", "seat", (k, ph) => {
     const RM = STAGE3.cafeseat(k, { time: "morning", ep: 45, seats: [0, 5], out: [0, 5], dog: [70, 64], calm: 1, to: "shop", bike: 0, scooter: 0, board: BOARD45 }), Y = 17.2, Z1 = 45;
     k.at(238, Y, Z1 + 3, 12, () => F.newsfold45(k, {}), .95);
