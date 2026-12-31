@@ -185,16 +185,16 @@
   /* ================= 海風咖啡（外面的座位） ================= */
   const BOARD45 = (g, w, h) => { R(g, 0, 0, w, h, "#2f3d38"); const c = "#fff6dc"; hand45(g, "今日", w * .5, h * .15, w * .17, "#ffd76a"); ["黑咖啡", "烏龍", "滷蛋"].forEach((t, i) => hand45(g, t, w * (i === 2 ? .42 : .5), h * (.38 + i * .21), w * .17, c)); const x = w * .8, y = h * .8, r = w * .075; g.strokeStyle = "#ffd76a"; g.lineWidth = w * .018; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.stroke(); g.beginPath(); g.arc(x, y, r * .55, .4, 2.75); g.stroke(); [-.36, .36].forEach(d => O(g, x + r * d, y - r * .24, r * .12, "#ffd76a")); };
   const hand45 = (g, t, x, y, s, c) => { [...t].forEach((q, i) => { g.save(); g.translate(x + (i - (t.length - 1) / 2) * s * 1.04, y + Math.sin(i * 2.3) * s * .06); g.rotate(Math.sin(i * 1.7) * .07); T(g, q, 0, 0, s, c, { b: 700 }); g.restore(); }); };
-  // 近看用的：馬路的對面（警察局、兩邊的店、路邊的樹和警車）。從桌子那邊往馬路看過去（+z）
-  const ACROSS45 = (k, on) => k.tall(() => SHOWN(k, on, () => {
-    BIGSKY(k, "day", "city", 196, 640, 180, 1800, -190); const AS = C3("#5a6478", "#646e82", "#4c5566", "#525e74"), Z = 332;
+  // 近看用的：馬路的對面（警察局、兩邊的店、路邊的樹和警車）。從桌子那邊往馬路看過去（+z）；q：draw 換一張圖（晚上的樣子）、sky、wet 濕濕的馬路、more
+  const ACROSS45 = (k, on, q = {}) => k.tall(() => SHOWN(k, on, () => { const PIC = q.draw || ART2D.policefront45;
+    BIGSKY(k, q.sky || "day", "city", 196, 640, 180, 1800, -190); const AS = q.wet ? C3("#3d4760", "#465069", "#333c50", "#36415a") : C3("#5a6478", "#646e82", "#4c5566", "#525e74"), Z = 332;
     k.floor({ kind: "asphalt", c: AS, x0: -240, x1: 640, z0: 240, z1: 312, y: -4, slab: 0 }); k.use("plain"); [241, 258, 275, 292].forEach(z => k.box(236, -4, z, 46, .3, 9.4, "=#f4efe2", { r: 0, seg: 1 }));
-    k.use("stone"); k.box(200, -4, 322, 900, 4, 22, "=#cfc6b4", { r: .8, seg: 1 }); k.pic(196, 0, Z, 520, 150, ART2D.policefront45, { ry: 180, cut: 1, k: 3.4 });
+    k.use("stone"); k.box(200, -4, 322, 900, 4, 22, "=#cfc6b4", { r: .8, seg: 1 }); k.pic(196, 0, Z, 520, 150, PIC, { ry: 180, cut: 1, k: 3.4 });
     // 同一張圖，再把每一棟房子的牆自己貼一次（早上的光，牆是亮的）
-    [[0, 0, 62, 92], [62, 0, 66, 108], [128, 0, 264, 129], [236, 129, 48, 12], [392, 0, 64, 102], [456, 0, 64, 88]].forEach(([x, y, w, h]) => k.pic(456 - x - w / 2, y, Z - .4, w, h, (g, W, H) => { const u = W / w; g.save(); g.translate(-x * u, H + y * u - 150 * u); ART2D.policefront45(g, 520 * u, 150 * u); g.restore(); }, { ry: 180, lit: 1, k: 4 }));
+    [[0, 0, 62, 92], [62, 0, 66, 108], [128, 0, 264, 129], [236, 129, 48, 12], [392, 0, 64, 102], [456, 0, 64, 88]].forEach(([x, y, w, h]) => k.pic(456 - x - w / 2, y, Z - .4, w, h, (g, W, H) => { const u = W / w; g.save(); g.translate(-x * u, H + y * u - 150 * u); PIC(g, 520 * u, 150 * u); g.restore(); }, { ry: 180, lit: 1, k: 4 }));
     // 凸出來的雨遮和台階（圖是反過來擺的：圖的正中央在 x 196）
     k.use("paint"); k.box(196, 32, Z - 7, 56, 3, 15, "=#f1ead8", { r: .6, seg: 1 }); [-25, 25].forEach(x => k.rod([196 + x, 0, Z - 12], [196 + x, 32, Z - 12], 1, "=#e9e2cf")); k.use("stone"); [[0, 48, 9], [1.3, 42, 6]].forEach(([y, w, d]) => k.box(196, y, Z - d / 2, w, 1.3, d, "=#ddd3bd", { r: .3, seg: 1 }));
-    [[88, 0], [306, 1]].forEach(([x, i]) => k.put("tree", x, Z - 11, { h: 52, r: 14, seed: 5 + i })); k.at(262, -4, 297, 0, () => F.car(k, { kind: "patrol", W: 28, siren: 0 }), .86);
+    [[88, 0], [306, 1]].forEach(([x, i]) => k.put("tree", x, Z - 11, { h: 52, r: 14, seed: 5 + i })); k.at(262, -4, 297, 0, () => F.car(k, { kind: "patrol", W: 28, siren: 0 }), .86); if (q.more) q.more(k);
   }));
   CG3.across45 = ACROSS45;      // 從咖啡店看對面的警察局（第 46 集也用）
   room("cafe", "seat", (k, ph) => {
