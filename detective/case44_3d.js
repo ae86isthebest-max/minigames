@@ -560,4 +560,5 @@
     if (t === "3/23 14:20") TAG(g, w, h, [.788, .6], "168 萬　連號的新鈔", fade(u, .74, 1.2), "#2a5a94");
   };
   ["c44_shed", "c44_arm", "c44_garage", "c44_living", "c44_yard", "c44_show", "c40_plobby", "c37_rear", "c37_hcam", "c37_top", "c36_lot", "c36_lane"].forEach(s => CLIP3.stage("hand:" + s, CLIP3.cuts(REPLAY44, { over: fx44 })));
+  CG3.home44.wrist = { set: WRIST44, cam: WCAM };      // 後面的集數也用得到（右手腕上的手環）
 })();
