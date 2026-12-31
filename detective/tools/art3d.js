@@ -170,7 +170,7 @@ async function tap({ style, ep, loc, ph, rooms }, b){
       if (wBuddy || wTalk || wSay || peek){ wBuddy = false; wTalk = wSay = peek = null; render(); }
       const cur = TOPW._cur(), R = cur.def.top.rooms[room]; __got.length = 0; T3.spy(cur); if (cur.s.use) TOPW.endUse(); T3.stand(cur, room, ...(T3.first[room] || [100, 100])); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.2); }
       const spot = () => cur.hooks.spots().find(k => TOPW.spotKey(k) === id), who = () => cur.hooks.people().find(k => k.id === id), exit = () => R.exits[id];
-      const look = () => { if (kind === "星"){ const o = spot(); return E3.markAt(cur, o) || E3.spotAt(cur, o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2); } if (kind === "人"){ const o = who(); return E3.personAt(cur, o.x, o.y, 26); } return E3.exitAt(cur, exit(), exit().art || exit().r); };
+      const look = () => { if (kind === "星"){ const o = spot(); return E3.markAt(cur, o) || E3.spotAt(cur, o.r[0] + o.r[2] / 2, o.r[1] + o.r[3] / 2); } if (kind === "人"){ const o = who(), dog = (o.L || (typeof looksFor === "function" && looksFor(o.id)) || {}).kind === "dog"; return E3.personAt(cur, o.x, o.y, dog ? 5 : 26); } return E3.exitAt(cur, exit(), exit().art || exit().r); };
       let q = look(); if (q[0] < .03 || q[0] > .97 || q[1] < .05 || q[1] > .95){      // 不在畫面裡：先走近一點
         const o = kind === "星" && { ...cur.def.top.spots, ...cur.def.top.details }[id.split("+")[0]], to = o ? (E3._.W.b.stand || {})[id] || [o[4], o[5]] : kind === "人" ? (a => [a[0], a[1] + 24])(E3.placeOf(cur, who())) : (() => { const e = exit(), r = (E3.gate(cur, e.to) || e).r || e.r; return [Math.max(30, Math.min(R.w - 30, r[0] + r[2] / 2)), Math.min(R.h - 10, r[1] + r[3] + 20)]; })();
         T3.stand(cur, room, ...T3.free(room, ...to)); for (let i = 0; i < 2; i++){ E3._.W.snap = true; __step(.1); } q = look(); }
@@ -274,7 +274,7 @@ async function clips({ style, ep }, b){
 /* ---------- scenes：劇情畫面（章節、事件、幕間、揭開真相），跟遊戲裡用同一個函式畫 ---------- */
 async function scenes({ style, ep }, b){
   const p = await open(b, { w: WIDE, h: 900 }), cols = +(opt.cols || 3);
-  const r = await p.evaluate(async ([style, ep, only, cols, wide, every, flags]) => {
+  const r = await p.evaluate(async ([style, ep, only, cols, wide, every, flags, cry]) => {
     localStorage.clear(); await openCase(ep - 1); if (TOPW.stop) TOPW.stop(); flags.forEach(f => ARC.set(f, C.id, "found")); const old = style === "2d"; if (!old) E3.use(style); const shots = [], seen = new Set();
     const add = (name, phase, scene, o) => { const k = JSON.stringify([phase, scene, o], (n, v) => n === "mark" || n === "line" && !every ? undefined : v); if (!scene || seen.has(k) || only && !(only.startsWith("scene:") ? scene.includes(only.slice(6)) : name.includes(only))) return; seen.add(k); shots.push({ name, phase, scene, o }); };
     // 一段場面：每一句輪到誰、什麼姿勢、有沒有換場（跟 arc.js 的 vInter 一樣）
@@ -283,7 +283,7 @@ async function scenes({ style, ep }, b){
     (C.phases || []).forEach((q, i) => add("第 " + (i + 1) + " 段", i, q.scene, { phase: i, ...q.sceneOpt }));
     (C.events || []).filter(e => e.scene).forEach(e => play(e.id, e.phase || 0, e.scene));
     const K = C.court || {}, ids = ((typeof K.who === "function" ? K.who(last) : K.who) || C.suspects.filter(q => !q.witness).map(q => q.id)), n = ids.length, cast = (f, pose) => [{ id: "_you", x: 16, y: 100, pose: f ? "stand" : "point", facing: 1 }, ...ids.map((id, j) => ({ id, x: 44 + (n === 1 ? 70 : j * 134 / (n - 1)), y: 96 + j % 2 * 4, pose: f === id ? pose : "stand", facing: -1, mark: f === id }))];
-    if (K.scene) [[null], [ids[0], "cry"], [ids[n - 1], "point"]].forEach(([f, q], i) => add("揭開真相 " + (i + 1), last, K.scene, { ...(K.opt || {}), phase: last, cast: cast(f, q) })); if (C.after && C.after.lines) play("收工之後", last, C.after);
+    if (K.scene) [[null], [ids.includes(cry) ? cry : ids[0], "cry"], [ids[n - 1], "point"]].forEach(([f, q], i) => add("揭開真相 " + (i + 1), last, K.scene, { ...(K.opt || {}), phase: last, cast: cast(f, q) })); if (C.after && C.after.lines) play("收工之後", last, C.after);
     const w = Math.floor(wide / cols), pics = [], lines = [];
     // 有沒有東西擋在人前面：從鏡頭往每個人的臉、身體射線，先碰到房間裡的東西就是擋住了（坐著的人只看上半身）
     const ray = window.THREE && new THREE.Raycaster(), hidden = q => { const { W, cam } = E3._, off = m => { for (let g = m; g; g = g.parent) if (!g.visible) return true; }, M = W.b.hits.filter(m => !off(m)); W.ppl.forEach(([a, P]) => { const top = E3.crownAt(a), y0 = P.g.position.y, rows = (/^sit/.test(a.act || "") ? [] : [.1, .22, .34]).concat([.46, .58, .7, .82]); let n = 0, by = ""; rows.forEach(f => [-7, -3.5, 0, 3.5, 7].forEach(dx => { const v = new THREE.Vector3(P.x + dx, y0 + (top.y - y0) * f, P.z).sub(cam.position), far = v.length() - 9; ray.set(cam.position, v.normalize()); ray.near = 0; ray.far = far; const h = ray.intersectObjects(M, false)[0]; if (h){ n++; by = by || (h.object.name || h.object.material.name || "?") + " " + h.point.toArray().map(Math.round); } }));
@@ -293,7 +293,7 @@ async function scenes({ style, ep }, b){
       const im = document.createElement("canvas"); im.width = cv.width; im.height = cv.height; im.getContext("2d").drawImage(cv, 0, 0); pics.push([im, q.name + "　" + q.scene]); }
     if (!pics.length) return { lines, n: 0 }; const h = Math.round(w * 9 / 16), out = document.createElement("canvas"); out.width = w * cols; out.height = Math.ceil(pics.length / cols) * h; const g = out.getContext("2d"); g.font = "600 13px sans-serif";
     pics.forEach(([im, t], i) => { const x = i % cols * w, y = Math.floor(i / cols) * h; g.drawImage(im, x, y, w, h); T3.label(g, t, x + 6, y + h - 8); }); return { lines, n: pics.length, url: out.toDataURL("image/jpeg", .88) };
-  }, [style, ep, opt.only, cols, WIDE, !!opt.lines, opt.arc ? opt.arc.split(",") : []]);
+  }, [style, ep, opt.only, cols, WIDE, !!opt.lines, opt.arc ? opt.arc.split(",") : [], opt.cry]);
   if (r.url) r.lines.push(save(`scenes_ep${ep}_${style}`, r.url)); await p.close(); return { lines: r.lines, bad: p.errs.length > 0, sum: r.n + " 張", errs: p.errs }; }
 
 /* ---------- people：這一集的人物造型 ---------- */

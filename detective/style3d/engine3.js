@@ -206,6 +206,8 @@ const E3 = (() => {
     const px2 = P => { const a = scr(P.x, P.y, P.z); return [a[0] * r.width, a[1] * r.height]; }, toLine = (A, B) => { const dx = B[0] - A[0], dy = B[1] - A[1], t = K.clamp(((px - A[0]) * dx + (py - A[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - A[0] - dx * t, py - A[1] - dy * t); };
     let who = null, best = 9; (W.ppl || []).forEach(([q, p]) => { if (q.kind === "you" || q.prop) return; const [foot, top] = bodyOf(p), tall = 44 * (p.look.size || 1), buddy = q.kind === "buddy", wide = .3 * Math.abs(px2(foot)[1] - px2(foot.clone().setY(foot.y + tall))[1]), hi = q.arrow ? top.clone().setY(top.y + 6) : foot.clone().lerp(top, .84), d = toLine(px2(foot.clone().lerp(top, .2)), px2(hi)) / wide, rank = d + (buddy ? .45 : 0);
       if (d < 1 && rank < best){ best = rank; who = hit(q.x, q.y - 20, { who: q.id, buddy }); } });
+    // 狗是房間自己擺的（F.dog），不在 W.ppl 裡：照資料的位置找（趴著的沿著身體，坐著的從腳到頭）
+    cur.hooks.people().forEach(q => { if (!q.L || q.L.kind !== "dog" || q.room && q.room !== cur.s.room) return; const z = q.y - wall, sit = q.act === "sit", s = sit ? 2 : 10, A = px2({ x: q.x - s, y: 4, z }), B = px2({ x: q.x + s, y: sit ? 21 : 7, z }), d = toLine(A, B) / (9 * Math.abs(px2({ x: q.x + 1, y: 4, z })[0] - px2({ x: q.x, y: 4, z })[0]) || 1); if (d < 1 && d < best){ best = d; who = hit(q.x, q.y - 20, { who: q.id }); } });
     const seen = best > .5 && closest(spots, 9 * u); if (seen) return seen; if (who) return who;      // 看過的東西旁邊有人：正好點在東西上、又不是點在那個人正中間，就算點到東西
     // 手指離位置夠近也算
     const near = closest(fresh, 25 * u) || closest(spots, 18 * u); if (near) return near;
