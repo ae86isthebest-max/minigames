@@ -106,7 +106,7 @@
   /* ---------- 室外 ----------
      地面往外多鋪一圈（鏡頭照不到盡頭），後面立一張遠景
      o＝{ ground:{ kind, c, … }, out 左右多鋪幾格, front 前面多鋪幾格, z0 地面後緣（遠景就立在那裡）, far 遠景怎樣畫（ART2D.far({…})）, fy 遠景從多高開始, fh 遠景多高 } */
-  P.outdoor = function (o){ const k = this, e = o.out ?? 60, z0 = o.z0 ?? -14; k.h = o.h ?? 92; if (o.ground) k.floor({ x0: -e, x1: k.w + e, z0, z1: k.d + (o.front ?? 50), slab: 0, ...o.ground }); if (o.far){ const y = o.fy ?? -8, z = (o.fz ?? z0) + .1, w = k.w + e * 2 + 90, h = o.fh ?? 110; k.pic(k.w / 2, y, z, w, h, o.far, { far: true, k: 3 }); if (o.far.sky) k.tall(() => k.pic(k.w / 2, y + h - .3, z, w, 190, SKY3.above(o.far.sky), { far: true, k: 2 })); } return k; };
+  P.outdoor = function (o){ const k = this, e = o.out ?? 60, z0 = o.z0 ?? -14; k.h = o.h ?? 92; if (o.ground) k.floor({ x0: -e, x1: k.w + e, z0, z1: k.d + (o.front ?? 50), slab: 0, ...o.ground }); if (o.far){ const y = o.fy ?? -8, z = (o.fz ?? z0) + .1, w = k.w + e * 2 + 90, h = o.fh ?? 110; k.pic(k.w / 2, y, z, w, h, o.far, { far: true, k: 3 }); if (o.far.sky) k.tall(() => k.pic(k.w / 2, y + h - 4, z, w, 194, SKY3.above(o.far.sky), { far: true, k: 2 })); } return k; };
   // 獨立的一道牆（圍牆、矮牆）：沿 x 方向；ry 轉方向。cap 牆頂的顏色
   FURN.wall = (k, o) => { const { w = 60, h = 28, d = 7 } = o, c = k.c(o.c || "stone"); k.blob(0, 0, w + 10, d + 12); k.use("rough"); if (o.pat === "brick"){ k.box(0, 0, 0, w, h - 2, d - 1.6, sh(c, -.25), { r: .1, seg: 1 }); [0, 180].forEach(a => k.at(0, 0, 0, a, () => k.at(0, 0, d / 2 - .8, 0, () => PAT.brick(k, -w / 2, w / 2, 0, h - 2, c, [])))); } else { k.box(0, 0, 0, w, h - 2, d, c, { r: k.v(1.4, .4) }); k.box(0, 0, 0, w + .6, 4, d + 1.6, sh(c, -.14), { r: k.v(1.2, .4) }); } k.box(0, h - 3, 0, w + 1.4, 3, d + 3, k.c(o.cap || "ivory"), { r: k.v(1.4, .5) }); };
 

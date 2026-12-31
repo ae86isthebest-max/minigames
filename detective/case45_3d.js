@@ -97,7 +97,7 @@
     k.at(38, 19, .2, 0, () => F.callpanel45(k, { lit: v.lamp })); k.at(100, 24, .2, 0, () => F.wardmed45(k, { open: v.med ?? (() => 0) })); k.at(175, 21, .2, 0, () => F.propcab45(k, { open: v.open ?? 2187, bagin: v.bagin })); k.put("wallClock", 72, 0, { y: 38, r: 6.4, c: "=#f4f2ea", sec: 0, now: v.now }); k.at(134, 57.4, 1, 0, () => F.halltube45(k, { w: 44, wall: 1 })); k.pic(134, 24, .5, 15, 20, ART2D.dutylist45, { k: 16 });
     // 值勤台
     k.put("desk", 92, 32, { w: 86, d: 22, h: 17.5, c: WALNUT, l: "drawers", r: "drawers", m: "=#6f7b88" }); if (!v.nochair) k.put("nightchair45", 130, 11, { ry: v.cry ?? 0 }); [[61, "=#2f3742", v.scr1 || ART2D.hallmon45], [81, "=#2f3742", v.scr2 || ART2D.cellmon45]].forEach(([x, c, d], i) => k.at(x, 17.5, 29, i ? -4 : 5, () => F.monitor(k, { w: 21, h: 13.4, back: 0, c, draw: d }), .84)); k.at(71, 17.5, 38.6, 0, () => F.keyboard(k, {}), .8);
-    sheet(k, 103, 17.6, 34, 3, 9, 12, ART2D.patrol45, "=#fffdf6"); k.at(119, 17.5, 32, -6, () => F.patrolprint45(k, {})); if (!v.notea) k.at(91.6, 17.5, 39, 0, () => F.lidtea45(k, {}), .92); k.at(132, 17.5, 29, 0, () => F.phone(k, { c: "=#39424e" }), .78);
+    if (v.cert == null) sheet(k, 103, 17.6, 34, 3, 9, 12, ART2D.patrol45, "=#fffdf6"); k.at(119, 17.5, 32, -6, () => F.patrolprint45(k, {})); if (!v.notea && !v.cert) k.at(91.6, 17.5, 39, 0, () => F.lidtea45(k, {}), .92); k.at(132, 17.5, 29, 0, () => F.phone(k, { c: "=#39424e" }), .78);
     // 長鋼桌：保管袋和托盤
     k.put("counttable45", 176, 34, { w: 54, d: 20 }); if (bag) k.at(158, 17, 34, 4, () => F.propbag45(k, { cut: bag > 1 }), .84); if (bag === 1) k.pic(158, 19.6, 26, 11, 2, ART2D.sealslip45, { lay: 1, k: 30 }); if (tray) k.at(184, 17, 34, 0, () => F.proptray45(k, { tube: v.tube ?? 1, band: v.band ?? 1 }));
     if (v.more) v.more(k);
@@ -105,11 +105,13 @@
     return DKL; };
   // 鐵門：上半截是鐵柵（門扇下緣中央是原點，正面 +z）
   const IRONB = (q, w, h) => { const c = q.c(IDOOR), lo = sh(c, -.22); q.use("paint"); q.box(0, h * .52, .5, w - 3, h * .4, .5, "=#cdd6d0", { r: .1, seg: 1 }); [h * .5, h * .92].forEach(y => q.box(0, y, .9, w - 1.4, 2, 1.2, lo, { r: .3, seg: 1 })); q.use("metal"); for (let i = 0; i < 6; i++) q.rod([-w / 2 + 3 + i * (w - 6) / 5, h * .52, 1.2], [-w / 2 + 3 + i * (w - 6) / 5, h * .93, 1.2], .6, "=#56637a", { seg: 8 }); q.use("paint"); q.box(0, 2, .8, w - 3, h * .4, .8, sh(c, .06), { r: .3, seg: 1 }); q.use("metal"); q.box(w / 2 - 3, h * .42, 1.4, 1.5, 6, 1.2, "=#c9d0d4", { r: .4, seg: 1 }); };
-  room("jail", "desk", k => { const b = got("o45_bag"), op = PEEKV(k, "d45_meddesk"); return { ...DESK45(k, { lamp: () => [], bagin: b ? 0 : 1, bag: b ? 2 : 0, tray: b ? 1 : 0, med: () => op.v }), view: 262,
+  // 分段的大圖和最後推理（p8）：有人物名單的時候，用另外擺好的樣子
+  const SCN45 = o => !o.clip && !o.set && !!(o.people || o.cast);
+  room("jail", "desk", k => { if (SCN45(k.o)) return k.o.cast ? court45(k) : chapB45(k); const b = got("o45_bag"), op = PEEKV(k, "d45_meddesk"); return { ...DESK45(k, { lamp: () => [], bagin: b ? 0 : 1, bag: b ? 2 : 0, tray: b ? 1 : 0, med: () => op.v }), view: 262,
     stand: { doc45_patrol: [103, 118], doc45_punch: [121, 118], cctv45_hall: [58, 118], cctv45_cell: [80, 118], d45_tea: [90, 118], o45_bag: b ? [157, 118] : [210, 84], o45_capsule: [186, 118], o45_band: [197, 118], d45_cabs: [212, 82], d45_chair: [142, 118], d45_meddesk: [100, 72], d45_ddoor: [22, 104] },
     poses: [{ at: [126, 76], x: 130, z: 10 + sitz(k), up: k.v(2, .6), head: -14 }, { at: [212, 100], act: "idle", x: 218, z: 42, head: -50 }, { at: [232, 100], act: "idle", x: 224, z: 42, head: -48 }, { at: [64, 112], act: "read", x: 40, z: 40, head: 42 }, { at: [24, 122], act: "idle", x: 17, z: 74, head: 52 }], hold: q => q.id === "fang" ? "stand+armpit@folder40" : q.id === "qi" && "stand+hold@peakcap45", peeks: {
       doc45_patrol: DOWN(103, 34, { h: 43, dz: 14.5, pitch: 61, fov: 31, dx: 4.4 }), doc45_punch: { eye: [126, 38, 62], pitch: 22, yaw: 0, fov: 26, me: 0 }, o45_panel: { eye: [45, 34, 40], pitch: 2, yaw: 0, fov: 42, me: 0 }, cctv45_hall: { eye: [63, 30, 62], pitch: 8, yaw: 0, fov: 34, me: 0, side: 0 }, cctv45_cell: { eye: [88, 30, 62], pitch: 8, yaw: 0, fov: 36, me: 0, side: 0 }, d45_tea: DOWN(91.6, 39, { h: 36, dz: 11, pitch: 58, fov: 30, side: 0, dx: 0 }), d45_meddesk: { eye: [104, 36, 44], pitch: 2, yaw: 0, fov: 42, me: 0 },
-      o45_bag: b ? DOWN(159, 34, { h: 50, dz: 18, pitch: 61, fov: 36, dx: 5 }) : { eye: [201, 44, 40], pitch: 6, yaw: 0, fov: 36, me: 0 }, o45_capsule: DOWN(191, 33.4, { h: 36, dz: 11, pitch: 60, fov: 30, dx: 3 }), o45_band: DOWN(192, 29.4, { h: 36, dz: 11, pitch: 60, fov: 30, dx: 3 }), d45_cabs: { eye: [175, 42, 56], pitch: 4, yaw: 0, fov: 50, me: 0 }, d45_chair: { eye: [151, 33, 33], pitch: 31, yaw: 43, fov: 50, me: 0 }, d45_ddoor: { eye: [42, 34, 44], pitch: 6, yaw: 84, fov: 46, me: 0, side: 0 } } }; }, () => got("o45_bag") ? "b" : "a");
+      o45_bag: b ? DOWN(159, 34, { h: 50, dz: 18, pitch: 61, fov: 36, dx: 5 }) : { eye: [201, 44, 40], pitch: 6, yaw: 0, fov: 36, me: 0 }, o45_capsule: DOWN(191, 33.4, { h: 36, dz: 11, pitch: 60, fov: 30, dx: 3 }), o45_band: DOWN(192, 29.4, { h: 36, dz: 11, pitch: 60, fov: 30, dx: 3 }), d45_cabs: { eye: [175, 42, 56], pitch: 4, yaw: 0, fov: 50, me: 0 }, d45_chair: { eye: [151, 33, 33], pitch: 31, yaw: 43, fov: 50, me: 0 }, d45_ddoor: { eye: [42, 34, 44], pitch: 6, yaw: 84, fov: 46, me: 0, side: 0 } } }; }, o => SCN45(o) ? (o.cast ? "c" : "p") : got("o45_bag") ? "b" : "a");
 
   /* ================= 忠二舍・走廊 ================= */
   const HLW = C3("#e2e4d8", "#e1e0d2", "#c6c7ba", "#ecedde"), HLF = { ...C3("#cdd0c6", "#cccdc2", "#a7aaa0", "#dadcd2"), block: "=#c6c9c0" }, HLF2 = { ...C3("#c0c4ba", "#c1c3b8", "#9b9f95", "#ced1c7"), block: "=#b9bdb4" }, HALLDAY = { night: () => false, dayL: { key: "#f8f8ec", k: .82, sky: "#e8eeee", land: "#9aa096", h: .85, env: .57 } };
@@ -126,8 +128,8 @@
     k.put("extinguisher", 322, 7, {}); if (v.more) v.more(k);
     mark("o45_door", HDX(7), 25, 3); mark("o45_patrolbtn", 338, 33, 4); mark("o45_cam", 14, 56, 8); mark("d45_door6", HDX(6), 32, 3); mark("d45_door8", HDX(8), 32, 3); mark("d45_far", HDX(10), 32, 3); mark("d45_tube", 186, 58, 6);
     return HALLDAY; };
-  room("jail", "hall", k => ({ ...HALL45(k), view: 262, stand: { o45_patrolbtn: [336, 78], d45_door6: [32, 92] }, peeks: {
-    o45_door: { eye: [87, 28, 58], pitch: 4, yaw: 0, fov: 42, me: 0 }, o45_patrolbtn: { eye: [334, 27, 32], pitch: 2, yaw: 0, fov: 42, me: 0 }, o45_cam: { eye: [30, 44, 40], pitch: -12, yaw: 26, fov: 38, me: 0 }, d45_door6: { eye: [32, 32, 44], pitch: 2, yaw: 0, fov: 40, me: 0 }, d45_door8: { eye: [129, 29, 44], pitch: 5, yaw: 3, fov: 44, me: 0 }, d45_far: { eye: [146, 34, 50], pitch: 5, yaw: -44, fov: 46, me: 0, side: 0 }, d45_tube: { eye: [186, 44, 40], pitch: -18, yaw: 0, fov: 44, me: 0 } } }));
+  room("jail", "hall", k => SCN45(k.o) ? chapA45(k) : ({ ...HALL45(k), view: 262, stand: { o45_patrolbtn: [336, 78], d45_door6: [32, 92] }, peeks: {
+    o45_door: { eye: [85, 28, 53], pitch: 4, yaw: 0, fov: 46, me: 0 }, o45_patrolbtn: { eye: [334, 27, 32], pitch: 2, yaw: 0, fov: 42, me: 0 }, o45_cam: { eye: [30, 44, 40], pitch: -12, yaw: 26, fov: 38, me: 0 }, d45_door6: { eye: [32, 32, 44], pitch: 2, yaw: 0, fov: 40, me: 0 }, d45_door8: { eye: [129, 29, 44], pitch: 5, yaw: 3, fov: 44, me: 0 }, d45_far: { eye: [146, 34, 50], pitch: 5, yaw: -44, fov: 46, me: 0, side: 0 }, d45_tube: { eye: [186, 44, 40], pitch: -18, yaw: 0, fov: 44, me: 0 } } }), o => SCN45(o) ? "p" : "");
 
   /* ================= 7 房 ================= */
   const CEW = C3("#d6d5c4", "#d5d2c0", "#b7b5a4", "#e2e1d0"), CEF = C3("#bdbdb0", "#bdbbad", "#97978b", "#cac9bc"), CELLD = { night: () => false, dayL: { key: "#eef3f0", k: .78, sky: "#dfe7e8", land: "#929c96", h: .84, env: .55 } };
@@ -144,7 +146,7 @@
     if (v.more) v.more(k);
     mark("o45_bed", 164, 18, 52); mark("o45_cup", 114, 21.6, 6); mark("o45_packet", 57, 12.4, 10); mark("o45_toilet", 105, 5, 30); mark("o45_button", 45, 28, 5); mark("o45_paper", 131, 17, 8); mark("d45_cdoor", 22, 32, 2); mark("d45_win", 176, 54, 3); mark("d45_patch", 177, 33, 2); mark("d45_lowwall", 86, 26, 44); mark("d45_light", 95, 58.6, 6);
     return CELLD; };
-  room("jail", "cell", k => ({ ...CELL45(k), view: 214, stand: { d45_lowwall: [72, 112], o45_cup: [114, 84], o45_paper: [131, 84], d45_win: [136, 90], d45_patch: [138, 90], o45_toilet: [116, 104], o45_packet: [58, 88], o45_bed: [136, 104] }, peeks: {
+  room("jail", "cell", k => ({ ...CELL45(k, { more: () => k.tall(() => SHOWN(k, () => LOOKING("o45_bed"), () => FRONTC45(k))) }), view: 214, stand: { d45_lowwall: [72, 112], o45_cup: [114, 84], o45_paper: [131, 84], d45_win: [136, 90], d45_patch: [138, 90], o45_toilet: [116, 104], o45_packet: [58, 88], o45_bed: [136, 104] }, peeks: {
     o45_bed: { eye: [180, 60, 104], pitch: 35, yaw: 2, fov: 50, me: 0 }, o45_cup: { eye: [118, 27, 32], pitch: 20, yaw: 0, fov: 34, me: 0 }, o45_packet: { eye: [61, 32, 25], pitch: 52, yaw: 0, fov: 36, me: 0 }, o45_toilet: { eye: [112, 48, 54], pitch: 48, yaw: 6, fov: 40, me: 0 }, o45_button: { eye: [48, 26, 30], pitch: 4, yaw: 0, fov: 42, me: 0 }, o45_paper: DOWN(131, 7.7, { h: 40, dz: 14, pitch: 61, fov: 28, dx: 3.4 }),
     d45_cdoor: { eye: [28, 28, 56], pitch: 3, yaw: 4, fov: 46, me: 0 }, d45_win: { eye: [170, 40, 44], pitch: -10, yaw: -6, fov: 40, me: 0 }, d45_patch: { eye: [177, 30, 36], pitch: 2, yaw: 0, fov: 40, me: 0 }, d45_lowwall: { eye: [58, 40, 78], pitch: 26, yaw: -32, fov: 44, me: 0 }, d45_light: { eye: [95, 44, 40], pitch: -18, yaw: 0, fov: 44, me: 0 } } }));
 
@@ -171,23 +173,34 @@
   // 登錄表：每一行兩個簽名（採的人、驗的人）
   const REG45 = (g, w, h) => { R(g, 0, 0, w, h, "#f4f8fb"); R(g, 0, 0, w, h * .12, "#2f5f8f"); T(g, "證物登錄　2187", w * .5, h * .065, h * .07, "#ffffff", { b: 800 }); ["編號", "品名", "採", "驗"].forEach((t, i) => T(g, t, w * [.12, .4, .7, .88][i], h * .17, h * .055, "#5a6378", { b: 700 })); [["45-01", "塑膠水杯", "吳"], ["45-02", "杯內的水", "吳"], ["45-03", "鋁箔包", "許"], ["45-04", "地面檢體", "吳"], ["45-05", "同批鋁箔包", "許"], ["45-06", "黑色手環", "許"], ["45-07", "小銅管", "許"], ["45-08", "血液", "錢"]].forEach((q, i) => { const y = h * (.25 + i * .092); if (i % 2) R(g, 0, y - h * .044, w, h * .088, "#e2ebf3"); T(g, q[0], w * .12, y, h * .055, "#26334a", { b: 800 }); T(g, q[1], w * .4, y, h * .055, "#26334a", { b: 600 }); T(g, q[2], w * .7, y, h * .06, "#2b4c9b", { b: 800 }); T(g, "陳葵", w * .88, y, h * .06, "#c98a12", { b: 900 }); }); };
   // 4 月 12 日的照片：牆上的小藥櫃、玻璃門，下層一個藥袋和一個咖啡色的小瓶子
-  const PHOTO412 = (g, w, h) => { R(g, 0, 0, w, h, "#fffef8"); const x = w * .06, y = h * .05, a = w * .88, b = h * .72; R(g, x, y, a, b, "#d9e3cf"); R(g, x + a * .2, y + b * .1, a * .6, b * .78, "#fbfaf4"); R(g, x + a * .25, y + b * .15, a * .5, b * .68, "#dfe6e4"); R(g, x + a * .25, y + b * .48, a * .5, b * .025, "#fbfaf4"); R(g, x + a * .31, y + b * .27, a * .1, b * .21, "#4a86c8"); R(g, x + a * .44, y + b * .3, a * .09, b * .18, "#ffffff"); O(g, x + a * .62, y + b * .39, a * .05, "#f0b429", b * .09); R(g, x + a * .3, y + b * .55, a * .24, b * .28, "#fffdf6"); R(g, x + a * .3, y + b * .55, a * .24, b * .06, "#3a86c8"); T(g, "心臟內科", x + a * .42, y + b * .7, a * .045, "#26334a", { b: 800 }); RR(g, x + a * .6, y + b * .66, a * .09, b * .17, a * .015, "#7a4a2c"); R(g, x + a * .615, y + b * .61, a * .06, b * .05, "#2c2320"); P(g, [[x + a * .26, y + b * .82], [x + a * .42, y + b * .16], [x + a * .48, y + b * .16], [x + a * .32, y + b * .82]], "rgba(255,255,255,.35)"); T(g, "4/12　永福街　後面的房間", w * .5, h * .87, h * .07, "#26334a", { b: 700 }); };
+  const PHOTO412 = (g, w, h) => { R(g, 0, 0, w, h, "#fffef8"); const x = w * .06, y = h * .05, a = w * .88, b = h * .72; R(g, x, y, a, b, "#d9e3cf"); R(g, x + a * .2, y + b * .1, a * .6, b * .78, "#fbfaf4"); R(g, x + a * .25, y + b * .15, a * .5, b * .68, "#dfe6e4"); R(g, x + a * .25, y + b * .48, a * .5, b * .025, "#fbfaf4"); R(g, x + a * .31, y + b * .27, a * .1, b * .21, "#4a86c8"); R(g, x + a * .44, y + b * .3, a * .09, b * .18, "#ffffff"); O(g, x + a * .62, y + b * .39, a * .05, "#f0b429", b * .09); R(g, x + a * .3, y + b * .55, a * .24, b * .28, "#fffdf6"); R(g, x + a * .3, y + b * .55, a * .24, b * .06, "#3a86c8"); T(g, "心臟內科", x + a * .42, y + b * .7, a * .045, "#26334a", { b: 800 }); RR(g, x + a * .6, y + b * .66, a * .09, b * .17, a * .015, "#7a4a2c"); R(g, x + a * .615, y + b * .61, a * .06, b * .05, "#2c2320"); P(g, [[x + a * .26, y + b * .82], [x + a * .42, y + b * .16], [x + a * .48, y + b * .16], [x + a * .32, y + b * .82]], "rgba(255,255,255,.35)"); T(g, "4/12　永福街　後面的房間", w * .5, h * .87, w * .078, "#26334a", { b: 700 }); };
   room("lab", "lab", (k, ph) => {
     const RM = CG3.lab(k, ph, { screens: [ART2D.foilview45, ART2D.desktop(), REG45], bench: q => { q.at(49, 18, 35, 0, () => F.microscope(q, {}), .92); q.at(68, 18, 40, -4, () => F.foilslide45(q, {})); q.at(92, 18, 38, 0, () => F.cup(q, { c: "#f6c945", fill: "#5a3a22" }), 1.2); q.at(84, 18, 30, 8, () => F.clipboard(q, { w: 10, d: 13, draw: ART2D.doc({ n: 6 }) })); q.mark("d45_scope", 49, 42, 35); },
       props: q => { q.at(141, 0, 47, 0, () => F.cart(q, { w: 46, d: 18, h: 21, n: 2 })); q.at(132, 22, 47, 6, () => F.bandread45(q, {}), .92); q.at(154, 22, 47, 0, () => { q.use("wood"); q.box(0, 0, 0, 15, 2.6, 6, "=#e9edf0", { r: .4, seg: 1 }); [["=#d8433a", -5.6], ["=#8a5ac8", -2.8], ["=#e9b93a", 0], ["=#4f9fd8", 2.8], ["=#7a8a96", 5.6]].forEach(([c, x]) => { q.use("plain"); q.turn(x, 1.6, 0, [[0, 0], [.9, 0], [.9, 6.4], [0, 6.4]], "=#f3efe6", { seg: 12, round: 1 }); q.turn(x, 7.8, 0, [[0, 0], [1.15, 0], [1.15, 2], [0, 2]], c, { seg: 12, round: 1 }); q.pic(x, 3.2, .96, 1.7, 3, (g, a, b) => { R(g, 0, 0, a, b, "#fffdf4"); T(g, "2187", a / 2, b * .5, .62, "#26334a", { b: 900 }); }, { k: 50 }); }); }); q.mark("d45_reader", 141, 33, 46); } });
-    k.at(172, 28, 1.2, 0, () => F.hungclip35(k, { w: 13, h: 16, draw: PHOTO412 })); k.mark("o45_medphoto", 172, 38, 3); k.mark("d45_screen", 239, 34, 14);
-    return { ...RM, stand: { d45_scope: [50, 116], d45_reader: [141, 130], d45_screen: [246, 104], o45_medphoto: [172, 78] }, poses: [{ at: [76, 112], act: "type", x: 94, z: 58, head: 160, turn: 44, as: "write" }, { at: [76, 112], act: "look", x: 94, z: 60, head: 30, as: "idle", mood: "sad" }, { at: [236, 94], act: "type", as: "look" }], peeks: {
-      d45_scope: { eye: [54, 40, 62], pitch: 26, yaw: 0, fov: 40, me: 0, side: 0 }, d45_reader: { eye: [141, 48, 76], pitch: 38, yaw: 0, fov: 40, me: 0, side: 0 }, d45_screen: { eye: [239, 32, 46], pitch: 5, yaw: 0, fov: 40, me: 0, side: 0 }, o45_medphoto: { eye: [175, 37, 30], pitch: 2, yaw: 0, fov: 40, me: 0 } } };
+    k.at(168.4, 29, 1.2, 0, () => F.hungclip35(k, { w: 10, h: 14, draw: PHOTO412 })); k.mark("o45_medphoto", 168.4, 38, 3); k.mark("d45_screen", 239, 34, 14);
+    return { ...RM, stand: { d45_scope: [50, 116], d45_reader: [141, 130], d45_screen: [246, 104], o45_medphoto: [168, 78] }, poses: [{ at: [76, 112], act: "type", x: 94, z: 58, head: 160, turn: 44, as: "write" }, { at: [76, 112], act: "look", x: 94, z: 60, head: 30, as: "idle", mood: "sad" }, { at: [236, 94], act: "type", as: "look" }], peeks: {
+      d45_scope: { eye: [54, 40, 62], pitch: 26, yaw: 0, fov: 40, me: 0, side: 0 }, d45_reader: { eye: [141, 48, 76], pitch: 38, yaw: 0, fov: 40, me: 0, side: 0 }, d45_screen: { eye: [239, 32, 46], pitch: 5, yaw: 0, fov: 40, me: 0, side: 0 }, o45_medphoto: { eye: [167.4, 37, 20], pitch: 3, yaw: 0, fov: 48, me: 0 } } };
   });
 
   /* ================= 海風咖啡（外面的座位） ================= */
   const BOARD45 = (g, w, h) => { R(g, 0, 0, w, h, "#2f3d38"); const c = "#fff6dc"; hand45(g, "今日", w * .5, h * .15, w * .17, "#ffd76a"); ["黑咖啡", "烏龍", "滷蛋"].forEach((t, i) => hand45(g, t, w * (i === 2 ? .42 : .5), h * (.38 + i * .21), w * .17, c)); const x = w * .8, y = h * .8, r = w * .075; g.strokeStyle = "#ffd76a"; g.lineWidth = w * .018; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.stroke(); g.beginPath(); g.arc(x, y, r * .55, .4, 2.75); g.stroke(); [-.36, .36].forEach(d => O(g, x + r * d, y - r * .24, r * .12, "#ffd76a")); };
   const hand45 = (g, t, x, y, s, c) => { [...t].forEach((q, i) => { g.save(); g.translate(x + (i - (t.length - 1) / 2) * s * 1.04, y + Math.sin(i * 2.3) * s * .06); g.rotate(Math.sin(i * 1.7) * .07); T(g, q, 0, 0, s, c, { b: 700 }); g.restore(); }); };
+  // 近看用的：馬路的對面（警察局、兩邊的店、路邊的樹和警車）。從桌子那邊往馬路看過去（+z）
+  const ACROSS45 = (k, on) => k.tall(() => SHOWN(k, on, () => {
+    BIGSKY(k, "day", "city", 196, 640, 180, 1800, -190); const AS = C3("#5a6478", "#646e82", "#4c5566", "#525e74"), Z = 332;
+    k.floor({ kind: "asphalt", c: AS, x0: -240, x1: 640, z0: 240, z1: 312, y: -4, slab: 0 }); k.use("plain"); [241, 258, 275, 292].forEach(z => k.box(236, -4, z, 46, .3, 9.4, "=#f4efe2", { r: 0, seg: 1 }));
+    k.use("stone"); k.box(200, -4, 322, 900, 4, 22, "=#cfc6b4", { r: .8, seg: 1 }); k.pic(196, 0, Z, 520, 150, ART2D.policefront45, { ry: 180, cut: 1, k: 3.4 });
+    // 同一張圖，再把每一棟房子的牆自己貼一次（早上的光，牆是亮的）
+    [[0, 0, 62, 92], [62, 0, 66, 108], [128, 0, 264, 129], [236, 129, 48, 12], [392, 0, 64, 102], [456, 0, 64, 88]].forEach(([x, y, w, h]) => k.pic(456 - x - w / 2, y, Z - .4, w, h, (g, W, H) => { const u = W / w; g.save(); g.translate(-x * u, H + y * u - 150 * u); ART2D.policefront45(g, 520 * u, 150 * u); g.restore(); }, { ry: 180, lit: 1, k: 4 }));
+    // 凸出來的雨遮和台階（圖是反過來擺的：圖的正中央在 x 196）
+    k.use("paint"); k.box(196, 32, Z - 7, 56, 3, 15, "=#f1ead8", { r: .6, seg: 1 }); [-25, 25].forEach(x => k.rod([196 + x, 0, Z - 12], [196 + x, 32, Z - 12], 1, "=#e9e2cf")); k.use("stone"); [[0, 48, 9], [1.3, 42, 6]].forEach(([y, w, d]) => k.box(196, y, Z - d / 2, w, 1.3, d, "=#ddd3bd", { r: .3, seg: 1 }));
+    [[88, 0], [306, 1]].forEach(([x, i]) => k.put("tree", x, Z - 11, { h: 52, r: 14, seed: 5 + i })); k.at(262, -4, 297, 0, () => F.car(k, { kind: "patrol", W: 28, siren: 0 }), .86);
+  }));
   room("cafe", "seat", (k, ph) => {
     const RM = STAGE3.cafeseat(k, { time: "morning", ep: 45, seats: [0, 5], out: [0, 5], dog: [70, 64], calm: 1, to: "shop", bike: 0, scooter: 0, board: BOARD45 }), Y = 17.2, Z1 = 45;
     k.at(238, Y, Z1 + 3, 12, () => F.newsfold45(k, {}), .95);
-    k.mark("o45_news", 238, 21, Z1 + 6); k.mark("d45_station", 236, 2, 90); k.mark("d45_dog", 74, 10, 66); k.mark("d45_menu", 131, 24, 34);
-    return { ...RM, stand: { o45_news: [226, 122], d45_station: [204, 122], d45_dog: [96, 126] }, peeks: { d45_station: { eye: [196, 34, 70], yaw: 180, pitch: -7, fov: 40, me: 0 } }, poses: [{ at: [60, 107], act: "sit", x: 64, z: Z1 + 3 + sitz(k), up: k.v(4.4, 2.4), head: 56 }, { at: [276, 107], act: "sit", x: 264, z: Z1 + 3 + sitz(k), up: k.v(4.4, 2.4), head: -56 }] };
+    k.mark("o45_news", 238, 21, Z1 + 6); k.mark("d45_station", 236, 2, 90); ACROSS45(k, () => LOOKING("d45_station")); k.mark("d45_dog", 74, 10, 66); k.mark("d45_menu", 131, 24, 34);
+    return { ...RM, stand: { o45_news: [226, 122], d45_station: [204, 122], d45_dog: [96, 126] }, peeks: { d45_station: { eye: [196, 34, 92], yaw: 180, pitch: -8, fov: 38, me: 0 } }, poses: [{ at: [60, 107], act: "sit", x: 64, z: Z1 + 3 + sitz(k), up: k.v(4.4, 2.4), head: 56 }, { at: [276, 107], act: "sit", x: 264, z: Z1 + 3 + sitz(k), up: k.v(4.4, 2.4), head: -56 }] };
   });
 
   /* ================= 永福街 46 巷 9 號（第 44 集的家，三天以後） ================= */
@@ -398,4 +411,37 @@
     if (t === "4/15 10:30"){ const R5 = [["外傷", "沒有"], ["針孔", "沒有"], ["毒物", "沒有"], ["水", "就是水"], ["門", "沒有開過"]], n = Math.floor(within(u, .08, .56) * 5.99); if (n > 0) NOTECARD(g, w, h, fade(u, .08, 1.3), [.05, .12], R5.slice(0, n).map(([a, b]) => [a + "　" + b, "#2b3556", 1]), .24); VESSEL(g, w, h, fade(u, .6, 1.3), [.84, .36], soft(within(u, .62, .84))); }
   };
   { const RP = CLIP3.cuts(REPLAY45, { over: fx45 }), both = (T, over) => either(CLIP3.cuts(T, { over }), RP); CLIP3.stage("detention:c45_visit", both(VTAB, VFX)); CLIP3.stage("detention:c45_hall", both(HTAB, HFX)); ["c45_cell", "c45_bed", "c45_clinic", "c45_desk", "c45_aut"].forEach(s => CLIP3.stage("detention:" + s, RP)); }
+  /* ================= 劇情：兩張分段的大圖、最後推理 ================= */
+  const FREE45 = { edge: 1e4, block: [], poses: [], stand: {}, gates: null, tags: null, peeks: null }, look45 = id => lookOf(id) || extraOf("jail", id) || W45[id] || ARC.look(id);
+  // AT(o)＝每個人站哪裡 { id: [x, z, 朝向, 姿勢, 其他] }
+  const placed45 = (wall, AT) => (p, o) => { const q = AT(o)[p.id]; if (!q) return null; return { x: q[0], y: q[1] + wall, head: q[2], ...(q[3] ? { ...CLIP3.pose(q[3], p.L), talking: p.act === "talk" } : {}), ...(q[4] || {}) }; };
+  const who45 = (id, x, z, head, pose, more, wall = 60) => ({ id, L: look45(id), x, y: wall + z, head, act: "idle", ...(pose ? CLIP3.pose(pose, look45(id)) : {}), ...(more || {}) });
+  Object.assign(CLIP3.ARM, {
+    // 兩隻手按在桌上（左手壓著卷宗，右手拿筆）
+    sign45: { t: 2.6, item: "pen", get k(){ const s = E3.style === "toy" ? 22 : E3.style === "block" ? 14 : 0; return [{ sF: 26 + s, eF: 38, oF: 4, sB: 24 + s, eB: 36, oB: 10, lean: 7, hx: 14 }, { sF: 28 + s, eF: 36, oF: 6, sB: 24 + s, eB: 36, oB: 10, lean: 7, hx: 15 }]; } }
+  });
+  // 地板往前接一段，畫面的下面才不會看到房間的邊
+  const FRONTD45 = k => { k.floor({ kind: "tile", c: DKF, c2: DKF2, size: 24, vary: .03, x0: -48, x1: k.w + 48, z0: 72, z1: k.d + 130, y: -.05, slab: 0 }); k.use("flat"); k.box(k.w / 2, -1.3, k.d + 62, k.w + 90, .9, 140, sh(k.c(DKF), -.16), { r: 0, seg: 1 }); };
+  const FRONTH45 = k => { k.floor({ kind: "tile", mat: "gloss", c: HLF, c2: HLF2, size: 22, vary: .02, x0: 0, x1: k.w, z0: 44, z1: k.d + 130, y: -.05, slab: 0 }); k.use("flat"); k.box(k.w / 2, -1.3, k.d + 62, k.w + 90, .9, 140, sh(k.c(HLF), -.16), { r: 0, seg: 1 }); };
+  // 相驗屍體證明書：放在值勤台上，筆擱在旁邊
+  const CERT45 = (k, x, z, ry) => { k.at(x, 17.55, z, ry, () => { k.use("paper"); k.box(0, 0, 0, 11, .3, 15, "=#fffef8", { r: .1, seg: 1 }); k.pic(0, .34, 0, 11, 15, ART2D.deathcert45, { lay: 1, k: 34 }); }); };
+  /* 第一段：06:40 的走廊。7 房的門貼著封條，許知夏和小吳走過來，值夜班的管理員站在旁邊 */
+  function chapA45(k){
+    const RM = HALL45(k, { C: 1, more: () => FRONTH45(k), room: { lip: 0 } });
+    return { ...RM, ...FREE45, people: q => q.cast ? [] : [who45("xu", 44, 34, 74, "walk1+carry@case", { still: true, turn: 10 }), who45("wu", 19, 42, 78, "stand+camera44", { turn: 10 }), who45("luo", 116, 24, -46, "stand+clasp33", { mood: "sad", nod: 8 })],
+      shot: (ppl, q) => q.cast ? null : { x: 86, y: 60 + 34, w: 164, pitch: 14, up: 29, yaw: 22 } };
+  }
+  /* 第二段：08:30 的值勤台。葉晴把一張空白的表壓在卷宗下面，旁邊多了一個沒有打招呼的人 */
+  function chapB45(k){
+    const RM = DESK45(k, { C: 1, bag: 2, bagin: 0, tray: 1, nochair: 1, cert: 0, more: () => { FRONTD45(k); CERT45(k, 106, 36, 6); k.at(108, 17.9, 34.6, -8, () => F.folder(k, { c: "=#8a4a3a", w: 11, d: 14 })); }, room: { lip: 0 } });
+    return { ...RM, ...FREE45, people: q => q.cast ? [] : [who45("ye", 109, 13, -26, "stand+clasp33", { up: k.v(3, 0), nod: 4 }), who45("fang", 150, 60, 64, "stand+armpit@folder40", { turn: 22 }), who45("xu", 30, 62, 102, "stand+carry@case", { turn: 26 }), who45("wu", 10, 72, 98, "", { turn: 20 })],
+      shot: (ppl, q) => q.cast ? null : { x: 92, y: 60 + 44, w: 208, pitch: 16, up: 28, yaw: -20 } };
+  }
+  /* 最後推理：12:00 的值勤台 */
+  function court45(k){
+    const RM = DESK45(k, { C: 1, bag: 2, bagin: 0, tray: 1, nochair: 1, now: 720, cert: 1, more: () => { FRONTD45(k); CERT45(k, 104, 35.6, 4); k.at(89, 17.6, 33, 8, () => F.folder(k, { c: "=#8a4a3a", w: 11, d: 14 })); }, room: { lip: 0 } });
+    const AT = o => ({ _you: [44, 58, 112, "", { turn: 34 }], ye: [106, 13, -30, "stand+sign45@pen", { up: k.v(3.4, 0) }], fang: [170, 60, -58, "stand+armpit@folder40", {}], wu: [236, 44, -56, "stand+hug31@folder39", {}] });
+    return { ...RM, ...FREE45, row: [40, 250, 60 + 60], dress: (p, o) => { const r = placed45(60, AT)(p, o); return r && p.id === "ye" && p.act === "talk" ? { ...r, nod: -6, turn: 0 } : r; }, shot: () => ({ x: 138, y: 60 + 46, w: 226, pitch: 16, up: 35 }) };
+  }
+  EP45.court.opt.hh = 12;
 })();
