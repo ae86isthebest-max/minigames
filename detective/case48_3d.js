@@ -49,7 +49,7 @@
     if (q.more) q.more(k);
     return { ...RM, poses: [{ at: [188, 106], as: "sitNews", x: 190, z: 46 + sitz(k) * .3, up: k.v(4.4, 2.4), head: -34, turn: 20 }, { at: [200, 80], x: 221, z: 23, head: -24 }], stand: { o48_station: [204, 122], o48_sutable: [252, 122], o48_card: [146, 100], d48_window: [30, 82], d48_flowers: [58, 82], d48_lamp: [262, 118], o48_awning: [70, 90] },
       peeks: { o48_station: { eye: [196, 34, 92], yaw: 180, pitch: -8, fov: 38, me: 0 }, o48_sutable: { eye: [247, 44, 78], yaw: 0, pitch: 38, fov: 42, me: 0 }, o48_card: { eye: [137, 24, 44], yaw: 0, pitch: 7, fov: 34, me: 0, side: .6 }, d48_window: { eye: [40, 34, 46], yaw: 0, pitch: 4, fov: 52, me: 0 }, d48_flowers: { eye: [44, 26, 44], yaw: 0, pitch: 22, fov: 46, me: 0 }, d48_lamp: { eye: [281, 31, 98], yaw: 0, pitch: 3, fov: 34, me: 0 }, o48_awning: { eye: [112, 34, 136], yaw: 0, pitch: -4, fov: 46, me: 0 } } }; };
-  room("cafe", "seat", (k, ph) => SEAT48(k, { nt: !ph, wet: ph ? 0 : 1 }));
+  room("cafe", "seat", (k, ph) => SCN48(k.o) ? (k.o.cast ? court48(k) : chapB48(k)) : SEAT48(k, { nt: !ph, wet: ph ? 0 : 1 }), o => SCN48(o) ? (o.cast ? "c" : "p") : "");
 
   /* ================= 海風咖啡：最外面那一桌 =================
      兩張方桌併在一起，桌上放什麼由 q.top(k, mark) 決定（第 49、50 集換別的東西）
@@ -88,10 +88,10 @@
     k.at(154, Y, 39, -8, () => F.flatphone47(k, { w: 6.4, h: 11.8, draw: (g, w, h) => { ART2D.lastmsg48(g, w, h); if (!LOOKING("d48_phone")) R(g, 0, 0, w, h, "rgba(18,22,34,.9)"); } })); SHOWN(k, () => LOOKING("d48_phone"), () => k.at(154, Y + .06, 39, -8, () => k.pic(0, .76, 0, 5.7, 11, ART2D.lastmsg48, { lay: 1, lit: 1, k: 40 })));
     k.at(147, Y, 26, 0, () => F.mug48(k, { c: "=#6fa8a0", drink: nt ? "cocoa" : "coffee", ry: 10 }));
     mark("doc48_p44", 93, 20, 43); mark("doc48_p45", 108, 20, 43); mark("doc48_note", 76, 20, 50); mark("o48_laptop", 74, 30, 36); mark("d48_phone", 155, 19, 40); mark("d48_mug", 147, 25.6, 26); };
-  room("cafe", "table", (k, ph) => { const nt = !ph; return { ...TABLE48(k, { nt, wet: nt ? 1 : 0, rain: nt, top: EVTOP(nt) }),
+  room("cafe", "table", (k, ph) => { const nt = !ph; if (SCN48(k.o)) return chapA48(k); return { ...TABLE48(k, { nt, wet: nt ? 1 : 0, rain: nt, top: EVTOP(nt) }),
     stand: { doc48_p44: [96, 126], doc48_p45: [112, 126], doc48_note: [80, 126], o48_laptop: [66, 126], o48_cocoa: [92, 126], o48_coffee: [92, 126], o48_lantern: [126, 126], doc48_bank: [128, 126], doc48_calls: [144, 126], d48_phone: [158, 126], d48_mug: [148, 126], d48_street: [200, 124] },
     peeks: { doc48_p44: DOWN(94, 43, { h: 46, dz: 15.4, pitch: 61, fov: 33, dx: 5 }), doc48_p45: DOWN(107, 43, { h: 44, dz: 14.4, pitch: 61, fov: 29, dx: 5 }), doc48_note: DOWN(77, 49, { h: 42, dz: 13, pitch: 62, fov: 32, dx: 4 }), o48_laptop: { eye: [94, 30, 58], yaw: 42, pitch: 10, fov: 32, me: 0, side: .6 }, o48_cocoa: DOWN(92, 26, { h: 42, dz: 24, pitch: 44, fov: 34, dx: 6 }), o48_coffee: DOWN(89, 26, { h: 42, dz: 24, pitch: 44, fov: 40, dx: 6 }), o48_lantern: { eye: [130, 32, 62], yaw: 0, pitch: 13, fov: 34, me: 0, side: .8 }, doc48_bank: DOWN(122, 42, { h: 44, dz: 15, pitch: 61, fov: 36, dx: 6 }), doc48_calls: DOWN(140, 50, { h: 42, dz: 14, pitch: 61, fov: 32, dx: 5 }), d48_phone: DOWN(154, 39, { h: 40, dz: 13, pitch: 60, fov: 28, dx: 0 }), d48_mug: { eye: [172, 48, 78], yaw: 5, pitch: 31, fov: 46, me: 0 }, d48_street: { eye: [200, 40, 66], yaw: 180, pitch: 5, fov: 44, me: 0 } },
-    poses: [{ at: [46, 100], act: "sit", x: 45, z: 38 + sitz(k) * .3, up: k.v(4.4, 2.4), head: 50, turn: 26 }] }; });
+    poses: [{ at: [46, 100], act: "sit", x: 45, z: 38 + sitz(k) * .3, up: k.v(4.4, 2.4), head: 50, turn: 26 }] }; }, o => SCN48(o) ? "p" : "");
 
   /* ================= 周家（第 47 集的房子，隔兩天的早上）：小餐桌、書桌、昀昀的房間 ================= */
   const H47 = CG3.home47;
@@ -272,7 +272,7 @@
     "三年": shoot(DOCKR48, null, {}, u => ({ view: glide(vw(118, 46, 214, 22, 30, -4), vw(112, 46, 198, 22, 30, -4), u), who: { ruiV: { at: [[47, 57, 0]], still: true, head: 4, nod: 12, pose: "squat+rub29", mood: "plain" }, quanV: { at: [[122, 27, 0]], still: true, head: -14, nod: 8, pose: "stand+write", look: { earpen: null }, mood: "plain" } } })),
     "4 月 15 日": shoot(DOCKR48, null, {}, u => { const P = go([[0, 178, 74], [.3, 88, 66]], { stay: "stand+none", head: -76, more: { mood: "sad" } })(u), st = u > .3, off = u > .36 && u < .72; return { view: glide(vw(104, 50, 190, 21, 30, 6), vw(72, 54, 126, 18, 28, 10), soft(within(u, .1, .5))), who: { huiV: st ? { at: [[88, 66, 0]], still: true, head: -74, turn: 34, nod: u > .48 ? 16 : 6, pose: u > .52 && u < .9 ? "stand+bow33" : "stand+none", mood: "sad" } : P, ruiV: { at: [[47, 57, 0]], still: true, head: u < .3 ? 6 : 58, turn: u < .3 ? 0 : -30, nod: u < .3 ? 12 : -8, pose: off ? "stand+offer21@zhou48" : u < .3 ? "squat+rub29" : u < .36 ? "squat+none" : "stand+none", mood: u > .6 ? "worried" : u > .3 ? "smile" : "plain" }, quanV: { at: [[150, 28, 0]], still: true, head: -58, pose: "stand+none", mood: u > .5 ? "worried" : "plain" } } }; }),
     "4 月 21 日": shoot(HM.deskr, null, { bk: 1 }, u => { if (u < .3) return { view: glide(vw(102, 78, 124, 14, 29, 10), vw(102, 78, 108, 15, 28, 8), u / .3), who: { huiV: HUISEAT("sit+deskwrite", { mood: "sad", nod: 14 }) } }; const v = (u - .3) / .7, n = PGN * within(v, .04, .84); return { room: PAGE48, view: glide(vw(64, 44, 82, 66, 0, 0), vw(74, 64, 126, 64, 0, 0), soft(v)), opt: { nn: n, away: soft(within(v, .86, .97)) }, who: {} }; }),
-    "4 月 24 日 01:00": shoot(TABLER48, null, {}, u => ({ view: glide(vw(116, 66, 244, 15, 34, 10), vw(107, 44, 162, 21, 28, 3), soft(within(u, .06, .86))), who: { shenV: { at: [[45, 38 + SZ48(), UPS()]], still: true, head: 62, turn: -24, nod: 12, pose: u < .5 ? "sit+point" : "sit+clasp33", mood: "plain" }, kuiV: { at: [[170, 41 + SZ48(), UPS()]], still: true, head: -62, turn: 24, nod: 12, pose: "sit+write", mood: "plain" } } }))
+    "4 月 24 日 01:00": shoot(TABLER48, null, {}, u => ({ view: glide(vw(116, 66, 244, 15, 34, 10), vw(107, 44, 162, 21, 28, 3), soft(within(u, .06, .86))), who: { kuiV: { at: [[45, 38 + SZ48(), UPS()]], still: true, head: 62, turn: 26, nod: 12, pose: "sit+write", mood: "plain" }, shenV: { at: [[170, 41 + SZ48(), UPS()]], still: true, head: -62, turn: 24, nod: 12, pose: u < .5 ? "sit+point:L" : "sit+clasp33", mood: "plain" } } }))
   };
   const LYY48 = () => E3.style === "paper" ? { at: [[36, 13, -13]], head: 0, turn: 0, pose: "stand+none", still: true } : { at: [[36, { toy: 37, block: 38 }[E3.style] || 41, { toy: 12.6, block: 15.4 }[E3.style] || 15.6]], head: 0, pose: "lie+none", still: true };
   const RFX48 = (g, w, h, q, scr) => { const t = q.beat && q.beat.t, u = q.k;
@@ -281,4 +281,31 @@
     if (t === "三年"){ COUNT48(g, w, h, within(u, .02, .08), 1 + Math.round(36 * within(u, .06, .66))); const a = soft(within(u, .3, .38)); PICCARD(g, w, h, a, [.545, .1, .43, .43 * w / h], ART2D.after48(within(u, .34, .94)), 110, 110); }
     if (t === "4 月 15 日") SAY(g, w, h, scr(88, { toy: 42, block: 42 }[E3.style] || 47, 66), "阿蕊姨，對不起。", fade(u, .56, .95), .1, .08); };
   const RP48 = CLIP3.cuts(RTAB48, { over: RFX48 }); ["c48_bank", "c48_desk", "c48_room", "c48_dock", "c48_cafe"].forEach(s => CLIP3.stage("prince:" + s, RP48));
+
+  /* ================= 劇情：兩張分段的大圖、最後推理 ================= */
+  const SCN48 = o => !o.clip && !o.set && !!(o.people || o.cast), look48 = id => W48[id + "V"] || lookOf(id) || W48[id] || ARC.look(id);
+  const placed48 = (wall, AT) => (p, o) => { const q = AT(o)[p.id]; if (!q) return null; return { x: q[0], y: q[1] + wall, head: q[2], ...(q[3] ? { ...CLIP3.pose(q[3], p.L), talking: p.act === "talk" } : {}), ...(q[4] || {}) }; };
+  const who48 = (id, x, z, head, pose, more, wall = 58) => ({ id, L: look48(id), x, y: wall + z, head, act: "idle", ...(pose ? CLIP3.pose(pose, look48(id)) : {}), ...(more || {}) });
+  const cam48 = (x, z, w, pitch, up, yaw = 0) => ({ x, y: 58 + z, w, pitch, up, yaw });
+  /* 第一段：半夜，下雨，一盞露營燈。陳葵開著筆電，他翻著那本書，狗趴在椅子旁邊 */
+  function chapA48(k){
+    const RM = TABLE48(k, { C: 1, nt: 1, wet: 1, rain: 1, top: EVTOP(1), dog: [203, 40, 200] });
+    return { ...RM, ...CLEAN, stand: {}, ...(k.id === "comic" ? { night: () => false, dayL: { key: "#ffe6c4", k: .6, sky: "#c9cdf0", land: "#837a9c", h: .74, env: .46 } } : {}), people: q => q.cast ? [] : [who48("kui", 45, 38 + SZ48(), 60, "sit+type", { up: UPS(), turn: -20, nod: 8 }), who48("shenV", 170, 41 + SZ48(), -58, "sit+clasp33", { up: UPS(), turn: 22, nod: 14 })], shot: (ppl, q) => q.cast ? null : cam48(118, 56, 196, 12, 32, 6) };
+  }
+  /* 第二段：雨停了的早上。陳葵比他早到；中間那一桌有人在看報紙；阿彬端著兩杯咖啡 */
+  function chapB48(k){
+    const RM = SEAT48(k, { time: "morning", dog: [198, 66, 188], out: [0, 1], seats: [3], more: kk => {
+      kk.at(88, 17.4, 46, 50, () => F.sticklap48(kk, {}), .86); kk.at(97, 17.4, 53, 0, () => F.biteball48(kk, {}), .8);
+      [[34, 62, 30, 7], [212, 58, 34, 8], [150, 106, 66, 14], [20, 116, 44, 11], [286, 110, 40, 12]].forEach(([x, z, w, d]) => kk.turn(x, z < 75 ? .06 : -3.9, z, [[1, 0], [0, .05]], kk.c("#cfe6f2"), { seg: 26, sx: w / 2, sz: d / 2, mat: "water" })); } });
+    const abin = extraOf("cafe", "x48_abin");
+    return { ...RM, ...CLEAN, stand: {}, people: q => q.cast ? [] : [who48("kui", 71, 48 + SZ48(), 54, "sit+wave", { up: UPS(), turn: 0, mood: "smile" }), who48("shenV", 164, 70, -62, "stand+pocket", { turn: 14 }), ...(abin ? [{ id: "x48_abin", L: abin, x: 131, y: 58 + 44, head: -36, ...CLIP3.pose("walk1+hold@tray", abin), still: true, turn: 16 }] : []), who48("ye", 190, 46 + SZ48(), -34, "", { act: "sitNews", up: UPS(), turn: 20 })], shot: (ppl, q) => q.cast ? null : cam48(138, 60, 200, 13, 35, 4) };
+  }
+  /* 最後推理：下午一點，三個人坐在同一桌。筆電轉過來對著她，報紙摺好壓在咖啡杯下面，狗在桌子底下 */
+  const COURTOP48 = k => { const Y = TBY; k.at(74, Y, 31, 232, () => F.sticklap48(k, {})); k.at(107, Y, 38, 2, () => F.prince48(k, {})); k.at(84, Y, 48, 10, () => F.sunnote48(k, { w: 11, d: 13.4 })); k.at(150, Y, 50, -10, () => { k.use("paper"); k.box(0, 0, 0, 17, 1.2, 11, "=#e6e0cc", { r: .2, seg: 1 }); k.pic(0, 1.24, 0, 16.4, 10.4, (g, w, h) => { R(g, 0, 0, w, h, "#e8e2d0"); T(g, "澄港日報", w * .3, h * .16, h * .19, "#1f2430", { b: 900 }); R(g, w * .05, h * .29, w * .9, h * .016, "#1f2430"); R(g, w * .05, h * .36, w * .34, h * .4, "#8a96a2"); for (let i = 0; i < 7; i++) R(g, w * .44, h * (.38 + i * .078), w * (i % 3 === 2 ? .34 : .5), h * .03, "#6a707c"); }, { lay: 1, k: 16 }); }); [[154, 1.3, 48.6], [58, 0, 47], [122, 0, 29]].forEach(([x, y, z], i) => k.at(x, Y + y, z, 0, () => { k.use("plain"); if (i) k.turn(0, 0, 0, [[0, 0], [2.6, 0], [3.7, .5], [3.5, .8], [0, .6]], WHT, { seg: 22 }); k.at(0, i ? .4 : 0, 0, [150, 40, 20][i], () => F.cup(k, { c: WHT, fill: "#6b3a1e" }), 1.3); })); k.at(131, Y, 44, -14, () => F.kraftenv48(k, { w: 18, d: 12.4, t: "南澳區漁會信用部", t2: "函覆　澄港地方檢察署", seal: "回函" })); };
+  function court48(k){
+    const RM = TABLE48(k, { C: 1, nt: 0, wet: 0, rain: 0, longup: 0, top: COURTOP48, dog: [112, 50, 176], more: kk => kk.put("bistro", 108, 16, { ry: 0, c: TEAL, seat: WOODC }) });
+    const AT = o => ({ _you: [108, 17 + SZ48(), 34, "sit+clasp33", { up: UPS(), turn: 6, nod: 4 }], kui: [45, 38 + SZ48(), 58, "sit+point", { up: UPS(), turn: -16, nod: 8 }], ye: [170, 41 + SZ48(), -52, "sit+write", { up: UPS(), turn: 22, nod: 8 }] });
+    return { ...RM, ...CLEAN, stand: {}, row: [40, 175, 58 + 44], dress: (p, o) => placed48(58, AT)(p, o), shot: () => cam48(110, 54, 188, 17, 30, 4) };
+  }
+  EP48.court.opt.hh = 13;
 })();
